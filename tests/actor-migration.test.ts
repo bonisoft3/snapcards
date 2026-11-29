@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { PGlite } from "npm:@electric-sql/pglite@0.5.8";
+import { PGlite } from "npm:@electric-sql/pglite@0.5.17";
 import { browserTier } from "@bonisoft3/mecha/packages/mecha-browser/fence.ts";
 import { applyScripts, digest, recordScripts } from "@bonisoft3/mecha/packages/pglite-workerd/scripts.ts";
 import { compileMechaReducer, type MechaReducerMachine } from "@bonisoft3/pronto/mecha-reducer.ts";

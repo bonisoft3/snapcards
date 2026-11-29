@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { PGlite } from "npm:@electric-sql/pglite@0.5.8";
+import { PGlite } from "npm:@electric-sql/pglite@0.5.17";
 
 // A composed handler's module is handed its machines as the second argument.
 // deno-lint-ignore no-explicit-any

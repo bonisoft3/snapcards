@@ -457,7 +457,7 @@
       },
       "name": "builtin",
       "shell": "sh",
-      "do": "process-compose --no-server -f .bayt/process-compose.yaml run replay",
+      "do": "PC_DISABLE_TUI=true process-compose --no-server -f .bayt/process-compose.yaml run replay",
       "stop": false
     }
   ],

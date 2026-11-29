@@ -2442,7 +2442,7 @@
     {"path":"acceptance.md","sha256":"34768b9c9f62f2d46df8264acb4b1e735ede257662bc46382f96482eeb5f31ba","derived":false},
     {"path":".pronto/cel.json","sha256":"ba25e3970575dc7e49e36542181499f66f6b51764abe47288280353861171845","derived":true},
     {"path":"program_cel.cue","sha256":"3d047c604e47a8909cde2756cda4689cccb62b600560377d923ff259fad0d0b4","derived":true},
-    {"path":"program_derived.cue","sha256":"d19c7261d418b8274cf42151f9008ef37526b1f6cb0951721f1a6f06ffef0f4d","derived":true},
+    {"path":"program_derived.cue","sha256":"42e148d0eac7ea0845bfd9582d6ce23e27c3773e61463487ea6a13301ced5fb2","derived":true},
     {"path":"effects/illustrate-card.js","sha256":"451fec748001da3ef5e47edcc386e984bfc364a473516f1fd042d886a77a0e5e","derived":false},
     {"path":"effects/print-quote.js","sha256":"0dcf3d18d05c127bed334a8a91a0910f7bca1024927b809c26e343e54982f012","derived":false},
     {"path":"effects/print-quote-br.js","sha256":"5a790b0fdb629ddf90b5c8bf10c46af5a3639b1fa34c5392a6878f924a46dc4f","derived":false},
