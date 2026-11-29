@@ -7,6 +7,7 @@ services:
         snapcards-render: service:snapcards-render
         snapcards-smollm3: service:snapcards-smollm3
         snapcards-diffusion: service:snapcards-diffusion
+        snapcards-rill: service:snapcards-rill
         snapcards-caddy: service:snapcards-caddy
         snapcards-database: service:snapcards-database
         snapcards-crud: service:snapcards-crud
@@ -20,6 +21,8 @@ services:
         snapcards-imgproxy: service:snapcards-imgproxy
         snapcards-clock: service:snapcards-clock
         snapcards-airlock: service:snapcards-airlock
+        snapcards-vector: service:snapcards-vector
+        snapcards-lake: service:snapcards-lake
       context: ..
       dockerfile: .bayt/Dockerfile.launch
       target: launch
@@ -40,6 +43,9 @@ services:
         condition: service_healthy
         restart: true
       snapcards-diffusion:
+        condition: service_healthy
+        restart: true
+      snapcards-rill:
         condition: service_healthy
         restart: true
       snapcards-caddy:
@@ -78,6 +84,12 @@ services:
       snapcards-airlock:
         condition: service_healthy
         restart: true
+      snapcards-vector:
+        condition: service_healthy
+        restart: true
+      snapcards-lake:
+        condition: service_healthy
+        restart: true
     healthcheck:
       test:
       - CMD
@@ -99,6 +111,7 @@ services:
         snapcards-render_bayt: service:snapcards-render_bayt
         snapcards-smollm3_bayt: service:snapcards-smollm3_bayt
         snapcards-diffusion_bayt: service:snapcards-diffusion_bayt
+        snapcards-rill_bayt: service:snapcards-rill_bayt
         snapcards-caddy_bayt: service:snapcards-caddy_bayt
         snapcards-database_bayt: service:snapcards-database_bayt
         snapcards-crud_bayt: service:snapcards-crud_bayt
@@ -112,6 +125,8 @@ services:
         snapcards-imgproxy_bayt: service:snapcards-imgproxy_bayt
         snapcards-clock_bayt: service:snapcards-clock_bayt
         snapcards-airlock_bayt: service:snapcards-airlock_bayt
+        snapcards-vector_bayt: service:snapcards-vector_bayt
+        snapcards-lake_bayt: service:snapcards-lake_bayt
       context: ..
       dockerfile: .bayt/Dockerfile.launch
       target: launch_bayt

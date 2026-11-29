@@ -10,4 +10,5 @@
 # Host-agent state and worktrees, not the app's.
 /.omc/
 /.claude/worktrees/
-models/
+# The diffusion weights sd-server reads.
+/models/

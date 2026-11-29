@@ -627,10 +627,14 @@
   font-weight: 700;
 }
 .meta-locale:before,
-.meta-region:before {
+.meta-region:before,
+.meta-created:not(:empty):before {
   content: "· ";
   color: var(--snapcards-secondary);
   opacity: 0.7;
+}
+.meta-created:empty {
+  display: none;
 }
 /* --- Card Actions --- */
 .card-set-actions {

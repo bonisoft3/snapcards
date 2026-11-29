@@ -20,6 +20,12 @@ Deno.test('readiness ignores only paused screen stamps', () => {
     if (!prontoReady()) throw new Error('a paused screen must not block the active screen')
     document.getElementById('active')!.setAttribute('data-pending', 'true')
     if (prontoReady()) throw new Error('an active pending row must block readiness')
+    document.getElementById('active')!.removeAttribute('data-pending')
+    // The shell reveals a slow first screen at 2 s, usable while its turn
+    // still runs: a case that left /kids then took a page view never made, and
+    // the lake waited 90 s for it on CI.
+    document.documentElement.setAttribute('data-navigating', '')
+    if (prontoReady()) throw new Error('a screen whose navigation is under way is not ready')
   } finally {
     globals.document = previousDocument
     globals.__prontoBusy = previousBusy

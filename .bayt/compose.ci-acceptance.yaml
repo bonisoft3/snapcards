@@ -50,15 +50,18 @@ services:
         snapcards-prodigi-simulator_srcs: service:snapcards-prodigi-simulator_srcs
         snapcards-cloudprinter-simulator_srcs: service:snapcards-cloudprinter-simulator_srcs
         snapcards-mail-simulator_srcs: service:snapcards-mail-simulator_srcs
+        snapcards-ads-simulator_srcs: service:snapcards-ads-simulator_srcs
         snapcards-caddy_srcs: service:snapcards-caddy_srcs
+        snapcards-airlock_srcs: service:snapcards-airlock_srcs
         snapcards-served_srcs: service:snapcards-served_srcs
         snapcards-seed-blobs_srcs: service:snapcards-seed-blobs_srcs
+        snapcards-served-release_srcs: service:snapcards-served-release_srcs
         snapcards-render_srcs: service:snapcards-render_srcs
         snapcards-database_srcs: service:snapcards-database_srcs
         snapcards-migrate_srcs: service:snapcards-migrate_srcs
         snapcards-conduit_srcs: service:snapcards-conduit_srcs
         snapcards-transform_srcs: service:snapcards-transform_srcs
-        snapcards-airlock_srcs: service:snapcards-airlock_srcs
+        snapcards-rill_srcs: service:snapcards-rill_srcs
         snapcards-airlock-mesh_srcs: service:snapcards-airlock-mesh_srcs
         snapcards-browser_srcs: service:snapcards-browser_srcs
         bayt: >-
@@ -103,6 +106,10 @@ services:
           ${MONOREPO_COMPOSE_MODE:-docker-image://busybox:musl@sha256:03db190ed4c1ceb1c55d179a0940e2d71d42130636a780272629735893292223}${MONOREPO_COMPOSE_MODE:+:libraries_mecha-airlock-image_srcs}
         libraries_mecha-activepieces-image_srcs: >-
           ${MONOREPO_COMPOSE_MODE:-docker-image://busybox:musl@sha256:03db190ed4c1ceb1c55d179a0940e2d71d42130636a780272629735893292223}${MONOREPO_COMPOSE_MODE:+:libraries_mecha-activepieces-image_srcs}
+        libraries_mecha-lake-image_bayt: >-
+          ${MONOREPO_COMPOSE_MODE:-docker-image://busybox:musl@sha256:03db190ed4c1ceb1c55d179a0940e2d71d42130636a780272629735893292223}${MONOREPO_COMPOSE_MODE:+:libraries_mecha-lake-image_bayt}
+        libraries_mecha-lake-image_srcs: >-
+          ${MONOREPO_COMPOSE_MODE:-docker-image://busybox:musl@sha256:03db190ed4c1ceb1c55d179a0940e2d71d42130636a780272629735893292223}${MONOREPO_COMPOSE_MODE:+:libraries_mecha-lake-image_srcs}
         plugins_omnishell-runtime-image_srcs: >-
           ${MONOREPO_COMPOSE_MODE:-docker-image://busybox:musl@sha256:03db190ed4c1ceb1c55d179a0940e2d71d42130636a780272629735893292223}${MONOREPO_COMPOSE_MODE:+:plugins_omnishell-runtime-image_srcs}
         plugins_omnishell-runtime-image_bayt: >-
@@ -172,15 +179,18 @@ services:
         snapcards-prodigi-simulator_bayt: service:snapcards-prodigi-simulator_bayt
         snapcards-cloudprinter-simulator_bayt: service:snapcards-cloudprinter-simulator_bayt
         snapcards-mail-simulator_bayt: service:snapcards-mail-simulator_bayt
+        snapcards-ads-simulator_bayt: service:snapcards-ads-simulator_bayt
         snapcards-caddy_bayt: service:snapcards-caddy_bayt
+        snapcards-airlock_bayt: service:snapcards-airlock_bayt
         snapcards-served_bayt: service:snapcards-served_bayt
         snapcards-seed-blobs_bayt: service:snapcards-seed-blobs_bayt
+        snapcards-served-release_bayt: service:snapcards-served-release_bayt
         snapcards-render_bayt: service:snapcards-render_bayt
         snapcards-database_bayt: service:snapcards-database_bayt
         snapcards-migrate_bayt: service:snapcards-migrate_bayt
         snapcards-conduit_bayt: service:snapcards-conduit_bayt
         snapcards-transform_bayt: service:snapcards-transform_bayt
-        snapcards-airlock_bayt: service:snapcards-airlock_bayt
+        snapcards-rill_bayt: service:snapcards-rill_bayt
         snapcards-airlock-mesh_bayt: service:snapcards-airlock-mesh_bayt
         snapcards-browser_bayt: service:snapcards-browser_bayt
       context: ..

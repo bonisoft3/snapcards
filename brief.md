@@ -44,6 +44,12 @@ Cloudflare uses the live adapter and refuses missing provider configuration; tes
 Stripe keys remain visibly test-mode in Checkout. Live sales need configured pricing,
 shipping destinations, Stripe secrets and a verified Cloudflare email sender/recipient.
 
+A paid print order and a reader's first deck are conversions, reported from the
+server to Google Ads and Meta only when the reader accepted advertising:
+`print_paid` is worth the order's margin in BRL, what Stripe pays out less the
+printer's cost at the quote's rate, and `deck_created` a fixed R$5. Each is sent
+once, keyed by the order or the reader, with the reader's latest ad click.
+
 The integration boundary and operator setup start at [[docs/index|the app docs]].
 
 ![[acceptance]]

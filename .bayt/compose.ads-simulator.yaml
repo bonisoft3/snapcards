@@ -1,0 +1,63 @@
+# generated from bayt.cue — do not edit
+services:
+  snapcards-ads-simulator:
+    build:
+      context: ..
+      dockerfile: .bayt/Dockerfile.ads-simulator
+      target: ads-simulator
+      tags:
+      - bayt-snapcards-ads-simulator:${BAYT_IMAGE_TAG:-${COMPOSE_PROJECT_NAME}}
+      - bayt-snapcards-ads-simulator:latest
+      args:
+        BAYT_DIR: ${MONOREPO_COMPOSE_MODE:+apps/snapcards}
+        BUILDKIT_SYNTAX: >-
+          docker/dockerfile:1.27@sha256:4edf897a3ffa55b89f906fc8cc78afdb3f1834cc9c7083565e611a8a7d5fe99e
+    environment:
+      PORT: "8080"
+      ADS_SIMULATOR_PUBLIC_KEY: >-
+        -----BEGIN PUBLIC
+        KEY-----MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA5RtVE4BSfWbs01Q/DeSunsG6+cuSwZjekZROuK8ens5qUmlVHktt5XeBHFJSO0VnTNtIKPNrRIBWTSmzW0FREUYNJYLUTsc0Z0aCDVNTjSP8d++GXXKWpEW8uqL2PPGzgwrwAiogm7do5czf8x32kiRIXxKML5KEh1j9AXnej5EMkr5EGOfkYeN6iD2MUVDgb6LQrpfkkmQr9QqRPTjQUjBNRdlktPKxMyfXjDNpL2b65mwpNdgbJM6uaDNUHiaalVf7aS5Jm8v2yZg26mm3WK0limfEUs6gftz3vy4S8G/CkuL2Kr0ha0okJvh4dCfMqjheV84WA+onwcHT4FFnMwIDAQAB-----END PUBLIC KEY-----
+    healthcheck:
+      test:
+      - CMD
+      - httpcheck
+      - http://127.0.0.1:8080/_simulator/health
+      interval: 1s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+      start_interval: 200ms
+    image: bayt-snapcards-ads-simulator:${BAYT_IMAGE_TAG:-${COMPOSE_PROJECT_NAME}}
+    networks:
+      default:
+        aliases:
+        - ads-simulator
+      airlock-out:
+        aliases:
+        - ads-simulator
+      bridge-ads-egress:
+        aliases:
+        - ads-simulator
+    restart: on-failure
+  snapcards-ads-simulator_bayt:
+    build:
+      context: ..
+      dockerfile: .bayt/Dockerfile.ads-simulator
+      target: ads-simulator_bayt
+      args:
+        BAYT_DIR: ${MONOREPO_COMPOSE_MODE:+apps/snapcards}
+        BUILDKIT_SYNTAX: >-
+          docker/dockerfile:1.27@sha256:4edf897a3ffa55b89f906fc8cc78afdb3f1834cc9c7083565e611a8a7d5fe99e
+    image: bayt-snapcards-ads-simulator_bayt:latest
+    scale: 0
+  snapcards-ads-simulator_srcs:
+    build:
+      context: ..
+      dockerfile: .bayt/Dockerfile.ads-simulator
+      target: ads-simulator_srcs
+      args:
+        BAYT_DIR: ${MONOREPO_COMPOSE_MODE:+apps/snapcards}
+        BUILDKIT_SYNTAX: >-
+          docker/dockerfile:1.27@sha256:4edf897a3ffa55b89f906fc8cc78afdb3f1834cc9c7083565e611a8a7d5fe99e
+    image: bayt-snapcards-ads-simulator_srcs:latest
+    scale: 0

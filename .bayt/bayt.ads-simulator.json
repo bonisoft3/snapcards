@@ -1,0 +1,272 @@
+{
+  "_generated_from": "bayt.cue (do not edit)",
+  "compose": {
+    "up": false,
+    "manual": false,
+    "environment": {
+      "ADS_SIMULATOR_PUBLIC_KEY": "-----BEGIN PUBLIC KEY-----MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA5RtVE4BSfWbs01Q/DeSunsG6+cuSwZjekZROuK8ens5qUmlVHktt5XeBHFJSO0VnTNtIKPNrRIBWTSmzW0FREUYNJYLUTsc0Z0aCDVNTjSP8d++GXXKWpEW8uqL2PPGzgwrwAiogm7do5czf8x32kiRIXxKML5KEh1j9AXnej5EMkr5EGOfkYeN6iD2MUVDgb6LQrpfkkmQr9QqRPTjQUjBNRdlktPKxMyfXjDNpL2b65mwpNdgbJM6uaDNUHiaalVf7aS5Jm8v2yZg26mm3WK0limfEUs6gftz3vy4S8G/CkuL2Kr0ha0okJvh4dCfMqjheV84WA+onwcHT4FFnMwIDAQAB-----END PUBLIC KEY-----"
+    },
+    "ports": [],
+    "volumes": [],
+    "depends_on": {},
+    "networks": {
+      "default": {
+        "aliases": [
+          "ads-simulator"
+        ]
+      },
+      "airlock-out": {
+        "aliases": [
+          "ads-simulator"
+        ]
+      },
+      "bridge-ads-egress": {
+        "aliases": [
+          "ads-simulator"
+        ]
+      }
+    },
+    "restart": "on-failure",
+    "healthcheck": {
+      "test": [
+        "CMD",
+        "httpcheck",
+        "http://127.0.0.1:8080/_simulator/health"
+      ],
+      "interval": "1s",
+      "timeout": "5s",
+      "retries": 30,
+      "start_period": "30s",
+      "start_interval": "200ms"
+    }
+  },
+  "dockerfile": {
+    "preamble": [],
+    "preambleCopyContexts": [],
+    "from": {
+      "name": "denoland/deno:debian-2.9.7@sha256:fa335acdf6b72106eda2cb6a8cb5f4187e7630e357467489db4b2e7352d5e432"
+    },
+    "workdir": "/app",
+    "add": [],
+    "mounts": [],
+    "secrets": {},
+    "extra_hosts": [],
+    "epilogue": [],
+    "copy": [
+      {
+        "from": {
+          "name": "tarampampam/microcheck:1@sha256:79c187c05bfa67518078bf4db117771942fa8fe107dc79a905861c75ddf28dfa"
+        },
+        "srcs": [
+          "/bin/httpcheck"
+        ],
+        "dst": "/usr/local/bin/httpcheck",
+        "chmod": "755",
+        "link": true,
+        "parents": false,
+        "exclude": []
+      },
+      {
+        "from": null,
+        "srcs": [
+          ".pronto/simulators/ads.ts"
+        ],
+        "dst": "/app/",
+        "link": true,
+        "parents": false,
+        "exclude": []
+      }
+    ],
+    "healthcheck": {
+      "test": [
+        "CMD",
+        "httpcheck",
+        "http://127.0.0.1:8080/_simulator/health"
+      ],
+      "interval": "1s",
+      "timeout": "5s",
+      "retries": 30,
+      "start_period": "30s"
+    },
+    "expose": [],
+    "entrypoint": null,
+    "incremental": false,
+    "cmd": [
+      "run",
+      "--no-config",
+      "--allow-env",
+      "--allow-net=0.0.0.0:8080",
+      "ads.ts"
+    ]
+  },
+  "entrypoint": {
+    "do": "exec deno run --no-config --allow-env --allow-net .pronto/simulators/ads.ts",
+    "shell": "nu",
+    "env": {
+      "ADS_SIMULATOR_PUBLIC_KEY": "-----BEGIN PUBLIC KEY-----MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA5RtVE4BSfWbs01Q/DeSunsG6+cuSwZjekZROuK8ens5qUmlVHktt5XeBHFJSO0VnTNtIKPNrRIBWTSmzW0FREUYNJYLUTsc0Z0aCDVNTjSP8d++GXXKWpEW8uqL2PPGzgwrwAiogm7do5czf8x32kiRIXxKML5KEh1j9AXnej5EMkr5EGOfkYeN6iD2MUVDgb6LQrpfkkmQr9QqRPTjQUjBNRdlktPKxMyfXjDNpL2b65mwpNdgbJM6uaDNUHiaalVf7aS5Jm8v2yZg26mm3WK0limfEUs6gftz3vy4S8G/CkuL2Kr0ha0okJvh4dCfMqjheV84WA+onwcHT4FFnMwIDAQAB-----END PUBLIC KEY-----"
+    },
+    "after": {},
+    "host": true
+  },
+  "expose": {
+    "http": {
+      "port": 8080,
+      "env": "PORT",
+      "host": 30829,
+      "publish": {
+        "environment": "SNAPCARDS_ADS_HOST_PORT"
+      }
+    }
+  },
+  "healthcheck": {
+    "template": "http",
+    "scheme": "http",
+    "host": "127.0.0.1",
+    "port": 8080,
+    "path": "/_simulator/health",
+    "url": "http://127.0.0.1:8080/_simulator/health",
+    "authorization": null,
+    "headers": [],
+    "start_interval": "200ms",
+    "interval": "1s",
+    "timeout": "5s",
+    "retries": 30,
+    "start_period": "30s"
+  },
+  "name": "ads-simulator",
+  "process-compose": {
+    "activate": "mise x --",
+    "availability": {
+      "restart": "on_failure",
+      "backoff_seconds": 1,
+      "max_restarts": 15
+    }
+  },
+  "project": "snapcards",
+  "dir": ".",
+  "activate": "",
+  "srcs": {
+    "globs": [
+      ".pronto/simulators/ads.ts"
+    ],
+    "exclude": []
+  },
+  "outs": {
+    "globs": [],
+    "exclude": []
+  },
+  "state": {
+    "globs": []
+  },
+  "env": {},
+  "synthetics": {
+    "bayt": {
+      "name": "ads-simulator_bayt",
+      "project": "snapcards",
+      "dir": ".",
+      "activate": "",
+      "srcs": {
+        "globs": [],
+        "exclude": []
+      },
+      "outs": {
+        "globs": [
+          ".bayt/compose.ads-simulator.yaml",
+          ".bayt/Dockerfile.ads-simulator",
+          ".bayt/bayt.ads-simulator.json",
+          ".bayt/Taskfile.yml",
+          ".bayt/Taskfile.bayt.yml",
+          ".bayt/process-compose.yaml"
+        ],
+        "exclude": []
+      },
+      "env": {},
+      "visibility": "internal",
+      "deps": [],
+      "transitiveDeps": [],
+      "transitiveCrossDeps": [],
+      "chainedDeps": [],
+      "cmds": [],
+      "cache": {
+        "full": false,
+        "similar": false
+      },
+      "upClosure": [
+        "./.bayt/compose.ads-simulator.yaml"
+      ]
+    },
+    "outs": {
+      "name": "ads-simulator_outs",
+      "project": "snapcards",
+      "dir": ".",
+      "activate": "",
+      "srcs": {
+        "globs": [],
+        "exclude": []
+      },
+      "outs": {
+        "globs": [],
+        "exclude": []
+      },
+      "env": {},
+      "visibility": "internal",
+      "deps": [],
+      "transitiveDeps": [],
+      "transitiveCrossDeps": [],
+      "chainedDeps": [],
+      "cmds": [],
+      "cache": {
+        "full": false,
+        "similar": false
+      },
+      "upClosure": [
+        "./.bayt/compose.ads-simulator.yaml"
+      ]
+    },
+    "srcs": {
+      "name": "ads-simulator_srcs",
+      "project": "snapcards",
+      "dir": ".",
+      "activate": "",
+      "srcs": {
+        "globs": [],
+        "exclude": []
+      },
+      "outs": {
+        "globs": [
+          ".pronto/simulators/ads.ts"
+        ],
+        "exclude": []
+      },
+      "env": {},
+      "visibility": "internal",
+      "deps": [],
+      "transitiveDeps": [],
+      "transitiveCrossDeps": [],
+      "chainedDeps": [],
+      "cmds": [],
+      "cache": {
+        "full": false,
+        "similar": false
+      },
+      "upClosure": [
+        "./.bayt/compose.ads-simulator.yaml"
+      ]
+    }
+  },
+  "visibility": "internal",
+  "emitsSrcs": true,
+  "deps": [],
+  "sameProjectDeps": [],
+  "transitiveDeps": [],
+  "transitiveCrossDeps": [],
+  "upClosure": [
+    "./.bayt/compose.ads-simulator.yaml"
+  ],
+  "chainedDeps": [],
+  "cmds": [],
+  "cache": {
+    "full": false,
+    "similar": false
+  }
+}

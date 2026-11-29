@@ -231,6 +231,11 @@
         "name": "number",
         "type": "int32",
         "retired": false
+      },
+      "15": {
+        "name": "created_at",
+        "type": "timestamp",
+        "retired": false
       }
     }
   },
@@ -635,6 +640,11 @@
       "18": {
         "name": "number",
         "type": "int32",
+        "retired": false
+      },
+      "19": {
+        "name": "created_at",
+        "type": "string",
         "retired": false
       }
     }
@@ -1309,6 +1319,76 @@
       }
     }
   },
+  "0xe1bda4408f7d44b5": {
+    "name": "conversion",
+    "fields": {
+      "1": {
+        "name": "id",
+        "type": "uuid",
+        "retired": false
+      },
+      "2": {
+        "name": "name",
+        "type": "text",
+        "retired": false
+      },
+      "3": {
+        "name": "key",
+        "type": "text",
+        "retired": false
+      },
+      "4": {
+        "name": "person",
+        "type": "text",
+        "retired": false
+      },
+      "5": {
+        "name": "email",
+        "type": "text",
+        "retired": true
+      },
+      "6": {
+        "name": "amount",
+        "type": "int64",
+        "retired": false
+      },
+      "7": {
+        "name": "currency",
+        "type": "text",
+        "retired": false
+      },
+      "8": {
+        "name": "minor",
+        "type": "bool",
+        "retired": false
+      },
+      "9": {
+        "name": "at",
+        "type": "timestamp",
+        "retired": false
+      },
+      "10": {
+        "name": "google_status",
+        "type": "text",
+        "retired": false
+      },
+      "11": {
+        "name": "meta_status",
+        "type": "text",
+        "retired": false
+      },
+      "12": {
+        "name": "email_google",
+        "type": "text",
+        "retired": false
+      },
+      "13": {
+        "name": "email_meta",
+        "type": "text",
+        "retired": false
+      }
+    }
+  },
   "0xf01a0e14b04263ee": {
     "name": "print_order",
     "fields": {
@@ -1515,6 +1595,11 @@
       "41": {
         "name": "shipped_at",
         "type": "timestamp",
+        "retired": false
+      },
+      "42": {
+        "name": "margin",
+        "type": "int32",
         "retired": false
       }
     }

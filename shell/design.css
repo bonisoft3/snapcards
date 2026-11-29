@@ -496,7 +496,7 @@ body > nav .shell-me [hidden] { display: none; }
 :where(body > nav .shell-passkey-form .shell-auth-error) { flex: 1 0 100%; font-size: var(--type-caption, 0.875rem); }
 :where(body > nav :is(.shell-passkey-icon, .shell-guest-icon)) { width: 20px; height: 20px; }
 :where(body > nav .shell-avatar .shell-guest-icon) { width: 14px; height: 14px; }
-.shell-consent[hidden], .shell-consent-open[hidden] { display: none; }
+.shell-consent[hidden] { display: none; }
 :where(.shell-consent) { position: fixed; z-index: 2147483000;
   inset-inline-end: var(--sp-md, 16px); inset-block-end: var(--sp-md, 16px);
   width: min(22rem, calc(100vw - 2 * var(--sp-md, 16px))); box-sizing: border-box;
@@ -519,12 +519,12 @@ body > nav .shell-me [hidden] { display: none; }
   border: 0; border-radius: var(--r-md, 8px); background: transparent; color: inherit; }
 :where(.shell-consent-close:hover) { background: color-mix(in srgb, currentColor 7%, transparent); }
 :where(.shell-consent-close svg) { width: 16px; height: 16px; }
-:where(.shell-consent-open) { position: fixed; z-index: 2147483000; inset-inline-end: var(--sp-md, 16px); inset-block-end: var(--sp-md, 16px);
-  width: 40px; height: 40px; padding: 0; display: grid; place-items: center; cursor: pointer;
-  background: var(--surface, Canvas); color: var(--primary, CanvasText);
-  border: 1px solid var(--shell-rule, currentColor); border-radius: 50%; box-shadow: var(--shadow-2, none); }
-:where(.shell-consent-open svg) { width: 20px; height: 20px; }
-:where(.shell-consent :is(a, button), .shell-consent-open):focus-visible { outline: 3px solid var(--accent, currentColor); outline-offset: 3px; }
+:where(body > nav > .shell-privacy) { flex: none; display: inline-flex; align-items: center; justify-content: center;
+  min-width: var(--control-h-sm, 32px); min-height: var(--control-h-sm, 32px); padding: 0; cursor: pointer;
+  font: inherit; color: inherit; background: transparent; border: 0;
+  border-radius: var(--shell-nav-radius, var(--r-md, 8px)); }
+:where(body > nav > .shell-privacy:hover) { background: var(--shell-nav-hover-bg, color-mix(in srgb, currentColor 7%, transparent)); }
+:where(.shell-consent :is(a, button), body > nav > .shell-privacy):focus-visible { outline: 3px solid var(--accent, currentColor); outline-offset: 3px; }
 :where(body > nav > a[data-display="icon-only"]) { padding-inline: var(--shell-nav-icon-pad-x, 6px); justify-content: center; gap: 0; }
 :where(body > nav[hidden]) { display: none; }
 

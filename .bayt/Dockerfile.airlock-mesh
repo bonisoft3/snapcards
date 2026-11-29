@@ -11,7 +11,7 @@ spec:
   type: middleware.http.routerchecker
   version: v1
   metadata:
-    - {name: rule, value: "^/v1[.]0/(bindings/blobs|healthz(/outbound)?|invoke/(illustrate-card|smollm3-draft|heavy-draft|print-quote|print-quote-br|print-fx|print-session|print-check|print-place|print-place-br|print-status|print-status-br|print-confirm|print-record|print-shipped|print-alert)/method/.*)$"}
+    - {name: rule, value: "^/v1[.]0/(bindings/blobs|healthz(/outbound)?|invoke/(illustrate-card|smollm3-draft|heavy-draft|print-quote|print-quote-br|print-fx|print-session|print-check|print-place|print-place-br|print-status|print-status-br|print-confirm|print-record|print-shipped|print-alert|conversion-google-ads|conversion-meta)/method/.*)$"}
 WALL
 COPY <<'RESILIENCY' /dapr/airlock/resiliency.yaml
 apiVersion: dapr.io/v1alpha1
@@ -44,6 +44,8 @@ spec:
       print-record: {circuitBreaker: sink}
       print-shipped: {circuitBreaker: sink}
       print-alert: {circuitBreaker: sink}
+      conversion-google-ads: {circuitBreaker: sink}
+      conversion-meta: {circuitBreaker: sink}
 RESILIENCY
 COPY <<'BLOBS' /dapr/airlock/blobs.yaml
 apiVersion: dapr.io/v1alpha1
@@ -92,7 +94,9 @@ COPY services/airlock/dapr/print-confirm.yaml /dapr/airlock/print-confirm.yaml
 COPY services/airlock/dapr/print-record.yaml /dapr/airlock/print-record.yaml
 COPY services/airlock/dapr/print-shipped.yaml /dapr/airlock/print-shipped.yaml
 COPY services/airlock/dapr/print-alert.yaml /dapr/airlock/print-alert.yaml
-COPY --parents services/airlock/dapr/illustrate-card.yaml services/airlock/dapr/smollm3-draft.yaml services/airlock/dapr/heavy-draft.yaml services/airlock/dapr/print-quote.yaml services/airlock/dapr/print-quote-br.yaml services/airlock/dapr/print-fx.yaml services/airlock/dapr/print-session.yaml services/airlock/dapr/print-check.yaml services/airlock/dapr/print-place.yaml services/airlock/dapr/print-place-br.yaml services/airlock/dapr/print-status.yaml services/airlock/dapr/print-status-br.yaml services/airlock/dapr/print-confirm.yaml services/airlock/dapr/print-record.yaml services/airlock/dapr/print-shipped.yaml services/airlock/dapr/print-alert.yaml ./
+COPY services/airlock/dapr/conversion-google-ads.yaml /dapr/airlock/conversion-google-ads.yaml
+COPY services/airlock/dapr/conversion-meta.yaml /dapr/airlock/conversion-meta.yaml
+COPY --parents services/airlock/dapr/illustrate-card.yaml services/airlock/dapr/smollm3-draft.yaml services/airlock/dapr/heavy-draft.yaml services/airlock/dapr/print-quote.yaml services/airlock/dapr/print-quote-br.yaml services/airlock/dapr/print-fx.yaml services/airlock/dapr/print-session.yaml services/airlock/dapr/print-check.yaml services/airlock/dapr/print-place.yaml services/airlock/dapr/print-place-br.yaml services/airlock/dapr/print-status.yaml services/airlock/dapr/print-status-br.yaml services/airlock/dapr/print-confirm.yaml services/airlock/dapr/print-record.yaml services/airlock/dapr/print-shipped.yaml services/airlock/dapr/print-alert.yaml services/airlock/dapr/conversion-google-ads.yaml services/airlock/dapr/conversion-meta.yaml ./
 COPY .bayt/Taskfile.yml .bayt/Taskfile.bayt.yml .bayt/bayt.airlock-mesh.json ./.bayt/
 EXPOSE 3500
 EXPOSE 50001
@@ -103,7 +107,7 @@ HEALTHCHECK --interval=5s --timeout=5s --retries=30 --start-period=30s CMD ["por
 FROM busybox:musl@sha256:03db190ed4c1ceb1c55d179a0940e2d71d42130636a780272629735893292223 AS airlock-mesh_ctxs
 ARG BAYT_DIR
 WORKDIR /monorepo/${BAYT_DIR}
-COPY --parents services/airlock/dapr/illustrate-card.yaml services/airlock/dapr/smollm3-draft.yaml services/airlock/dapr/heavy-draft.yaml services/airlock/dapr/print-quote.yaml services/airlock/dapr/print-quote-br.yaml services/airlock/dapr/print-fx.yaml services/airlock/dapr/print-session.yaml services/airlock/dapr/print-check.yaml services/airlock/dapr/print-place.yaml services/airlock/dapr/print-place-br.yaml services/airlock/dapr/print-status.yaml services/airlock/dapr/print-status-br.yaml services/airlock/dapr/print-confirm.yaml services/airlock/dapr/print-record.yaml services/airlock/dapr/print-shipped.yaml services/airlock/dapr/print-alert.yaml ./
+COPY --parents services/airlock/dapr/illustrate-card.yaml services/airlock/dapr/smollm3-draft.yaml services/airlock/dapr/heavy-draft.yaml services/airlock/dapr/print-quote.yaml services/airlock/dapr/print-quote-br.yaml services/airlock/dapr/print-fx.yaml services/airlock/dapr/print-session.yaml services/airlock/dapr/print-check.yaml services/airlock/dapr/print-place.yaml services/airlock/dapr/print-place-br.yaml services/airlock/dapr/print-status.yaml services/airlock/dapr/print-status-br.yaml services/airlock/dapr/print-confirm.yaml services/airlock/dapr/print-record.yaml services/airlock/dapr/print-shipped.yaml services/airlock/dapr/print-alert.yaml services/airlock/dapr/conversion-google-ads.yaml services/airlock/dapr/conversion-meta.yaml ./
 ARG SOURCE_DATE_EPOCH
 ARG BAYT_CLAMP=1
 RUN if [ "${BAYT_CLAMP:-1}" != 0 ]; then { w=$(pwd); mkdir -p /.bayt-clamp && find "$w" -exec getfattr -dh {} + > /.bayt-clamp/x && if [ ! -s /.bayt-clamp/x ]; then cd / && cp -a "$w" /.bayt-clamp/w && rm -rf "$w" && mv /.bayt-clamp/w "$w"; fi && rm -rf /.bayt-clamp; } && find /monorepo/${BAYT_DIR} -exec touch -hd @${SOURCE_DATE_EPOCH:-0} {} + && { d=$(dirname /monorepo/${BAYT_DIR}); while [ "$d" != / ]; do touch -hd @${SOURCE_DATE_EPOCH:-0} "$d" || exit; d=$(dirname "$d"); done; }; fi
@@ -124,3 +128,4 @@ COPY --from=snapcards-checkout-simulator_bayt /monorepo /monorepo
 COPY --from=snapcards-prodigi-simulator_bayt /monorepo /monorepo
 COPY --from=snapcards-cloudprinter-simulator_bayt /monorepo /monorepo
 COPY --from=snapcards-mail-simulator_bayt /monorepo /monorepo
+COPY --from=snapcards-ads-simulator_bayt /monorepo /monorepo

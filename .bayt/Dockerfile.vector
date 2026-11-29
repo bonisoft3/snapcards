@@ -1,0 +1,97 @@
+# generated from bayt.cue — do not edit
+FROM timberio/vector:0.62.0-debian@sha256:6266b1d35c844918ff1c48ea2ec4f57c2b0664c46f3e17fc2418d5dda1692068 AS vector
+ARG BAYT_DIR
+WORKDIR /monorepo/${BAYT_DIR}
+COPY --chmod=755 --from=tarampampam/microcheck:1@sha256:79c187c05bfa67518078bf4db117771942fa8fe107dc79a905861c75ddf28dfa /bin/portcheck /usr/local/bin/portcheck
+COPY .bayt/Taskfile.yml .bayt/Taskfile.bayt.yml .bayt/bayt.vector.json ./.bayt/
+EXPOSE 8686
+COPY <<'VECTOR' /etc/vector/vector.yaml
+sources:
+  e:
+    type: http_server
+    address: "0.0.0.0:8686"
+    path: /e
+    strict_path: true
+    method: POST
+    log_namespace: true
+    framing:
+      method: bytes
+    decoding:
+      codec: vrl
+      vrl:
+        source: |
+          body = parse_json!(string!(.))
+          assert!(is_object(body) && keys(object!(body)) == ["batch"] && is_array(body.batch) && length(array!(body.batch)) > 0, "body must be {batch: [event, ...]} with at least one event")
+          batch = array!(body.batch)
+          assert!(length(batch) <= 100, "a batch holds at most 100 events")
+          for_each(batch) -> |n, raw| {
+            i = to_string(n)
+            assert!(is_object(raw), "batch[" + i + "] must be an object")
+            e = object!(raw)
+            for_each(keys(e)) -> |_, k| {
+              assert!(includes(["anonymous_id","at","message_id","name","properties","type","user_id"], k), "batch[" + i + "]." + k + " is not a field of an event")
+            }
+            assert!(is_string(e.message_id) && match(string!(e.message_id), r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$$'), "batch[" + i + "].message_id must be a UUID")
+            assert!(includes(["page","track"], e.type), "batch[" + i + "].type must be \"page\" or \"track\"")
+            assert!(is_string(e.name) && match(string!(e.name), r'^[^\x00]+$$'), "batch[" + i + "].name must be a non-empty string without NUL")
+            assert!(is_string(e.anonymous_id) && match(string!(e.anonymous_id), r'^[^\x00]+$$'), "batch[" + i + "].anonymous_id must be a non-empty string without NUL")
+            assert!(exists(e.user_id) && (is_null(e.user_id) || (is_string(e.user_id) && match(string!(e.user_id), r'^[^\x00]+$$'))), "batch[" + i + "].user_id must be a non-empty string without NUL or null")
+            assert!(is_string(e.at) && match(string!(e.at), r'^([1-9]\d{3})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):([0-5]\d)(\.\d{1,9})?(Z|[+-](0\d|1[0-5]):([0-5]\d))$$') && !is_null(parse_timestamp(string!(e.at), "%+") ?? null), "batch[" + i + "].at must be RFC 3339 with an offset")
+            assert!(is_object(e.properties), "batch[" + i + "].properties must be an object")
+          }
+          . = batch
+    headers:
+      - X-Forwarded-For
+transforms:
+  client:
+    type: remap
+    inputs:
+      - e
+    source: .client = to_string(%http_server.headers."X-Forwarded-For") ?? ""
+  throttle:
+    type: throttle
+    inputs:
+      - client
+    key_field: '{{ client }}'
+    threshold: 600
+    window_secs: 60
+sinks:
+  lake:
+    type: http
+    inputs:
+      - throttle
+    uri: http://lake:8700/batch
+    method: post
+    encoding:
+      codec: json
+      except_fields:
+        - client
+    payload_prefix: '{"batch":'
+    payload_suffix: '}'
+    request:
+      headers:
+        Content-Type: application/json
+      retry_max_duration_secs: 30
+      retry_attempts: 20
+    batch:
+      max_events: 1000
+      timeout_secs: 1
+    buffer:
+      type: memory
+      max_events: 10000
+      when_full: drop_newest
+    healthcheck:
+      uri: http://lake:8700/health
+VECTOR
+HEALTHCHECK --interval=5s --timeout=5s --retries=30 --start-period=30s CMD ["portcheck","--port","8686"]
+
+FROM busybox:musl@sha256:03db190ed4c1ceb1c55d179a0940e2d71d42130636a780272629735893292223 AS vector_bayt_ctxs
+ARG BAYT_DIR
+WORKDIR /monorepo/${BAYT_DIR}
+COPY --parents .bayt/compose.vector.yaml .bayt/Dockerfile.vector .bayt/bayt.vector.json .bayt/Taskfile.yml .bayt/Taskfile.bayt.yml .bayt/process-compose.yaml ./
+ARG SOURCE_DATE_EPOCH
+ARG BAYT_CLAMP=1
+RUN if [ "${BAYT_CLAMP:-1}" != 0 ]; then { w=$(pwd); mkdir -p /.bayt-clamp && find "$w" -exec getfattr -dh {} + > /.bayt-clamp/x && if [ ! -s /.bayt-clamp/x ]; then cd / && cp -a "$w" /.bayt-clamp/w && rm -rf "$w" && mv /.bayt-clamp/w "$w"; fi && rm -rf /.bayt-clamp; } && find /monorepo/${BAYT_DIR} -exec touch -hd @${SOURCE_DATE_EPOCH:-0} {} + && { d=$(dirname /monorepo/${BAYT_DIR}); while [ "$d" != / ]; do touch -hd @${SOURCE_DATE_EPOCH:-0} "$d" || exit; d=$(dirname "$d"); done; }; fi
+FROM scratch AS vector_bayt
+COPY --from=vector_bayt_ctxs /monorepo /monorepo
+COPY --from=snapcards-lake_bayt /monorepo /monorepo

@@ -62,6 +62,11 @@ Deno.test("an edge database that ran v0.21.0 takes the order's later migrations 
     // 20261113_bounded_job_keys: every job keyed by the ledger key's digest,
     // spelled by the emitter (the order, restated) or by the bounded enqueue
     // the raw trigger is wrapped in (the card art), carried or built fresh.
+    // What a request as app_user may write of an order (commerce/schema.sql's
+    // column grants): a carried database and a fresh one grant the same.
+    writable: (await db.query(`SELECT column_name, has_column_privilege('app_user', 'print_order', column_name, 'INSERT') AS insert,
+                                 has_column_privilege('app_user', 'print_order', column_name, 'UPDATE') AS update
+                                 FROM information_schema.columns WHERE table_name = 'print_order' ORDER BY column_name`)).rows,
     enqueue: (await db.query(`SELECT proname, position('graphile_worker.add_job(' IN prosrc) = 0 OR position('job_key => ''' IN prosrc) = 0 AS bounded
                                 FROM pg_proc WHERE proname IN ('trg_print_order_status_machine', 'trg_card_art_status_machine') ORDER BY proname`)).rows,
   });
@@ -103,7 +108,21 @@ Deno.test("an edge database that ran v0.21.0 takes the order's later migrations 
     await live.exec(`SET session_replication_role = replica;
       UPDATE print_order SET status = 'unpaid', payment_state = 'expired' WHERE id = '${brInFlight10}';
       SET session_replication_role = origin;`);
+    // An order quoted before the margin existed never repeats converting, the
+    // step that fills it, and placed without one it reported no print_paid.
+    // One already placed keeps none: re-entering placed after a vendor check
+    // would report a purchase made before conversions were declared.
+    const [quotedFx, placedFx, quotedNoRate] = ["60606060-6060-4060-8060-606060606060", "70707070-7070-4070-8070-707070707070", "80808080-8080-4080-8080-808080808080"];
+    const rates = JSON.stringify({ usd: { rate_details: { reference_rate: "5.4321" } } });
+    await live.exec(`SET session_replication_role = replica;
+      INSERT INTO print_order (id, owner_id, status, title, stock, cards, country, cost, fx_brl, fx_rates) VALUES
+        ('${quotedFx}', '${waiting}', 'quoted', 'Deck', 'gloss', 5, 'US', 1000, 9000, '${rates}'),
+        ('${placedFx}', '${waiting}', 'placed', 'Deck', 'gloss', 5, 'US', 1000, 9000, '${rates}'),
+        ('${quotedNoRate}', '${waiting}', 'quoted', 'Deck', 'gloss', 5, 'US', 1000, 9000, '{}');
+      SET session_replication_role = origin;`);
     assert.deepEqual(await applyScripts(live, [...files, ...scripts], () => {}), after.filter((name) => name >= "20261123_br_textbook_min_pages"));
+    const margins = (await live.query(`SELECT id, margin FROM print_order WHERE id IN ('${quotedFx}', '${placedFx}', '${quotedNoRate}') ORDER BY id`)).rows;
+    assert.deepEqual(margins, [{ id: quotedFx, margin: 9000 - 5432 }, { id: placedFx, margin: null }, { id: quotedNoRate, margin: null }]);
     const surviving = (await live.query(
       `SELECT id FROM print_order WHERE id IN ('${brInFlight10}', '${brQuoted10}', '${brQuoted12}', '${usQuoted5}') ORDER BY id`,
     )).rows.map((r) => (r as { id: string }).id);
@@ -118,7 +137,7 @@ Deno.test("an edge database that ran v0.21.0 takes the order's later migrations 
     await live.exec(`SET session_replication_role = replica;
       INSERT INTO print_order (id, owner_id, status, title, stock, cards, country) VALUES ('50505050-5050-4050-8050-505050505050', '${waiting}', 'draft', 'Deck', 'gloss', 3, 'IN');
       SET session_replication_role = origin;`);
-    assert.deepEqual(moved.columns.slice(-13).map((c) => (c as { column_name: string }).column_name), ["cost_shipping", "fx_quote", "fx_rates", "fx_brl", "opened_at", "print_file", "postal_code", "cover_file", "mail_message_id", "tracking_carrier", "tracking_number", "tracking_url", "shipped_at"]);
+    assert.deepEqual(moved.columns.slice(-14).map((c) => (c as { column_name: string }).column_name), ["cost_shipping", "fx_quote", "fx_rates", "fx_brl", "opened_at", "print_file", "postal_code", "cover_file", "mail_message_id", "tracking_carrier", "tracking_number", "tracking_url", "shipped_at", "margin"]);
     for (const state of ["converting", "unpaid", "confirming", "quoting_br", "placing_br", "placed_br", "vendor_checking_br", "notifying_shipped"]) {
       assert.match((moved.states[0] as { def: string }).def, new RegExp(`'${state}'`));
     }
@@ -132,6 +151,54 @@ Deno.test("an edge database that ran v0.21.0 takes the order's later migrations 
     const [, signature] = /trg_print_order_status_timer_arm.{0,60}?IS DISTINCT FROM '+([0-9a-f]{64})/.exec(await read("bayt.json")) ?? [];
     assert.equal((moved.timer[0] as { signature: string | null }).signature, signature, "the re-check timer is the program's interpreter");
     assert.deepEqual(moved.enqueue, [{ proname: "trg_card_art_status_machine", bounded: true }, { proname: "trg_print_order_status_machine", bounded: true }], "jobs are keyed by the ledger key's digest");
+
+    // print_paid reports the order's margin as the conversion's value. An
+    // owner's PATCH of it, or of what the machine computed it from, would
+    // inflate a purchase Google and Meta are told of: the carried database
+    // refuses each, and reports the margin the FX quote's outcome set.
+    const fxOrder = "90909090-9090-4090-8090-909090909090";
+    const fxOutcome = { target: "quoted", kind: "done", data: { item: 8000, shipping: 1000, total: 9000, quote: "fxq_1", rates: JSON.parse(rates), brl: 9000 } };
+    await live.exec(`SET session_replication_role = replica;
+      INSERT INTO print_order (id, owner_id, status, title, stock, cards, country, cost, cost_shipping, currency, customer_email) VALUES
+        ('${fxOrder}', '${waiting}', 'converting', 'Deck', 'gloss', 5, 'US', 1000, 300, 'usd', ' Buyer.One+x@Gmail.com ');
+      INSERT INTO airlock.external_effect_ledger (key, effect, row, input, outcome)
+        VALUES ('print-fx:${fxOrder}', 'print-fx', '{"id":"${fxOrder}"}', '{}', '${JSON.stringify(fxOutcome)}');
+      SET session_replication_role = origin;
+      UPDATE print_order SET status = 'quoted' WHERE id = '${fxOrder}';`);
+    const asOwner = (sql: string) => live.transaction(async (tx) => {
+      await tx.exec(`SET LOCAL ROLE app_user; SELECT set_config('request.jwt.claims', '{"role":"app_user","sub":"${waiting}"}', true)`);
+      await tx.exec(sql);
+    });
+    for (const set of ["margin = 2000000000", "cost = 0", "cost_shipping = 0", "currency = 'brl'", "fx_brl = 2000000000", `fx_rates = '{"usd":{"rate_details":{"reference_rate":"0"}}}'`, "fx_quote = 'forged'"]) {
+      await assert.rejects(asOwner(`UPDATE print_order SET ${set} WHERE id = '${fxOrder}'`), /permission denied/, set);
+    }
+    await live.exec(`SET session_replication_role = replica;
+      UPDATE print_order SET status = 'recording' WHERE id = '${fxOrder}';
+      INSERT INTO airlock.external_effect_ledger (key, effect, row, input, outcome)
+        VALUES ('print-record:${fxOrder}', 'print-record', '{"id":"${fxOrder}"}', '{}', '{"target":"placed","kind":"done"}');
+      SET session_replication_role = origin;
+      UPDATE print_order SET status = 'placed' WHERE id = '${fxOrder}';`);
+    assert.deepEqual((await live.query(`SELECT name, amount, currency FROM conversion WHERE key = '${fxOrder}'`)).rows, [{ name: "print_paid", amount: 9000 - 5432, currency: "BRL" }]);
+    // The buyer's address is kept only as each network's hash, normalized by
+    // its rules: Google drops a gmail.com address's dots and +suffix, Meta
+    // only trims and lowercases.
+    // Ordinal 5, `email`, is retired: its column stays and nothing writes it.
+    assert.deepEqual((await live.query(`SELECT email, email_google, email_meta FROM conversion WHERE key = '${fxOrder}'`)).rows,
+      [{ email: null, email_google: await digest("buyerone@gmail.com"), email_meta: await digest("buyer.one+x@gmail.com") }]);
+
+    // deck_created reports a reader's first deck. One whose decks predate the
+    // reducer, made while it was absent, is no new reader: their next deck
+    // reports nothing, and only an owner with no other deck is reported.
+    const [veteran, newcomer] = ["a1a1a1a1-a1a1-41a1-81a1-a1a1a1a1a1a1", "b2b2b2b2-b2b2-42b2-82b2-b2b2b2b2b2b2"];
+    const deck = (id: string, owner: string) => `INSERT INTO card_set (id, name, category, locale, region, count, cover_emoji, owner) VALUES ('${id}', 'Deck', 'animals', 'en', 'US', 0, 'x', '${owner}');`;
+    await live.exec(`SET session_replication_role = replica;
+      INSERT INTO app_user (id, handle) VALUES ('${veteran}', 'veteran'), ('${newcomer}', 'newcomer');
+      ${deck("veteran-1", veteran)}
+      SET session_replication_role = origin;
+      ${deck("veteran-2", veteran)}
+      ${deck("newcomer-1", newcomer)}
+      ${deck("newcomer-2", newcomer)}`);
+    assert.deepEqual((await live.query("SELECT key FROM conversion WHERE name = 'deck_created' AND key IN ($1, $2)", [veteran, newcomer])).rows, [{ key: newcomer }]);
 
     // Prodigi ships to the delivery's country at the quoted country's price: a
     // reader who quoted one and opened with another bought cheap shipping.

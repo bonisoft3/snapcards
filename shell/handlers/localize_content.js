@@ -21,7 +21,8 @@
     return {
       id: deck.id, name: translated?.name ?? deck.name, original_name: deck.name,
       category: translated ? translated.category : deck.category, cover_emoji: deck.cover_emoji,
-      count: deck.count, locale: deck.locale, region: deck.region, owner: deck.owner ?? "", number: deck.number ?? 0
+      count: deck.count, locale: deck.locale, region: deck.region, owner: deck.owner ?? "", number: deck.number ?? 0,
+      created_at: deck.created_at ?? ""
     };
   });
   const updates = [];

@@ -13,7 +13,7 @@ DO E'BEGIN
   IF EXISTS (SELECT FROM information_schema.columns WHERE table_schema = ''airlock'' AND table_name = ''external_effect_ledger'' AND column_name = ''request'') THEN
     ALTER TABLE airlock.external_effect_ledger RENAME COLUMN request TO input;
     EXECUTE E''DO $$ BEGIN
-  IF obj_description(to_regprocedure(''''"trg_print_order_status_timer_arm"()''''), ''''pg_proc'''') IS DISTINCT FROM ''''a65e453f8b7565832dd2990e773013e28dde644afbfee2e1ef2d97f1c2ac844c'''' THEN
+  IF obj_description(to_regprocedure(''''"trg_print_order_status_timer_arm"()''''), ''''pg_proc'''') IS DISTINCT FROM ''''b0f380d7971a47092074c83ccc93a413fc3497bb94c7a7a426af95cbf83da7a7'''' THEN
     RAISE EXCEPTION ''''machine PrintOrderMachine timer interpreter differs from the program: migrate 010_machines.sql and existing state-entry deadlines before starting'''';
   END IF;
 END $$;
@@ -227,6 +227,7 @@ BEGIN
         NEW."fx_quote" := outcome->''''data''''->>''''quote'''';
         NEW."fx_rates" := (outcome->''''data''''->''''rates'''')::json;
         NEW."fx_brl" := (outcome->''''data''''->>''''brl'''')::int;
+        NEW."margin" := (outcome->''''data''''->>''''brl'''')::int - round(OLD.cost * (outcome->''''data''''->''''rates''''->''''usd''''->''''rate_details''''->>''''reference_rate'''')::numeric)::int;
         RETURN NEW;
       END IF;
       IF NEW."status" = ''''quote_failed'''' AND outcome->>''''kind'''' <> ''''done'''' THEN
@@ -943,7 +944,187 @@ REVOKE ALL ON FUNCTION "trg_print_order_status_timer_fire"() FROM PUBLIC;
 DROP TRIGGER IF EXISTS "trg_print_order_status_timer_fire" ON public.machine_timer_tick;
 CREATE TRIGGER "trg_print_order_status_timer_fire" AFTER INSERT ON public.machine_timer_tick
   FOR EACH ROW EXECUTE FUNCTION "trg_print_order_status_timer_fire"();
-COMMENT ON FUNCTION "trg_print_order_status_timer_arm"() IS ''''a65e453f8b7565832dd2990e773013e28dde644afbfee2e1ef2d97f1c2ac844c'''';
+COMMENT ON FUNCTION "trg_print_order_status_timer_arm"() IS ''''b0f380d7971a47092074c83ccc93a413fc3497bb94c7a7a426af95cbf83da7a7'''';
+
+ALTER TABLE "conversion" DROP CONSTRAINT IF EXISTS "conversion_google_status_check";
+ALTER TABLE "conversion" ADD CONSTRAINT "conversion_google_status_check" CHECK ("google_status" IN (''''sending'''', ''''sent'''', ''''failed'''')) NOT VALID;
+
+CREATE OR REPLACE FUNCTION "trg_conversion_google_status_machine"() RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, pg_catalog
+SET TimeZone = ''''UTC''''
+SET DateStyle = ''''ISO, YMD'''' AS $$
+DECLARE
+  outcome jsonb;
+BEGIN
+  IF TG_OP = ''''DELETE'''' THEN
+    IF OLD."google_status" IN (''''sending'''') THEN
+      RAISE EXCEPTION ''''% in % awaits an outcome and is not deleted'''', ''''conversion'''', OLD."google_status" USING ERRCODE = ''''check_violation'''';
+    END IF;
+    RETURN OLD;
+  END IF;
+  IF TG_OP = ''''UPDATE'''' AND OLD."google_status" = ''''sending'''' AND (OLD."id" IS DISTINCT FROM NEW."id") THEN
+    RAISE EXCEPTION ''''% in sending keeps its key until the outcome of %'''', ''''conversion'''', ''''conversion-google-ads:'''' || OLD."id"::text USING ERRCODE = ''''check_violation'''';
+  END IF;
+  IF TG_OP = ''''UPDATE'''' AND OLD."google_status" = NEW."google_status" THEN
+    RETURN NEW;
+  END IF;
+
+  IF TG_OP = ''''INSERT'''' THEN
+    IF NEW."google_status" <> ''''sending'''' THEN
+      -- A seed restores its row in the state it names, entering
+      -- nothing (900_seed.sql marks its session as seeding). Any
+      -- session may set the mark, so it counts only where the session
+      -- logged in as the table''''s owner, as the seed''''s runner does; a
+      -- client logs in as authenticator.
+      IF coalesce(current_setting(''''pronto.seed'''', true), '''''''') = ''''on''''
+        AND pg_has_role(session_user, (SELECT c.relowner FROM pg_class c WHERE c.oid = TG_RELID), ''''MEMBER'''') THEN
+        RETURN NEW;
+      END IF;
+      RAISE EXCEPTION ''''new % must start in initial state % (got %)'''', ''''conversion'''', ''''sending'''', NEW."google_status" USING ERRCODE = ''''check_violation'''';
+    END IF;
+        INSERT INTO "airlock"."external_effect_ledger" ("key", "effect", "row", "input")
+        VALUES (''''conversion-google-ads:'''' || NEW."id"::text, ''''conversion-google-ads'''', jsonb_build_object(''''id'''', NEW."id"), jsonb_build_object(''''email'''', NEW."email_google", ''''click'''', (SELECT jsonb_build_object(''''kind'''', a.kind, ''''click_id'''', a.click_id) FROM public.pronto_attribution a WHERE a.owner = NEW.person AND a.network = ''''google'''' ORDER BY a.clicked_at DESC, a.id DESC LIMIT 1), ''''customer'''', ''''9399163358'''', ''''login'''', ''''7650476300'''', ''''action'''', CASE NEW."name" WHEN ''''print_paid'''' THEN ''''7922433994'''' WHEN ''''deck_created'''' THEN ''''7922433997'''' END, ''''id'''', NEW."id", ''''key'''', NEW."key", ''''name'''', NEW."name", ''''person'''', NEW."person", ''''amount'''', NEW."amount", ''''currency'''', NEW."currency", ''''minor'''', NEW."minor", ''''at'''', to_char(NEW."at" AT TIME ZONE ''''UTC'''', ''''YYYY-MM-DD"T"HH24:MI:SS"Z"'''')))
+        ON CONFLICT ("key") DO NOTHING;
+        IF NOT FOUND THEN
+          RAISE EXCEPTION ''''external effect % was already performed: entering sending again needs a new key'''', ''''conversion-google-ads:'''' || NEW."id"::text USING ERRCODE = ''''unique_violation'''';
+        END IF;
+        PERFORM graphile_worker.add_job(''''external_effect'''', json_build_object(''''key'''', ''''conversion-google-ads:'''' || NEW."id"::text), job_key => airlock.job_key(''''conversion-google-ads:'''' || NEW."id"::text), max_attempts => 30);
+        UPDATE "public"."schedule" SET "due_at" = date_trunc(''''milliseconds'''', clock_timestamp()), "last_tick_at" = NULL
+         WHERE "name" = ''''airlock'''' AND "last_tick_at" IS NOT NULL
+           AND "name" IN (SELECT "name" FROM "public"."schedule" WHERE "name" = ''''airlock'''' FOR UPDATE SKIP LOCKED);
+    RETURN NEW;
+  END IF;
+
+  IF TG_OP = ''''UPDATE'''' THEN
+    IF OLD."google_status" = ''''sending'''' THEN
+      SELECT l."outcome" INTO outcome FROM "airlock"."external_effect_ledger" l WHERE l."key" = ''''conversion-google-ads:'''' || OLD."id"::text;
+      IF outcome IS NULL OR outcome->>''''target'''' IS DISTINCT FROM NEW."google_status" THEN
+        RAISE EXCEPTION ''''% leaves sending only by the recorded outcome of %'''', ''''conversion'''', ''''conversion-google-ads:'''' || OLD."id"::text USING ERRCODE = ''''check_violation'''';
+      END IF;
+
+      IF NEW."google_status" = ''''sent'''' AND outcome->>''''kind'''' = ''''done'''' THEN
+
+        NEW."google_status" := ''''sent'''';
+
+        RETURN NEW;
+      END IF;
+      IF NEW."google_status" = ''''failed'''' AND outcome->>''''kind'''' <> ''''done'''' THEN
+
+        NEW."google_status" := ''''failed'''';
+
+        RETURN NEW;
+      END IF;
+
+      RAISE EXCEPTION ''''invalid transition on % from % to %'''', ''''conversion'''', OLD."google_status", NEW."google_status" USING ERRCODE = ''''check_violation'''';
+    END IF;
+    IF OLD."google_status" = ''''sent'''' THEN
+      RAISE EXCEPTION ''''cannot transition from final state % on %'''', OLD."google_status", ''''conversion'''' USING ERRCODE = ''''check_violation'''';
+    END IF;
+    IF OLD."google_status" = ''''failed'''' THEN
+      RAISE EXCEPTION ''''cannot transition from final state % on %'''', OLD."google_status", ''''conversion'''' USING ERRCODE = ''''check_violation'''';
+    END IF;
+  END IF;
+
+  RETURN NEW;
+END $$;
+
+DROP TRIGGER IF EXISTS "trg_conversion_google_status_machine" ON "conversion";
+CREATE TRIGGER "trg_conversion_google_status_machine"
+  BEFORE INSERT OR UPDATE OR DELETE ON "conversion"
+  FOR EACH ROW
+  EXECUTE FUNCTION "trg_conversion_google_status_machine"();
+
+ALTER TABLE "conversion" DROP CONSTRAINT IF EXISTS "conversion_meta_status_check";
+ALTER TABLE "conversion" ADD CONSTRAINT "conversion_meta_status_check" CHECK ("meta_status" IN (''''sending'''', ''''sent'''', ''''failed'''')) NOT VALID;
+
+CREATE OR REPLACE FUNCTION "trg_conversion_meta_status_machine"() RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, pg_catalog
+SET TimeZone = ''''UTC''''
+SET DateStyle = ''''ISO, YMD'''' AS $$
+DECLARE
+  outcome jsonb;
+BEGIN
+  IF TG_OP = ''''DELETE'''' THEN
+    IF OLD."meta_status" IN (''''sending'''') THEN
+      RAISE EXCEPTION ''''% in % awaits an outcome and is not deleted'''', ''''conversion'''', OLD."meta_status" USING ERRCODE = ''''check_violation'''';
+    END IF;
+    RETURN OLD;
+  END IF;
+  IF TG_OP = ''''UPDATE'''' AND OLD."meta_status" = ''''sending'''' AND (OLD."id" IS DISTINCT FROM NEW."id") THEN
+    RAISE EXCEPTION ''''% in sending keeps its key until the outcome of %'''', ''''conversion'''', ''''conversion-meta:'''' || OLD."id"::text USING ERRCODE = ''''check_violation'''';
+  END IF;
+  IF TG_OP = ''''UPDATE'''' AND OLD."meta_status" = NEW."meta_status" THEN
+    RETURN NEW;
+  END IF;
+
+  IF TG_OP = ''''INSERT'''' THEN
+    IF NEW."meta_status" <> ''''sending'''' THEN
+      -- A seed restores its row in the state it names, entering
+      -- nothing (900_seed.sql marks its session as seeding). Any
+      -- session may set the mark, so it counts only where the session
+      -- logged in as the table''''s owner, as the seed''''s runner does; a
+      -- client logs in as authenticator.
+      IF coalesce(current_setting(''''pronto.seed'''', true), '''''''') = ''''on''''
+        AND pg_has_role(session_user, (SELECT c.relowner FROM pg_class c WHERE c.oid = TG_RELID), ''''MEMBER'''') THEN
+        RETURN NEW;
+      END IF;
+      RAISE EXCEPTION ''''new % must start in initial state % (got %)'''', ''''conversion'''', ''''sending'''', NEW."meta_status" USING ERRCODE = ''''check_violation'''';
+    END IF;
+        INSERT INTO "airlock"."external_effect_ledger" ("key", "effect", "row", "input")
+        VALUES (''''conversion-meta:'''' || NEW."id"::text, ''''conversion-meta'''', jsonb_build_object(''''id'''', NEW."id"), jsonb_build_object(''''email'''', NEW."email_meta", ''''pixel'''', ''''1518972403470836'''', ''''time'''', floor(extract(epoch FROM NEW."at"))::bigint, ''''event'''', CASE NEW."name" WHEN ''''print_paid'''' THEN ''''Purchase'''' WHEN ''''deck_created'''' THEN ''''Lead'''' END, ''''landing'''', (SELECT a.landing FROM public.pronto_attribution a WHERE a.owner = NEW.person AND a.network = ''''meta'''' ORDER BY a.clicked_at DESC, a.id DESC LIMIT 1), ''''fbclick'''', (SELECT jsonb_build_object(''''click_id'''', a.click_id, ''''clicked_ms'''', (extract(epoch FROM a.clicked_at) * 1000)::bigint) FROM public.pronto_attribution a WHERE a.owner = NEW.person AND a.network = ''''meta'''' ORDER BY a.clicked_at DESC, a.id DESC LIMIT 1), ''''user_agent'''', (SELECT c.user_agent FROM public.pronto_consent c WHERE c.owner = NEW.person AND c.version = ''''2026-11-22'''' ORDER BY c.at DESC, c.id DESC LIMIT 1), ''''page'''', (SELECT c.page FROM public.pronto_consent c WHERE c.owner = NEW.person AND c.version = ''''2026-11-22'''' ORDER BY c.at DESC, c.id DESC LIMIT 1), ''''id'''', NEW."id", ''''key'''', NEW."key", ''''name'''', NEW."name", ''''person'''', NEW."person", ''''amount'''', NEW."amount", ''''currency'''', NEW."currency", ''''minor'''', NEW."minor", ''''at'''', to_char(NEW."at" AT TIME ZONE ''''UTC'''', ''''YYYY-MM-DD"T"HH24:MI:SS"Z"'''')))
+        ON CONFLICT ("key") DO NOTHING;
+        IF NOT FOUND THEN
+          RAISE EXCEPTION ''''external effect % was already performed: entering sending again needs a new key'''', ''''conversion-meta:'''' || NEW."id"::text USING ERRCODE = ''''unique_violation'''';
+        END IF;
+        PERFORM graphile_worker.add_job(''''external_effect'''', json_build_object(''''key'''', ''''conversion-meta:'''' || NEW."id"::text), job_key => airlock.job_key(''''conversion-meta:'''' || NEW."id"::text), max_attempts => 30);
+        UPDATE "public"."schedule" SET "due_at" = date_trunc(''''milliseconds'''', clock_timestamp()), "last_tick_at" = NULL
+         WHERE "name" = ''''airlock'''' AND "last_tick_at" IS NOT NULL
+           AND "name" IN (SELECT "name" FROM "public"."schedule" WHERE "name" = ''''airlock'''' FOR UPDATE SKIP LOCKED);
+    RETURN NEW;
+  END IF;
+
+  IF TG_OP = ''''UPDATE'''' THEN
+    IF OLD."meta_status" = ''''sending'''' THEN
+      SELECT l."outcome" INTO outcome FROM "airlock"."external_effect_ledger" l WHERE l."key" = ''''conversion-meta:'''' || OLD."id"::text;
+      IF outcome IS NULL OR outcome->>''''target'''' IS DISTINCT FROM NEW."meta_status" THEN
+        RAISE EXCEPTION ''''% leaves sending only by the recorded outcome of %'''', ''''conversion'''', ''''conversion-meta:'''' || OLD."id"::text USING ERRCODE = ''''check_violation'''';
+      END IF;
+
+      IF NEW."meta_status" = ''''sent'''' AND outcome->>''''kind'''' = ''''done'''' THEN
+
+        NEW."meta_status" := ''''sent'''';
+
+        RETURN NEW;
+      END IF;
+      IF NEW."meta_status" = ''''failed'''' AND outcome->>''''kind'''' <> ''''done'''' THEN
+
+        NEW."meta_status" := ''''failed'''';
+
+        RETURN NEW;
+      END IF;
+
+      RAISE EXCEPTION ''''invalid transition on % from % to %'''', ''''conversion'''', OLD."meta_status", NEW."meta_status" USING ERRCODE = ''''check_violation'''';
+    END IF;
+    IF OLD."meta_status" = ''''sent'''' THEN
+      RAISE EXCEPTION ''''cannot transition from final state % on %'''', OLD."meta_status", ''''conversion'''' USING ERRCODE = ''''check_violation'''';
+    END IF;
+    IF OLD."meta_status" = ''''failed'''' THEN
+      RAISE EXCEPTION ''''cannot transition from final state % on %'''', OLD."meta_status", ''''conversion'''' USING ERRCODE = ''''check_violation'''';
+    END IF;
+  END IF;
+
+  RETURN NEW;
+END $$;
+
+DROP TRIGGER IF EXISTS "trg_conversion_meta_status_machine" ON "conversion";
+CREATE TRIGGER "trg_conversion_meta_status_machine"
+  BEFORE INSERT OR UPDATE OR DELETE ON "conversion"
+  FOR EACH ROW
+  EXECUTE FUNCTION "trg_conversion_meta_status_machine"();
 
 CREATE SCHEMA IF NOT EXISTS cortex_runtime;
 REVOKE ALL ON SCHEMA cortex_runtime FROM PUBLIC;

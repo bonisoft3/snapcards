@@ -37,6 +37,69 @@
     <p>A multilingual cultural flashcard press and study desk in six languages (English, Portuguese, Spanish, Hebrew, Chinese, Hindi): browse illustrated decks, flip and master specimen cards, generate new decks with local WebGPU or cloud AI, and print A4/Letter sheets with cutting guides. <a href="#initial-brief">Latest product brief ↓</a></p>
   </header>
 
+  <article id="turn-2026-11-29-deck-created-at">
+    <time datetime="2026-11-29">2026-11-29 · Delivery Journal</time>
+    <h2>Every flashcard deck carries its creation date</h2>
+    <div class="comparison">
+      <div><p class="label">Before</p><p>Decks stored no creation timestamp: <code>card_set</code> omitted <code>created_at</code>, and library cards, the study desk pill, and generation history rows showed card count, language, and region with no creation date.</p></div>
+      <div><p class="label">After</p><p>Migration <code>20261129_deck_created_at</code> adds <code>created_at portable_timestamp NOT NULL DEFAULT now()</code> to <code>card_set</code> after the frozen <code>005_create_tables.sql</code> baseline and backfills deterministic UTC timestamps for the eight curated seed collections. <code>localize_content.js</code> projects <code>created_at</code> onto <code>localized_deck</code>, and Omnishell formats it via <code>data-text-format="date-medium"</code> (abbreviated month, day, and year refined to the reader's same-language browser region) on the library cards, study/explore desk metadata pill, and generation history rows, hiding empty separator pseudo-elements until populated and wrapping the 1280px desk header actions cleanly instead of starving the collection title.</p></div>
+    </div>
+    <div class="gallery">
+      <figure><img src="journal/2026-11-29-deck-created-at-library-desktop.png" alt="Snapcards desktop library cards showing creation dates"><figcaption><strong>Library (Desktop)</strong>Curated decks show localized creation dates beside card count, language, and region.</figcaption></figure>
+      <figure><img src="journal/2026-11-29-deck-created-at-desk-desktop.png" alt="Snapcards desktop study desk showing creation date pill and wrapped header actions"><figcaption><strong>Study Desk (Desktop)</strong>Header actions wrap below when needed so the deck title, category badge, and date pill remain readable.</figcaption></figure>
+      <figure><img src="journal/2026-11-29-deck-created-at-library-phone.png" alt="Snapcards mobile library card showing creation date at 390px"><figcaption><strong>Library (Phone)</strong>Creation date stays aligned on a single metadata row on narrow mobile screens.</figcaption></figure>
+    </div>
+  </article>
+
+  <article id="turn-2026-11-27-events-lake">
+    <time datetime="2026-11-27">2026-11-27 · Delivery Journal</time>
+    <h2>Every screen and every deck lands in the lake</h2>
+    <div class="comparison">
+      <div><p class="label">Before</p><p>Snapcards knew a deck existed once it was written, but nothing recorded how a reader got there: which screens they saw, in what order, and whether they pressed Create. A funnel from a landing page to a first deck could not be drawn.</p></div>
+      <div><p class="label">After</p><p>The terminal sends a <code>page</code> event each time it shows a screen, named by the path, and a <code>track</code> for each action, named <code>&lt;screen&gt;.&lt;action&gt;</code>. Pressing Create is <code>generate.create</code>. A track carries the route's params and the names of the form's fields, never what the reader typed. Events go to <code>/e</code>. Vector checks each batch and hands it to the lake writer, which commits it into a DuckLake table, <code>lake.events</code>, whose catalog is the <code>lake</code> database beside the app's.</p></div>
+    </div>
+    <figure>
+      <table>
+        <thead><tr><th>message_id</th><th>type</th><th>name</th><th>at</th><th>properties</th></tr></thead>
+        <tbody>
+          <tr><td>52d725d5-1a81-47f3-99ac-fab7c539ab1c</td><td>page</td><td>/kids</td><td>2026-11-27 20:56:12.077-03</td><td><code>{"path":"/kids","referrer":""}</code></td></tr>
+          <tr><td>23f0cfb2-753a-4b66-a638-398e109bdfee</td><td>page</td><td>/cards</td><td>2026-11-27 20:56:13.164-03</td><td><code>{"path":"/cards","referrer":"https://localhost/kids"}</code></td></tr>
+          <tr><td>1ab16f4e-c3d8-4c21-8811-bdcb14f2b651</td><td>page</td><td>/generate</td><td>2026-11-27 20:56:23.356-03</td><td><code>{"path":"/generate","referrer":"https://localhost/cards"}</code></td></tr>
+          <tr><td>1ab16f4e-c3d8-4c21-8811-bdcb14f2b651</td><td>page</td><td>/generate</td><td>2026-11-27 20:56:23.356-03</td><td><code>{"path":"/generate","referrer":"https://localhost/cards"}</code></td></tr>
+          <tr><td>b2d1d22e-ed10-4ffa-95da-23156bba2557</td><td>track</td><td>generate.create</td><td>2026-11-27 20:56:23.377-03</td><td><code>{"fields":[],"params":{}}</code></td></tr>
+          <tr><td>b2d1d22e-ed10-4ffa-95da-23156bba2557</td><td>track</td><td>generate.create</td><td>2026-11-27 20:56:23.377-03</td><td><code>{"fields":[],"params":{}}</code></td></tr>
+        </tbody>
+      </table>
+      <figcaption><strong><code>lake.events</code>, read through DuckDB 1.5.6 attached read-only to the catalog</strong>Six rows and four distinct <code>message_id</code>s: the last batch was sent twice, as a retry delivers it, and a reader counts each event once by its id. The <code>/cards</code> view was posted while the writer was stopped. Vector answered 200, kept the batch and retried it until the restarted writer committed it.</figcaption>
+    </figure>
+    <p class="notice">This capture is from a host run, not a browser: Vector 0.62.0 from the host roster, on the config Snapcards generates, and the lake writer over a local Postgres. The batches were posted in the shape the terminal sends. The acceptance case <code>events-reach-the-lake</code> runs the browser through the same path in CI's integrate. It locks the writer out of its catalog while the reader browses, and the page shown during the outage still lands once the writer is back. The case passes in CI. The Cloudflare release refuses events until the Worker answers <code>/e</code>.</p>
+    <p>Snapcards now records the path a reader takes to a deck, and an outage of the lake never reaches the reader.</p>
+  </article>
+
+  <article id="turn-2026-11-27-conversions">
+    <time datetime="2026-11-27">2026-11-27 · Delivery Journal</time>
+    <h2>A paid order and a first deck are conversions</h2>
+    <div class="comparison">
+      <div><p class="label">Before</p><p>Google Ads learned of a sign-up from the browser's tag and of nothing after it, and Meta learned of nothing. A print order paid days after the click, or a reader's first deck, never reached either network, so neither could bid toward the readers who buy.</p></div>
+      <div><p class="label">After</p><p>The server reports two conversions, each once, to Google's Data Manager and Meta's Conversions API, carrying the reader's latest ad click. <code>print_paid</code> is keyed by the order and worth its margin: what Stripe pays out, less the printer's cost at the quote's reference rate, R$9.12 for the acceptance order. <code>deck_created</code> is keyed by the reader and worth a fixed R$5, so a second deck reports nothing. A reader whose latest choice, read right before each send, refuses advertising is never reported: both destinations settle as skipped for consent. Each report is a row of the internal <code>conversion</code> table, with each destination's status visible and the buyer's email only as each network's own hash.</p></div>
+    </div>
+    <figure><img src="journal/2026-11-27-conversion-rows.png" alt="psql output of the conversion table: three print_paid rows worth 912 BRL centavos and two deck_created rows worth 500, all sent to Google and Meta; one print_paid row's outcomes read consent,consent"><figcaption><strong>The conversion rows after the acceptance cases</strong>Read in the launched stack. The order whose reader refused advertising settled as skipped for consent on both destinations.</figcaption></figure>
+    <p class="notice">Every Google conversion action and the Meta pixel are <code>"0"</code> until the owner creates them: launch and integrate report to the local ads simulator, which takes <code>"0"</code>, and every release is refused until each is real. An order still on its way to placed when margins arrived takes its margin from the migration; one already placed, or quoted without a reference rate, carries none and is not reported.</p>
+    <p>Snapcards now tells its ad networks which clicks led to a paid order or a first deck, and what each order earned.</p>
+  </article>
+
+  <article id="turn-2026-11-26-consent-rows">
+    <time datetime="2026-11-26">2026-11-26 · Delivery Journal</time>
+    <h2>The choice and the click are rows</h2>
+    <div class="comparison">
+      <div><p class="label">Before</p><p>A reader's advertising choice lived in their browser alone, and the <code>gclid</code> or <code>fbclid</code> on the page they landed from was read by Google's tag frame and forgotten. The server had no evidence of what a reader agreed to and no click to hand an ad network when a purchase happened days later.</p></div>
+      <div><p class="label">After</p><p>The cluster has two tables no API or sync role can read, <code>pronto_consent</code> and <code>pronto_attribution</code>, written through <code>record_consent</code> and <code>record_attribution</code>, which take the owner from the guest's token. The terminal records the choice once per identity and, only while advertising is granted, each click id on the landing: <code>/kids?gclid=TEST-GCLID&amp;fbclid=AbC</code> leaves one granted row and two click rows, <code>fbclid</code> byte-exact. A guest promoted in place keeps its id, so its rows become the person's.</p></div>
+    </div>
+    <figure><img src="journal/2026-11-26-consent-rows.png" alt="Two tables: pronto_consent with one row, advertising granted, version 2026-11-22, source bar; pronto_attribution with an fbclid row AbC and a gclid row TEST-GCLID, both landing on /kids"><figcaption><strong>What the acceptance case reads</strong>The values it asserts for the guest, rendered as tables.</figcaption></figure>
+    <p class="notice">The consent bar mounts only on the tag's declared hosts, <code>snapcards.fun</code> and <code>www.snapcards.fun</code>, and the acceptance cluster is served from <code>localhost</code>. The case <code>landing-clicks-and-consent-rows</code> therefore arrives holding the choice the bar stores on Accept (<code>pronto-consent</code>) and reads the rows as the database's own role. The click on the bar itself is covered by omnishell's consent tests.</p>
+    <p>Snapcards now keeps the evidence of a reader's advertising choice and the clicks that brought them, ready for the conversions that follow.</p>
+  </article>
+
   <article id="turn-2026-11-25-hindi">
     <time datetime="2026-11-25">2026-11-25 · Delivery Journal</time>
     <h2>Hindi, a sixth language, for readers in India</h2>

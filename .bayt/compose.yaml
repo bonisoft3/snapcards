@@ -84,6 +84,13 @@ services:
     profiles:
     - served
     scale: 1
+  served-release:
+    extends:
+      file: ./compose.served-release.yaml
+      service: snapcards-served-release
+    profiles:
+    - served-release
+    scale: 1
   render:
     extends:
       file: ./compose.render.yaml
@@ -167,6 +174,20 @@ services:
       service: snapcards-mail-simulator
     profiles:
     - mail-simulator
+    scale: 1
+  ads-simulator:
+    extends:
+      file: ./compose.ads-simulator.yaml
+      service: snapcards-ads-simulator
+    profiles:
+    - ads-simulator
+    scale: 1
+  airlock:
+    extends:
+      file: ./compose.airlock.yaml
+      service: snapcards-airlock
+    profiles:
+    - airlock
     scale: 1
   seed-blobs:
     extends:
@@ -294,6 +315,27 @@ services:
     profiles:
     - transform
     scale: 1
+  vector:
+    extends:
+      file: ./compose.vector.yaml
+      service: snapcards-vector
+    profiles:
+    - vector
+    scale: 1
+  lake:
+    extends:
+      file: ./compose.lake.yaml
+      service: snapcards-lake
+    profiles:
+    - lake
+    scale: 1
+  rill:
+    extends:
+      file: ./compose.rill.yaml
+      service: snapcards-rill
+    profiles:
+    - rill
+    scale: 1
   ticker:
     extends:
       file: ./compose.ticker.yaml
@@ -307,13 +349,6 @@ services:
       service: snapcards-clock
     profiles:
     - clock
-    scale: 1
-  airlock:
-    extends:
-      file: ./compose.airlock.yaml
-      service: snapcards-airlock
-    profiles:
-    - airlock
     scale: 1
   airlock-mesh:
     extends:

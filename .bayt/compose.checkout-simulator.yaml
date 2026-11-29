@@ -17,6 +17,7 @@ services:
       STRIPE_SECRET_KEY: simulator
       STRIPE_WEBHOOK_SECRET: whsec_simulator
       WEBHOOK_URL: http://caddy:8080/signal/stripe
+      ORIGIN: http://localhost:30826
     healthcheck:
       test:
       - CMD

@@ -177,6 +177,7 @@
         "./.bayt/compose.check-checkout-ui.yaml",
         "./.bayt/compose.browser.yaml",
         "./.bayt/compose.launch.yaml",
+        "./.bayt/compose.ads-simulator.yaml",
         "./.bayt/compose.airlock.yaml",
         "./.bayt/compose.airlock-mesh.yaml",
         "./.bayt/compose.airlock-upgrade.yaml",
@@ -193,6 +194,7 @@
         "./.bayt/compose.electric.yaml",
         "./.bayt/compose.generate.yaml",
         "./.bayt/compose.imgproxy.yaml",
+        "./.bayt/compose.lake.yaml",
         "./.bayt/compose.mail-simulator.yaml",
         "./.bayt/compose.mailpit.yaml",
         "./.bayt/compose.mesh-events.yaml",
@@ -201,6 +203,7 @@
         "./.bayt/compose.rclone-s3.yaml",
         "./.bayt/compose.redis.yaml",
         "./.bayt/compose.render.yaml",
+        "./.bayt/compose.rill.yaml",
         "./.bayt/compose.seed-blobs.yaml",
         "./.bayt/compose.served.yaml",
         "./.bayt/compose.setup.yaml",
@@ -208,7 +211,8 @@
         "./.bayt/compose.ticker.yaml",
         "./.bayt/compose.timer-check.yaml",
         "./.bayt/compose.transform.yaml",
-        "./.bayt/compose.tsbifrost.yaml"
+        "./.bayt/compose.tsbifrost.yaml",
+        "./.bayt/compose.vector.yaml"
       ]
     },
     "outs": {
@@ -239,6 +243,7 @@
         "./.bayt/compose.check-checkout-ui.yaml",
         "./.bayt/compose.browser.yaml",
         "./.bayt/compose.launch.yaml",
+        "./.bayt/compose.ads-simulator.yaml",
         "./.bayt/compose.airlock.yaml",
         "./.bayt/compose.airlock-mesh.yaml",
         "./.bayt/compose.airlock-upgrade.yaml",
@@ -255,6 +260,7 @@
         "./.bayt/compose.electric.yaml",
         "./.bayt/compose.generate.yaml",
         "./.bayt/compose.imgproxy.yaml",
+        "./.bayt/compose.lake.yaml",
         "./.bayt/compose.mail-simulator.yaml",
         "./.bayt/compose.mailpit.yaml",
         "./.bayt/compose.mesh-events.yaml",
@@ -263,6 +269,7 @@
         "./.bayt/compose.rclone-s3.yaml",
         "./.bayt/compose.redis.yaml",
         "./.bayt/compose.render.yaml",
+        "./.bayt/compose.rill.yaml",
         "./.bayt/compose.seed-blobs.yaml",
         "./.bayt/compose.served.yaml",
         "./.bayt/compose.setup.yaml",
@@ -270,7 +277,8 @@
         "./.bayt/compose.ticker.yaml",
         "./.bayt/compose.timer-check.yaml",
         "./.bayt/compose.transform.yaml",
-        "./.bayt/compose.tsbifrost.yaml"
+        "./.bayt/compose.tsbifrost.yaml",
+        "./.bayt/compose.vector.yaml"
       ]
     },
     "srcs": {
@@ -337,6 +345,7 @@
         "./.bayt/compose.check-checkout-ui.yaml",
         "./.bayt/compose.browser.yaml",
         "./.bayt/compose.launch.yaml",
+        "./.bayt/compose.ads-simulator.yaml",
         "./.bayt/compose.airlock.yaml",
         "./.bayt/compose.airlock-mesh.yaml",
         "./.bayt/compose.airlock-upgrade.yaml",
@@ -353,6 +362,7 @@
         "./.bayt/compose.electric.yaml",
         "./.bayt/compose.generate.yaml",
         "./.bayt/compose.imgproxy.yaml",
+        "./.bayt/compose.lake.yaml",
         "./.bayt/compose.mail-simulator.yaml",
         "./.bayt/compose.mailpit.yaml",
         "./.bayt/compose.mesh-events.yaml",
@@ -361,6 +371,7 @@
         "./.bayt/compose.rclone-s3.yaml",
         "./.bayt/compose.redis.yaml",
         "./.bayt/compose.render.yaml",
+        "./.bayt/compose.rill.yaml",
         "./.bayt/compose.seed-blobs.yaml",
         "./.bayt/compose.served.yaml",
         "./.bayt/compose.setup.yaml",
@@ -368,7 +379,8 @@
         "./.bayt/compose.ticker.yaml",
         "./.bayt/compose.timer-check.yaml",
         "./.bayt/compose.transform.yaml",
-        "./.bayt/compose.tsbifrost.yaml"
+        "./.bayt/compose.tsbifrost.yaml",
+        "./.bayt/compose.vector.yaml"
       ]
     }
   },
@@ -391,6 +403,7 @@
     "./.bayt/compose.check-checkout-ui.yaml",
     "./.bayt/compose.browser.yaml",
     "./.bayt/compose.launch.yaml",
+    "./.bayt/compose.ads-simulator.yaml",
     "./.bayt/compose.airlock.yaml",
     "./.bayt/compose.airlock-mesh.yaml",
     "./.bayt/compose.airlock-upgrade.yaml",
@@ -407,6 +420,7 @@
     "./.bayt/compose.electric.yaml",
     "./.bayt/compose.generate.yaml",
     "./.bayt/compose.imgproxy.yaml",
+    "./.bayt/compose.lake.yaml",
     "./.bayt/compose.mail-simulator.yaml",
     "./.bayt/compose.mailpit.yaml",
     "./.bayt/compose.mesh-events.yaml",
@@ -415,6 +429,7 @@
     "./.bayt/compose.rclone-s3.yaml",
     "./.bayt/compose.redis.yaml",
     "./.bayt/compose.render.yaml",
+    "./.bayt/compose.rill.yaml",
     "./.bayt/compose.seed-blobs.yaml",
     "./.bayt/compose.served.yaml",
     "./.bayt/compose.setup.yaml",
@@ -422,7 +437,8 @@
     "./.bayt/compose.ticker.yaml",
     "./.bayt/compose.timer-check.yaml",
     "./.bayt/compose.transform.yaml",
-    "./.bayt/compose.tsbifrost.yaml"
+    "./.bayt/compose.tsbifrost.yaml",
+    "./.bayt/compose.vector.yaml"
   ],
   "chainedDeps": [
     {

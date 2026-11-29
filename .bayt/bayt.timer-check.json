@@ -58,7 +58,7 @@
       "psql"
     ],
     "epilogue": [
-      "COPY <<'TIMERS' /timer-check.sql\nDO $$ BEGIN\n  IF obj_description(to_regprocedure('\"trg_print_order_status_timer_arm\"()'), 'pg_proc') IS DISTINCT FROM 'a65e453f8b7565832dd2990e773013e28dde644afbfee2e1ef2d97f1c2ac844c' THEN\n    RAISE EXCEPTION 'machine PrintOrderMachine timer interpreter differs from the program: migrate 010_machines.sql and existing state-entry deadlines before starting';\n  END IF;\nEND $$;\nTIMERS"
+      "COPY <<'TIMERS' /timer-check.sql\nDO $$ BEGIN\n  IF obj_description(to_regprocedure('\"trg_print_order_status_timer_arm\"()'), 'pg_proc') IS DISTINCT FROM 'b0f380d7971a47092074c83ccc93a413fc3497bb94c7a7a426af95cbf83da7a7' THEN\n    RAISE EXCEPTION 'machine PrintOrderMachine timer interpreter differs from the program: migrate 010_machines.sql and existing state-entry deadlines before starting';\n  END IF;\nEND $$;\nTIMERS"
     ],
     "expose": [],
     "healthcheck": null,

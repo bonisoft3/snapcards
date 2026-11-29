@@ -1,6 +1,6 @@
 # Acceptance
 
-- [ ] Browsing the collection shows cultural flashcard sets with category, locale, and card count. {#accept-browse}
+- [ ] Browsing the collection shows cultural flashcard sets with category, locale, card count, and creation date. {#accept-browse}
 - [ ] Toggling a favorite marks or unmarks a card set immediately. {#accept-favorite}
 - [ ] Submitting the generation form creates a new cultural flashcard set with illustrated cards, named by its title and refined by its optional details. {#accept-generate}
 - [ ] Flipping a card during play reveals the back text and hint, advancing mastery and progress. {#accept-play-flip}
@@ -21,3 +21,8 @@
 - [ ] Sign in with Google on the deployed site uses the panel's styled Google option backed by native FedCM (top-right prompt on Sign in open, active chooser on click) with OIDC redirect fallback for the app's own client. {#accept-signin-google}
 - [ ] Live Checkout on the deployed site opens Stripe's own form for a quoted Prodigi order: the quote and the session run against the vendors' test modes, the payment unit mounts on a test-mode client secret, nothing is paid, and the order is deleted afterwards. {#accept-print-live-session}
 - [ ] Print shop is free and server-less: the options it sets lock with their reasons while the orientation stays the reader's, no checkout appears, and the reader copies the order text and saves a PDF of the deck they selected from one print dialog, with 2N pages, one face each, front then back, 111×154 mm standing or 154×111 mm lying. The collection pill names that deck on every vendor, and so do a Prodigi receipt and record. {#accept-print-shop}
+- [ ] A landing with ad click ids (`gclid`, `fbclid`), read with an accepted advertising choice, records one consent row and the click rows for the reader, owned by the reader's guest id. {#accept-ads-consent}
+- [ ] A paid print order, read by a reader who accepted advertising after an ad click, reports print_paid once to Google and once to Meta, keyed by the order and valued at its margin in BRL. {#accept-conversion-print-paid}
+- [ ] A reader's first deck reports deck_created once to each, keyed by the reader; a second deck by the same reader reports nothing more. {#accept-conversion-deck-created}
+- [ ] With advertising refused, a paid order's conversion settles sent as skipped for consent on both, and neither Google nor Meta is called. {#accept-conversion-consent}
+- [ ] Browsing two screens and creating a deck lands a page event for each path and a track for the deck's creation in the lake, each with its own message_id; with the lake writer locked out of its catalog the reader browses on untouched. {#accept-events}

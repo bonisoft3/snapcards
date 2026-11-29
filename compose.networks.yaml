@@ -11,3 +11,4 @@ networks:
   bridge-prodigi-egress: {}
   bridge-cloudprinter-egress: {}
   bridge-mail-egress: {}
+  bridge-ads-egress: {}

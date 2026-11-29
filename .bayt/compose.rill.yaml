@@ -1,0 +1,67 @@
+# generated from bayt.cue — do not edit
+services:
+  snapcards-rill:
+    build:
+      additional_contexts:
+        snapcards-lake: service:snapcards-lake
+      context: ..
+      dockerfile: .bayt/Dockerfile.rill
+      target: rill
+      tags:
+      - bayt-snapcards-rill:${BAYT_IMAGE_TAG:-${COMPOSE_PROJECT_NAME}}
+      - bayt-snapcards-rill:latest
+      args:
+        BAYT_DIR: ${MONOREPO_COMPOSE_MODE:+apps/snapcards}
+        BUILDKIT_SYNTAX: >-
+          docker/dockerfile:1.27@sha256:4edf897a3ffa55b89f906fc8cc78afdb3f1834cc9c7083565e611a8a7d5fe99e
+    depends_on:
+      snapcards-lake:
+        condition: service_healthy
+        restart: true
+    environment:
+      LAKE_CATALOG: postgres:postgresql://lake_reader@database:5432/lake
+      PGPASSWORD: ${LAKE_READER_PASSWORD:-dev-lake-reader-password}
+      LAKE_DATA: /lake/data
+    healthcheck:
+      test:
+      - CMD
+      - httpcheck
+      - http://127.0.0.1:9009/v1/health
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 120s
+      start_interval: 1s
+    image: bayt-snapcards-rill:${BAYT_IMAGE_TAG:-${COMPOSE_PROJECT_NAME}}
+    networks:
+      default:
+        aliases:
+        - rill
+    platform: linux/amd64
+    restart: on-failure
+    volumes_from:
+    - snapcards-lake:ro
+  snapcards-rill_bayt:
+    build:
+      additional_contexts:
+        snapcards-lake_bayt: service:snapcards-lake_bayt
+      context: ..
+      dockerfile: .bayt/Dockerfile.rill
+      target: rill_bayt
+      args:
+        BAYT_DIR: ${MONOREPO_COMPOSE_MODE:+apps/snapcards}
+        BUILDKIT_SYNTAX: >-
+          docker/dockerfile:1.27@sha256:4edf897a3ffa55b89f906fc8cc78afdb3f1834cc9c7083565e611a8a7d5fe99e
+    image: bayt-snapcards-rill_bayt:latest
+    scale: 0
+  snapcards-rill_srcs:
+    build:
+      context: ..
+      dockerfile: .bayt/Dockerfile.rill
+      target: rill_srcs
+      args:
+        BAYT_DIR: ${MONOREPO_COMPOSE_MODE:+apps/snapcards}
+        BUILDKIT_SYNTAX: >-
+          docker/dockerfile:1.27@sha256:4edf897a3ffa55b89f906fc8cc78afdb3f1834cc9c7083565e611a8a7d5fe99e
+    image: bayt-snapcards-rill_srcs:latest
+    scale: 0

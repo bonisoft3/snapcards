@@ -6,7 +6,8 @@
     "environment": {
       "STRIPE_SECRET_KEY": "simulator",
       "STRIPE_WEBHOOK_SECRET": "whsec_simulator",
-      "WEBHOOK_URL": "http://caddy:8080/signal/stripe"
+      "WEBHOOK_URL": "http://caddy:8080/signal/stripe",
+      "ORIGIN": "http://localhost:30826"
     },
     "ports": [],
     "volumes": [],
@@ -71,8 +72,7 @@
       {
         "from": null,
         "srcs": [
-          "commerce/simulator.ts",
-          "commerce/provider.ts"
+          "commerce/simulator.ts"
         ],
         "dst": "/app/",
         "link": true,
@@ -158,8 +158,7 @@
   "activate": "",
   "srcs": {
     "globs": [
-      "commerce/simulator.ts",
-      "commerce/provider.ts"
+      "commerce/simulator.ts"
     ],
     "exclude": []
   },
@@ -246,8 +245,7 @@
       },
       "outs": {
         "globs": [
-          "commerce/simulator.ts",
-          "commerce/provider.ts"
+          "commerce/simulator.ts"
         ],
         "exclude": []
       },

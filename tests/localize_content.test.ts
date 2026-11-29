@@ -9,7 +9,7 @@ const localize = positional((0, eval)(await Deno.readTextFile(new URL("../shell/
 const translation = (lang: string, name: string, category: string) => ({ id: `deck:${lang}`, set_id: "deck", lang, name, category });
 const word = (card: string, lang: string, word: string) => ({ id: `${card}:${lang}`, card_id: card, set_id: "deck", lang, word });
 const fixture = () => ({
-  card_set: [{ id: "deck", name: "North Pole Animals", category: "Ciência Natural", locale: "en-US", region: "US", count: 2, cover_emoji: "🐻‍❄️", owner: "u1" }],
+  card_set: [{ id: "deck", name: "North Pole Animals", category: "Ciência Natural", locale: "en-US", region: "US", count: 2, cover_emoji: "🐻‍❄️", owner: "u1", created_at: "2026-10-01T12:00:00.000000Z" }],
   flashcard: [
     { id: "b", set_id: "deck", front: "Arctic fox", hint: "run-1", emoji: "🦊", back: "/images/b", txid: "11" },
     { id: "a", set_id: "deck", front: "Polar bear", hint: "run-1", emoji: "🐻‍❄️", back: "/images/a", txid: "12" },
@@ -122,4 +122,12 @@ Deno.test("each localized deck carries its owner for the reader's ownership prob
   assert.equal(apply(rows, localize({ rows, locale: "pt" }).updates).localized_deck[0].owner, "u1");
   rows.card_set[0] = { ...rows.card_set[0], owner: null as unknown as string };
   assert.equal(apply(rows, localize({ rows, locale: "pt" }).updates).localized_deck[0].owner, "");
+});
+
+Deno.test("each localized deck carries its creation timestamp or empty string when missing", () => {
+  const rows = fixture();
+  rows.card_set[0] = { ...rows.card_set[0], created_at: "2026-10-01T12:00:00.000000Z" };
+  assert.equal(apply(rows, localize({ rows, locale: "pt" }).updates).localized_deck[0].created_at, "2026-10-01T12:00:00.000000Z");
+  rows.card_set[0] = { ...rows.card_set[0], created_at: null as unknown as string };
+  assert.equal(apply(rows, localize({ rows, locale: "pt" }).updates).localized_deck[0].created_at, "");
 });

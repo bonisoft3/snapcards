@@ -551,6 +551,21 @@ services:
         path: ../journal/2026-11-25-landing-teachers-pt-light.png
         target: /srv/docs/journal/2026-11-25-landing-teachers-pt-light.png
       - action: rebuild
+        path: ../journal/2026-11-26-consent-rows.png
+        target: /srv/docs/journal/2026-11-26-consent-rows.png
+      - action: rebuild
+        path: ../journal/2026-11-27-conversion-rows.png
+        target: /srv/docs/journal/2026-11-27-conversion-rows.png
+      - action: rebuild
+        path: ../journal/2026-11-29-deck-created-at-desk-desktop.png
+        target: /srv/docs/journal/2026-11-29-deck-created-at-desk-desktop.png
+      - action: rebuild
+        path: ../journal/2026-11-29-deck-created-at-library-desktop.png
+        target: /srv/docs/journal/2026-11-29-deck-created-at-library-desktop.png
+      - action: rebuild
+        path: ../journal/2026-11-29-deck-created-at-library-phone.png
+        target: /srv/docs/journal/2026-11-29-deck-created-at-library-phone.png
+      - action: rebuild
         path: ../robots.txt
         target: /srv/robots.txt
       - action: rebuild
@@ -571,6 +586,7 @@ services:
     environment:
       PORT: "8080"
       ORIGIN: ${ORIGIN:-https://localhost:${CADDY_TLS_HOST_PORT:-24469}}
+      PRONTO_UPSTREAM_EVENTS: vector:8686
       PRONTO_UPSTREAM_RENDER: render:8090
       ELECTRIC_SECRET: ${ELECTRIC_SECRET:-dev-electric-secret}
       PRONTO_UPSTREAM_CRUD: crud:3000

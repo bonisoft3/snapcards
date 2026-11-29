@@ -26,6 +26,8 @@ services:
     environment:
       DATABASE_URL: >-
         postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@database:5432/${POSTGRES_DB:-snapcards}?sslmode=disable
+      LAKE_PASSWORD: ${LAKE_PASSWORD:-dev-lake-password}
+      LAKE_READER_PASSWORD: ${LAKE_READER_PASSWORD:-dev-lake-reader-password}
     image: bayt-snapcards-migrate:${BAYT_IMAGE_TAG:-${COMPOSE_PROJECT_NAME}}
     networks:
       default:

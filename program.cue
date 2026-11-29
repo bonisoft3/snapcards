@@ -20,6 +20,7 @@ _deckCoverBlobl:       _ @embed(file="pipelines/deck-cover.blobl", type=text)
 _deckCoverSql:         _ @embed(file="migrations/20261108_deck_cover.sql", type=text)
 _cardCountBoundSql:    _ @embed(file="migrations/20261114_card_count_bound.sql", type=text)
 _hindiLangSql:         _ @embed(file="migrations/20261125_translation_lang_hi.sql", type=text)
+_deckCreatedAtSql:     _ @embed(file="migrations/20261129_deck_created_at.sql", type=text)
 
 code: pronto.#App & {
 	state: entities: {
@@ -65,6 +66,8 @@ code: pronto.#App & {
 				// The deck's number among its owner's decks, for display; 023_deck_number.sql
 				// assigns it on insert, and a deck with no owner has none.
 				{ordinal: 14, name: "number", type: "int32", default: "0", cel: "this >= 0"},
+				// When the deck was created, formatted on card views in the reader's locale.
+				{ordinal: 15, name: "created_at", type: "timestamp", default: "now()"},
 			]
 		}
 		Flashcard: {
@@ -250,6 +253,7 @@ code: pronto.#App & {
 				{ordinal: 9, name: "favorite", type: "string", retired: true},
 				{ordinal: 17, name: "owner", type: "string"},
 				{ordinal: 18, name: "number", type: "int32"},
+				{ordinal: 19, name: "created_at", type: "string"},
 				// A generated deck's art per level, now deck_level's (card-art.cue).
 				{ordinal: 10, name: "art", type: "string", retired: true},
 				{ordinal: 11, name: "art1", type: "string", retired: true},
@@ -524,8 +528,9 @@ code: pronto.#App & {
 	state: baseline: {
 		entities: ["CardArt", "DeckLevel", "DeckProgress", "AppUser", "CardSet", "Flashcard", "Me", "Favorite", "FavoriteCount", "DeckStats", "DeckTranslation", "CardTranslation", "GenerationDraft", "DeckPressSeat"]
 		after: "20261106"
-		// 20261106_print_order_payments, 20261107_print_order_file, 20261113_bounded_job_keys, 20261113_job_key_once, 20261115_session_mode, 20261118_br_spiral_flip_deck, 20261119_order_confirmation_thread, 20261119_order_tracking_and_ship_mail, 20261121_machine_clock and 20261125_print_country_in carry the order since its release.
-		carried: "20261106_print_order": "2d3b737a1d0a79cfd30d13b9d08da46061d64f9da255e02096cd17db3325dee9"
+		// 20261106_print_order_payments, 20261107_print_order_file, 20261113_bounded_job_keys, 20261113_job_key_once, 20261115_session_mode, 20261118_br_spiral_flip_deck, 20261119_order_confirmation_thread, 20261119_order_tracking_and_ship_mail, 20261121_machine_clock, 20261125_print_country_in and 20261127_conversion_reducers carry the order since its release.
+		carried: "20261106_print_order": "1c86795ff542fd0bcd0bc8e42cbf2d623357a317319b0ccc597071e3d2493772"
+		arrived: Conversion: "20261127"
 	}
 
 	state: rawMigrations: [
@@ -551,6 +556,8 @@ code: pronto.#App & {
 	state: migrations: "20261114_card_count_bound": {operations: [{sql: {up: _cardCountBoundSql, onComplete: true}}]}
 	// Hindi among the translations' languages, which 005 keeps without.
 	state: migrations: "20261125_translation_lang_hi": {operations: [{sql: {up: _hindiLangSql, onComplete: true}}]}
+	// Deck creation date on card_set, which 005 keeps without.
+	state: migrations: "20261129_deck_created_at": {operations: [{sql: {up: _deckCreatedAtSql, onComplete: true}}]}
 
 	state: pipelines: {
 		// Absolute recounts of the event's own deck, never deltas; a foreign
@@ -987,15 +994,51 @@ code: pronto.#App & {
 			</svg>
 			"""
 		ir: {sha256: "8819c889b13ec2b9e9c46c93ac3c32d94dfec26a75f6eb1c09082c00e934f4af"}
-		googleTag: {
-			id:    "AW-11407991574"
-			hosts: [domain, "www.\(domain)"]
-			// Google Ads' "Sign-up (web)".
-			conversions: signup: "BAXrCP28w78dEJbG4L8q"
+		ads: buy: {
+			google: {
+				id:    "AW-11407991574"
+				hosts: [domain, "www.\(domain)"]
+				// Google Ads' "Sign-up (web)".
+				conversions: signup: "BAXrCP28w78dEJbG4L8q"
+				// Snapcards' Google Ads account, uploaded to through the Bonisoft manager account.
+				customer: "9399163358"
+				login:    "7650476300"
+			}
+			// Meta's "Snapcards" dataset.
+			meta: pixel: "1518972403470836"
+			conversions: {
+				// A paid print order, worth what Snapcards keeps of it.
+				print_paid: {
+					entity: "PrintOrder"
+					when:   "NEW.status IN ('placed','placed_br')"
+					key:    "NEW.id"
+					person: "NEW.owner_id"
+					email:  "NEW.customer_email"
+					value: {amount: "NEW.margin", currency: "'BRL'", minor: true}
+					// Google Ads' "Snapcards - print paid", an Import from clicks action.
+					google: action: "7922433994"
+					meta: event:    "Purchase"
+				}
+				// A reader's first deck: an owner whose decks predate conversions is no
+				// new reader, and an edit is no creation.
+				deck_created: {
+					entity: "CardSet"
+					when:   "TG_OP = 'INSERT' AND NOT EXISTS (SELECT 1 FROM card_set d WHERE d.owner = NEW.owner AND d.id <> NEW.id)"
+					key:    "NEW.owner"
+					person: "NEW.owner"
+					value: {amount: "500", currency: "'BRL'", minor: true}
+					// Google Ads' "Snapcards - first deck", an Import from clicks action.
+					google: action: "7922433997"
+					meta: event:    "Lead"
+				}
+			}
 		}
 		// Brazil's readers are the press's own, and the LGPD asks their consent
 		// for advertising cookies as Google's policy asks the EEA's.
-		consent: policy: {url: "https://www.bonisoft3.com/privacy.html", version: "2026-11-22"}
+		privacy: policy: {url: "https://www.bonisoft3.com/privacy.html", version: "2026-11-22"}
+		// Page views and form actions into the lake; on cloudflare, into
+		// Parquet files Basin writes to the events bucket, by day.
+		events: {}
 		wellKnown: {
 			"assetlinks.json": text: json.Marshal([
 				{
@@ -1028,8 +1071,8 @@ code: pronto.#App & {
 				}
 			})
 		}
-		targets: ["cloudflare"]
-		clocks: ["cloudflare"]
+		targets: ["cloudflare", "k8s"]
+		clocks: ["cloudflare", "k8s"]
 		i18n: {
 			default: "pt"
 			locales: {
@@ -1067,6 +1110,40 @@ _fontStatics: [for f in list.Concat([
 	target: "/srv/\(f)"
 	watch:  true
 }]
+
+// The outbox of meta.ads.buy.conversions: one row per conversion reported.
+code: state: entities: {
+	Conversion: {
+		id:         "0xe1bda4408f7d44b5"
+		table:      "conversion"
+		durability: "server"
+		access: scope: "internal"
+		// pronto.#conversionFields, spelled out so generate can mint ordinals.
+		fields: [
+			{ordinal: 1, name: "id", type: "uuid", pk: true},
+			{ordinal: 2, name: "name", type: "text"},
+			{ordinal: 3, name: "key", type: "text"},
+			{ordinal: 4, name: "person", type: "text"},
+			{ordinal: 5, name: "email", type: "text", retired: true},
+			{ordinal: 6, name: "amount", type: "int64"},
+			{ordinal: 7, name: "currency", type: "text"},
+			{ordinal: 8, name: "minor", type: "bool"},
+			{ordinal: 9, name: "at", type: "timestamp"},
+			{ordinal: 10, name: "google_status", type: "text", required: false},
+			{ordinal: 11, name: "meta_status", type: "text", required: false},
+			{ordinal: 12, name: "email_google", type: "text", required: false},
+			{ordinal: 13, name: "email_meta", type: "text", required: false},
+		]
+		uniques: pronto.#conversionUniques
+	}
+}
+
+// The acceptance driver reads what pronto's ads simulator recorded: on the
+// stack's default network in the cluster, on a published port from the host.
+cluster: surface: targets: "ads-simulator": {
+	expose: http: {host: 30829, publish: environment: "SNAPCARDS_ADS_HOST_PORT"}
+	compose: networks: ["default"]
+}
 
 cluster: (pronto.#DefaultCluster & {"code": code, statics: list.Concat([terminal.surface.statics, _fontStatics])}).out
 terminal: (pronto.#DefaultTerminal & {"code": code}).out
@@ -1470,7 +1547,9 @@ loop: surface: checks: "unit": {
 build: (pronto.#DefaultBuild & {"code": code, "loop": loop, "cluster": cluster, "terminal": terminal}).out
 
 build: checks: "acceptance": {
-	browser: true
+	browser:  true
+	database: true
+	lake:     true
 	srcs: ["tests/**", "messages/*.json"]
 	cmds: [
 		"SNAPCARDS_ACCEPTANCE_IN_CLUSTER=yes deno run --config tests/deno.json --no-lock --allow-all --unsafely-ignore-certificate-errors=caddy,localhost,mailpit,checkout-simulator,prodigi-simulator,cloudprinter-simulator tests/acceptance.ts .",

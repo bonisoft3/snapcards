@@ -13,7 +13,7 @@ import (
 
 _baytJson: true
 
-// Compiled escape hatches (ir.html: card-art-fan-out, checkout-simulator, cloudprinter-simulator, deck-advance, generation-slot-bootstrap, mail-simulator, print-checkout, prodigi-simulator, retained-rls-baseline, window-print)
+// Compiled escape hatches (ir.html: ads-simulator, card-art-fan-out, checkout-simulator, cloudprinter-simulator, deck-advance, generation-slot-bootstrap, mail-simulator, print-checkout, prodigi-simulator, retained-rls-baseline, window-print)
 // live in program.cue's cluster unification; this redeclaration
 // is the out-of-band human override seam (add a cluster target,
 // modify one, null to drop one; extend the terminal).

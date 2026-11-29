@@ -14,6 +14,8 @@
     "print-confirm": "mail",
     "print-record": "mail",
     "print-shipped": "mail",
-    "print-alert": "mail"
+    "print-alert": "mail",
+    "conversion-google-ads": "ads",
+    "conversion-meta": "ads"
   }
 }

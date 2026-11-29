@@ -63,6 +63,7 @@ message CardSet {
   optional string audience_key = 12 [json_name = "audience_key"];
   optional string audience = 13 [json_name = "audience"];
   optional int32 number = 14 [json_name = "number"];
+  google.protobuf.Timestamp created_at = 15 [json_name = "created_at"];
 }
 
 message CardTranslation {
@@ -71,6 +72,23 @@ message CardTranslation {
   optional string set_id = 3 [json_name = "set_id"];
   optional string lang = 4 [json_name = "lang"];
   optional string word = 5 [json_name = "word"];
+}
+
+message Conversion {
+  optional string id = 1 [json_name = "id"];
+  optional string name = 2 [json_name = "name"];
+  optional string key = 3 [json_name = "key"];
+  optional string person = 4 [json_name = "person"];
+  reserved 5;
+  reserved "email";
+  optional int64 amount = 6 [json_name = "amount"];
+  optional string currency = 7 [json_name = "currency"];
+  optional bool minor = 8 [json_name = "minor"];
+  google.protobuf.Timestamp at = 9 [json_name = "at"];
+  optional string google_status = 10 [json_name = "google_status"];
+  optional string meta_status = 11 [json_name = "meta_status"];
+  optional string email_google = 12 [json_name = "email_google"];
+  optional string email_meta = 13 [json_name = "email_meta"];
 }
 
 message DeckLevel {
@@ -253,6 +271,7 @@ message LocalizedDeck {
   reserved "favorite";
   optional string owner = 17 [json_name = "owner"];
   optional int32 number = 18 [json_name = "number"];
+  optional string created_at = 19 [json_name = "created_at"];
   reserved 10;
   reserved "art";
   reserved 11;
@@ -379,4 +398,5 @@ message PrintOrder {
   optional string tracking_number = 39 [json_name = "tracking_number"];
   optional string tracking_url = 40 [json_name = "tracking_url"];
   google.protobuf.Timestamp shipped_at = 41 [json_name = "shipped_at"];
+  optional int32 margin = 42 [json_name = "margin"];
 }

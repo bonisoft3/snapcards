@@ -45,7 +45,7 @@
               <span class="desk-deck-emoji" data-text="{cover_emoji}">🐾</span>
               <h1 class="desk-deck-title" data-text="{name}"></h1>
               <span class="desk-category-badge" data-text="{category}"></span>
-              <span class="desk-locale-pill">🌐 <span data-text="{locale}" data-text-format="language"></span> · <b data-text="{count}"></b> <span data-text="{msg.cards_count}"></span></span>
+              <span class="desk-locale-pill">🌐 <span data-text="{locale}" data-text-format="language"></span> · <b data-text="{count}"></b> <span data-text="{msg.cards_count}"></span><time class="desk-created-at" data-text="{created_at}" data-text-format="date-medium"></time></span>
               <span class="desk-drawing" data-live="generation_draft" data-filter="status=in.(drafting,illustrating)&amp;set_id=eq.{id}"><template data-item><span class="desk-drawing-level desk-drawing-text" role="status" aria-busy="true" aria-label="{msg.gen_phase_ai}"></span></template></span>
               <span class="desk-drawing" data-live="deck_level" data-filter="set_id=eq.{id}&amp;status=eq.running" data-order="level.asc"><template data-item><span class="desk-drawing-level" data-level="{level}" role="status" aria-busy="true" aria-label="{msg.gen_phase_ai}" style="--drawn: {drawn}; --failed: {failed}; --unknown: {unknown}; --total: {total}"></span></template></span>
             </div>

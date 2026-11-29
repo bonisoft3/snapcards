@@ -33,11 +33,20 @@ services:
         restart: true
     environment:
       APP_URL: https://caddy:8443
+      DATABASE_URL: >-
+        postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@database:5432/${POSTGRES_DB:-snapcards}
       DOOR: http://caddy:8080
+      LAKE_CATALOG: >-
+        postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@database:5432/lake
+      LAKE_DATA: /lake/data
+      LAKE_EXTENSIONS: /app/extensions
       ORIGIN: ${ORIGIN:-https://localhost:${CADDY_TLS_HOST_PORT:-24469}}
+      PGRST_JWT_SECRET: ${PGRST_JWT_SECRET:-mecha-dev-secret-please-override-32ch}
       SETTLE_TIMEOUT_MS: "50000"
     image: bayt-snapcards-check-acceptance:${BAYT_IMAGE_TAG:-${COMPOSE_PROJECT_NAME}}
     scale: 0
+    volumes_from:
+    - snapcards-lake:ro
   snapcards-check-acceptance_bayt:
     build:
       additional_contexts:

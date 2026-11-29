@@ -24,6 +24,8 @@ include:
   required: false
 - path: ./compose.served.yaml
   required: false
+- path: ./compose.served-release.yaml
+  required: false
 - path: ./compose.render.yaml
   required: false
 - path: ./compose.check-acceptance.yaml
@@ -47,6 +49,10 @@ include:
 - path: ./compose.cloudprinter-simulator.yaml
   required: false
 - path: ./compose.mail-simulator.yaml
+  required: false
+- path: ./compose.ads-simulator.yaml
+  required: false
+- path: ./compose.airlock.yaml
   required: false
 - path: ./compose.seed-blobs.yaml
   required: false
@@ -84,11 +90,15 @@ include:
   required: false
 - path: ./compose.transform.yaml
   required: false
+- path: ./compose.vector.yaml
+  required: false
+- path: ./compose.lake.yaml
+  required: false
+- path: ./compose.rill.yaml
+  required: false
 - path: ./compose.ticker.yaml
   required: false
 - path: ./compose.clock.yaml
-  required: false
-- path: ./compose.airlock.yaml
   required: false
 - path: ./compose.airlock-mesh.yaml
   required: false

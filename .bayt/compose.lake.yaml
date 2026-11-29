@@ -1,0 +1,72 @@
+# generated from bayt.cue — do not edit
+services:
+  snapcards-lake:
+    build:
+      additional_contexts:
+        snapcards-database: service:snapcards-database
+        snapcards-migrate: service:snapcards-migrate
+        snapcards-airlock-upgrade: service:snapcards-airlock-upgrade
+        snapcards-timer-check: service:snapcards-timer-check
+        libraries_mecha-lake-image: >-
+          ${MONOREPO_COMPOSE_MODE:-docker-image://unpublished.invalid/mecha-publishes-no-lake-image-yet}${MONOREPO_COMPOSE_MODE:+:libraries_mecha-lake-image}
+      context: ..
+      dockerfile: .bayt/Dockerfile.lake
+      target: lake
+      tags:
+      - bayt-snapcards-lake:${BAYT_IMAGE_TAG:-${COMPOSE_PROJECT_NAME}}
+      - bayt-snapcards-lake:latest
+      args:
+        BAYT_DIR: ${MONOREPO_COMPOSE_MODE:+apps/snapcards}
+        BUILDKIT_SYNTAX: >-
+          docker/dockerfile:1.27@sha256:4edf897a3ffa55b89f906fc8cc78afdb3f1834cc9c7083565e611a8a7d5fe99e
+    depends_on:
+      snapcards-database:
+        condition: service_healthy
+        restart: true
+      snapcards-migrate:
+        condition: service_completed_successfully
+      snapcards-airlock-upgrade:
+        condition: service_completed_successfully
+      snapcards-timer-check:
+        condition: service_completed_successfully
+    environment:
+      LAKE_CATALOG: postgresql://lake@database:5432/lake
+      PGPASSWORD: ${LAKE_PASSWORD:-dev-lake-password}
+      LAKE_DATA: /lake/data
+      LAKE_MAINTAIN_EVERY: "300"
+      LAKE_RETAIN_SNAPSHOTS: "86400"
+    healthcheck:
+      test:
+      - CMD
+      - httpcheck
+      - http://127.0.0.1:8700/health
+      interval: 10s
+      timeout: 30s
+      retries: 30
+      start_period: 120s
+      start_interval: 1s
+    image: bayt-snapcards-lake:${BAYT_IMAGE_TAG:-${COMPOSE_PROJECT_NAME}}
+    networks:
+      default:
+        aliases:
+        - lake
+    restart: on-failure
+    volumes:
+    - /lake/data
+    - /app/extensions
+  snapcards-lake_bayt:
+    build:
+      additional_contexts:
+        snapcards-database_bayt: service:snapcards-database_bayt
+        snapcards-migrate_bayt: service:snapcards-migrate_bayt
+        snapcards-airlock-upgrade_bayt: service:snapcards-airlock-upgrade_bayt
+        snapcards-timer-check_bayt: service:snapcards-timer-check_bayt
+      context: ..
+      dockerfile: .bayt/Dockerfile.lake
+      target: lake_bayt
+      args:
+        BAYT_DIR: ${MONOREPO_COMPOSE_MODE:+apps/snapcards}
+        BUILDKIT_SYNTAX: >-
+          docker/dockerfile:1.27@sha256:4edf897a3ffa55b89f906fc8cc78afdb3f1834cc9c7083565e611a8a7d5fe99e
+    image: bayt-snapcards-lake_bayt:latest
+    scale: 0

@@ -13,6 +13,7 @@
     "environment": {
       "DOOR": "http://caddy:8080",
       "DOOR_TIMEOUT_MS": "41000",
+      "DOOR_START_MS": "90000",
       "ENTRY": "/render/entry.html",
       "ORIGIN": "${ORIGIN:-https://localhost:${CADDY_TLS_HOST_PORT}}",
       "PORT": "8090"
@@ -241,6 +242,7 @@
         "suffix": ""
       },
       "DOOR_TIMEOUT_MS": "41000",
+      "DOOR_START_MS": "90000",
       "ORIGIN": "${ORIGIN:-https://localhost:${CADDY_TLS_HOST_PORT}}"
     },
     "after": {

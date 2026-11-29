@@ -2,8 +2,10 @@
 // Snapcards Acceptance Driver (Playwright / Deno)
 // Walks the brief acceptance checklist against the running app in the browser.
 
-import { chromium, type Browser, type Page } from "npm:playwright@1.61.1";
+import { chromium, type Browser, type BrowserContext, type Page } from "npm:playwright@1.61.1";
 import { PDFDocument } from "npm:@pdfme/pdf-lib@6.2.8";
+import pg from "npm:pg@8.16.3";
+import { DuckDBInstance } from "npm:@duckdb/node-api@1.5.6-r.1";
 import { prontoReady } from "./acceptance-readiness.ts";
 
 const APP = Deno.args[0] ?? ".";
@@ -114,6 +116,9 @@ async function settled(page: Page, setId: string): Promise<void> {
   }, setId, { timeout: 120000 });
 }
 
+const isFormattedMediumDate = (value: string): boolean =>
+  /20\d{2}/.test(value) && !/\d{4}-\d{2}-\d{2}/.test(value) && /\p{L}/u.test(value);
+
 // Inside integrate's acceptance container there is no host: the driver reaches
 // the stack's services by name, and its browser reaches the two addresses the app
 // tells a reader, the origin and the Checkout page, by mapping them onto their
@@ -138,6 +143,7 @@ const HOST_SERVICE_PORT: Record<string, string> = {
   "snapcards-checkout-simulator": "CHECKOUT_SIMULATOR_HTTP_PORT",
   "snapcards-prodigi-simulator": "PRODIGI_SIMULATOR_HTTP_PORT",
   "snapcards-cloudprinter-simulator": "CLOUDPRINTER_SIMULATOR_HTTP_PORT",
+  "snapcards-ads-simulator": "ADS_SIMULATOR_HTTP_PORT",
 };
 
 // Where the driver reaches one of the stack's services: by name inside the
@@ -169,6 +175,131 @@ async function until<T>(what: string, probe: () => Promise<T | false>, timeout =
     await new Promise((resolve) => setTimeout(resolve, 500));
   }
   throw new Error(`Timed out waiting for ${what}`);
+}
+
+// The operator's view of the database: pronto_consent and pronto_attribution
+// are readable by no API role, so evidence of them is read as the database's
+// own role, at the address the stack hands the check.
+async function operatorQuery<T>(sql: string, params: unknown[]): Promise<T[]> {
+  const url = Deno.env.get("DATABASE_URL");
+  if (!url) throw new Error("DATABASE_URL is unset: the acceptance check runs beside the stack, which sets it");
+  const client = new pg.Client({ connectionString: url });
+  await client.connect();
+  try {
+    return (await client.query(sql, params)).rows;
+  } finally {
+    await client.end();
+  }
+}
+
+// The lake as a reader attaches it (mecha's services/lake README): the catalog
+// at the address the stack hands the check, the writer's files, mounted
+// read-only where the catalog names them, since maintenance moves inlined rows
+// out to Parquet, and the extensions the writer's image installed, loaded as
+// lake.ts loads them: nothing is fetched, so a missing store fails the case.
+type LakeEvent = { message_id: string; type: string; name: string; at_ms: number; properties: string };
+async function lakeEvents(anonymousId: string): Promise<LakeEvent[]> {
+  const catalog = Deno.env.get("LAKE_CATALOG");
+  const data = Deno.env.get("LAKE_DATA");
+  const extensions = Deno.env.get("LAKE_EXTENSIONS");
+  if (!catalog || !data || !extensions) throw new Error("LAKE_CATALOG, LAKE_DATA and LAKE_EXTENSIONS are unset: the acceptance check runs beside the stack, which sets them");
+  const literal = (s: string) => `'${s.replaceAll("'", "''")}'`;
+  const db = await DuckDBInstance.create(":memory:", {
+    extension_directory: extensions,
+    autoinstall_known_extensions: "false",
+    autoload_known_extensions: "false",
+  });
+  const con = await db.connect();
+  try {
+    await con.run("LOAD postgres; LOAD ducklake");
+    await con.run(`ATTACH ${literal(`ducklake:postgres:${catalog}`)} AS lake (DATA_PATH ${literal(`${data}/`)}, READ_ONLY)`);
+    const reader = await con.runAndReadAll(
+      `SELECT message_id, type, name, epoch_ms("at")::DOUBLE AS at_ms, properties::VARCHAR AS properties FROM lake.events WHERE anonymous_id = $1 ORDER BY "at"`,
+      [anonymousId],
+    );
+    return reader.getRowObjects() as unknown as LakeEvent[];
+  } finally {
+    con.closeSync();
+    db.closeSync();
+  }
+}
+
+// What pronto's ads simulator recorded in Google's and Meta's place
+// (plugins/pronto/simulators/ads.ts), each by the Conversion row's id, which
+// both platforms are sent: never the app's key, which may name a person.
+// deno-lint-ignore no-explicit-any
+type AdsEvent = { api: "google" | "meta"; body: any; headers: Record<string, string>; pixel?: string };
+async function adsEvents(id: string): Promise<{ google: AdsEvent[]; meta: AdsEvent[] }> {
+  const response = await fetch(`${await published("snapcards-ads-simulator", 8080)}/_simulator/events`);
+  if (!response.ok) throw new Error(`Ads simulator: ${response.status}`);
+  const all = await response.json() as AdsEvent[];
+  return {
+    // deno-lint-ignore no-explicit-any
+    google: all.filter((e) => e.api === "google" && e.body.events.some((x: any) => x.transactionId === id)),
+    // deno-lint-ignore no-explicit-any
+    meta: all.filter((e) => e.api === "meta" && e.body.data.some((x: any) => x.event_id === id)),
+  };
+}
+// A conversion row once both destinations settled, with what each answered.
+async function settledConversion(name: string, key: string): Promise<{ id: string; google_status: string; meta_status: string; amount: string; outcomes: unknown[] }> {
+  const [row] = await until(`the ${name} conversion of ${key}`, async () => {
+    const rows = await operatorQuery<{ id: string; google_status: string; meta_status: string; amount: string }>(
+      "select id::text, google_status, meta_status, amount::text from conversion where name = $1 and key = $2", [name, key]);
+    return rows.length === 1 && rows[0].google_status !== "sending" && rows[0].meta_status !== "sending" ? rows : false;
+  }, 60000);
+  const outcomes = await operatorQuery<{ data: unknown }>(
+    "select l.outcome->'data' as data from airlock.external_effect_ledger l join conversion c on l.row->>'id' = c.id::text where c.name = $1 and c.key = $2 order by l.key", [name, key]);
+  return { ...row, outcomes: outcomes.map((o) => o.data) };
+}
+// The reader lands from an ad holding a stored choice, which replaces the
+// Reject `answered` stores: the shell records the choice, and the clicks only
+// while advertising is granted. The top document alone holds it: the
+// checkout's sandboxed frames may not read storage.
+async function landFromAd(page: Page, origin: string, advertising: "granted" | "denied"): Promise<string> {
+  // One instant for every navigation: a new one each load was a new choice,
+  // and the shell recorded another consent row on the next page.
+  await page.addInitScript(({ choice, at }) => {
+    if (window.top === window) localStorage.setItem("pronto-consent", JSON.stringify({ version: "2026-11-22", advertising: choice, at }));
+  }, { choice: advertising, at: new Date().toISOString() });
+  await page.goto(`${origin}/kids?gclid=TEST-GCLID&fbclid=AbC`, { waitUntil: "domcontentloaded" });
+  await waitForPronto(page);
+  const owner = await until("the guest's token", async () => {
+    const token = JSON.parse((await page.evaluate(() => localStorage.getItem("pronto-token"))) ?? "{}").token as string | undefined;
+    return token ? JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).sub as string : false;
+  });
+  await until("the guest's consent and click rows", async () => {
+    const consent = await operatorQuery<{ advertising: string }>("select advertising from pronto_consent where owner = $1", [owner]);
+    const clicks = await operatorQuery<{ kind: string }>("select kind from pronto_attribution where owner = $1", [owner]);
+    return consent.length === 1 && consent[0].advertising === advertising && clicks.length === (advertising === "granted" ? 2 : 0) ? true : false;
+  });
+  return owner;
+}
+// A Brazilian order of a seeded deck, which Cloudprinter places (placed_br),
+// paid through the Checkout simulator.
+async function paidOrder(page: Page, appUrl: string): Promise<string> {
+  const base = readerOrigin(appUrl);
+  const live = await liveCheckout(page, base, appUrl);
+  await page.goto(`${base}/print`, { waitUntil: "domcontentloaded" });
+  await waitForPronto(page);
+  const deck = "09440a66-ff6f-494a-39c9-60e67740a0a3";
+  await page.locator(`.deck-picker-card[data-id="${deck}"]`).click();
+  await page.waitForFunction((id) => document.querySelector(".print-container")?.getAttribute("data-set-id") === id, deck);
+  await chooseProdigi(page);
+  await page.locator('[data-screen="print"][data-commerce-mode="live"]').waitFor({ state: "attached", timeout: 15000 });
+  await page.locator("#btn-order-print").click();
+  await page.locator("#print-checkout-panel").waitFor({ state: "visible" });
+  await page.fill("#delivery-text", "Rua Augusta, 1508, São Paulo");
+  await statusIs(page, "address_needed");
+  await fillPostal(page);
+  await statusIs(page, "quoted");
+  const { order, token } = await live.pay();
+  await live.frame.locator('input[name="email"]').fill("buyer@example.test");
+  await live.frame.locator('button[value="pay"]').click();
+  await until("the paid order's fulfilment", async () => {
+    const now = await live.order(order, token);
+    return now.paymentStatus === "paid" && now.fulfillmentStatus === "sent" ? now : false;
+  }, 90000);
+  return order;
 }
 
 type MailSummary = { ID: string; Subject: string };
@@ -207,7 +338,7 @@ async function liveCheckout(page: Page, base: string, api: string) {
     stripeAsked.push(route.request().url());
     return route.abort("blockedbyclient");
   });
-  // Where the stack's Stripe serves its page, which the browser maps (commerce/provider.ts).
+  // Where the stack's Stripe serves its page, which the browser maps (its compose ORIGIN).
   // On the host the simulator serves its page on its own port, which each run allocates.
   const hostPage = !IN_CLUSTER && Deno.env.get("CHECKOUT_SIMULATOR_HTTP_PORT");
   const simulator = `http://${hostPage ? `localhost:${hostPage}` : CHECKOUT_PAGE}`;
@@ -354,7 +485,227 @@ const statusIs = (page: Page, state: string, timeout = 30000) =>
       throw new Error(`Checkout reads ${await page.locator("#print-checkout-status").getAttribute("data-state")}, not ${state}: ${await page.locator("#print-checkout-status").innerText()}; orders: ${orderTraffic.slice(-8).join(", ")}`, { cause: error });
     });
 
+// The consent bar asks on every host, so a reader arrives having answered it,
+// as the bar stores a Reject; a case that sets its own choice keeps it. The
+// page alone: a sandboxed frame (the checkout's) has no storage to read.
+const answered = async (context: BrowserContext): Promise<BrowserContext> => {
+  await context.addInitScript(() => {
+    if (window.top === window && localStorage.getItem("pronto-consent") === null) {
+      localStorage.setItem("pronto-consent", JSON.stringify({ version: "2026-11-22", advertising: "denied", at: new Date().toISOString() }));
+    }
+  });
+  return context;
+};
+
 const CASES: TestCase[] = [
+  {
+    id: "events-reach-the-lake",
+    accepts: ["accept-events"],
+    // Events are loss-tolerant and the door never waits on the lake: with the
+    // writer locked out of its catalog the reader browses on, and once it is
+    // back the screens shown and the deck made land, each under its own
+    // message_id, the key a reader of a twice-delivered batch dedupes by.
+    run: async (page, base) => {
+      await page.goto(`${base}/kids`, { waitUntil: "domcontentloaded" });
+      await waitForPronto(page);
+      const anonymousId = await until("the guest's token", async () => {
+        const token = JSON.parse((await page.evaluate(() => localStorage.getItem("pronto-token"))) ?? "{}").token as string | undefined;
+        return token ? JSON.stringify(["subject", JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).sub]) : false;
+      });
+      const writerSessions = async () => (await operatorQuery<{ n: number }>("select count(*)::int as n from pg_stat_activity where usename = 'lake'", []))[0].n;
+      await until("the lake writer's catalog session", async () => (await writerSessions()) > 0 ? true : false, 120000);
+      // The lockout holds until the terminal's flush of the screen shown during
+      // it has been answered: a shorter one, inside the 5 s flush, sent nothing
+      // while the writer was out, and proved nothing.
+      const lockedAt = Date.now();
+      const firstPath = new URL(page.url()).pathname;
+      // A flush carrying a page shown after the lockout began; the landing's
+      // own page may ride in it or arrive by beacon on the way out.
+      const shownDuringLockout = (r: { url(): string; request(): { method(): string; postData(): string | null } }) => {
+        if (!r.url().endsWith("/e") || r.request().method() !== "POST") return false;
+        const { batch } = JSON.parse(r.request().postData() ?? '{"batch":[]}') as { batch: { type: string; name: string; at: string }[] };
+        return batch.some((e) => e.type === "page" && e.name !== firstPath && Date.parse(e.at) >= lockedAt);
+      };
+      let outage = "";
+      try {
+        await operatorQuery("alter role lake nologin", []);
+        await operatorQuery("select pg_terminate_backend(pid) from pg_stat_activity where usename = 'lake'", []);
+        // Both awaited together, so the wait's timeout cannot reject unheard.
+        const [answered] = await Promise.all([
+          page.waitForResponse(shownDuringLockout, { timeout: 60000 }),
+          (async () => {
+            await page.goto(`${base}/`, { waitUntil: "domcontentloaded" });
+            await waitForPronto(page);
+            await page.locator(".card-set-item").first().waitFor({ state: "visible", timeout: 15000 });
+            outage = new URL(page.url()).pathname;
+          })(),
+        ]);
+        if (!answered.ok()) throw new Error(`/e answered ${answered.status()} while the writer was out: the door must not wait on the lake`);
+        if ((await writerSessions()) !== 0) throw new Error("The lake writer reached its catalog while locked out: the case browsed nothing with the writer down");
+      } finally {
+        await operatorQuery("alter role lake login", []);
+      }
+      await until("the lake writer back on its catalog", async () => (await writerSessions()) > 0 ? true : false, 180000);
+      const since = Date.now();
+      const first = new URL(`${base}/kids`).pathname;
+      // The page view is flushed, and answered, before the reader leaves. Left
+      // to the pagehide beacon it was lost under load: Chromium queued the beacon,
+      // sendBeacon answered true, and the door never saw a request from /kids.
+      const flushed = (r: { url(): string; request(): { method(): string; postData(): string | null } }) => {
+        if (!r.url().endsWith("/e") || r.request().method() !== "POST") return false;
+        const { batch } = JSON.parse(r.request().postData() ?? '{"batch":[]}') as { batch: { type: string; name: string; at: string }[] };
+        return batch.some((e) => e.type === "page" && e.name === first && Date.parse(e.at) >= since);
+      };
+      const [shown] = await Promise.all([
+        page.waitForResponse(flushed, { timeout: 60000 }),
+        (async () => {
+          await page.goto(`${base}/kids`, { waitUntil: "domcontentloaded" });
+          await waitForPronto(page);
+        })(),
+      ]);
+      if (!shown.ok()) throw new Error(`/e answered ${shown.status()} for the page view at ${first}`);
+      await generateDeck(page, base, "Bichos do Cerrado");
+      const second = new URL(page.url()).pathname;
+      // Vector retries a batch the writer refused, its backoff capped at 30 s,
+      // so the screen shown during the outage lands once the writer is back.
+      let seen: LakeEvent[] = [];
+      const landed = await until("the outage's and the browse's events in the lake", async () => {
+        const rows = (await lakeEvents(anonymousId)).filter((e) => e.at_ms >= lockedAt);
+        seen = rows;
+        const during = rows.some((e) => e.type === "page" && e.name === outage && e.at_ms < since);
+        const after = rows.filter((e) => e.at_ms >= since);
+        const pages = new Set(after.filter((e) => e.type === "page").map((e) => e.name));
+        const created = after.some((e) => e.type === "track" && e.name === "generate.create");
+        return during && pages.has(first) && pages.has(second) && created ? rows : false;
+      }, 90000).catch((error) => {
+        throw new Error(`${error.message}: wanted a page at ${outage} during the outage and pages at ${first} and ${second} and generate.create after it; the lake holds ${JSON.stringify(seen.map(({ type, name, at_ms }) => ({ type, name, after: at_ms >= since })))}`);
+      });
+      const ids = landed.map((e) => e.message_id);
+      if (ids.some((id) => !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(id))) throw new Error(`An event landed without a minted message_id: ${JSON.stringify(landed)}`);
+      // A row delivered twice repeats its id; four distinct events hold four.
+      if (new Set(ids).size < 4) throw new Error(`The outage's page, two pages and the deck's track landed under fewer than four message_ids: ${JSON.stringify(landed)}`);
+      const track = landed.find((e) => e.name === "generate.create")!;
+      const properties = JSON.parse(track.properties);
+      if (JSON.stringify(properties.fields) !== "[]" || typeof properties.params !== "object") throw new Error(`The deck's track carries ${track.properties}, not its params and no field`);
+      if (JSON.stringify(landed).includes("Bichos do Cerrado")) throw new Error("A typed value reached the lake");
+    },
+  },
+  {
+    id: "landing-clicks-and-consent-rows",
+    accepts: ["accept-ads-consent"],
+    // The reader arrives holding the choice the bar stores on Accept: the shell
+    // records it, and the landing's clicks, as rows.
+    // fbclid is case-sensitive and must reach the row byte-exact.
+    run: async (page, base) => {
+      await page.addInitScript(() => localStorage.setItem("pronto-consent", JSON.stringify({ version: "2026-11-22", advertising: "granted", at: new Date().toISOString() })));
+      await page.goto(`${base}/kids?gclid=TEST-GCLID&fbclid=AbC`, { waitUntil: "domcontentloaded" });
+      await waitForPronto(page);
+      await page.mouse.click(5, 5);
+      const owner = await until("the guest's token", async () => {
+        const token = JSON.parse((await page.evaluate(() => localStorage.getItem("pronto-token"))) ?? "{}").token as string | undefined;
+        return token ? JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).sub as string : false;
+      });
+      const clicks = await until("the guest's click rows", async () => {
+        const rows = await operatorQuery<{ kind: string; click_id: string; landing: string }>("select kind, click_id, landing from pronto_attribution where owner = $1 order by kind", [owner]);
+        return rows.length >= 2 ? rows : false;
+      });
+      const wanted = [{ kind: "fbclid", click_id: "AbC" }, { kind: "gclid", click_id: "TEST-GCLID" }];
+      if (JSON.stringify(clicks.map(({ kind, click_id }) => ({ kind, click_id }))) !== JSON.stringify(wanted)) throw new Error(`Attribution rows ${JSON.stringify(clicks)}, wanted ${JSON.stringify(wanted)}`);
+      if (clicks.some((c) => !c.landing.endsWith("/kids"))) throw new Error(`Landing is not the page's origin and path: ${JSON.stringify(clicks)}`);
+      const consent = await until("the guest's consent row", async () => {
+        const rows = await operatorQuery<{ advertising: string; source: string; user_agent: string | null; page: string | null }>("select advertising, source, user_agent, page from pronto_consent where owner = $1", [owner]);
+        return rows.length >= 1 ? rows : false;
+      });
+      if (consent.length !== 1 || consent[0].advertising !== "granted" || consent[0].source !== "bar") throw new Error(`Consent rows ${JSON.stringify(consent)}, wanted one granted from the bar`);
+      // Meta's website events need the browser and the page even without a click.
+      if (!consent[0].user_agent || !consent[0].page?.endsWith("/kids")) throw new Error(`The consent row carries no user agent or page: ${JSON.stringify(consent)}`);
+    },
+  },
+  {
+    id: "paid-order-reports-its-margin",
+    accepts: ["accept-conversion-print-paid"],
+    // The order's value is its margin, in BRL: what Stripe pays out at the
+    // quote's reference rate less the printer's cost at the same rate.
+    run: async (page, appUrl) => {
+      await landFromAd(page, readerOrigin(appUrl), "granted");
+      const order = await paidOrder(page, appUrl);
+      const conversion = await settledConversion("print_paid", order);
+      if (conversion.google_status !== "sent" || conversion.meta_status !== "sent") throw new Error(`print_paid settled ${JSON.stringify(conversion)}`);
+      const [{ margin, fx_brl, cost, rate }] = await operatorQuery<{ margin: number; fx_brl: number; cost: number; rate: string }>(
+        "select margin, fx_brl, cost, fx_rates->'usd'->'rate_details'->>'reference_rate' as rate from print_order where id = $1", [order]);
+      // In exact decimals, as Postgres's numeric round(): half away from zero.
+      const [whole, fraction = ""] = rate.split(".");
+      const [num, den] = [BigInt(whole + fraction), 10n ** BigInt(fraction.length)];
+      const expected = fx_brl - Number((2n * BigInt(cost) * num + den) / (2n * den));
+      if (margin !== expected || !(margin > 0)) throw new Error(`Margin ${margin}, wanted ${fx_brl} - round(${cost} × ${rate}) = ${expected}`);
+      if (Number(conversion.amount) !== margin) throw new Error(`Margin ${margin}, conversion amount ${conversion.amount}`);
+      const { google, meta } = await adsEvents(conversion.id);
+      if (google.length !== 1 || meta.length !== 1) throw new Error(`print_paid reached Google ${google.length} and Meta ${meta.length} times`);
+      const [event] = google[0].body.events;
+      if (event.conversionValue !== margin / 100 || event.currency !== "BRL" || event.adIdentifiers?.gclid !== "TEST-GCLID") throw new Error(`Google's event ${JSON.stringify(event)}, margin ${margin}`);
+      const [capi] = meta[0].body.data;
+      if (capi.event_name !== "Purchase" || capi.custom_data.value !== margin / 100 || !capi.user_data.fbc?.endsWith(".AbC")) throw new Error(`Meta's event ${JSON.stringify(capi)}`);
+    },
+  },
+  {
+    id: "first-deck-reports-once",
+    accepts: ["accept-conversion-deck-created"],
+    // Keyed by the person, so a second deck proposes no second row.
+    run: async (page, appUrl) => {
+      const owner = await landFromAd(page, readerOrigin(appUrl), "granted");
+      const deck = (n: number) => page.evaluate(async ({ owner, n }) => {
+        const held = JSON.parse(localStorage.getItem("pronto-token") ?? "{}");
+        const res = await fetch("/crud/card_set", {
+          method: "POST",
+          headers: { authorization: `Bearer ${held.token}`, "content-type": "application/json" },
+          body: JSON.stringify({ id: `conversion-${owner}-${n}`, name: `Deck ${n}`, category: "animals", locale: "en", region: "US", count: 0, cover_emoji: "🦊" }),
+        });
+        if (!res.ok) throw new Error(`Writing a deck answered ${res.status}: ${await res.text()}`);
+      }, { owner, n });
+      const firstDeckOnce = async () => {
+        const conversion = await settledConversion("deck_created", owner);
+        if (conversion.google_status !== "sent" || conversion.meta_status !== "sent" || conversion.amount !== "500") throw new Error(`deck_created settled ${JSON.stringify(conversion)}`);
+        const first = await adsEvents(conversion.id);
+        if (first.google.length !== 1 || first.meta.length !== 1) throw new Error(`deck_created reached Google ${first.google.length} and Meta ${first.meta.length} times`);
+        const lead = first.meta[0].body.data[0];
+        if (lead.event_name !== "Lead" || !lead.user_data.client_user_agent || !lead.event_source_url) throw new Error(`Meta's event ${JSON.stringify(lead)}`);
+        // The reducer and the claim run in the deck's own transaction, so once
+        // the write answers there is nothing left to wait for.
+        await deck(2);
+        const rows = await operatorQuery<{ n: number }>("select count(*)::int as n from conversion where name = 'deck_created' and key = $1", [owner]);
+        const second = await adsEvents(conversion.id);
+        if (rows[0].n !== 1 || second.google.length !== 1 || second.meta.length !== 1) throw new Error(`A second deck added ${rows[0].n - 1} rows, ${second.google.length - 1} Google and ${second.meta.length - 1} Meta events`);
+      };
+      // The decks are public and coverless: the library would list them to
+      // every later case, so they leave when the case does.
+      const drop = () => page.evaluate(async (owner) => {
+        const held = JSON.parse(localStorage.getItem("pronto-token") ?? "{}");
+        for (const n of [1, 2]) {
+          const res = await fetch(`/crud/card_set?id=eq.conversion-${owner}-${n}`, { method: "DELETE", headers: { authorization: `Bearer ${held.token}` } });
+          if (!res.ok) throw new Error(`Deleting deck ${n} answered ${res.status}: ${await res.text()}`);
+        }
+      }, owner);
+      try {
+        await deck(1);
+        await firstDeckOnce();
+      } finally {
+        await drop();
+      }
+    },
+  },
+  {
+    id: "refused-advertising-reports-nothing",
+    accepts: ["accept-conversion-consent"],
+    run: async (page, appUrl) => {
+      await landFromAd(page, readerOrigin(appUrl), "denied");
+      const order = await paidOrder(page, appUrl);
+      const conversion = await settledConversion("print_paid", order);
+      if (conversion.google_status !== "sent" || conversion.meta_status !== "sent") throw new Error(`print_paid settled ${JSON.stringify(conversion)}`);
+      if (JSON.stringify(conversion.outcomes) !== JSON.stringify([{ skipped: "consent" }, { skipped: "consent" }])) throw new Error(`Refused advertising answered ${JSON.stringify(conversion.outcomes)}`);
+      const { google, meta } = await adsEvents(conversion.id);
+      if (google.length || meta.length) throw new Error(`Refused advertising reached Google ${google.length} and Meta ${meta.length} times`);
+    },
+  },
   {
     id: "initial-chrome-waits-for-screen",
     accepts: ["accept-browse"],
@@ -857,6 +1208,10 @@ const CASES: TestCase[] = [
       if (!hasCards && !hasLocale) {
         throw new Error(`Deck meta does not include cards count or locale: ${meta}`);
       }
+      const createdText = (await firstDeck.locator(".card-set-meta .meta-created").first().innerText()).trim();
+      if (!isFormattedMediumDate(createdText)) {
+        throw new Error(`Expected formatted deck creation date on library card, got "${createdText}"`);
+      }
 
       // Verify NO language filtering on deck list pages: all 210+ decks are visible and have real cover photography from flashcard.back
       const coverAudit = await page.$$eval(".card-set-item", (els) => {
@@ -983,7 +1338,7 @@ const CASES: TestCase[] = [
     id: "toggle-favorite",
     accepts: ["accept-favorite"],
     run: async (a, base) => {
-      const b = await (await a.context().browser()!.newContext({ locale: "pt-BR", viewport: { width: 1280, height: 900 }, ignoreHTTPSErrors: true })).newPage();
+      const b = await (await answered(await a.context().browser()!.newContext({ locale: "pt-BR", viewport: { width: 1280, height: 900 }, ignoreHTTPSErrors: true }))).newPage();
       try {
         const deck = "09440a66-ff6f-494a-39c9-60e67740a0a3";
         const item = (page: Page) => page.locator(`.card-set-item[data-id="${deck}"]`);
@@ -1287,6 +1642,10 @@ const CASES: TestCase[] = [
       await badgesHonest(page);
       // The database numbers a deck, and the number reaches its row.
       await page.waitForFunction((deck) => /^[1-9][0-9]*$/.test(document.querySelector(`.gen-job-row[data-set-id="${deck}"] .gen-job-num`)?.textContent?.trim() ?? ""), secondDeck, { timeout: 15000 });
+      const jobDate = (await page.locator(`.gen-job-row[data-set-id="${secondDeck}"] .gen-job-date`).innerText()).trim();
+      if (!isFormattedMediumDate(jobDate)) {
+        throw new Error(`Expected formatted deck creation date on generated history row, got "${jobDate}"`);
+      }
       const visibleJobsAfterSecond = await page.locator("#generation-jobs-list .gen-job-card:visible").count();
       if (visibleJobsAfterSecond < 2) {
         throw new Error(`Expected at least 2 distinct job entries (#01 and #02) in #generation-jobs-list after 2nd generation, got ${visibleJobsAfterSecond}`);
@@ -1318,9 +1677,11 @@ const CASES: TestCase[] = [
         throw new Error(`Expected both generated collections listed under My Cards, got ${mineSets}`);
       }
       // A cover offers its picture at each width for the browser to choose. The original alone
-      // would cost a home screen of decks hundreds of megabytes.
+      // would cost a home screen of decks hundreds of megabytes. The grid is in id order and holds
+      // other readers' decks hidden, whose lazy covers never load: the first generated one was
+      // another case's a third of the time.
       await page.waitForFunction(() => {
-        const img = document.querySelector('.shell-screen:not([hidden]) .card-set-item[data-cover-emoji="🎨"] .cover-illustration-img') as HTMLImageElement | null;
+        const img = document.querySelector('.shell-screen:not([hidden]) .card-set-item[data-cover-emoji="🎨"]:has(.owned-deck) .cover-illustration-img') as HTMLImageElement | null;
         return Boolean(img && img.currentSrc.includes("/img/insecure/rs:fit:") && img.getAttribute("srcset")?.includes("/img/insecure/rs:fit:320:320/plain/s3://mecha-objects/effects/") && img.complete && img.naturalWidth > 0);
       }, null, { timeout: 15000 });
       await page.goBack();
@@ -1371,6 +1732,10 @@ const CASES: TestCase[] = [
       const sessionTotal = ((await page.locator(".shell-screen:not([hidden]) .contact-count-pill b").first().innerText()) || "").trim();
       if (deckCount !== String(before - 1) || sessionTotal !== String(before - 1)) {
         throw new Error(`Expected the deck and the session to count ${before - 1} cards after one delete, got deck ${deckCount} and session ${sessionTotal}`);
+      }
+      const deskCreated = ((await page.locator(".shell-screen:not([hidden]) .desk-created-at").first().textContent()) || "").trim();
+      if (!isFormattedMediumDate(deskCreated)) {
+        throw new Error(`Expected formatted deck creation date in desk metadata pill, got "${deskCreated}"`);
       }
 
       // 5. Navigate to capybara deck, then return to /generate and verify Coleções Geradas + preview + Explorar Fichas link stay synced to "revistas em quadrinhos" (never capybara)
@@ -1491,7 +1856,7 @@ const CASES: TestCase[] = [
     id: "draft-per-device",
     accepts: ["accept-generate"],
     run: async (a, base) => {
-      const b = await (await a.context().browser()!.newContext({ locale: "pt-BR", viewport: { width: 1280, height: 900 }, ignoreHTTPSErrors: true })).newPage();
+      const b = await (await answered(await a.context().browser()!.newContext({ locale: "pt-BR", viewport: { width: 1280, height: 900 }, ignoreHTTPSErrors: true }))).newPage();
       const errors: string[] = [];
       b.on("pageerror", (err) => errors.push(err.message));
       try {
@@ -1564,7 +1929,7 @@ const CASES: TestCase[] = [
       await page.reload({ waitUntil: "domcontentloaded" });
       await waitForPronto(page);
       await page.locator(".shell-screen:not([hidden]) .btn-edit-card").waitFor({ state: "visible", timeout: 15000 });
-      const stranger = await (await page.context().browser()!.newContext({ ignoreHTTPSErrors: true })).newPage();
+      const stranger = await (await answered(await page.context().browser()!.newContext({ ignoreHTTPSErrors: true }))).newPage();
       await stranger.goto(page.url(), { waitUntil: "domcontentloaded" });
       await waitForPronto(stranger);
       await stranger.waitForTimeout(3000);
@@ -2366,7 +2731,7 @@ const CASES: TestCase[] = [
       if ((await live.allMails(`to:buyer@example.test ${order}`)).length !== 3) throw new Error("A resent CloudSignal sent duplicate shipment mail");
 
       // Cross-device tracking link works in a clean session without exposing PII.
-      const guestCtx = await page.context().browser()!.newContext();
+      const guestCtx = await answered(await page.context().browser()!.newContext());
       try {
         const guestPage = await guestCtx.newPage();
         await guestPage.goto(`${base}/print?order=${order}`, { waitUntil: "domcontentloaded" });
@@ -2608,11 +2973,11 @@ async function main(): Promise<number> {
 
   const errors: string[] = [];
   const readerFor = async () => {
-    const context = await browser.newContext({
+    const context = await answered(await browser.newContext({
       locale: "pt-BR",
       viewport: { width: 1280, height: 900 },
       ignoreHTTPSErrors: true,
-    });
+    }));
     const page = await context.newPage();
     page.on("console", (m) => {
       if (m.type() === "error" && !m.text().includes("ERR_INTERNET_DISCONNECTED")) {

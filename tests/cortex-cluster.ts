@@ -36,6 +36,7 @@ export async function upgrade(db: Awaited<ReturnType<typeof baselineCluster>>) {
   await db.exec(browserTier(await Deno.readTextFile(new URL("../migrations/20261113_origin_reducers.sql", import.meta.url))));
   await db.exec(browserTier(await Deno.readTextFile(new URL("../migrations/20261113_trigger_origin_reducers.sql", import.meta.url))));
   await db.exec(browserTier(await Deno.readTextFile(new URL("../migrations/20261114_card_count_bound.sql", import.meta.url))));
+  await db.exec(browserTier(await Deno.readTextFile(new URL("../migrations/20261129_deck_created_at.sql", import.meta.url))));
 }
 
 export async function cluster() {

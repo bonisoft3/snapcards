@@ -42,6 +42,9 @@ services:
         path: ../services/database/migrations/803_blob_claims.sql
         target: /docker-entrypoint-initdb.d
       - action: rebuild
+        path: ../services/database/migrations/804_telemetry.sql
+        target: /docker-entrypoint-initdb.d
+      - action: rebuild
         path: ../services/database/migrations/003_rls.sql
         target: /docker-entrypoint-initdb.d
       - action: rebuild

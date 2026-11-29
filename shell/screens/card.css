@@ -95,7 +95,7 @@ section.screen[data-screen="card"] {
   box-sizing: border-box;
 }
 .desk-header-left {
-  flex: 1 1 0;
+  flex: 1 1 460px;
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -177,6 +177,7 @@ section.screen[data-screen="card"] {
     min-height: 0;
   }
   .desk-header-left {
+    flex: 0 0 auto;
     min-height: 58px;
   }
   .desk-crumb-row .desk-tag,
@@ -241,6 +242,8 @@ section.screen[data-screen="card"] {
   border: 1px solid var(--snapcards-border);
   padding: 2px 10px;
   border-radius: var(--r-full);
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 .desk-locale-pill {
   font-size: 11px;
@@ -253,6 +256,15 @@ section.screen[data-screen="card"] {
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.desk-created-at:not(:empty)::before {
+  content: "·";
+  margin-right: var(--size-1);
+}
+.desk-created-at:empty {
+  display: none;
 }
 .play-header-actions {
   display: flex;

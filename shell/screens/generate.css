@@ -1214,6 +1214,8 @@ body[data-auth="guest"] .generated-deck-banner:has(.owned-generation) .keep-deck
 .gen-job-topic { grid-column: 2; grid-row: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .gen-job-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
 .gen-job-count { font-size: 11px; color: var(--snapcards-secondary); white-space: nowrap; }
+.gen-job-date:not(:empty)::before { content: " · "; }
+.gen-job-date:empty { display: none; }
 .gen-job-open-arrow, .btn-delete-job {
   display: inline-flex;
   align-items: center;

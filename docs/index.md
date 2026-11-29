@@ -11,6 +11,7 @@ Search ads land on `/kids`, `/teachers` and `/printed` (and their `/<locale>/` t
 - [[../../../plugins/omnishell/docs/native-hosts|Omnishell native hosts]] and [[archive/2026-11-18-divkit-native-port|DivKit native port]] cover the Android (`Div2View` + QuickJS) and iOS (`DivView` + `JSContext`) packaging (`./saytw build@android`, `./saytw build@ios`), SQLite offline UGC, Keychain/Keystore refreshable auth + PKCE OIDC + account deletion, Ed25519-verified SWR updates, and the two `div-custom` blocks (`flip_card_3d`, `print_realm`).
 - [[../../../plugins/pronto/docs/decisions/2026-10-28-integrations|Integration design]] explains the shared-host direction and Snapcards' explicit interim edge hatch.
 - [[../../../plugins/pronto/docs/edge-hatches|Edge hatch routes]] defines the Worker packaging and authority boundary.
+- [[../../../plugins/pronto/docs/decisions/2026-11-22-telemetry-tags-and-consent|Telemetry, tags and consent]] covers its events: on Cloudflare `/e` feeds a Basin stream whose R2 sink writes Parquet under `events/` in the `<worker>-events` bucket, by day. A release carries no catalog token; wrangler mints the sink's credentials on a consent page the first release approves, and `./saytw rill@cloudflare` reads the files with an Object Read R2 key.
 
 ## Generation
 

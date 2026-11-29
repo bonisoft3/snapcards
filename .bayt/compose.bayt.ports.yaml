@@ -13,6 +13,12 @@ services:
   snapcards-cloudprinter-simulator:
     ports:
     - ${SNAPCARDS_CLOUDPRINTER_HOST_PORT:-30828}:8080
+  snapcards-ads-simulator:
+    ports:
+    - ${SNAPCARDS_ADS_HOST_PORT:-30829}:8080
   snapcards-mailpit:
     ports:
     - ${SNAPCARDS_MAILPIT_HOST_PORT:-30825}:8025
+  snapcards-rill:
+    ports:
+    - 127.0.0.1:${RILL_HTTP_PORT:-25560}:9009

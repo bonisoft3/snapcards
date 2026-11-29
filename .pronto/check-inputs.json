@@ -5410,6 +5410,15 @@
           "required": true,
           "default": "0",
           "cel": "this >= 0"
+        },
+        {
+          "name": "created_at",
+          "ordinal": 15,
+          "retired": false,
+          "type": "timestamp",
+          "pk": false,
+          "required": true,
+          "default": "now()"
         }
       ],
       "seed": [
@@ -7540,6 +7549,14 @@
           "ordinal": 18,
           "retired": false,
           "type": "int32",
+          "pk": false,
+          "required": true
+        },
+        {
+          "name": "created_at",
+          "ordinal": 19,
+          "retired": false,
+          "type": "string",
           "pk": false,
           "required": true
         },
@@ -9699,6 +9716,171 @@
       ],
       "validations": {}
     },
+    "Conversion": {
+      "access": {
+        "scope": "internal"
+      },
+      "name": "Conversion",
+      "ir": "Conversion",
+      "read": "eager",
+      "table": "conversion",
+      "id": "0xe1bda4408f7d44b5",
+      "fields": [
+        {
+          "name": "id",
+          "ordinal": 1,
+          "retired": false,
+          "type": "uuid",
+          "pk": true,
+          "required": true
+        },
+        {
+          "name": "name",
+          "ordinal": 2,
+          "retired": false,
+          "type": "text",
+          "pk": false,
+          "required": true
+        },
+        {
+          "name": "key",
+          "ordinal": 3,
+          "retired": false,
+          "type": "text",
+          "pk": false,
+          "required": true
+        },
+        {
+          "name": "person",
+          "ordinal": 4,
+          "retired": false,
+          "type": "text",
+          "pk": false,
+          "required": true
+        },
+        {
+          "name": "email",
+          "ordinal": 5,
+          "retired": true,
+          "type": "text",
+          "pk": false,
+          "required": false
+        },
+        {
+          "name": "amount",
+          "ordinal": 6,
+          "retired": false,
+          "type": "int64",
+          "pk": false,
+          "required": true
+        },
+        {
+          "name": "currency",
+          "ordinal": 7,
+          "retired": false,
+          "type": "text",
+          "pk": false,
+          "required": true
+        },
+        {
+          "name": "minor",
+          "ordinal": 8,
+          "retired": false,
+          "type": "bool",
+          "pk": false,
+          "required": true
+        },
+        {
+          "name": "at",
+          "ordinal": 9,
+          "retired": false,
+          "type": "timestamp",
+          "pk": false,
+          "required": true
+        },
+        {
+          "name": "google_status",
+          "ordinal": 10,
+          "retired": false,
+          "type": "text",
+          "pk": false,
+          "required": false
+        },
+        {
+          "name": "meta_status",
+          "ordinal": 11,
+          "retired": false,
+          "type": "text",
+          "pk": false,
+          "required": false
+        },
+        {
+          "name": "email_google",
+          "ordinal": 12,
+          "retired": false,
+          "type": "text",
+          "pk": false,
+          "required": false
+        },
+        {
+          "name": "email_meta",
+          "ordinal": 13,
+          "retired": false,
+          "type": "text",
+          "pk": false,
+          "required": false
+        }
+      ],
+      "seed": [],
+      "durability": "server",
+      "level": "replicated",
+      "server": true,
+      "writers": [
+        {
+          "by": "Conversion_google",
+          "kind": "machine",
+          "ops": [
+            "update"
+          ]
+        },
+        {
+          "by": "Conversion_meta",
+          "kind": "machine",
+          "ops": [
+            "update"
+          ]
+        },
+        {
+          "by": "ConversionOf_print_paid",
+          "kind": "machine",
+          "ops": [
+            "ensure"
+          ]
+        },
+        {
+          "by": "ConversionOf_deck_created",
+          "kind": "machine",
+          "ops": [
+            "ensure"
+          ]
+        }
+      ],
+      "cel": {
+        "checks": {},
+        "enums": {},
+        "bounds": {}
+      },
+      "uniques": [
+        {
+          "name": "conversion_name_key",
+          "cols": [
+            "name",
+            "key"
+          ]
+        }
+      ],
+      "validations": {}
+    },
     "PrintOrder": {
       "name": "PrintOrder",
       "ir": "PrintOrder",
@@ -10048,6 +10230,14 @@
           "ordinal": 41,
           "retired": false,
           "type": "timestamp",
+          "pk": false,
+          "required": false
+        },
+        {
+          "name": "margin",
+          "ordinal": 42,
+          "retired": false,
+          "type": "int32",
           "pk": false,
           "required": false
         }
@@ -10742,6 +10932,9 @@
                     },
                     "fx_brl": {
                       "raw": "(outcome->'data'->>'brl')::int"
+                    },
+                    "margin": {
+                      "raw": "(outcome->'data'->>'brl')::int - round(OLD.cost * (outcome->'data'->'rates'->'usd'->'rate_details'->>'reference_rate')::numeric)::int"
                     }
                   }
                 }
@@ -11226,6 +11419,56 @@
           }
         },
         "attention": {
+          "type": "final"
+        }
+      }
+    },
+    "Conversion_google": {
+      "name": "Conversion_google",
+      "ir": "Conversion_google",
+      "entity": "Conversion",
+      "guards": {},
+      "level": "external",
+      "hatches": [],
+      "field": "google_status",
+      "initial": "sending",
+      "states": {
+        "sending": {
+          "invoke": {
+            "src": "conversion-google-ads",
+            "onDone": "sent",
+            "onError": "failed"
+          }
+        },
+        "sent": {
+          "type": "final"
+        },
+        "failed": {
+          "type": "final"
+        }
+      }
+    },
+    "Conversion_meta": {
+      "name": "Conversion_meta",
+      "ir": "Conversion_meta",
+      "entity": "Conversion",
+      "guards": {},
+      "level": "external",
+      "hatches": [],
+      "field": "meta_status",
+      "initial": "sending",
+      "states": {
+        "sending": {
+          "invoke": {
+            "src": "conversion-meta",
+            "onDone": "sent",
+            "onError": "failed"
+          }
+        },
+        "sent": {
+          "type": "final"
+        },
+        "failed": {
           "type": "final"
         }
       }
@@ -12795,9 +13038,204 @@
           }
         }
       }
+    },
+    "ConversionOf_print_paid": {
+      "name": "ConversionOf_print_paid",
+      "ir": "ConversionOf_print_paid",
+      "entity": "PrintOrder",
+      "guards": {},
+      "level": "replicated",
+      "hatches": [],
+      "timing": "AFTER",
+      "on": {
+        "insert": {
+          "actions": {
+            "effect": {
+              "op": "ensure",
+              "table": "conversion",
+              "key": [
+                "name",
+                "key"
+              ],
+              "lock": {
+                "key": "'print_paid:' || (NEW.id)::text",
+                "when": "(NEW.status IN ('placed','placed_br')) AND (NEW.id) IS NOT NULL AND (NEW.margin) IS NOT NULL AND ('BRL') IS NOT NULL AND (NEW.owner_id) IS NOT NULL"
+              },
+              "rawWhere": "(NEW.status IN ('placed','placed_br')) AND (NEW.id) IS NOT NULL AND (NEW.margin) IS NOT NULL AND ('BRL') IS NOT NULL AND (NEW.owner_id) IS NOT NULL AND NOT EXISTS (SELECT 1 FROM \"conversion\" WHERE \"name\" = 'print_paid' AND \"key\" = (NEW.id)::text)",
+              "values": {
+                "email_google": {
+                  "raw": "(SELECT encode(sha256(convert_to(CASE WHEN split_part(n, '@', 2) IN ('gmail.com', 'googlemail.com') THEN nullif(replace(split_part(split_part(n, '@', 1), '+', 1), '.', ''), '') || '@' || split_part(n, '@', 2) ELSE n END, 'UTF8')), 'hex') FROM (SELECT (SELECT CASE WHEN n ~ '^[^@]+@[^@]+$' THEN n END FROM (SELECT lower(regexp_replace((NEW.customer_email)::text, '^\\s+|\\s+$', '', 'g')) AS n) e) AS n) g WHERE n IS NOT NULL)"
+                },
+                "email_meta": {
+                  "raw": "(SELECT encode(sha256(convert_to(n, 'UTF8')), 'hex') FROM (SELECT (SELECT CASE WHEN n ~ '^[^@]+@[^@]+$' THEN n END FROM (SELECT lower(regexp_replace((NEW.customer_email)::text, '^\\s+|\\s+$', '', 'g')) AS n) e) AS n) m WHERE n IS NOT NULL)"
+                },
+                "id": {
+                  "raw": "md5('print_paid:' || (NEW.id)::text)::uuid"
+                },
+                "name": "print_paid",
+                "key": {
+                  "raw": "(NEW.id)::text"
+                },
+                "person": {
+                  "raw": "(NEW.owner_id)::text"
+                },
+                "amount": {
+                  "raw": "NEW.margin"
+                },
+                "currency": {
+                  "raw": "'BRL'"
+                },
+                "minor": true,
+                "at": {
+                  "raw": "machine_clock()"
+                }
+              }
+            }
+          }
+        },
+        "update": {
+          "actions": {
+            "effect": {
+              "op": "ensure",
+              "table": "conversion",
+              "key": [
+                "name",
+                "key"
+              ],
+              "lock": {
+                "key": "'print_paid:' || (NEW.id)::text",
+                "when": "(NEW.status IN ('placed','placed_br')) AND (NEW.id) IS NOT NULL AND (NEW.margin) IS NOT NULL AND ('BRL') IS NOT NULL AND (NEW.owner_id) IS NOT NULL"
+              },
+              "rawWhere": "(NEW.status IN ('placed','placed_br')) AND (NEW.id) IS NOT NULL AND (NEW.margin) IS NOT NULL AND ('BRL') IS NOT NULL AND (NEW.owner_id) IS NOT NULL AND NOT EXISTS (SELECT 1 FROM \"conversion\" WHERE \"name\" = 'print_paid' AND \"key\" = (NEW.id)::text)",
+              "values": {
+                "email_google": {
+                  "raw": "(SELECT encode(sha256(convert_to(CASE WHEN split_part(n, '@', 2) IN ('gmail.com', 'googlemail.com') THEN nullif(replace(split_part(split_part(n, '@', 1), '+', 1), '.', ''), '') || '@' || split_part(n, '@', 2) ELSE n END, 'UTF8')), 'hex') FROM (SELECT (SELECT CASE WHEN n ~ '^[^@]+@[^@]+$' THEN n END FROM (SELECT lower(regexp_replace((NEW.customer_email)::text, '^\\s+|\\s+$', '', 'g')) AS n) e) AS n) g WHERE n IS NOT NULL)"
+                },
+                "email_meta": {
+                  "raw": "(SELECT encode(sha256(convert_to(n, 'UTF8')), 'hex') FROM (SELECT (SELECT CASE WHEN n ~ '^[^@]+@[^@]+$' THEN n END FROM (SELECT lower(regexp_replace((NEW.customer_email)::text, '^\\s+|\\s+$', '', 'g')) AS n) e) AS n) m WHERE n IS NOT NULL)"
+                },
+                "id": {
+                  "raw": "md5('print_paid:' || (NEW.id)::text)::uuid"
+                },
+                "name": "print_paid",
+                "key": {
+                  "raw": "(NEW.id)::text"
+                },
+                "person": {
+                  "raw": "(NEW.owner_id)::text"
+                },
+                "amount": {
+                  "raw": "NEW.margin"
+                },
+                "currency": {
+                  "raw": "'BRL'"
+                },
+                "minor": true,
+                "at": {
+                  "raw": "machine_clock()"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "ConversionOf_deck_created": {
+      "name": "ConversionOf_deck_created",
+      "ir": "ConversionOf_deck_created",
+      "entity": "CardSet",
+      "guards": {},
+      "level": "replicated",
+      "hatches": [],
+      "timing": "AFTER",
+      "on": {
+        "insert": {
+          "actions": {
+            "effect": {
+              "op": "ensure",
+              "table": "conversion",
+              "key": [
+                "name",
+                "key"
+              ],
+              "lock": {
+                "key": "'deck_created:' || (NEW.owner)::text",
+                "when": "(TG_OP = 'INSERT' AND NOT EXISTS (SELECT 1 FROM card_set d WHERE d.owner = NEW.owner AND d.id <> NEW.id)) AND (NEW.owner) IS NOT NULL AND (500) IS NOT NULL AND ('BRL') IS NOT NULL AND (NEW.owner) IS NOT NULL"
+              },
+              "rawWhere": "(TG_OP = 'INSERT' AND NOT EXISTS (SELECT 1 FROM card_set d WHERE d.owner = NEW.owner AND d.id <> NEW.id)) AND (NEW.owner) IS NOT NULL AND (500) IS NOT NULL AND ('BRL') IS NOT NULL AND (NEW.owner) IS NOT NULL AND NOT EXISTS (SELECT 1 FROM \"conversion\" WHERE \"name\" = 'deck_created' AND \"key\" = (NEW.owner)::text)",
+              "values": {
+                "id": {
+                  "raw": "md5('deck_created:' || (NEW.owner)::text)::uuid"
+                },
+                "name": "deck_created",
+                "key": {
+                  "raw": "(NEW.owner)::text"
+                },
+                "person": {
+                  "raw": "(NEW.owner)::text"
+                },
+                "amount": {
+                  "raw": "500"
+                },
+                "currency": {
+                  "raw": "'BRL'"
+                },
+                "minor": true,
+                "at": {
+                  "raw": "machine_clock()"
+                }
+              }
+            }
+          }
+        },
+        "update": {
+          "actions": {
+            "effect": {
+              "op": "ensure",
+              "table": "conversion",
+              "key": [
+                "name",
+                "key"
+              ],
+              "lock": {
+                "key": "'deck_created:' || (NEW.owner)::text",
+                "when": "(TG_OP = 'INSERT' AND NOT EXISTS (SELECT 1 FROM card_set d WHERE d.owner = NEW.owner AND d.id <> NEW.id)) AND (NEW.owner) IS NOT NULL AND (500) IS NOT NULL AND ('BRL') IS NOT NULL AND (NEW.owner) IS NOT NULL"
+              },
+              "rawWhere": "(TG_OP = 'INSERT' AND NOT EXISTS (SELECT 1 FROM card_set d WHERE d.owner = NEW.owner AND d.id <> NEW.id)) AND (NEW.owner) IS NOT NULL AND (500) IS NOT NULL AND ('BRL') IS NOT NULL AND (NEW.owner) IS NOT NULL AND NOT EXISTS (SELECT 1 FROM \"conversion\" WHERE \"name\" = 'deck_created' AND \"key\" = (NEW.owner)::text)",
+              "values": {
+                "id": {
+                  "raw": "md5('deck_created:' || (NEW.owner)::text)::uuid"
+                },
+                "name": "deck_created",
+                "key": {
+                  "raw": "(NEW.owner)::text"
+                },
+                "person": {
+                  "raw": "(NEW.owner)::text"
+                },
+                "amount": {
+                  "raw": "500"
+                },
+                "currency": {
+                  "raw": "'BRL'"
+                },
+                "minor": true,
+                "at": {
+                  "raw": "machine_clock()"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "hatches": {
+    "ads-simulator": {
+      "ir": "ads-simulator",
+      "kind": "container",
+      "note": "pronto's ads simulator: Data Manager and the Conversions API for the compose stack"
+    },
     "card-art-fan-out": {
       "ir": "card-art-fan-out",
       "kind": "sql",
@@ -12921,6 +13359,116 @@
   ],
   "duckstreams": {},
   "effects": {
+    "conversion-google-ads": {
+      "key": [
+        "id"
+      ],
+      "name": "conversion-google-ads",
+      "ir": "conversion-google-ads",
+      "input": {
+        "email": "NEW.email_google",
+        "click": {
+          "raw": "(SELECT jsonb_build_object('kind', a.kind, 'click_id', a.click_id) FROM public.pronto_attribution a WHERE a.owner = NEW.person AND a.network = 'google' ORDER BY a.clicked_at DESC, a.id DESC LIMIT 1)"
+        },
+        "customer": "9399163358",
+        "id": "NEW.id",
+        "key": "NEW.key",
+        "login": "7650476300",
+        "action": {
+          "raw": "CASE NEW.\"name\" WHEN 'print_paid' THEN '7922433994' WHEN 'deck_created' THEN '7922433997' END"
+        },
+        "name": "NEW.name",
+        "person": "NEW.person",
+        "amount": "NEW.amount",
+        "currency": "NEW.currency",
+        "minor": "NEW.minor",
+        "at": {
+          "raw": "to_char(NEW.\"at\" AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS\"Z\"')"
+        }
+      },
+      "sink": {
+        "origin": "https://datamanager.googleapis.com",
+        "idempotent": true,
+        "targets": {
+          "docker": {
+            "bridge": "ads"
+          }
+        }
+      },
+      "secrets": [
+        "GOOGLE_DATA_MANAGER_KEY"
+      ],
+      "endowments": [
+        "Crypto",
+        "TextEncoder"
+      ],
+      "precondition": {
+        "sql": "SELECT coalesce((SELECT c.advertising = 'granted' AND c.version = '2026-11-22' FROM public.pronto_consent c WHERE c.owner = $1::jsonb ->> 'person' ORDER BY c.at DESC, c.id DESC LIMIT 1), false)",
+        "skip": "consent"
+      },
+      "note": "Data Manager de-duplicates on transactionId, the conversion's row id, one per (name, key), within its action",
+      "attempts": 5
+    },
+    "conversion-meta": {
+      "key": [
+        "id"
+      ],
+      "name": "conversion-meta",
+      "ir": "conversion-meta",
+      "input": {
+        "email": "NEW.email_meta",
+        "id": "NEW.id",
+        "key": "NEW.key",
+        "name": "NEW.name",
+        "person": "NEW.person",
+        "amount": "NEW.amount",
+        "currency": "NEW.currency",
+        "minor": "NEW.minor",
+        "at": {
+          "raw": "to_char(NEW.\"at\" AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS\"Z\"')"
+        },
+        "pixel": "1518972403470836",
+        "time": {
+          "raw": "floor(extract(epoch FROM NEW.\"at\"))::bigint"
+        },
+        "event": {
+          "raw": "CASE NEW.\"name\" WHEN 'print_paid' THEN 'Purchase' WHEN 'deck_created' THEN 'Lead' END"
+        },
+        "landing": {
+          "raw": "(SELECT a.landing FROM public.pronto_attribution a WHERE a.owner = NEW.person AND a.network = 'meta' ORDER BY a.clicked_at DESC, a.id DESC LIMIT 1)"
+        },
+        "fbclick": {
+          "raw": "(SELECT jsonb_build_object('click_id', a.click_id, 'clicked_ms', (extract(epoch FROM a.clicked_at) * 1000)::bigint) FROM public.pronto_attribution a WHERE a.owner = NEW.person AND a.network = 'meta' ORDER BY a.clicked_at DESC, a.id DESC LIMIT 1)"
+        },
+        "user_agent": {
+          "raw": "(SELECT c.user_agent FROM public.pronto_consent c WHERE c.owner = NEW.person AND c.version = '2026-11-22' ORDER BY c.at DESC, c.id DESC LIMIT 1)"
+        },
+        "page": {
+          "raw": "(SELECT c.page FROM public.pronto_consent c WHERE c.owner = NEW.person AND c.version = '2026-11-22' ORDER BY c.at DESC, c.id DESC LIMIT 1)"
+        }
+      },
+      "sink": {
+        "origin": "https://graph.facebook.com",
+        "idempotent": false,
+        "targets": {
+          "docker": {
+            "bridge": "ads"
+          }
+        },
+        "credential": {
+          "header": "Authorization",
+          "scheme": "Bearer",
+          "secret": "META_CAPI_TOKEN"
+        }
+      },
+      "reentry": "repeat",
+      "attempts": 5,
+      "note": "Meta de-duplicates event_id between its pixel and the server, not between two server sends: a duplicate costs one doubled count",
+      "precondition": {
+        "sql": "SELECT coalesce((SELECT c.advertising = 'granted' AND c.version = '2026-11-22' FROM public.pronto_consent c WHERE c.owner = $1::jsonb ->> 'person' ORDER BY c.at DESC, c.id DESC LIMIT 1), false)",
+        "skip": "consent"
+      }
+    },
     "illustrate-card": {
       "key": [
         "id",
@@ -12978,6 +13526,9 @@
         "targets": {
           "docker": {
             "bridge": "prodigi"
+          },
+          "k8s": {
+            "origin": "https://api.sandbox.prodigi.com"
           }
         },
         "credential": {
@@ -13141,6 +13692,9 @@
         "targets": {
           "docker": {
             "bridge": "prodigi"
+          },
+          "k8s": {
+            "origin": "https://api.sandbox.prodigi.com"
           }
         },
         "credential": {
@@ -13203,6 +13757,9 @@
         "targets": {
           "docker": {
             "bridge": "prodigi"
+          },
+          "k8s": {
+            "origin": "https://api.sandbox.prodigi.com"
           }
         },
         "credential": {

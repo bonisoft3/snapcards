@@ -1,6 +1,6 @@
 /* Responsive navigation:
    - Phone (<768px): sticky 64px top bar with the 3 primary CTAs (Home, Create,
-     Print), then the active screen's ⋯ (.btn-more), opening a bottom sheet of
+     Print) and Privacy choices, then the active screen's ⋯ (.btn-more), opening a bottom sheet of
      the secondary routes, and the terminal's own account chip, whose panel
      opens as a bottom sheet too.
    - Tablet (768px..1099px): compact 88px icon+label left rail.
@@ -23,7 +23,7 @@
     height: var(--size-9);
     min-height: var(--size-9);
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
     gap: var(--sp-sm);
     padding-block: 6px;
     padding-inline-start: var(--sp-sm);
@@ -87,6 +87,14 @@
   body > main#app {
     margin-inline-start: 0;
     margin-block-end: 0;
+  }
+
+  /* Privacy choices, the terminal's, closes the grid after the three CTAs. */
+  body > nav > .shell-privacy {
+    width: var(--size-7);
+    height: 51px;
+    border-radius: 12px;
+    color: var(--snapcards-secondary);
   }
 
   /* The two right-hand tiles, out of the grid: ⋯ and the account chip. */

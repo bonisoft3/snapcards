@@ -16,21 +16,23 @@ slsa = false
 
 [tools]
 'github:FiloSottile/mkcert' = 'v1.4.4'
-'github:bonisoft3/bayt' = '0.73.4'
-'github:bonisoft3/mecha' = '0.36.2'
-'github:bonisoft3/omnishell' = '0.38.2'
-'github:bonisoft3/pronto' = '1.19.8'
+'github:bonisoft3/bayt' = '0.74.0'
+'github:bonisoft3/mecha' = '0.37.0'
+'github:bonisoft3/omnishell' = '0.39.0'
+'github:bonisoft3/pronto' = '1.20.0'
 'github:bonisoft3/sayt' = '0.49.2'
 'github:bufbuild/buf' = '1.74.0'
 'github:caddyserver/caddy' = '2.11.7'
 'github:cue-lang/cue' = '0.18.0'
 'github:denoland/deno' = 'v2.9.7'
 'github:go-task/task' = 'v3.54.0'
+'github:kubernetes-sigs/kind' = 'v0.32.0'
 'github:nushell/nushell' = '0.116.1'
 'github:redpanda-data/connect' = '4.114.0'
 'github:sbdchd/squawk' = '2.66.0'
 'github:stripe/stripe-cli' = 'v1.55.3'
 'github:terrastruct/d2' = 'v0.9.0'
+'github:tilt-dev/ctlptl' = 'v0.9.6'
 
 [tools.'http:duckdb']
 version = '1.5.6'
@@ -59,3 +61,59 @@ url = 'https://github.com/duckdb/duckdb/releases/download/v{{ version }}/duckdb_
 
 [tools.'http:duckdb'.platforms.windows-x64]
 url = 'https://github.com/duckdb/duckdb/releases/download/v{{ version }}/duckdb_cli-windows-amd64.zip'
+
+[tools.'http:helm']
+version = '4.2.4'
+
+[tools.'http:helm'.platforms]
+[tools.'http:helm'.platforms.linux-arm64]
+url = 'https://get.helm.sh/helm-v{{ version }}-linux-arm64.tar.gz'
+
+[tools.'http:helm'.platforms.linux-arm64-musl]
+url = 'https://get.helm.sh/helm-v{{ version }}-linux-arm64.tar.gz'
+
+[tools.'http:helm'.platforms.linux-x64]
+url = 'https://get.helm.sh/helm-v{{ version }}-linux-amd64.tar.gz'
+
+[tools.'http:helm'.platforms.linux-x64-musl]
+url = 'https://get.helm.sh/helm-v{{ version }}-linux-amd64.tar.gz'
+
+[tools.'http:helm'.platforms.macos-arm64]
+url = 'https://get.helm.sh/helm-v{{ version }}-darwin-arm64.tar.gz'
+
+[tools.'http:helm'.platforms.macos-x64]
+url = 'https://get.helm.sh/helm-v{{ version }}-darwin-amd64.tar.gz'
+
+[tools.'http:helm'.platforms.windows-arm64]
+url = 'https://get.helm.sh/helm-v{{ version }}-windows-arm64.zip'
+
+[tools.'http:helm'.platforms.windows-x64]
+url = 'https://get.helm.sh/helm-v{{ version }}-windows-amd64.zip'
+
+[tools.'http:kubectl']
+version = '1.36.7'
+
+[tools.'http:kubectl'.platforms]
+[tools.'http:kubectl'.platforms.linux-arm64]
+url = 'https://dl.k8s.io/v{{ version }}/bin/linux/arm64/kubectl'
+
+[tools.'http:kubectl'.platforms.linux-arm64-musl]
+url = 'https://dl.k8s.io/v{{ version }}/bin/linux/arm64/kubectl'
+
+[tools.'http:kubectl'.platforms.linux-x64]
+url = 'https://dl.k8s.io/v{{ version }}/bin/linux/amd64/kubectl'
+
+[tools.'http:kubectl'.platforms.linux-x64-musl]
+url = 'https://dl.k8s.io/v{{ version }}/bin/linux/amd64/kubectl'
+
+[tools.'http:kubectl'.platforms.macos-arm64]
+url = 'https://dl.k8s.io/v{{ version }}/bin/darwin/arm64/kubectl'
+
+[tools.'http:kubectl'.platforms.macos-x64]
+url = 'https://dl.k8s.io/v{{ version }}/bin/darwin/amd64/kubectl'
+
+[tools.'http:kubectl'.platforms.windows-arm64]
+url = 'https://dl.k8s.io/v{{ version }}/bin/windows/arm64/kubectl.exe'
+
+[tools.'http:kubectl'.platforms.windows-x64]
+url = 'https://dl.k8s.io/v{{ version }}/bin/windows/amd64/kubectl.exe'

@@ -2,6 +2,10 @@
 {
   admin off
   auto_https disable_redirects
+  servers {
+    trusted_proxies static {$PRONTO_TRUSTED_PROXIES:127.0.0.1/32 ::1/128}
+    trusted_proxies_strict
+  }
 }
 (bounded-crud) {
   transport http {
@@ -44,6 +48,12 @@
   transport http {
     dial_timeout 2s
     response_header_timeout 30s
+  }
+}
+(bounded-events) {
+  transport http {
+    dial_timeout 2s
+    response_header_timeout 8s
   }
 }
 # The cluster's one door, h2 and h3 over TLS: libraries/mecha/docs/proxy.md.
@@ -123,7 +133,7 @@
 # this file from plugins/pronto/resilience.
 (app) {
   @terminal not path /docs/* /shell/units/delivery-map/index.html /shell/units/delivery-map/vendor/maplibre-gl.css /shell/units/delivery-map/vendor/maplibre-gl.js /shell/units/print-payment/index.html /auth/oidc/google/button /shell/tag.html
-  header @terminal Content-Security-Policy "default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' {$PRONTO_RELEASE_SCRIPTS} 'unsafe-eval' 'inline-speculation-rules' https://cdn.jsdelivr.net/npm/babylonjs@7.54.3/ https://cdn.jsdelivr.net/npm/babylonjs@9.31.0/ https://cdn.jsdelivr.net/npm/babylonjs-loaders@9.31.0/ 'sha256-42MA0zX+KDVNMy4X+Ez81Ly10afLndfaJtDhyjP4lSs='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://nominatim.openstreetmap.org; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; frame-src 'self' https://payments.localhost:* https://payments.caddy:*; worker-src 'self' blob:; form-action 'self'; require-trusted-types-for 'script'; trusted-types omnishell-markup omnishell-url default; frame-ancestors 'none'"
+  header @terminal Content-Security-Policy "default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' {$PRONTO_RELEASE_SCRIPTS} 'unsafe-eval' 'inline-speculation-rules' https://cdn.jsdelivr.net/npm/babylonjs@7.54.3/ https://cdn.jsdelivr.net/npm/babylonjs@9.31.0/ https://cdn.jsdelivr.net/npm/babylonjs-loaders@9.31.0/ 'sha256-42MA0zX+KDVNMy4X+Ez81Ly10afLndfaJtDhyjP4lSs='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://nominatim.openstreetmap.org; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; frame-src 'self' https://payments.localhost:* https://payments.caddy:* https://payments.snapcards.localhost:*; worker-src 'self' blob:; form-action 'self'; require-trusted-types-for 'script'; trusted-types omnishell-markup omnishell-url default; frame-ancestors 'none'"
   header @terminal X-Frame-Options "DENY"
   @ladder path /docs/*
   header @ladder Content-Security-Policy "default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' https://cdn.jsdelivr.net/npm/marked@16.4.2/lib/marked.umd.js 'sha256-6ZoE2MzsuJRzSNxFVn9sEGmwr4upjZH423uYzEEtajk='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; form-action 'self'; frame-ancestors 'self'"
@@ -394,6 +404,25 @@
     reverse_proxy {$PRONTO_UPSTREAM_IMGPROXY:imgproxy:8081} {
       header_up dapr-app-id imgproxy
       import bounded-blobs
+    }
+  }
+  handle_errors 413 {
+    respond 413 {
+      close
+    }
+  }
+  handle /e {
+    @encoded header Content-Encoding *
+    respond @encoded 415 {
+      close
+    }
+    request_body {
+      max_size 65536
+    }
+    reverse_proxy {$PRONTO_UPSTREAM_EVENTS:vector:8686} {
+      header_up dapr-app-id vector
+      header_up X-Forwarded-For {client_ip}
+      import bounded-events
     }
   }
   handle /health {

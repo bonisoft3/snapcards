@@ -28,6 +28,13 @@
       "port": 8080,
       "targets": [],
       "build": "mail-simulator-appliance"
+    },
+    {
+      "name": "ads",
+      "container": "ads-simulator",
+      "port": 8080,
+      "targets": [],
+      "build": "ads-simulator-appliance"
     }
   ],
   "endpoints": {
@@ -35,22 +42,47 @@
       "illustrate-card": "http://tsbifrost:8090",
       "smollm3-draft": "http://tsbifrost:8090",
       "heavy-draft": "http://tsbifrost:8090",
-      "print-quote": null,
+      "print-quote": "https://api.sandbox.prodigi.com",
       "print-quote-br": "https://api.cloudprinter.com",
       "print-fx": "https://api.stripe.com",
       "print-session": "https://api.stripe.com",
       "print-check": "https://api.stripe.com",
-      "print-place": null,
+      "print-place": "https://api.sandbox.prodigi.com",
       "print-place-br": "https://api.cloudprinter.com",
-      "print-status": null,
+      "print-status": "https://api.sandbox.prodigi.com",
       "print-status-br": "https://api.cloudprinter.com",
       "print-confirm": "https://api.cloudflare.com",
       "print-record": "https://api.cloudflare.com",
       "print-shipped": "https://api.cloudflare.com",
-      "print-alert": "https://api.cloudflare.com"
+      "print-alert": "https://api.cloudflare.com",
+      "conversion-google-ads": "https://datamanager.googleapis.com",
+      "conversion-meta": "https://graph.facebook.com"
+    },
+    "docker": {
+      "illustrate-card": "http://tsbifrost:8090",
+      "smollm3-draft": "http://tsbifrost:8090",
+      "heavy-draft": "http://tsbifrost:8090",
+      "print-quote": "http://prodigi-simulator:8080",
+      "print-quote-br": "http://cloudprinter-simulator:8080",
+      "print-fx": "http://checkout-simulator:8080",
+      "print-session": "http://checkout-simulator:8080",
+      "print-check": "http://checkout-simulator:8080",
+      "print-place": "http://prodigi-simulator:8080",
+      "print-place-br": "http://cloudprinter-simulator:8080",
+      "print-status": "http://prodigi-simulator:8080",
+      "print-status-br": "http://cloudprinter-simulator:8080",
+      "print-confirm": "http://mail-simulator:8080",
+      "print-record": "http://mail-simulator:8080",
+      "print-shipped": "http://mail-simulator:8080",
+      "print-alert": "http://mail-simulator:8080",
+      "conversion-google-ads": "http://ads-simulator:8080",
+      "conversion-meta": "http://ads-simulator:8080"
     }
   },
   "prunesTokenRoles": true,
+  "realms": [
+    "payments"
+  ],
   "replays": [
     {
       "name": "snapcards-favorite-recount",
@@ -70,6 +102,56 @@
     }
   ],
   "rowMachines": {
+    "Conversion_google": {
+      "name": "Conversion_google",
+      "ir": "Conversion_google",
+      "entity": "Conversion",
+      "guards": {},
+      "level": "external",
+      "hatches": [],
+      "field": "google_status",
+      "initial": "sending",
+      "states": {
+        "sending": {
+          "invoke": {
+            "src": "conversion-google-ads",
+            "onDone": "sent",
+            "onError": "failed"
+          }
+        },
+        "sent": {
+          "type": "final"
+        },
+        "failed": {
+          "type": "final"
+        }
+      }
+    },
+    "Conversion_meta": {
+      "name": "Conversion_meta",
+      "ir": "Conversion_meta",
+      "entity": "Conversion",
+      "guards": {},
+      "level": "external",
+      "hatches": [],
+      "field": "meta_status",
+      "initial": "sending",
+      "states": {
+        "sending": {
+          "invoke": {
+            "src": "conversion-meta",
+            "onDone": "sent",
+            "onError": "failed"
+          }
+        },
+        "sent": {
+          "type": "final"
+        },
+        "failed": {
+          "type": "final"
+        }
+      }
+    },
     "DeckProgressMachine": {
       "cortex": {
         "id": "deck_progress",
@@ -1636,6 +1718,196 @@
         }
       }
     },
+    "ConversionOf_print_paid": {
+      "name": "ConversionOf_print_paid",
+      "ir": "ConversionOf_print_paid",
+      "entity": "PrintOrder",
+      "guards": {},
+      "level": "replicated",
+      "hatches": [],
+      "timing": "AFTER",
+      "on": {
+        "insert": {
+          "actions": {
+            "effect": {
+              "op": "ensure",
+              "table": "conversion",
+              "key": [
+                "name",
+                "key"
+              ],
+              "lock": {
+                "key": "'print_paid:' || (NEW.id)::text",
+                "when": "(NEW.status IN ('placed','placed_br')) AND (NEW.id) IS NOT NULL AND (NEW.margin) IS NOT NULL AND ('BRL') IS NOT NULL AND (NEW.owner_id) IS NOT NULL"
+              },
+              "rawWhere": "(NEW.status IN ('placed','placed_br')) AND (NEW.id) IS NOT NULL AND (NEW.margin) IS NOT NULL AND ('BRL') IS NOT NULL AND (NEW.owner_id) IS NOT NULL AND NOT EXISTS (SELECT 1 FROM \"conversion\" WHERE \"name\" = 'print_paid' AND \"key\" = (NEW.id)::text)",
+              "values": {
+                "email_google": {
+                  "raw": "(SELECT encode(sha256(convert_to(CASE WHEN split_part(n, '@', 2) IN ('gmail.com', 'googlemail.com') THEN nullif(replace(split_part(split_part(n, '@', 1), '+', 1), '.', ''), '') || '@' || split_part(n, '@', 2) ELSE n END, 'UTF8')), 'hex') FROM (SELECT (SELECT CASE WHEN n ~ '^[^@]+@[^@]+$' THEN n END FROM (SELECT lower(regexp_replace((NEW.customer_email)::text, '^\\s+|\\s+$', '', 'g')) AS n) e) AS n) g WHERE n IS NOT NULL)"
+                },
+                "email_meta": {
+                  "raw": "(SELECT encode(sha256(convert_to(n, 'UTF8')), 'hex') FROM (SELECT (SELECT CASE WHEN n ~ '^[^@]+@[^@]+$' THEN n END FROM (SELECT lower(regexp_replace((NEW.customer_email)::text, '^\\s+|\\s+$', '', 'g')) AS n) e) AS n) m WHERE n IS NOT NULL)"
+                },
+                "id": {
+                  "raw": "md5('print_paid:' || (NEW.id)::text)::uuid"
+                },
+                "name": "print_paid",
+                "key": {
+                  "raw": "(NEW.id)::text"
+                },
+                "person": {
+                  "raw": "(NEW.owner_id)::text"
+                },
+                "amount": {
+                  "raw": "NEW.margin"
+                },
+                "currency": {
+                  "raw": "'BRL'"
+                },
+                "minor": true,
+                "at": {
+                  "raw": "machine_clock()"
+                }
+              }
+            }
+          }
+        },
+        "update": {
+          "actions": {
+            "effect": {
+              "op": "ensure",
+              "table": "conversion",
+              "key": [
+                "name",
+                "key"
+              ],
+              "lock": {
+                "key": "'print_paid:' || (NEW.id)::text",
+                "when": "(NEW.status IN ('placed','placed_br')) AND (NEW.id) IS NOT NULL AND (NEW.margin) IS NOT NULL AND ('BRL') IS NOT NULL AND (NEW.owner_id) IS NOT NULL"
+              },
+              "rawWhere": "(NEW.status IN ('placed','placed_br')) AND (NEW.id) IS NOT NULL AND (NEW.margin) IS NOT NULL AND ('BRL') IS NOT NULL AND (NEW.owner_id) IS NOT NULL AND NOT EXISTS (SELECT 1 FROM \"conversion\" WHERE \"name\" = 'print_paid' AND \"key\" = (NEW.id)::text)",
+              "values": {
+                "email_google": {
+                  "raw": "(SELECT encode(sha256(convert_to(CASE WHEN split_part(n, '@', 2) IN ('gmail.com', 'googlemail.com') THEN nullif(replace(split_part(split_part(n, '@', 1), '+', 1), '.', ''), '') || '@' || split_part(n, '@', 2) ELSE n END, 'UTF8')), 'hex') FROM (SELECT (SELECT CASE WHEN n ~ '^[^@]+@[^@]+$' THEN n END FROM (SELECT lower(regexp_replace((NEW.customer_email)::text, '^\\s+|\\s+$', '', 'g')) AS n) e) AS n) g WHERE n IS NOT NULL)"
+                },
+                "email_meta": {
+                  "raw": "(SELECT encode(sha256(convert_to(n, 'UTF8')), 'hex') FROM (SELECT (SELECT CASE WHEN n ~ '^[^@]+@[^@]+$' THEN n END FROM (SELECT lower(regexp_replace((NEW.customer_email)::text, '^\\s+|\\s+$', '', 'g')) AS n) e) AS n) m WHERE n IS NOT NULL)"
+                },
+                "id": {
+                  "raw": "md5('print_paid:' || (NEW.id)::text)::uuid"
+                },
+                "name": "print_paid",
+                "key": {
+                  "raw": "(NEW.id)::text"
+                },
+                "person": {
+                  "raw": "(NEW.owner_id)::text"
+                },
+                "amount": {
+                  "raw": "NEW.margin"
+                },
+                "currency": {
+                  "raw": "'BRL'"
+                },
+                "minor": true,
+                "at": {
+                  "raw": "machine_clock()"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "ConversionOf_deck_created": {
+      "name": "ConversionOf_deck_created",
+      "ir": "ConversionOf_deck_created",
+      "entity": "CardSet",
+      "guards": {},
+      "level": "replicated",
+      "hatches": [],
+      "timing": "AFTER",
+      "on": {
+        "insert": {
+          "actions": {
+            "effect": {
+              "op": "ensure",
+              "table": "conversion",
+              "key": [
+                "name",
+                "key"
+              ],
+              "lock": {
+                "key": "'deck_created:' || (NEW.owner)::text",
+                "when": "(TG_OP = 'INSERT' AND NOT EXISTS (SELECT 1 FROM card_set d WHERE d.owner = NEW.owner AND d.id <> NEW.id)) AND (NEW.owner) IS NOT NULL AND (500) IS NOT NULL AND ('BRL') IS NOT NULL AND (NEW.owner) IS NOT NULL"
+              },
+              "rawWhere": "(TG_OP = 'INSERT' AND NOT EXISTS (SELECT 1 FROM card_set d WHERE d.owner = NEW.owner AND d.id <> NEW.id)) AND (NEW.owner) IS NOT NULL AND (500) IS NOT NULL AND ('BRL') IS NOT NULL AND (NEW.owner) IS NOT NULL AND NOT EXISTS (SELECT 1 FROM \"conversion\" WHERE \"name\" = 'deck_created' AND \"key\" = (NEW.owner)::text)",
+              "values": {
+                "id": {
+                  "raw": "md5('deck_created:' || (NEW.owner)::text)::uuid"
+                },
+                "name": "deck_created",
+                "key": {
+                  "raw": "(NEW.owner)::text"
+                },
+                "person": {
+                  "raw": "(NEW.owner)::text"
+                },
+                "amount": {
+                  "raw": "500"
+                },
+                "currency": {
+                  "raw": "'BRL'"
+                },
+                "minor": true,
+                "at": {
+                  "raw": "machine_clock()"
+                }
+              }
+            }
+          }
+        },
+        "update": {
+          "actions": {
+            "effect": {
+              "op": "ensure",
+              "table": "conversion",
+              "key": [
+                "name",
+                "key"
+              ],
+              "lock": {
+                "key": "'deck_created:' || (NEW.owner)::text",
+                "when": "(TG_OP = 'INSERT' AND NOT EXISTS (SELECT 1 FROM card_set d WHERE d.owner = NEW.owner AND d.id <> NEW.id)) AND (NEW.owner) IS NOT NULL AND (500) IS NOT NULL AND ('BRL') IS NOT NULL AND (NEW.owner) IS NOT NULL"
+              },
+              "rawWhere": "(TG_OP = 'INSERT' AND NOT EXISTS (SELECT 1 FROM card_set d WHERE d.owner = NEW.owner AND d.id <> NEW.id)) AND (NEW.owner) IS NOT NULL AND (500) IS NOT NULL AND ('BRL') IS NOT NULL AND (NEW.owner) IS NOT NULL AND NOT EXISTS (SELECT 1 FROM \"conversion\" WHERE \"name\" = 'deck_created' AND \"key\" = (NEW.owner)::text)",
+              "values": {
+                "id": {
+                  "raw": "md5('deck_created:' || (NEW.owner)::text)::uuid"
+                },
+                "name": "deck_created",
+                "key": {
+                  "raw": "(NEW.owner)::text"
+                },
+                "person": {
+                  "raw": "(NEW.owner)::text"
+                },
+                "amount": {
+                  "raw": "500"
+                },
+                "currency": {
+                  "raw": "'BRL'"
+                },
+                "minor": true,
+                "at": {
+                  "raw": "machine_clock()"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "GenerationProvision": {
       "name": "GenerationProvision",
       "ir": "GenerationProvision",
@@ -1821,6 +2093,9 @@
                     },
                     "fx_brl": {
                       "raw": "(outcome->'data'->>'brl')::int"
+                    },
+                    "margin": {
+                      "raw": "(outcome->'data'->>'brl')::int - round(OLD.cost * (outcome->'data'->'rates'->'usd'->'rate_details'->>'reference_rate')::numeric)::int"
                     }
                   }
                 }

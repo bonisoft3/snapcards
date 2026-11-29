@@ -1,5 +1,6 @@
 /// <reference lib="dom" />
 export function prontoReady(): boolean {
+  if (document.documentElement.hasAttribute('data-navigating')) return false
   if (!document.querySelector('.shell-screen:not([hidden]):not([inert]) .screen')) return false
   if (document.querySelector('[data-served]')) return false
   if (Array.from(document.querySelectorAll('[data-pending="true"]')).some((el) => !el.closest('.shell-screen[hidden]'))) return false

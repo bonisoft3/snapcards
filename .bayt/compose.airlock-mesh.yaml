@@ -8,6 +8,7 @@ services:
         snapcards-prodigi-simulator: service:snapcards-prodigi-simulator
         snapcards-cloudprinter-simulator: service:snapcards-cloudprinter-simulator
         snapcards-mail-simulator: service:snapcards-mail-simulator
+        snapcards-ads-simulator: service:snapcards-ads-simulator
         libraries_mecha-mesh-image: >-
           ${MONOREPO_COMPOSE_MODE:-docker-image://bonitao/mecha-mesh:0.36.2@sha256:cc5a4657406eed9ef03d8c7a670fae5588851bca71767aad76b0aac077275a89}${MONOREPO_COMPOSE_MODE:+:libraries_mecha-mesh-image}
         libraries_mecha-airlock-image: >-
@@ -32,6 +33,8 @@ services:
       snapcards-cloudprinter-simulator:
         condition: service_started
       snapcards-mail-simulator:
+        condition: service_started
+      snapcards-ads-simulator:
         condition: service_started
     develop:
       watch:
@@ -83,18 +86,25 @@ services:
       - action: sync+restart
         path: ../services/airlock/dapr/print-alert.yaml
         target: /dapr/airlock/print-alert.yaml
+      - action: sync+restart
+        path: ../services/airlock/dapr/conversion-google-ads.yaml
+        target: /dapr/airlock/conversion-google-ads.yaml
+      - action: sync+restart
+        path: ../services/airlock/dapr/conversion-meta.yaml
+        target: /dapr/airlock/conversion-meta.yaml
     environment:
       DAPR_HTTP_PORT: "3500"
       DAPR_GRPC_PORT: "50001"
       DAPR_INTERNAL_GRPC_PORT: "50002"
       AIRLOCK_ORIGINS: ""
-      AIRLOCK_BRIDGES: stripe prodigi cloudprinter mail tsbifrost
+      AIRLOCK_BRIDGES: stripe prodigi cloudprinter mail ads tsbifrost
       TSBIFROST_URL: http://tsbifrost:8090
       BLOBS_S3_URL: http://rclone-s3:3900
       BRIDGE_STRIPE_URL: http://checkout-simulator:8080
       BRIDGE_PRODIGI_URL: http://prodigi-simulator:8080
       BRIDGE_CLOUDPRINTER_URL: http://cloudprinter-simulator:8080
       BRIDGE_MAIL_URL: http://mail-simulator:8080
+      BRIDGE_ADS_URL: http://ads-simulator:8080
     healthcheck:
       test:
       - CMD
@@ -126,6 +136,7 @@ services:
         snapcards-prodigi-simulator_bayt: service:snapcards-prodigi-simulator_bayt
         snapcards-cloudprinter-simulator_bayt: service:snapcards-cloudprinter-simulator_bayt
         snapcards-mail-simulator_bayt: service:snapcards-mail-simulator_bayt
+        snapcards-ads-simulator_bayt: service:snapcards-ads-simulator_bayt
       context: ..
       dockerfile: .bayt/Dockerfile.airlock-mesh
       target: airlock-mesh_bayt

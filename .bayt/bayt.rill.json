@@ -1,0 +1,336 @@
+{
+  "_generated_from": "bayt.cue (do not edit)",
+  "compose": {
+    "up": false,
+    "manual": false,
+    "environment": {
+      "LAKE_CATALOG": "postgres:postgresql://lake_reader@database:5432/lake",
+      "PGPASSWORD": "${LAKE_READER_PASSWORD:-dev-lake-reader-password}",
+      "LAKE_DATA": "/lake/data"
+    },
+    "ports": [],
+    "volumes": [],
+    "volumes_from": [
+      "snapcards-lake:ro"
+    ],
+    "depends_on": {
+      "snapcards-lake": {
+        "condition": "service_healthy"
+      }
+    },
+    "networks": {
+      "default": {
+        "aliases": [
+          "rill"
+        ]
+      }
+    },
+    "platform": "linux/amd64",
+    "restart": "on-failure",
+    "healthcheck": {
+      "test": [
+        "CMD",
+        "httpcheck",
+        "http://127.0.0.1:9009/v1/health"
+      ],
+      "interval": "10s",
+      "timeout": "5s",
+      "retries": 30,
+      "start_period": "120s",
+      "start_interval": "1s"
+    }
+  },
+  "dockerfile": {
+    "preamble": [],
+    "preambleCopyContexts": [],
+    "from": {
+      "name": "rilldata/rill:v0.92.1@sha256:4a9b7c8729ab9fa4fff640c4023739d31690e2b77323b48dfbe95b018983afc6"
+    },
+    "add": [
+      {
+        "url": "https://extensions.duckdb.org/v1.5.5/linux_amd64/ducklake.duckdb_extension.gz",
+        "dest": "/home/rill/.duckdb/extensions/v1.5.5/linux_amd64/",
+        "checksum": "sha256:733ccf19fedcfd5e0bfaf85993219145181099cc411076cabf14933ea16ab452"
+      },
+      {
+        "url": "https://extensions.duckdb.org/v1.5.5/linux_amd64/postgres_scanner.duckdb_extension.gz",
+        "dest": "/home/rill/.duckdb/extensions/v1.5.5/linux_amd64/",
+        "checksum": "sha256:e0f631a5535f165468bc8a20501f8bc1490adbc877d38fcdff2f8d05531e1e5b"
+      },
+      {
+        "url": "https://extensions.duckdb.org/v1.5.5/linux_amd64/aws.duckdb_extension.gz",
+        "dest": "/home/rill/.duckdb/extensions/v1.5.5/linux_amd64/",
+        "checksum": "sha256:7454a7830b21e678f1700c6cc428540be3a688e959c81515fd1bfc0a538db3b3"
+      },
+      {
+        "url": "https://extensions.duckdb.org/v1.5.5/linux_amd64/azure.duckdb_extension.gz",
+        "dest": "/home/rill/.duckdb/extensions/v1.5.5/linux_amd64/",
+        "checksum": "sha256:3dc0d1c338285afb580b56d82ebedd1b97ada7d5386044c56fcc3181624906e0"
+      }
+    ],
+    "mounts": [],
+    "secrets": {},
+    "extra_hosts": [],
+    "copy": [
+      {
+        "from": {
+          "name": "tarampampam/microcheck:1@sha256:79c187c05bfa67518078bf4db117771942fa8fe107dc79a905861c75ddf28dfa"
+        },
+        "srcs": [
+          "/bin/httpcheck"
+        ],
+        "dst": "/usr/local/bin/httpcheck",
+        "chmod": "755",
+        "link": true,
+        "parents": false,
+        "exclude": []
+      },
+      {
+        "from": null,
+        "srcs": [
+          "rill"
+        ],
+        "dst": "/rill/",
+        "link": true,
+        "parents": false,
+        "exclude": []
+      }
+    ],
+    "epilogue": [
+      "USER root",
+      "RUN gunzip /home/rill/.duckdb/extensions/v1.5.5/linux_amd64/*.gz && chown rill:rill /home/rill/.duckdb/extensions/v1.5.5/linux_amd64/* && mkdir -p /home/rill/.rill && printf 'analytics_enabled: false\\n' > /home/rill/.rill/config.yaml && chown -R rill:rill /home/rill/.rill"
+    ],
+    "user": "rill",
+    "healthcheck": {
+      "test": [
+        "CMD",
+        "httpcheck",
+        "http://127.0.0.1:9009/v1/health"
+      ],
+      "interval": "10s",
+      "timeout": "5s",
+      "retries": 30,
+      "start_period": "120s"
+    },
+    "expose": [],
+    "entrypoint": null,
+    "incremental": false,
+    "cmd": null
+  },
+  "entrypoint": {
+    "do": "rm -rf \"$HOME/project\" && cp -R /rill \"$HOME/project\" && exec rill start --no-open --env LAKE_CATALOG=\"$LAKE_CATALOG\" --env LAKE_DATA=\"$LAKE_DATA\" \"$HOME/project\"",
+    "shell": "sh",
+    "env": {
+      "LAKE_CATALOG": [
+        "postgres:postgresql://lake_reader@",
+        {
+          "peer": "database",
+          "port": "pg",
+          "part": "addr",
+          "prefix": "",
+          "suffix": ""
+        },
+        "/lake"
+      ],
+      "PGPASSWORD": "${LAKE_READER_PASSWORD:-dev-lake-reader-password}",
+      "LAKE_DATA": "/lake/data"
+    },
+    "after": {
+      "lake": "healthy"
+    },
+    "host": false
+  },
+  "expose": {
+    "http": {
+      "port": 9009,
+      "publish": true,
+      "address": "127.0.0.1"
+    }
+  },
+  "healthcheck": {
+    "template": "http",
+    "scheme": "http",
+    "host": "127.0.0.1",
+    "port": 9009,
+    "path": "/v1/health",
+    "url": "http://127.0.0.1:9009/v1/health",
+    "authorization": null,
+    "headers": [],
+    "interval": "10s",
+    "start_interval": "1s",
+    "timeout": "5s",
+    "retries": 30,
+    "start_period": "120s"
+  },
+  "name": "rill",
+  "process-compose": {
+    "availability": {
+      "restart": "on_failure",
+      "backoff_seconds": 1,
+      "max_restarts": 15
+    }
+  },
+  "project": "snapcards",
+  "dir": ".",
+  "activate": "",
+  "srcs": {
+    "globs": [
+      "rill/**"
+    ],
+    "exclude": []
+  },
+  "outs": {
+    "globs": [],
+    "exclude": []
+  },
+  "state": {
+    "globs": []
+  },
+  "env": {},
+  "synthetics": {
+    "bayt": {
+      "name": "rill_bayt",
+      "project": "snapcards",
+      "dir": ".",
+      "activate": "",
+      "srcs": {
+        "globs": [],
+        "exclude": []
+      },
+      "outs": {
+        "globs": [
+          ".bayt/compose.rill.yaml",
+          ".bayt/Dockerfile.rill",
+          ".bayt/bayt.rill.json",
+          ".bayt/Taskfile.yml",
+          ".bayt/Taskfile.bayt.yml",
+          ".bayt/process-compose.yaml"
+        ],
+        "exclude": []
+      },
+      "env": {},
+      "visibility": "internal",
+      "deps": [],
+      "transitiveDeps": [],
+      "transitiveCrossDeps": [],
+      "chainedDeps": [],
+      "cmds": [],
+      "cache": {
+        "full": false,
+        "similar": false
+      },
+      "upClosure": [
+        "./.bayt/compose.rill.yaml",
+        "./.bayt/compose.lake.yaml",
+        "./.bayt/compose.airlock-upgrade.yaml",
+        "./.bayt/compose.database.yaml",
+        "./.bayt/compose.migrate.yaml",
+        "./.bayt/compose.timer-check.yaml"
+      ]
+    },
+    "outs": {
+      "name": "rill_outs",
+      "project": "snapcards",
+      "dir": ".",
+      "activate": "",
+      "srcs": {
+        "globs": [],
+        "exclude": []
+      },
+      "outs": {
+        "globs": [],
+        "exclude": []
+      },
+      "env": {},
+      "visibility": "internal",
+      "deps": [],
+      "transitiveDeps": [],
+      "transitiveCrossDeps": [],
+      "chainedDeps": [],
+      "cmds": [],
+      "cache": {
+        "full": false,
+        "similar": false
+      },
+      "upClosure": [
+        "./.bayt/compose.rill.yaml",
+        "./.bayt/compose.lake.yaml",
+        "./.bayt/compose.airlock-upgrade.yaml",
+        "./.bayt/compose.database.yaml",
+        "./.bayt/compose.migrate.yaml",
+        "./.bayt/compose.timer-check.yaml"
+      ]
+    },
+    "srcs": {
+      "name": "rill_srcs",
+      "project": "snapcards",
+      "dir": ".",
+      "activate": "",
+      "srcs": {
+        "globs": [],
+        "exclude": []
+      },
+      "outs": {
+        "globs": [
+          "rill/**"
+        ],
+        "exclude": []
+      },
+      "env": {},
+      "visibility": "internal",
+      "deps": [],
+      "transitiveDeps": [],
+      "transitiveCrossDeps": [],
+      "chainedDeps": [],
+      "cmds": [],
+      "cache": {
+        "full": false,
+        "similar": false
+      },
+      "upClosure": [
+        "./.bayt/compose.rill.yaml",
+        "./.bayt/compose.lake.yaml",
+        "./.bayt/compose.airlock-upgrade.yaml",
+        "./.bayt/compose.database.yaml",
+        "./.bayt/compose.migrate.yaml",
+        "./.bayt/compose.timer-check.yaml"
+      ]
+    }
+  },
+  "visibility": "internal",
+  "emitsSrcs": true,
+  "deps": [
+    "lake_outs"
+  ],
+  "sameProjectDeps": [
+    "lake_outs"
+  ],
+  "transitiveDeps": [
+    "lake_outs"
+  ],
+  "transitiveCrossDeps": [],
+  "upClosure": [
+    "./.bayt/compose.rill.yaml",
+    "./.bayt/compose.lake.yaml",
+    "./.bayt/compose.airlock-upgrade.yaml",
+    "./.bayt/compose.database.yaml",
+    "./.bayt/compose.migrate.yaml",
+    "./.bayt/compose.timer-check.yaml"
+  ],
+  "chainedDeps": [
+    {
+      "name": "lake_outs",
+      "project": "snapcards",
+      "dir": ".",
+      "outs": {
+        "globs": [],
+        "exclude": []
+      }
+    }
+  ],
+  "cmds": [],
+  "cache": {
+    "full": false,
+    "similar": false
+  }
+}

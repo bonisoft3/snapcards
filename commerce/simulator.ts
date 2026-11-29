@@ -3,7 +3,6 @@
 // the hosted page, and webhooks signed as Stripe signs them, for one test-mode
 // account that settles in BRL. The page's actions and /_simulator/ stand in for
 // a buyer, a bank and the dashboard.
-import { simulator } from "./provider.ts";
 
 type Json = Record<string, unknown>;
 type Session = Json & {
@@ -1120,9 +1119,9 @@ if (import.meta.main) {
 		secretKey: required("STRIPE_SECRET_KEY"),
 		webhookSecret: required("STRIPE_WEBHOOK_SECRET"),
 		webhookUrl: required("WEBHOOK_URL"),
-		checkoutOrigin: isHost
-			? `http://localhost:${listenPort}`
-			: simulator.checkout,
+		// Where a browser reaches the hosted page: compose publishes it on the
+		// host, a k8s release through its gateway.
+		checkoutOrigin: isHost ? `http://localhost:${listenPort}` : required("ORIGIN"),
 	});
 	setInterval(sim.sweep, 30000);
 	Deno.serve(

@@ -414,6 +414,77 @@
       "attempts": 20,
       "handler": "effects/print-alert.js"
     },
+    "conversion-google-ads": {
+      "bridge": {
+        "name": "ads",
+        "targets": [
+          "cloudflare",
+          "k8s"
+        ],
+        "simulated": true
+      },
+      "edgeOrigin": "https://datamanager.googleapis.com",
+      "endowments": [
+        "Crypto",
+        "TextEncoder"
+      ],
+      "precondition": {
+        "sql": "SELECT coalesce((SELECT c.advertising = 'granted' AND c.version = '2026-11-22' FROM public.pronto_consent c WHERE c.owner = $1::jsonb ->> 'person' ORDER BY c.at DESC, c.id DESC LIMIT 1), false)",
+        "skip": "consent"
+      },
+      "secrets": [
+        "GOOGLE_DATA_MANAGER_KEY"
+      ],
+      "table": "conversion",
+      "field": "google_status",
+      "state": "sending",
+      "onDone": "sent",
+      "onError": "failed",
+      "row": [
+        "id"
+      ],
+      "key": [
+        "id"
+      ],
+      "idempotent": true,
+      "attempts": 5,
+      "handler": "effects/conversion-google-ads.js"
+    },
+    "conversion-meta": {
+      "bridge": {
+        "name": "ads",
+        "targets": [
+          "cloudflare",
+          "k8s"
+        ],
+        "simulated": true
+      },
+      "credential": {
+        "header": "Authorization",
+        "scheme": "Bearer",
+        "secret": "META_CAPI_TOKEN"
+      },
+      "edgeOrigin": "https://graph.facebook.com",
+      "precondition": {
+        "sql": "SELECT coalesce((SELECT c.advertising = 'granted' AND c.version = '2026-11-22' FROM public.pronto_consent c WHERE c.owner = $1::jsonb ->> 'person' ORDER BY c.at DESC, c.id DESC LIMIT 1), false)",
+        "skip": "consent"
+      },
+      "reentry": "repeat",
+      "table": "conversion",
+      "field": "meta_status",
+      "state": "sending",
+      "onDone": "sent",
+      "onError": "failed",
+      "row": [
+        "id"
+      ],
+      "key": [
+        "id"
+      ],
+      "idempotent": false,
+      "attempts": 5,
+      "handler": "effects/conversion-meta.js"
+    },
     "smollm3-draft": {
       "table": "generation_draft",
       "field": "status",

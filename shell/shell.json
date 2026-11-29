@@ -160,10 +160,7 @@
       "url": "https://www.bonisoft3.com/privacy.html",
       "version": "2026-11-22"
     },
-    "hosts": [
-      "snapcards.fun",
-      "www.snapcards.fun"
-    ]
+    "tag": true
   },
   "conversions": {
     "signup": "AW-11407991574/BAXrCP28w78dEJbG4L8q"
@@ -2286,6 +2283,9 @@
       "Statechart"
     ]
   },
+  "events": {
+    "actions": true
+  },
   "floors": {
     "touch": 24
   },
@@ -3143,6 +3143,12 @@
           "name": "number",
           "type": "int32",
           "required": true
+        },
+        {
+          "defaulted": true,
+          "name": "created_at",
+          "type": "timestamp",
+          "required": true
         }
       ]
     },
@@ -3679,6 +3685,11 @@
         {
           "name": "number",
           "type": "int32",
+          "required": true
+        },
+        {
+          "name": "created_at",
+          "type": "string",
           "required": true
         }
       ]
@@ -5217,6 +5228,7 @@
     "services/database/migrations/007_txid.sql",
     "services/database/migrations/008_publication.sql",
     "services/database/migrations/803_blob_claims.sql",
+    "services/database/migrations/804_telemetry.sql",
     "services/database/migrations/003_rls.sql",
     "services/database/migrations/005_create_tables.sql",
     "services/database/migrations/010_machines.sql",
@@ -5297,6 +5309,12 @@
         "status",
         "set_id",
         "run"
+      ]
+    ],
+    "conversion": [
+      [
+        "name",
+        "key"
       ]
     ]
   },

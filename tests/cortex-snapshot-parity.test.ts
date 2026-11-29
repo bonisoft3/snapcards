@@ -19,11 +19,14 @@ Deno.test("immutable cutover matches current compiled Cortex machine and source 
   // each earlier migration keeps what it ran.
   const snapshot = cutover + "\n" + await Deno.readTextFile(new URL("../migrations/20261113_trigger_origin_reducers.sql", import.meta.url));
   // The machines are restated since with a seed's restore, as the emitter
-  // spells them now (20261121_seed_restore_machines).
-  const restated = await Deno.readTextFile(new URL("../migrations/20261121_seed_restore_machines.sql", import.meta.url));
+  // spells them now (20261121_seed_restore_machines), and a deck's conversion
+  // reducer added (20261127_conversion_reducers).
+  const restated = await Deno.readTextFile(new URL("../migrations/20261121_seed_restore_machines.sql", import.meta.url)) + "\n" +
+    await Deno.readTextFile(new URL("../migrations/20261127_conversion_reducers.sql", import.meta.url));
   // An entity added after the cutover ships its machine in the migration that
-  // adds the entity, compiled from the program itself (20261106_print_order).
-  const after = new Set(["PrintOrder"]);
+  // adds the entity, compiled from the program itself (20261106_print_order,
+  // 20261127_conversion).
+  const after = new Set(["PrintOrder", "Conversion"]);
   // The cutover's triggers take the job key's digest through the bounded
   // enqueue they are wrapped in (20261028, 20261105's tail, 20261113), where the
   // emitter now spells it in the call itself (mecha's airlock.job_key).

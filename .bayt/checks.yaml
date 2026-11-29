@@ -167,7 +167,9 @@ say:
             $env.SAY_RELEASE_ARGS_DOMAIN] } else { ["--domain" "snapcards.fun"] }) ...(if
             ('SAY_RELEASE_ARGS_SSR_ORIGIN' in $env) { ['--ssr-origin' $env.SAY_RELEASE_ARGS_SSR_ORIGIN] } else {
             ["--ssr-origin" "https://snapcards.fun"] }) ...(if ('SAY_RELEASE_ARGS_NAME' in $env) {
-            ['--name' $env.SAY_RELEASE_ARGS_NAME] } else { ["--name" "snapcards"] })
+            ['--name' $env.SAY_RELEASE_ARGS_NAME] } else { ["--name" "snapcards"] }) ...(if
+            ('SAY_RELEASE_ARGS_CONVERSIONS' in $env) { ['--conversions'
+            $env.SAY_RELEASE_ARGS_CONVERSIONS] } else { [] })
         - do: >-
             if ($env.SAY_RELEASE_ARGS_SNAPSHOT? | is-empty) { release --skip=validate
             --clean } else { release --snapshot --skip=validate --clean }
@@ -181,8 +183,16 @@ say:
             ['--reset'] }) ...(if ($env.SAY_RELEASE_ARGS_TEMPORARY? | is-empty) { [] } else {
             ['--temporary'] }) }
         platform: cloudflare
+      k8s:
+        platform: k8s
+        cmds:
+        - do: >-
+            use tools.nu [run-mise]; let pronto = (run-mise where github:bonisoft3/pronto |
+            str trim); run-mise exec -- nu ($pronto | path join k8s release.nu)
   self:
     version: v0.49.2
+    verbs:
+    - rill
   doctor:
     do: >-
       use tools.nu [run-mise]; run-mise exec -- cue version; run-mise exec -- deno
@@ -222,6 +232,19 @@ say:
         cmds:
         - do: auto-bayt
           use: ./auto-bayt.nu
+  rill:
+    rulemap:
+      cloudflare:
+        platform: cloudflare
+        stop: true
+        cmds:
+        - do: >-
+            use tools.nu [run-mise]; let pronto = (run-mise where github:bonisoft3/pronto |
+            str trim); run-mise exec -- deno run -A --config ($pronto | path join bundle
+            deno.json) ($pronto | path join bundle rill-cloudflare.ts) . --mecha (run-mise where
+            github:bonisoft3/mecha | str trim) ...(if ('SAY_RILL_ARGS_NAME' in $env) {
+            ['--name' $env.SAY_RILL_ARGS_NAME] } else { ["--name" "snapcards"] }) ...(if
+            ($env.SAY_RILL_ARGS_PORT? | is-empty) { [] } else { ['--port' $env.SAY_RILL_ARGS_PORT] })
   setup:
     rulemap:
       builtin:
@@ -280,9 +303,24 @@ say:
             $env) { [$'--default-domain=($env.SAY_VERIFY_ARGS_DOMAIN)'] } else {
             ["--default-domain=snapcards.fun"] }) ...(if ('SAY_VERIFY_ARGS_NAME' in $env) {
             [$'--name=($env.SAY_VERIFY_ARGS_NAME)'] } else { ["--name=snapcards"] }) ...(if
-            ($env.SAY_VERIFY_ARGS_TARGET? | is-empty) { [] } else { ['--target', $env.SAY_VERIFY_ARGS_TARGET]
-            }) ...(if ($env.SAY_VERIFY_ARGS_TIER? | is-empty) { [] } else { ['--tier',
-            $env.SAY_VERIFY_ARGS_TIER] }) ...(if ($env.SAY_VERIFY_ARGS_HEADLESS? | is-empty) { [] }
-            else { ['--headless', $env.SAY_VERIFY_ARGS_HEADLESS] }) ...(if
-            ($env.SAY_VERIFY_ARGS_SESSION? | is-empty) { [] } else { ['--session',
-            $env.SAY_VERIFY_ARGS_SESSION] })
+            ('SAY_VERIFY_ARGS_CONVERSIONS' in $env) { [$'--conversions=($env.SAY_VERIFY_ARGS_CONVERSIONS)'] }
+            else { [] }) ...(if ($env.SAY_VERIFY_ARGS_TARGET? | is-empty) { [] } else {
+            ['--target', $env.SAY_VERIFY_ARGS_TARGET] }) ...(if ($env.SAY_VERIFY_ARGS_TIER? |
+            is-empty) { [] } else { ['--tier', $env.SAY_VERIFY_ARGS_TIER] }) ...(if
+            ($env.SAY_VERIFY_ARGS_HEADLESS? | is-empty) { [] } else { ['--headless',
+            $env.SAY_VERIFY_ARGS_HEADLESS] }) ...(if ($env.SAY_VERIFY_ARGS_SESSION? | is-empty) { [] } else {
+            ['--session', $env.SAY_VERIFY_ARGS_SESSION] })
+      k8s:
+        platform: k8s
+        cmds:
+        - do: >-
+            use tools.nu [run-mise]; let pronto = (run-mise where github:bonisoft3/pronto |
+            str trim); run-mise exec -- deno run -A --config ($pronto | path join deno.json)
+            ($pronto | path join verify verify.ts) . --platform k8s ...(if
+            ('SAY_VERIFY_ARGS_DOMAIN' in $env) { [$'--default-domain=($env.SAY_VERIFY_ARGS_DOMAIN)'] } else {
+            ["--default-domain=snapcards.fun"] }) ...(if ($env.SAY_VERIFY_ARGS_TARGET? |
+            is-empty) { [] } else { ['--target', $env.SAY_VERIFY_ARGS_TARGET] }) ...(if
+            ($env.SAY_VERIFY_ARGS_TIER? | is-empty) { [] } else { ['--tier',
+            $env.SAY_VERIFY_ARGS_TIER] }) ...(if ($env.SAY_VERIFY_ARGS_HEADLESS? | is-empty) { [] } else {
+            ['--headless', $env.SAY_VERIFY_ARGS_HEADLESS] }) ...(if ($env.SAY_VERIFY_ARGS_SESSION? |
+            is-empty) { [] } else { ['--session', $env.SAY_VERIFY_ARGS_SESSION] })

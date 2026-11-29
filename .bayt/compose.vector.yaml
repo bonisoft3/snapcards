@@ -1,0 +1,49 @@
+# generated from bayt.cue — do not edit
+services:
+  snapcards-vector:
+    build:
+      additional_contexts:
+        snapcards-lake: service:snapcards-lake
+      context: ..
+      dockerfile: .bayt/Dockerfile.vector
+      target: vector
+      tags:
+      - bayt-snapcards-vector:${BAYT_IMAGE_TAG:-${COMPOSE_PROJECT_NAME}}
+      - bayt-snapcards-vector:latest
+      args:
+        BAYT_DIR: ${MONOREPO_COMPOSE_MODE:+apps/snapcards}
+        BUILDKIT_SYNTAX: >-
+          docker/dockerfile:1.27@sha256:4edf897a3ffa55b89f906fc8cc78afdb3f1834cc9c7083565e611a8a7d5fe99e
+    depends_on:
+      snapcards-lake:
+        condition: service_started
+    healthcheck:
+      test:
+      - CMD
+      - portcheck
+      - --port
+      - "8686"
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+      start_interval: 500ms
+    image: bayt-snapcards-vector:${BAYT_IMAGE_TAG:-${COMPOSE_PROJECT_NAME}}
+    networks:
+      default:
+        aliases:
+        - vector
+    restart: on-failure
+  snapcards-vector_bayt:
+    build:
+      additional_contexts:
+        snapcards-lake_bayt: service:snapcards-lake_bayt
+      context: ..
+      dockerfile: .bayt/Dockerfile.vector
+      target: vector_bayt
+      args:
+        BAYT_DIR: ${MONOREPO_COMPOSE_MODE:+apps/snapcards}
+        BUILDKIT_SYNTAX: >-
+          docker/dockerfile:1.27@sha256:4edf897a3ffa55b89f906fc8cc78afdb3f1834cc9c7083565e611a8a7d5fe99e
+    image: bayt-snapcards-vector_bayt:latest
+    scale: 0

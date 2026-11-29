@@ -23,6 +23,7 @@ _orderTrackingSql:  _ @embed(file="migrations/20261119_order_tracking_and_ship_m
 _machineClockSql:   _ @embed(file="migrations/20261121_machine_clock.sql", type=text)
 _brMinPagesSql:     _ @embed(file="migrations/20261123_br_textbook_min_pages.sql", type=text)
 _printCountryInSql: _ @embed(file="migrations/20261125_print_country_in.sql", type=text)
+_conversionReducersSql: _ @embed(file="migrations/20261127_conversion_reducers.sql", type=text)
 
 // Sandbox or live is each deployment's own: its secret store holds Stripe's,
 // Prodigi's and Cloudprinter's keys, STRIPE_PUBLISHABLE_KEY and PRODIGI_ORIGIN
@@ -51,7 +52,12 @@ _mailTo:               "davi@davi.eng.br"
 
 _prodigiSink: {
 	origin: secret: "PRODIGI_ORIGIN"
-	targets: docker: bridge: "prodigi"
+	// Prodigi tells sandbox from live by its host, not its key, and k8s reads
+	// no origin from a secret. No k8s release of Snapcards places live orders
+	// (production is Cloudflare's, at PRODIGI_ORIGIN): eks and aks reach the
+	// sandbox, which refuses a live key rather than printing it; kind reaches
+	// the simulator.
+	targets: {docker: bridge: "prodigi", k8s: origin: "https://api.sandbox.prodigi.com"}
 	credential: {header: "X-API-Key", secret: "PRODIGI_API_KEY"}
 }
 _cloudprinterSink: {
@@ -171,6 +177,9 @@ code: {
 				{ordinal: 39, name: "tracking_number", type: "string", required: false},
 				{ordinal: 40, name: "tracking_url", type: "string", required: false},
 				{ordinal: 41, name: "shipped_at", type: "timestamp", required: false},
+				// BRL centavos the order keeps: fx_brl less the printer's cost at the
+				// quote's reference rate; the value print_paid reports (program.cue).
+				{ordinal: 42, name: "margin", type: "int32", required: false},
 			]
 			indexes: [{on: "owner_id"}]
 		}
@@ -216,6 +225,7 @@ code: {
 					fx_quote: {raw: "outcome->'data'->>'quote'"}
 					fx_rates: {raw: "(outcome->'data'->'rates')::json"}
 					fx_brl: {raw: "(outcome->'data'->>'brl')::int"}
+					margin: {raw: "(outcome->'data'->>'brl')::int - round(OLD.cost * (outcome->'data'->'rates'->'usd'->'rate_details'->>'reference_rate')::numeric)::int"}
 				}}]}
 				onError: {target: "quote_failed", actions: [{assign: failure: {raw: "(outcome->>'kind') || ': ' || COALESCE(outcome->>'data', '')"}}]}
 			}
@@ -501,6 +511,9 @@ code: {
 	// India among the countries an order ships to, and the machine restated
 	// to price it in rupees.
 	state: migrations: "20261125_print_country_in": {operations: [{sql: {up: _printCountryInSql, onComplete: true}}]}
+	// The order's margin and the reducers that propose its conversions and the
+	// deck's, after the Conversion table's own migration.
+	state: migrations: "20261127_conversion_reducers": {operations: [{sql: {up: _conversionReducersSql, onComplete: true}}]}
 }
 
 loop: surface: checks: "print-order-migration": {
@@ -527,8 +540,8 @@ _door:      "http://caddy:8080"
 // effects reach them as bridges, and they reach the door as the real ones reach
 // the public origin, so each stays on the default network too.
 cluster: surface: targets: {
-	// Stripe Checkout: its API, its hosted page at provider.ts's address, which a
-	// launch publishes and an acceptance browser maps, and its webhooks.
+	// Stripe Checkout: its API, its hosted page at ORIGIN, which a launch
+	// publishes and an acceptance browser maps, and its webhooks.
 	"checkout-simulator": bayt.healthcheck.http & {
 		cmd: "builtin": null
 		activate: ""
@@ -544,11 +557,11 @@ cluster: surface: targets: {
 			}
 		}
 		healthcheck: {port: 8080, path: "/_simulator/health"}
-		srcs: globs: ["commerce/simulator.ts", "commerce/provider.ts"]
+		srcs: globs: ["commerce/simulator.ts"]
 		dockerfile: {
 			from: name: _denoImage
 			workdir: "/app"
-			copy: [{srcs: ["commerce/simulator.ts", "commerce/provider.ts"], dst: "/app/"}]
+			copy: [{srcs: ["commerce/simulator.ts"], dst: "/app/"}]
 			cmd: ["run", "--no-config", "--allow-env", "--allow-net=0.0.0.0:8080,caddy:8080", "simulator.ts"]
 		}
 		compose: {
@@ -557,6 +570,7 @@ cluster: surface: targets: {
 				STRIPE_SECRET_KEY:     "simulator"
 				STRIPE_WEBHOOK_SECRET: "whsec_simulator"
 				WEBHOOK_URL:           "\(_door)/signal/stripe"
+				ORIGIN:                "http://localhost:30826"
 			}
 			restart: "on-failure"
 		}
