@@ -2436,7 +2436,7 @@
     {"path":"shell/shared/chrome.css","token":"--snapcards-surface-muted"}
   ],
   "artifact": [
-    {"path":"program.cue","sha256":"d1807a68a1a283dc848f8b8be53a82a8ccbe3f6a9b2493c5ef8deebbfc163555","derived":false},
+    {"path":"program.cue","sha256":"0dc0df677a5c171ce6ea5cd6d473d987b9e85c3989109ceb4df2a6c2c5125871","derived":false},
     {"path":"seed.cue","sha256":"bb16fb82dc3e82232417e706acdf96532ad377ff1b3fdfee4c4aac61dea7ddc8","derived":false},
     {"path":"DESIGN.md","sha256":"c3720a46a4974c2fb242a6aabd63b4a6bd3b6cfec43fa27c2b8f316f131646ac","derived":false},
     {"path":"ir.html","sha256":"42f0888ac05a5b4455627f047e7211f5daaa53fee63b6751f69651bda6d737a7","derived":false},
@@ -3266,6 +3266,7 @@
     {"name":"Intl","reason":"only an adapter or a module granted Intl via manifest endowments is endowed with Intl","except_role":"adapter"},
     {"name":"Crypto","reason":"safe platform primitives require opt-in via manifest endowments","except_role":""},
     {"name":"Cheerio","reason":"safe platform primitives require opt-in via manifest endowments","except_role":""},
+    {"name":"Xml","reason":"safe platform primitives require opt-in via manifest endowments","except_role":""},
     {"name":"Pdf","reason":"safe platform primitives require opt-in via manifest endowments","except_role":""},
     {"name":"Xlsx","reason":"safe platform primitives require opt-in via manifest endowments","except_role":""},
     {"name":"TextEncoder","reason":"safe platform primitives require opt-in via manifest endowments","except_role":""},

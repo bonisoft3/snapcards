@@ -4,7 +4,7 @@ services:
     build:
       additional_contexts:
         libraries_mecha-database-image: >-
-          ${MONOREPO_COMPOSE_MODE:-docker-image://bonitao/mecha-database:0.36.2@sha256:85aa9cd6aa1124570b33e2138fd7f505ea0189592bb7de8f9dcb14c1e3101f58}${MONOREPO_COMPOSE_MODE:+:libraries_mecha-database-image}
+          ${MONOREPO_COMPOSE_MODE:-docker-image://bonitao/mecha-database:0.37.0@sha256:40a92d385259c82108de4c56d819b3846eedc6047f135e6d20add650468c42e5}${MONOREPO_COMPOSE_MODE:+:libraries_mecha-database-image}
       context: ..
       dockerfile: .bayt/Dockerfile.database
       target: database
