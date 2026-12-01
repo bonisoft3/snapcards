@@ -82,6 +82,20 @@ Deno.test("each audience preset asks for its own style, a reader's own range is 
   assert.ok("failed" in await issue(card(3, { audience_key: "diff_babies" }), sink(png)));
 });
 
+// Gemini ignores the negative prompt, and a school subject for a reader's own age range
+// ("Riacho" in "Hidrografia", "Crianças 9 a 12") came back a labelled cross-section with
+// a title and arrows; Estuário and Represa did the same in most draws. Said in the prompt,
+// none did. Diffusion would draw the "no", so level 2 keeps it in the negative prompt alone.
+Deno.test("level 3 asks in words for no text and no diagram, level 2 only in its negative prompt", async () => {
+  const heavy = sink(jpeg);
+  await issue(card(3, { word: "Riacho", title: "Hidrografia", details: "", audience_key: "", audience: "Crianças 9 a 12" }), heavy);
+  assert.ok(String(heavy.calls[0].body.prompt).endsWith("No text, letters, labels, arrows or diagrams. Draw the one subject itself, not a cross-section, map or scene."));
+  const cheap = sink(caju, png);
+  await issue(card(2), cheap);
+  assert.ok(!String(cheap.calls[1].body.prompt).includes("No text"));
+  assert.ok(String(cheap.calls[1].body.negative_prompt).includes("text, words, letters"));
+});
+
 // A deck's calls at once meet Workers AI's 3040 capacity refusal; it passes, so the
 // airlock retries this card alone with its backoff.
 Deno.test("illustrate-card asks for a retry on capacity, rate limits, other server faults and lost calls", async () => {

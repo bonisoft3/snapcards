@@ -21,6 +21,7 @@ _deckCoverSql:         _ @embed(file="migrations/20261108_deck_cover.sql", type=
 _cardCountBoundSql:    _ @embed(file="migrations/20261114_card_count_bound.sql", type=text)
 _hindiLangSql:         _ @embed(file="migrations/20261125_translation_lang_hi.sql", type=text)
 _deckCreatedAtSql:     _ @embed(file="migrations/20261129_deck_created_at.sql", type=text)
+_portableJsonAggregatesSql: _ @embed(file="migrations/20261201_portable_json_aggregates.sql", type=text)
 
 code: pronto.#App & {
 	state: entities: {
@@ -530,11 +531,16 @@ code: pronto.#App & {
 		after: "20261106"
 		// 20261106_print_order_payments, 20261107_print_order_file, 20261113_bounded_job_keys, 20261113_job_key_once, 20261115_session_mode, 20261118_br_spiral_flip_deck, 20261119_order_confirmation_thread, 20261119_order_tracking_and_ship_mail, 20261121_machine_clock, 20261125_print_country_in and 20261127_conversion_reducers carry the order since its release.
 		carried: "20261106_print_order": "1c86795ff542fd0bcd0bc8e42cbf2d623357a317319b0ccc597071e3d2493772"
-		arrived: Conversion: "20261127"
+		arrived: {
+			Conversion:  "20261127"
+			AdminMember: "20261201"
+		}
 	}
 
 	state: rawMigrations: [
 		{name: "003_rls.sql", src: "migrations/baseline/003_rls.sql"},
+		// As production applied it, before portable_json_* aggregates (20261201_portable_json_aggregates).
+		{name: "004_types.sql", src: "migrations/baseline/004_types.sql"},
 		// As production applied it, before deck_stats.cover (20261108_deck_cover).
 		{name: "005_create_tables.sql", src: "migrations/baseline/005_create_tables.sql"},
 		{name: "010_machines.sql", src: "migrations/baseline/010_machines.sql"},
@@ -558,6 +564,8 @@ code: pronto.#App & {
 	state: migrations: "20261125_translation_lang_hi": {operations: [{sql: {up: _hindiLangSql, onComplete: true}}]}
 	// Deck creation date on card_set, which 005 keeps without.
 	state: migrations: "20261129_deck_created_at": {operations: [{sql: {up: _deckCreatedAtSql, onComplete: true}}]}
+	// PostgREST JSON aggregates for domain-backed numeric columns, which 004_types keeps without.
+	state: migrations: "20261201_portable_json_aggregates": {operations: [{sql: {up: _portableJsonAggregatesSql, onComplete: true}}]}
 
 	state: pipelines: {
 		// Absolute recounts of the event's own deck, never deltas; a foreign
@@ -737,6 +745,7 @@ code: pronto.#App & {
 		}
 		seedBlobs: dir: "assets/seed"
 		auth: {required: false, service: "/auth"}
+		admin: emails: ["davi@davi.eng.br"]
 		// A card's pictures live in the blob plane, served by /img like the
 		// imported ones; the database holds their URLs (services/airlock/blobs.ts).
 		blobs: true
@@ -1135,6 +1144,20 @@ code: state: entities: {
 			{ordinal: 13, name: "email_meta", type: "text", required: false},
 		]
 		uniques: pronto.#conversionUniques
+	}
+	// Operator group membership for /admin (pronto_admin_member), spelled out
+	// so generate can mint its type id and ordinals.
+	AdminMember: {
+		id: "0xba50df3ac2d861de"
+		table:      "pronto_admin_member"
+		uniques:    [{name: "pronto_admin_member_group_user", cols: ["group_id", "user_id"]}]
+		durability: "server"
+		access:     {scope: "group", group: "group_id", user: "user_id"}
+		fields: [
+			{ordinal: 1, name: "id", type: "uuid", pk: true, default: "gen_random_uuid()"},
+			{ordinal: 2, name: "group_id", type: "string"},
+			{ordinal: 3, name: "user_id", type: "uuid", ref: "app_user"},
+		]
 	}
 }
 

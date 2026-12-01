@@ -20,6 +20,8 @@ const STYLE = {
   diff_teens: "Style: a realistic studio photograph, true-to-life colors, textures and details.",
 };
 const WHITE = "Isolated on a pure white (#FFFFFF) background that runs to every edge of the image; the subject fills the frame.";
+// Gemini takes no negative prompt but reads a "no" as one.
+const PLAIN = "No text, letters, labels, arrows or diagrams. Draw the one subject itself, not a cross-section, map or scene.";
 
 const LEVELS = {
   2: {
@@ -102,7 +104,7 @@ export async function issue(input, sink) {
   if (!words.word || !words.title) return { failed: { status: 422, detail: `no card word or deck title to draw: ${JSON.stringify(words)}` } };
   if (input.audience_key && !STYLE[input.audience_key]) return { failed: { status: 422, detail: `no style for audience ${JSON.stringify(input.audience_key)}` } };
   const drawn = input.level === 3
-    ? prompt(words, input.audience_key ?? "")
+    ? `${prompt(words, input.audience_key ?? "")} ${PLAIN}`
     : await translated(words, sink, input.audience_key ?? "");
   if (typeof drawn !== "string") return drawn;
   const res = await call(sink, "/v1/images/generations", {

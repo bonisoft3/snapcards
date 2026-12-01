@@ -159,7 +159,7 @@ Deno.test("translation settlement observes every cache patch before releasing th
   assertEquals(request.region, "xlat-pt :: tx-9007199254740993");
   assertEquals(choose(rows).row, request);
   assertEquals(choose({ ...rows, ...slotted([{ ...cheap, txid: undefined }])}), undefined);
-  assertEquals(choose({ ...rows, ...slotted([{ ...cheap, $synced: false }])}), undefined);
+  assertEquals(choose({ ...rows, ...slotted([{ ...cheap, $hasPendingWrites: true }])}), undefined);
   const generated = choose({ ...rows, ...slotted([{ ...cheap, status: "done", topic: "Animals :: Cat | Dog", region: "Brasil :: run-4", txid: "9007199254740994" }])}).row;
   assertEquals(generated.region, "xlat-pt :: tx-9007199254740994");
   const done = { ...cheap, ...request, status: "done", category: JSON.stringify({ name: "Animais", category: "Fauna", cards: ["Gato", "Cachorro"] }) };
@@ -185,7 +185,7 @@ Deno.test("translation settlement observes every cache patch before releasing th
   const release = settle(complete).find(u => u.entity === "generation_draft")!;
   assertEquals(release.row, { status: "idle", category: "", details: "" });
   assertEquals(release.ifTxid, done.txid);
-  assertEquals(settle({ ...complete, ...slotted([{ ...done, $synced: false }])}), []);
+  assertEquals(settle({ ...complete, ...slotted([{ ...done, $hasPendingWrites: true }])}), []);
   assertEquals(settle({ ...complete, ...slotted([{ ...done, txid: undefined }])}), []);
   const idle = { ...done, ...release.row, txid: "9007199254740997" };
   // Draft sync can precede the card snapshot even after the cache was persisted.

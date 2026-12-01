@@ -480,11 +480,11 @@
   if (isMutation) {
     const xlatTopicMatch = String(cheapDraft?.topic || "").match(/^(.*?)\s*::\s*\[TRANSLATE:([a-z-]+)\]\s*::\s*(.+)$/i);
     if (xlatTopicMatch && cheapDraft?.status === "done") {
-      if (cheapDraft.$synced === false || !/^[1-9][0-9]*$/.test(String(cheapDraft.txid || ""))) return { updates: [] };
+      if (cheapDraft.$hasPendingWrites === true || !/^[1-9][0-9]*$/.test(String(cheapDraft.txid || ""))) return { updates: [] };
       const xlatSetId = xlatTopicMatch[1].trim();
       const xlatLang = xlatTopicMatch[2].trim().toLowerCase();
       const xlatCards = allCards.filter((c) => c && c.set_id === xlatSetId);
-      if (xlatCards.some((c) => c.$synced === false || !/^[1-9][0-9]*$/.test(String(c.txid || "")))) return { updates: [] };
+      if (xlatCards.some((c) => c.$hasPendingWrites === true || !/^[1-9][0-9]*$/.test(String(c.txid || "")))) return { updates: [] };
       const payloadText = xlatTopicMatch[3].trim();
       const input = payloadText.startsWith("{") ? JSON.parse(payloadText) : null;
       const requestedCount = input?.cards?.length || Number(cheapDraft.card_count) || 0;

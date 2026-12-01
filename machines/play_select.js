@@ -62,7 +62,7 @@
     let bgDraftUpdate = null;
     const xlatTopic = `${deckMeta.id} :: [TRANSLATE:${targetLang}] :: ${JSON.stringify({ ...original, cards: origWords })}`;
     if (needsBgAi && deckMeta?.id && deck.length && cheapDraft &&
-        cheapDraft.$synced !== false && /^[1-9][0-9]*$/.test(String(cheapDraft.txid || "")) &&
+        cheapDraft.$hasPendingWrites !== true && /^[1-9][0-9]*$/.test(String(cheapDraft.txid || "")) &&
         (cheapDraft.status === "idle" ||
           (cheapDraft.status === "failed" && (retryFailed || cheapDraft.topic !== xlatTopic)) ||
           (cheapDraft.status === "done" && !String(cheapDraft.topic || "").includes(" :: [TRANSLATE:")))) {

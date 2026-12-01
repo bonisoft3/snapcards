@@ -3,7 +3,7 @@
 		"@pdfme/pdf-lib": "npm:@pdfme/pdf-lib@6.2.8",
 		"esbuild": "npm:esbuild@0.25.12",
 		"libphonenumber-js": "npm:libphonenumber-js@1.11.18",
-		"playwright": "npm:playwright@1.61.1"
+		"playwright": "npm:playwright@1.65.1"
 	},
 	"compilerOptions": {
 		"lib": [
@@ -14,7 +14,7 @@
 	},
 	"tasks": {
 		"build": "deno run --frozen --allow-read --allow-write --allow-env --allow-run build.ts",
-		"test": "deno test --frozen --allow-read --allow-write --allow-env --allow-run --allow-net --allow-sys test.ts"
+		"test": "deno test --frozen --allow-all test.ts"
 	},
 	"nodeModulesDir": "auto"
 }

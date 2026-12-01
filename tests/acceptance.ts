@@ -2,11 +2,11 @@
 // Snapcards Acceptance Driver (Playwright / Deno)
 // Walks the brief acceptance checklist against the running app in the browser.
 
-import { chromium, type Browser, type BrowserContext, type Page } from "npm:playwright@1.61.1";
+import { chromium, type Browser, type BrowserContext, type Page } from "npm:playwright@1.65.1";
 import { PDFDocument } from "npm:@pdfme/pdf-lib@6.2.8";
 import pg from "npm:pg@8.16.3";
 import { DuckDBInstance } from "npm:@duckdb/node-api@1.5.6-r.1";
-import { prontoReady } from "./acceptance-readiness.ts";
+import { prontoReady, prontoState } from "./acceptance-readiness.ts";
 
 const APP = Deno.args[0] ?? ".";
 
@@ -584,7 +584,12 @@ const CASES: TestCase[] = [
       if (ids.some((id) => !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(id))) throw new Error(`An event landed without a minted message_id: ${JSON.stringify(landed)}`);
       // A row delivered twice repeats its id; four distinct events hold four.
       if (new Set(ids).size < 4) throw new Error(`The outage's page, two pages and the deck's track landed under fewer than four message_ids: ${JSON.stringify(landed)}`);
-      const track = landed.find((e) => e.name === "generate.create")!;
+      // One click on Create is one track: the click bubbled through two regions
+      // whose machines each answer clicks, and each announced it, under its
+      // own message_id, so no dedupe by id could undo the double count.
+      const creates = landed.filter((e) => e.type === "track" && e.name === "generate.create" && e.at_ms >= since);
+      if (creates.length !== 1) throw new Error(`One deck made landed ${creates.length} generate.create tracks: ${JSON.stringify(creates)}`);
+      const [track] = creates;
       const properties = JSON.parse(track.properties);
       if (JSON.stringify(properties.fields) !== "[]" || typeof properties.params !== "object") throw new Error(`The deck's track carries ${track.properties}, not its params and no field`);
       if (JSON.stringify(landed).includes("Bichos do Cerrado")) throw new Error("A typed value reached the lake");
@@ -1525,6 +1530,31 @@ const CASES: TestCase[] = [
         throw new Error("Expected pressing Tab in empty #category-input to auto-complete the browser-model grayed default");
       }
 
+      // A fast card can retire its spinner before polling observes it; verify the pending style independently of timing.
+      const pendingStyle = await page.evaluate(() => {
+        const fixture = document.createElement("div");
+        fixture.className = "generator-shell";
+        fixture.style.visibility = "hidden";
+        const part = (parent: HTMLElement, className: string, attrs: Record<string, string> = {}) => {
+          const el = document.createElement("div");
+          el.className = className;
+          for (const [name, value] of Object.entries(attrs)) el.setAttribute(name, value);
+          parent.append(el);
+          return el;
+        };
+        part(fixture, "studio-container", { "data-status": "generating" });
+        const card = part(part(fixture, "generator-preview-panel"), "preview-card-container", { "data-set-id": "pending-fixture" });
+        part(part(card, "preview-selection"), "", { "data-tier-emoji": "⏳" });
+        const back = part(card, "specimen-back-word-box");
+        document.querySelector('.shell-screen:not([hidden]) [data-screen="generate"]')!.append(fixture);
+        try {
+          const style = getComputedStyle(back, "::after");
+          return { content: style.content, animation: style.animationName };
+        } finally { fixture.remove(); }
+      });
+      if (!pendingStyle.content.includes("…") || !pendingStyle.animation.includes("aiProgressPulse")) {
+        throw new Error(`Pending card lost its progress treatment: ${JSON.stringify(pendingStyle)}`);
+      }
       await page.locator("#btn-create").click();
       // Generation progress treatment belongs to the generating state; idle preview stays unfiltered.
       await page.waitForFunction(() => {
@@ -1534,6 +1564,11 @@ const CASES: TestCase[] = [
         if (!sc || !el || !back) return false;
         if (sc.getAttribute("data-status") === "done") return true;
         if (sc.getAttribute("data-status") !== "generating") return false;
+        // The selected card can finish before the rest of the deck; its retired spinner is not a readiness condition.
+        if (!el.querySelector('.preview-selection [data-tier-emoji="⏳"]')) {
+          const image = [...el.querySelectorAll<HTMLImageElement>(".card-illustration-img")].find(img => getComputedStyle(img).display !== "none");
+          return Boolean(image?.complete && image.naturalWidth > 0);
+        }
         const progress = getComputedStyle(back, "::after");
         return progress.content.includes("…") && progress.animationName.includes("aiProgressPulse");
       }, null, { timeout: 15000 });
@@ -1907,6 +1942,10 @@ const CASES: TestCase[] = [
         if (!counts[0].includes("(15 ") || !counts[1].includes("(10 ")) throw new Error(`Each deck keeps its own card count, got ${JSON.stringify(counts)}`);
         if ((await form(b)).text.includes("Moedas antigas")) throw new Error("The second browser's /generate shows the first one's title");
         if (errors.length) throw new Error(`Second browser errors: ${errors.join(" | ")}`);
+      } catch (error) {
+        const state = await Promise.allSettled([a, b].map(page => page.evaluate(prontoState)));
+        console.log(`Device draft failure: ${JSON.stringify(state.map(s => s.status === "fulfilled" ? s.value : { diagnosticError: String(s.reason) }))}`);
+        throw error;
       } finally {
         await b.context().close();
       }
@@ -3003,7 +3042,9 @@ async function main(): Promise<number> {
         console.log(`PASS  ${c.id}  [${c.accepts.join(" ")}]`);
       } catch (err) {
         failed++;
-        console.log(`FAIL  ${c.id}  [${c.accepts.join(" ")}]\n      ${err instanceof Error ? err.message : err}${errors.length > 0 ? `\n      Browser errors:\n      ${errors.join("\n      ")}` : ""}`);
+        const snapshots = await Promise.allSettled(page.context().pages().map(p => p.evaluate(prontoState)));
+        console.log(`Failure state: ${JSON.stringify(snapshots.map(s => s.status === "fulfilled" ? s.value : { diagnosticError: String(s.reason) }))}`);
+        console.log(`FAIL  ${c.id}  [${c.accepts.join(" ")}]\n      ${err instanceof Error ? err.stack : err}${errors.length > 0 ? `\n      Browser errors:\n      ${errors.join("\n      ")}` : ""}`);
       } finally {
         await page.context().close();
       }

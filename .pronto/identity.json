@@ -1,4 +1,24 @@
 {
+  "0xba50df3ac2d861de": {
+    "name": "pronto_admin_member",
+    "fields": {
+      "1": {
+        "name": "id",
+        "type": "uuid",
+        "retired": false
+      },
+      "2": {
+        "name": "group_id",
+        "type": "string",
+        "retired": false
+      },
+      "3": {
+        "name": "user_id",
+        "type": "uuid",
+        "retired": false
+      }
+    }
+  },
   "0xe86b9564aeac909a": {
     "name": "card_art",
     "fields": {
