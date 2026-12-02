@@ -193,7 +193,7 @@ say:
             use tools.nu [run-mise]; let pronto = (run-mise where github:bonisoft3/pronto |
             str trim); run-mise exec -- nu ($pronto | path join k8s release.nu)
   self:
-    version: v0.49.3
+    version: v0.49.4
     verbs:
     - rill
   doctor:

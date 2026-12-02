@@ -143,6 +143,7 @@
     "services/database/pgroll/20261130_ses_engines.json",
     "services/database/pgroll/20261201_portable_json_aggregates.json",
     "services/database/pgroll/20261201_pronto_admin_member.json",
+    "services/database/pgroll/20261202_anon_public_select.json",
     "shell/boot.js",
     "shell/design.css",
     "shell/favicon.svg",

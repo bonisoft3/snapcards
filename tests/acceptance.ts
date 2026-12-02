@@ -252,10 +252,10 @@ async function settledConversion(name: string, key: string): Promise<{ id: strin
   return { ...row, outcomes: outcomes.map((o) => o.data) };
 }
 // The reader lands from an ad holding a stored choice, which replaces the
-// Reject `answered` stores: the shell records the choice, and the clicks only
-// while advertising is granted. The top document alone holds it: the
-// checkout's sandboxed frames may not read storage.
-async function landFromAd(page: Page, origin: string, advertising: "granted" | "denied"): Promise<string> {
+// Reject `answered` stores, remaining in visitor mode with no guest row until
+// a write runs. The top document alone holds it: the checkout's sandboxed
+// frames may not read storage.
+async function landFromAd(page: Page, origin: string, advertising: "granted" | "denied"): Promise<void> {
   // One instant for every navigation: a new one each load was a new choice,
   // and the shell recorded another consent row on the next page.
   await page.addInitScript(({ choice, at }) => {
@@ -263,16 +263,9 @@ async function landFromAd(page: Page, origin: string, advertising: "granted" | "
   }, { choice: advertising, at: new Date().toISOString() });
   await page.goto(`${origin}/kids?gclid=TEST-GCLID&fbclid=AbC`, { waitUntil: "domcontentloaded" });
   await waitForPronto(page);
-  const owner = await until("the guest's token", async () => {
-    const token = JSON.parse((await page.evaluate(() => localStorage.getItem("pronto-token"))) ?? "{}").token as string | undefined;
-    return token ? JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).sub as string : false;
-  });
-  await until("the guest's consent and click rows", async () => {
-    const consent = await operatorQuery<{ advertising: string }>("select advertising from pronto_consent where owner = $1", [owner]);
-    const clicks = await operatorQuery<{ kind: string }>("select kind from pronto_attribution where owner = $1", [owner]);
-    return consent.length === 1 && consent[0].advertising === advertising && clicks.length === (advertising === "granted" ? 2 : 0) ? true : false;
-  });
-  return owner;
+  if (await page.evaluate(() => localStorage.getItem("pronto-token")) !== null) {
+    throw new Error("Passive ad landing minted a session before any write");
+  }
 }
 // A Brazilian order of a seeded deck, which Cloudprinter places (placed_br),
 // paid through the Checkout simulator.
@@ -508,9 +501,9 @@ const CASES: TestCase[] = [
     run: async (page, base) => {
       await page.goto(`${base}/kids`, { waitUntil: "domcontentloaded" });
       await waitForPronto(page);
-      const anonymousId = await until("the guest's token", async () => {
-        const token = JSON.parse((await page.evaluate(() => localStorage.getItem("pronto-token"))) ?? "{}").token as string | undefined;
-        return token ? JSON.stringify(["subject", JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).sub]) : false;
+      const visitorId = await until("the visitor's telemetry id", async () => {
+        const id = await page.evaluate(() => sessionStorage.getItem("pronto-visitor-id"));
+        return id ?? false;
       });
       const writerSessions = async () => (await operatorQuery<{ n: number }>("select count(*)::int as n from pg_stat_activity where usename = 'lake'", []))[0].n;
       await until("the lake writer's catalog session", async () => (await writerSessions()) > 0 ? true : false, 120000);
@@ -566,11 +559,15 @@ const CASES: TestCase[] = [
       if (!shown.ok()) throw new Error(`/e answered ${shown.status()} for the page view at ${first}`);
       await generateDeck(page, base, "Bichos do Cerrado");
       const second = new URL(page.url()).pathname;
+      const subjectId = await until("the guest's subject telemetry id", async () => {
+        const token = JSON.parse((await page.evaluate(() => localStorage.getItem("pronto-token"))) ?? "{}").token as string | undefined;
+        return token ? JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).sub : false;
+      }).then((sub) => JSON.stringify(["subject", sub]));
       // Vector retries a batch the writer refused, its backoff capped at 30 s,
       // so the screen shown during the outage lands once the writer is back.
       let seen: LakeEvent[] = [];
       const landed = await until("the outage's and the browse's events in the lake", async () => {
-        const rows = (await lakeEvents(anonymousId)).filter((e) => e.at_ms >= lockedAt);
+        const rows = [...await lakeEvents(visitorId), ...await lakeEvents(subjectId)].filter((e) => e.at_ms >= lockedAt);
         seen = rows;
         const during = rows.some((e) => e.type === "page" && e.name === outage && e.at_ms < since);
         const after = rows.filter((e) => e.at_ms >= since);
@@ -606,6 +603,13 @@ const CASES: TestCase[] = [
       await page.goto(`${base}/kids?gclid=TEST-GCLID&fbclid=AbC`, { waitUntil: "domcontentloaded" });
       await waitForPronto(page);
       await page.mouse.click(5, 5);
+      if (await page.evaluate(() => localStorage.getItem("pronto-token")) !== null) {
+        throw new Error("Passive landing minted a guest token before any write");
+      }
+      await page.locator('.landing-link[data-route="cards"]').click();
+      await waitForPronto(page);
+      await page.locator(".card-set-item .when-unset .btn-fav").first().click();
+      await page.locator(".card-set-item .when-set .btn-fav").first().waitFor({ state: "visible" });
       const owner = await until("the guest's token", async () => {
         const token = JSON.parse((await page.evaluate(() => localStorage.getItem("pronto-token"))) ?? "{}").token as string | undefined;
         return token ? JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).sub as string : false;
@@ -657,7 +661,15 @@ const CASES: TestCase[] = [
     accepts: ["accept-conversion-deck-created"],
     // Keyed by the person, so a second deck proposes no second row.
     run: async (page, appUrl) => {
-      const owner = await landFromAd(page, readerOrigin(appUrl), "granted");
+      await landFromAd(page, readerOrigin(appUrl), "granted");
+      await page.locator('.landing-link[data-route="cards"]').click();
+      await waitForPronto(page);
+      await page.locator(".card-set-item .when-unset .btn-fav").first().click();
+      await page.locator(".card-set-item .when-set .btn-fav").first().waitFor({ state: "visible" });
+      const owner = await until("the guest's token", async () => {
+        const token = JSON.parse((await page.evaluate(() => localStorage.getItem("pronto-token"))) ?? "{}").token as string | undefined;
+        return token ? JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).sub as string : false;
+      });
       const deck = (n: number) => page.evaluate(async ({ owner, n }) => {
         const held = JSON.parse(localStorage.getItem("pronto-token") ?? "{}");
         const res = await fetch("/crud/card_set", {

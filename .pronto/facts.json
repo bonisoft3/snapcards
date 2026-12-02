@@ -2436,7 +2436,7 @@
     {"path":"shell/shared/chrome.css","token":"--snapcards-surface-muted"}
   ],
   "artifact": [
-    {"path":"program.cue","sha256":"dd667df6e49205e6cf80b6a3ac2773f1aba311668b0dbcc060a5c4cd53747656","derived":false},
+    {"path":"program.cue","sha256":"5a21e93c6bce05386300cb0ee831326dbaac2b21e6ebd9cc2dd3d08c4b55fd01","derived":false},
     {"path":"seed.cue","sha256":"bb16fb82dc3e82232417e706acdf96532ad377ff1b3fdfee4c4aac61dea7ddc8","derived":false},
     {"path":"DESIGN.md","sha256":"c3720a46a4974c2fb242a6aabd63b4a6bd3b6cfec43fa27c2b8f316f131646ac","derived":false},
     {"path":"ir.html","sha256":"3a7dd0dfe34bc9128d964adcae798964dfe2c38d44dccb6bf5c47667d04bb3a9","derived":false},

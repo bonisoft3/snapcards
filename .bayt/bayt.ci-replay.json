@@ -16,12 +16,12 @@
       {
         "platforms": {
           "amd64": {
-            "url": "https://github.com/F1bonacc1/process-compose/releases/download/v1.122.0/process-compose_linux_amd64.tar.gz",
-            "checksum": "sha256:9b6dbc38324c0b0481f1cd1dd828ffdc78117129ec797678f4bf8c4023311281"
+            "url": "https://github.com/F1bonacc1/process-compose/releases/download/v1.124.0/process-compose_linux_amd64.tar.gz",
+            "checksum": "sha256:487ce011d5324b4578d3ec1860aaa1dd3a95bd4b2b433e03791f73a23d215fd3"
           },
           "arm64": {
-            "url": "https://github.com/F1bonacc1/process-compose/releases/download/v1.122.0/process-compose_linux_arm64.tar.gz",
-            "checksum": "sha256:52fa7d5a2d5e0db470faec5976204fc215ed7e3d13689e930cf522becfb63778"
+            "url": "https://github.com/F1bonacc1/process-compose/releases/download/v1.124.0/process-compose_linux_arm64.tar.gz",
+            "checksum": "sha256:98e02400a05d1da74a6506a4ffb2682b1205b18f02ecfbfdea1005f9389fc52d"
           }
         },
         "dest": "/usr/local/bin/process-compose",
@@ -193,15 +193,15 @@
           "services/database/migrations/000_extensions.sql",
           "services/database/migrations/001_roles.sql",
           "services/database/migrations/002_grants.sql",
-          "services/database/migrations/006_policies.sql",
           "services/database/migrations/007_txid.sql",
-          "services/database/migrations/008_publication.sql",
           "services/database/migrations/803_blob_claims.sql",
           "services/database/migrations/804_telemetry.sql",
           "services/database/migrations/805_type_aggregates.sql",
           "services/database/migrations/003_rls.sql",
           "services/database/migrations/004_types.sql",
           "services/database/migrations/005_create_tables.sql",
+          "services/database/migrations/006_policies.sql",
+          "services/database/migrations/008_publication.sql",
           "services/database/migrations/010_machines.sql",
           "services/database/migrations/802_signals.sql",
           "services/database/migrations/016_mecha_actors.sql",
@@ -238,6 +238,9 @@
           "services/database/pgroll/20261125_translation_lang_hi.json",
           "services/database/pgroll/20261129_deck_created_at.json",
           "services/database/pgroll/20261201_portable_json_aggregates.json",
+          "services/database/pgroll/20261127_conversion.json",
+          "services/database/pgroll/20261201_pronto_admin_member.json",
+          "services/database/pgroll/20261202_anon_public_select.json",
           "services/database/pgroll/20261106_print_order.json",
           "services/database/pgroll/20261106_print_order_guards.json",
           "services/database/pgroll/20261106_print_order_payments.json",
@@ -253,9 +256,7 @@
           "services/database/pgroll/20261125_print_country_in.json",
           "services/database/pgroll/20261127_conversion_reducers.json",
           "services/database/pgroll/20261102_pictures_are_objects.json",
-          "services/database/pgroll/20261115_pictures_same_origin.json",
-          "services/database/pgroll/20261201_pronto_admin_member.json",
-          "services/database/pgroll/20261127_conversion.json"
+          "services/database/pgroll/20261115_pictures_same_origin.json"
         ],
         "exclude": []
       },
@@ -277,15 +278,15 @@
               "services/database/migrations/000_extensions.sql",
               "services/database/migrations/001_roles.sql",
               "services/database/migrations/002_grants.sql",
-              "services/database/migrations/006_policies.sql",
               "services/database/migrations/007_txid.sql",
-              "services/database/migrations/008_publication.sql",
               "services/database/migrations/803_blob_claims.sql",
               "services/database/migrations/804_telemetry.sql",
               "services/database/migrations/805_type_aggregates.sql",
               "services/database/migrations/003_rls.sql",
               "services/database/migrations/004_types.sql",
               "services/database/migrations/005_create_tables.sql",
+              "services/database/migrations/006_policies.sql",
+              "services/database/migrations/008_publication.sql",
               "services/database/migrations/010_machines.sql",
               "services/database/migrations/802_signals.sql",
               "services/database/migrations/016_mecha_actors.sql",
@@ -342,6 +343,9 @@
               "services/database/pgroll/20261125_translation_lang_hi.json",
               "services/database/pgroll/20261129_deck_created_at.json",
               "services/database/pgroll/20261201_portable_json_aggregates.json",
+              "services/database/pgroll/20261127_conversion.json",
+              "services/database/pgroll/20261201_pronto_admin_member.json",
+              "services/database/pgroll/20261202_anon_public_select.json",
               "services/database/pgroll/20261106_print_order.json",
               "services/database/pgroll/20261106_print_order_guards.json",
               "services/database/pgroll/20261106_print_order_payments.json",
@@ -357,9 +361,7 @@
               "services/database/pgroll/20261125_print_country_in.json",
               "services/database/pgroll/20261127_conversion_reducers.json",
               "services/database/pgroll/20261102_pictures_are_objects.json",
-              "services/database/pgroll/20261115_pictures_same_origin.json",
-              "services/database/pgroll/20261201_pronto_admin_member.json",
-              "services/database/pgroll/20261127_conversion.json"
+              "services/database/pgroll/20261115_pictures_same_origin.json"
             ],
             "exclude": []
           }

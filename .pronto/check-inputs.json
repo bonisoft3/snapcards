@@ -13382,6 +13382,14 @@
       "src": "migrations/baseline/005_create_tables.sql"
     },
     {
+      "name": "006_policies.sql",
+      "src": "migrations/baseline/006_policies.sql"
+    },
+    {
+      "name": "008_publication.sql",
+      "src": "migrations/baseline/008_publication.sql"
+    },
+    {
       "name": "010_machines.sql",
       "src": "migrations/baseline/010_machines.sql"
     },

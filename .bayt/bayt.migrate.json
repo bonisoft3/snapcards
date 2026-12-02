@@ -251,6 +251,36 @@
       {
         "from": null,
         "srcs": [
+          "services/database/pgroll/20261127_conversion.json"
+        ],
+        "dst": "/pgroll/20261127_conversion.json",
+        "link": true,
+        "parents": false,
+        "exclude": []
+      },
+      {
+        "from": null,
+        "srcs": [
+          "services/database/pgroll/20261201_pronto_admin_member.json"
+        ],
+        "dst": "/pgroll/20261201_pronto_admin_member.json",
+        "link": true,
+        "parents": false,
+        "exclude": []
+      },
+      {
+        "from": null,
+        "srcs": [
+          "services/database/pgroll/20261202_anon_public_select.json"
+        ],
+        "dst": "/pgroll/20261202_anon_public_select.json",
+        "link": true,
+        "parents": false,
+        "exclude": []
+      },
+      {
+        "from": null,
+        "srcs": [
           "services/database/pgroll/20261106_print_order.json"
         ],
         "dst": "/pgroll/20261106_print_order.json",
@@ -407,26 +437,6 @@
         "link": true,
         "parents": false,
         "exclude": []
-      },
-      {
-        "from": null,
-        "srcs": [
-          "services/database/pgroll/20261201_pronto_admin_member.json"
-        ],
-        "dst": "/pgroll/20261201_pronto_admin_member.json",
-        "link": true,
-        "parents": false,
-        "exclude": []
-      },
-      {
-        "from": null,
-        "srcs": [
-          "services/database/pgroll/20261127_conversion.json"
-        ],
-        "dst": "/pgroll/20261127_conversion.json",
-        "link": true,
-        "parents": false,
-        "exclude": []
       }
     ],
     "entrypoint": [
@@ -495,6 +505,9 @@
       "services/database/pgroll/20261125_translation_lang_hi.json",
       "services/database/pgroll/20261129_deck_created_at.json",
       "services/database/pgroll/20261201_portable_json_aggregates.json",
+      "services/database/pgroll/20261127_conversion.json",
+      "services/database/pgroll/20261201_pronto_admin_member.json",
+      "services/database/pgroll/20261202_anon_public_select.json",
       "services/database/pgroll/20261106_print_order.json",
       "services/database/pgroll/20261106_print_order_guards.json",
       "services/database/pgroll/20261106_print_order_payments.json",
@@ -510,9 +523,7 @@
       "services/database/pgroll/20261125_print_country_in.json",
       "services/database/pgroll/20261127_conversion_reducers.json",
       "services/database/pgroll/20261102_pictures_are_objects.json",
-      "services/database/pgroll/20261115_pictures_same_origin.json",
-      "services/database/pgroll/20261201_pronto_admin_member.json",
-      "services/database/pgroll/20261127_conversion.json"
+      "services/database/pgroll/20261115_pictures_same_origin.json"
     ],
     "exclude": []
   },
@@ -623,6 +634,9 @@
           "services/database/pgroll/20261125_translation_lang_hi.json",
           "services/database/pgroll/20261129_deck_created_at.json",
           "services/database/pgroll/20261201_portable_json_aggregates.json",
+          "services/database/pgroll/20261127_conversion.json",
+          "services/database/pgroll/20261201_pronto_admin_member.json",
+          "services/database/pgroll/20261202_anon_public_select.json",
           "services/database/pgroll/20261106_print_order.json",
           "services/database/pgroll/20261106_print_order_guards.json",
           "services/database/pgroll/20261106_print_order_payments.json",
@@ -638,9 +652,7 @@
           "services/database/pgroll/20261125_print_country_in.json",
           "services/database/pgroll/20261127_conversion_reducers.json",
           "services/database/pgroll/20261102_pictures_are_objects.json",
-          "services/database/pgroll/20261115_pictures_same_origin.json",
-          "services/database/pgroll/20261201_pronto_admin_member.json",
-          "services/database/pgroll/20261127_conversion.json"
+          "services/database/pgroll/20261115_pictures_same_origin.json"
         ],
         "exclude": []
       },

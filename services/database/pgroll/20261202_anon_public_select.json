@@ -1,0 +1,10 @@
+{
+  "operations": [
+    {
+      "sql": {
+        "up": "DO $$ DECLARE target text; rel char; BEGIN\n  FOREACH target IN ARRAY ARRAY[\n    'card_art','deck_level','deck_progress','app_user','card_set',\n    'flashcard','deck_stats','deck_translation','card_translation','generation_draft'\n  ] LOOP\n    SELECT c.relkind INTO rel FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace\n      WHERE n.nspname = 'public' AND c.relname = target;\n    IF rel IN ('r', 'p') THEN\n      EXECUTE format('DROP POLICY IF EXISTS %I ON public.%I', target || '_anon_select', target);\n      EXECUTE format('CREATE POLICY %I ON public.%I FOR SELECT TO anon USING (true)', target || '_anon_select', target);\n    END IF;\n    IF rel IN ('r', 'p', 'v', 'm') THEN\n      EXECUTE format('GRANT SELECT ON public.%I TO anon', target);\n    END IF;\n  END LOOP;\nEND $$;\nREVOKE INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public FROM anon;\nREVOKE INSERT, UPDATE, DELETE ON public.print_order, public.conversion, public.pronto_admin_member FROM anon;\nNOTIFY pgrst, 'reload schema';",
+        "onComplete": true
+      }
+    }
+  ]
+}

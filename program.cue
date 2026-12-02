@@ -22,6 +22,29 @@ _cardCountBoundSql:    _ @embed(file="migrations/20261114_card_count_bound.sql",
 _hindiLangSql:         _ @embed(file="migrations/20261125_translation_lang_hi.sql", type=text)
 _deckCreatedAtSql:     _ @embed(file="migrations/20261129_deck_created_at.sql", type=text)
 _portableJsonAggregatesSql: _ @embed(file="migrations/20261201_portable_json_aggregates.sql", type=text)
+_conversionApplied:         _ @embed(file="migrations/20261127_conversion.json")
+_prontoAdminMemberApplied:  _ @embed(file="migrations/20261201_pronto_admin_member.json")
+_anonPublicSelectSql: """
+	DO $$ DECLARE target text; rel char; BEGIN
+	  FOREACH target IN ARRAY ARRAY[
+	    'card_art','deck_level','deck_progress','app_user','card_set',
+	    'flashcard','deck_stats','deck_translation','card_translation','generation_draft'
+	  ] LOOP
+	    SELECT c.relkind INTO rel FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+	      WHERE n.nspname = 'public' AND c.relname = target;
+	    IF rel IN ('r', 'p') THEN
+	      EXECUTE format('DROP POLICY IF EXISTS %I ON public.%I', target || '_anon_select', target);
+	      EXECUTE format('CREATE POLICY %I ON public.%I FOR SELECT TO anon USING (true)', target || '_anon_select', target);
+	    END IF;
+	    IF rel IN ('r', 'p', 'v', 'm') THEN
+	      EXECUTE format('GRANT SELECT ON public.%I TO anon', target);
+	    END IF;
+	  END LOOP;
+	END $$;
+	REVOKE INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public FROM anon;
+	REVOKE INSERT, UPDATE, DELETE ON public.print_order, public.conversion, public.pronto_admin_member FROM anon;
+	NOTIFY pgrst, 'reload schema';
+	"""
 
 code: pronto.#App & {
 	state: entities: {
@@ -530,7 +553,11 @@ code: pronto.#App & {
 		entities: ["CardArt", "DeckLevel", "DeckProgress", "AppUser", "CardSet", "Flashcard", "Me", "Favorite", "FavoriteCount", "DeckStats", "DeckTranslation", "CardTranslation", "GenerationDraft", "DeckPressSeat"]
 		after: "20261106"
 		// 20261106_print_order_payments, 20261107_print_order_file, 20261113_bounded_job_keys, 20261113_job_key_once, 20261115_session_mode, 20261118_br_spiral_flip_deck, 20261119_order_confirmation_thread, 20261119_order_tracking_and_ship_mail, 20261121_machine_clock, 20261125_print_country_in and 20261127_conversion_reducers carry the order since its release.
-		carried: "20261106_print_order": "1c86795ff542fd0bcd0bc8e42cbf2d623357a317319b0ccc597071e3d2493772"
+		carried: {
+			"20261106_print_order":         "f89a1d12c43cecdd5290ac91c2a5c950f53749665c29bfee6c288f2c27a6d538"
+			"20261127_conversion":          "335c6f2edd6e319589f2b970ac836e7a2b63d16fb4d6d137f52f59300efc6b44"
+			"20261201_pronto_admin_member": "84b2b01cf13827b9d35014e0f1a68f704869c9140cf1ef28287ca2b2476b317f"
+		}
 		arrived: {
 			Conversion:  "20261127"
 			AdminMember: "20261201"
@@ -543,6 +570,8 @@ code: pronto.#App & {
 		{name: "004_types.sql", src: "migrations/baseline/004_types.sql"},
 		// As production applied it, before deck_stats.cover (20261108_deck_cover).
 		{name: "005_create_tables.sql", src: "migrations/baseline/005_create_tables.sql"},
+		{name: "006_policies.sql", src: "migrations/baseline/006_policies.sql"},
+		{name: "008_publication.sql", src: "migrations/baseline/008_publication.sql"},
 		{name: "010_machines.sql", src: "migrations/baseline/010_machines.sql"},
 		{name: "802_signals.sql", src: "migrations/baseline/802_signals.sql"},
 		{name: "016_mecha_actors.sql", src: "migrations/baseline/016_mecha_actors.sql"},
@@ -566,6 +595,9 @@ code: pronto.#App & {
 	state: migrations: "20261129_deck_created_at": {operations: [{sql: {up: _deckCreatedAtSql, onComplete: true}}]}
 	// PostgREST JSON aggregates for domain-backed numeric columns, which 004_types keeps without.
 	state: migrations: "20261201_portable_json_aggregates": {operations: [{sql: {up: _portableJsonAggregatesSql, onComplete: true}}]}
+	state: migrations: "20261127_conversion":                _conversionApplied
+	state: migrations: "20261201_pronto_admin_member":       _prontoAdminMemberApplied
+	state: migrations: "20261202_anon_public_select": {operations: [{sql: {up: _anonPublicSelectSql, onComplete: true}}]}
 
 	state: pipelines: {
 		// Absolute recounts of the event's own deck, never deltas; a foreign
