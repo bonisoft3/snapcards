@@ -1176,6 +1176,7 @@
           "services/database/migrations/008_publication.sql",
           "services/database/migrations/803_blob_claims.sql",
           "services/database/migrations/804_telemetry.sql",
+          "services/database/migrations/805_type_aggregates.sql",
           "services/database/migrations/003_rls.sql",
           "services/database/migrations/004_types.sql",
           "services/database/migrations/005_create_tables.sql",

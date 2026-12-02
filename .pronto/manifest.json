@@ -103,6 +103,7 @@
     "services/database/migrations/802_signals.sql",
     "services/database/migrations/803_blob_claims.sql",
     "services/database/migrations/804_telemetry.sql",
+    "services/database/migrations/805_type_aggregates.sql",
     "services/database/migrations/900_seed.sql",
     "services/database/pgroll/20261028_bounded_effect_jobs.json",
     "services/database/pgroll/20261028_deck_press_actor_locks.json",

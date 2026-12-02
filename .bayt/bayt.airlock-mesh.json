@@ -5,8 +5,8 @@
     "manual": false,
     "build": {
       "additional_contexts": {
-        "libraries_mecha-mesh-image": "${MONOREPO_COMPOSE_MODE:-docker-image://bonitao/mecha-mesh:0.41.0@sha256:741e59654afdbf1e90005fca733db281e341815230c74b319a6dd72e4ebeecd4}${MONOREPO_COMPOSE_MODE:+:libraries_mecha-mesh-image}",
-        "libraries_mecha-airlock-image": "${MONOREPO_COMPOSE_MODE:-docker-image://bonitao/mecha-airlock:0.41.0@sha256:60a78b9c81c229d9a9aa03a78c69b1c6745fb6eedc32cfe1ef1d6a4c396c8934}${MONOREPO_COMPOSE_MODE:+:libraries_mecha-airlock-image}"
+        "libraries_mecha-mesh-image": "${MONOREPO_COMPOSE_MODE:-docker-image://bonitao/mecha-mesh:0.42.0@sha256:741e59654afdbf1e90005fca733db281e341815230c74b319a6dd72e4ebeecd4}${MONOREPO_COMPOSE_MODE:+:libraries_mecha-mesh-image}",
+        "libraries_mecha-airlock-image": "${MONOREPO_COMPOSE_MODE:-docker-image://bonitao/mecha-airlock:0.42.0@sha256:0195f8a14f287864213dc32a992bdf417a685c960c4f0e8c19e4f7491ef584b0}${MONOREPO_COMPOSE_MODE:+:libraries_mecha-airlock-image}"
       },
       "secrets": [],
       "args": {}
