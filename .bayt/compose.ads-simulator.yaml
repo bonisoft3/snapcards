@@ -2,7 +2,7 @@
 services:
   snapcards-ads-simulator:
     build:
-      context: ..
+      context: ".."
       dockerfile: .bayt/Dockerfile.ads-simulator
       target: ads-simulator
       tags:
@@ -41,7 +41,7 @@ services:
     restart: on-failure
   snapcards-ads-simulator_bayt:
     build:
-      context: ..
+      context: ".."
       dockerfile: .bayt/Dockerfile.ads-simulator
       target: ads-simulator_bayt
       args:
@@ -52,7 +52,7 @@ services:
     scale: 0
   snapcards-ads-simulator_srcs:
     build:
-      context: ..
+      context: ".."
       dockerfile: .bayt/Dockerfile.ads-simulator
       target: ads-simulator_srcs
       args:

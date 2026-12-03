@@ -1,20 +1,9 @@
 {
   "effects": {
     "print-quote": {
-      "bridge": {
-        "name": "prodigi",
-        "targets": [
-          "cloudflare",
-          "k8s"
-        ],
-        "simulated": true
-      },
       "credential": {
         "header": "X-API-Key",
         "secret": "PRODIGI_API_KEY"
-      },
-      "edgeOrigin": {
-        "secret": "PRODIGI_ORIGIN"
       },
       "table": "print_order",
       "field": "status",
@@ -32,15 +21,6 @@
       "handler": "effects/print-quote.js"
     },
     "print-quote-br": {
-      "bridge": {
-        "name": "cloudprinter",
-        "targets": [
-          "cloudflare",
-          "k8s"
-        ],
-        "simulated": true
-      },
-      "edgeOrigin": "https://api.cloudprinter.com",
       "secrets": [
         "CLOUDPRINTER_API_KEY"
       ],
@@ -60,21 +40,12 @@
       "handler": "effects/print-quote-br.js"
     },
     "print-fx": {
-      "bridge": {
-        "name": "stripe",
-        "targets": [
-          "cloudflare",
-          "k8s"
-        ],
-        "simulated": true
-      },
       "contentType": "application/x-www-form-urlencoded",
       "credential": {
         "header": "Authorization",
         "scheme": "Bearer",
         "secret": "STRIPE_SECRET_KEY"
       },
-      "edgeOrigin": "https://api.stripe.com",
       "table": "print_order",
       "field": "status",
       "state": "converting",
@@ -91,21 +62,12 @@
       "handler": "effects/print-fx.js"
     },
     "print-session": {
-      "bridge": {
-        "name": "stripe",
-        "targets": [
-          "cloudflare",
-          "k8s"
-        ],
-        "simulated": true
-      },
       "contentType": "application/x-www-form-urlencoded",
       "credential": {
         "header": "Authorization",
         "scheme": "Bearer",
         "secret": "STRIPE_SECRET_KEY"
       },
-      "edgeOrigin": "https://api.stripe.com",
       "endowments": [
         "Pdf"
       ],
@@ -128,20 +90,11 @@
       "handler": "effects/print-session.js"
     },
     "print-check": {
-      "bridge": {
-        "name": "stripe",
-        "targets": [
-          "cloudflare",
-          "k8s"
-        ],
-        "simulated": true
-      },
       "credential": {
         "header": "Authorization",
         "scheme": "Bearer",
         "secret": "STRIPE_SECRET_KEY"
       },
-      "edgeOrigin": "https://api.stripe.com",
       "table": "print_order",
       "field": "status",
       "state": "checking",
@@ -159,20 +112,11 @@
       "handler": "effects/print-check.js"
     },
     "print-confirm": {
-      "bridge": {
-        "name": "mail",
-        "targets": [
-          "cloudflare",
-          "k8s"
-        ],
-        "simulated": true
-      },
       "credential": {
         "header": "Authorization",
         "scheme": "Bearer",
         "secret": "MAIL_API_TOKEN"
       },
-      "edgeOrigin": "https://api.cloudflare.com",
       "reentry": "repeat",
       "secrets": [
         "MAIL_ACCOUNT_ID"
@@ -193,20 +137,9 @@
       "handler": "effects/print-confirm.js"
     },
     "print-place": {
-      "bridge": {
-        "name": "prodigi",
-        "targets": [
-          "cloudflare",
-          "k8s"
-        ],
-        "simulated": true
-      },
       "credential": {
         "header": "X-API-Key",
         "secret": "PRODIGI_API_KEY"
-      },
-      "edgeOrigin": {
-        "secret": "PRODIGI_ORIGIN"
       },
       "table": "print_order",
       "field": "status",
@@ -224,15 +157,6 @@
       "handler": "effects/print-place.js"
     },
     "print-place-br": {
-      "bridge": {
-        "name": "cloudprinter",
-        "targets": [
-          "cloudflare",
-          "k8s"
-        ],
-        "simulated": true
-      },
-      "edgeOrigin": "https://api.cloudprinter.com",
       "secrets": [
         "CLOUDPRINTER_API_KEY"
       ],
@@ -252,20 +176,11 @@
       "handler": "effects/print-place-br.js"
     },
     "print-record": {
-      "bridge": {
-        "name": "mail",
-        "targets": [
-          "cloudflare",
-          "k8s"
-        ],
-        "simulated": true
-      },
       "credential": {
         "header": "Authorization",
         "scheme": "Bearer",
         "secret": "MAIL_API_TOKEN"
       },
-      "edgeOrigin": "https://api.cloudflare.com",
       "reentry": "repeat",
       "secrets": [
         "MAIL_ACCOUNT_ID"
@@ -286,20 +201,9 @@
       "handler": "effects/print-record.js"
     },
     "print-status": {
-      "bridge": {
-        "name": "prodigi",
-        "targets": [
-          "cloudflare",
-          "k8s"
-        ],
-        "simulated": true
-      },
       "credential": {
         "header": "X-API-Key",
         "secret": "PRODIGI_API_KEY"
-      },
-      "edgeOrigin": {
-        "secret": "PRODIGI_ORIGIN"
       },
       "table": "print_order",
       "field": "status",
@@ -318,15 +222,6 @@
       "handler": "effects/print-status.js"
     },
     "print-status-br": {
-      "bridge": {
-        "name": "cloudprinter",
-        "targets": [
-          "cloudflare",
-          "k8s"
-        ],
-        "simulated": true
-      },
-      "edgeOrigin": "https://api.cloudprinter.com",
       "secrets": [
         "CLOUDPRINTER_API_KEY"
       ],
@@ -347,20 +242,11 @@
       "handler": "effects/print-status-br.js"
     },
     "print-shipped": {
-      "bridge": {
-        "name": "mail",
-        "targets": [
-          "cloudflare",
-          "k8s"
-        ],
-        "simulated": true
-      },
       "credential": {
         "header": "Authorization",
         "scheme": "Bearer",
         "secret": "MAIL_API_TOKEN"
       },
-      "edgeOrigin": "https://api.cloudflare.com",
       "reentry": "repeat",
       "secrets": [
         "MAIL_ACCOUNT_ID"
@@ -381,20 +267,11 @@
       "handler": "effects/print-shipped.js"
     },
     "print-alert": {
-      "bridge": {
-        "name": "mail",
-        "targets": [
-          "cloudflare",
-          "k8s"
-        ],
-        "simulated": true
-      },
       "credential": {
         "header": "Authorization",
         "scheme": "Bearer",
         "secret": "MAIL_API_TOKEN"
       },
-      "edgeOrigin": "https://api.cloudflare.com",
       "reentry": "repeat",
       "secrets": [
         "MAIL_ACCOUNT_ID"
@@ -415,15 +292,6 @@
       "handler": "effects/print-alert.js"
     },
     "conversion-google-ads": {
-      "bridge": {
-        "name": "ads",
-        "targets": [
-          "cloudflare",
-          "k8s"
-        ],
-        "simulated": true
-      },
-      "edgeOrigin": "https://datamanager.googleapis.com",
       "endowments": [
         "Crypto",
         "TextEncoder"
@@ -451,20 +319,11 @@
       "handler": "effects/conversion-google-ads.js"
     },
     "conversion-meta": {
-      "bridge": {
-        "name": "ads",
-        "targets": [
-          "cloudflare",
-          "k8s"
-        ],
-        "simulated": true
-      },
       "credential": {
         "header": "Authorization",
         "scheme": "Bearer",
         "secret": "META_CAPI_TOKEN"
       },
-      "edgeOrigin": "https://graph.facebook.com",
       "precondition": {
         "sql": "SELECT coalesce((SELECT c.advertising = 'granted' AND c.version = '2026-11-22' FROM public.pronto_consent c WHERE c.owner = $1::jsonb ->> 'person' ORDER BY c.at DESC, c.id DESC LIMIT 1), false)",
         "skip": "consent"

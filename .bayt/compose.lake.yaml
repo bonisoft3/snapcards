@@ -9,7 +9,7 @@ services:
         snapcards-timer-check: service:snapcards-timer-check
         libraries_mecha-lake-image: >-
           ${MONOREPO_COMPOSE_MODE:-docker-image://unpublished.invalid/mecha-publishes-no-lake-image-yet}${MONOREPO_COMPOSE_MODE:+:libraries_mecha-lake-image}
-      context: ..
+      context: ".."
       dockerfile: .bayt/Dockerfile.lake
       target: lake
       tags:
@@ -61,7 +61,7 @@ services:
         snapcards-migrate_bayt: service:snapcards-migrate_bayt
         snapcards-airlock-upgrade_bayt: service:snapcards-airlock-upgrade_bayt
         snapcards-timer-check_bayt: service:snapcards-timer-check_bayt
-      context: ..
+      context: ".."
       dockerfile: .bayt/Dockerfile.lake
       target: lake_bayt
       args:

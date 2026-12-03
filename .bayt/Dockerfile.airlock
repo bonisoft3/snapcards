@@ -4,6 +4,7 @@ ARG BAYT_DIR
 WORKDIR /app/airlock
 COPY --chmod=755 --from=tarampampam/microcheck:1@sha256:79c187c05bfa67518078bf4db117771942fa8fe107dc79a905861c75ddf28dfa /bin/portcheck /usr/local/bin/portcheck
 COPY services/airlock/effects.json /airlock/effects.json
+COPY config.json /airlock/config.json
 COPY effects/illustrate-card.js /airlock/effects/illustrate-card.js
 COPY effects/smollm3-draft.js /airlock/effects/smollm3-draft.js
 COPY effects/heavy-draft.js /airlock/effects/heavy-draft.js
@@ -22,7 +23,7 @@ COPY effects/print-shipped.js /airlock/effects/print-shipped.js
 COPY effects/print-alert.js /airlock/effects/print-alert.js
 COPY effects/conversion-google-ads.js /airlock/effects/conversion-google-ads.js
 COPY effects/conversion-meta.js /airlock/effects/conversion-meta.js
-COPY --parents services/airlock/effects.json effects/illustrate-card.js effects/smollm3-draft.js effects/heavy-draft.js effects/print-quote.js effects/print-quote-br.js effects/print-fx.js effects/print-session.js effects/print-check.js effects/print-place.js effects/print-place-br.js effects/print-status.js effects/print-status-br.js effects/print-confirm.js effects/print-record.js effects/print-shipped.js effects/print-alert.js effects/conversion-google-ads.js effects/conversion-meta.js ./
+COPY --parents services/airlock/effects.json config.json effects/illustrate-card.js effects/smollm3-draft.js effects/heavy-draft.js effects/print-quote.js effects/print-quote-br.js effects/print-fx.js effects/print-session.js effects/print-check.js effects/print-place.js effects/print-place-br.js effects/print-status.js effects/print-status-br.js effects/print-confirm.js effects/print-record.js effects/print-shipped.js effects/print-alert.js effects/conversion-google-ads.js effects/conversion-meta.js ./
 COPY .bayt/Taskfile.yml .bayt/Taskfile.bayt.yml .bayt/bayt.airlock.json ./.bayt/
 EXPOSE 9997
 CMD ["run", "--frozen", "--unstable-worker-options", "--allow-net=database:5432,airlock-mesh:3500,0.0.0.0:9997", "--allow-read", "--allow-env", "--allow-sys", "main.ts"]
@@ -31,7 +32,7 @@ HEALTHCHECK --interval=5s --timeout=5s --retries=30 --start-period=30s CMD ["por
 FROM busybox:musl@sha256:03db190ed4c1ceb1c55d179a0940e2d71d42130636a780272629735893292223 AS airlock_ctxs
 ARG BAYT_DIR
 WORKDIR /monorepo/${BAYT_DIR}
-COPY --parents services/airlock/effects.json effects/illustrate-card.js effects/smollm3-draft.js effects/heavy-draft.js effects/print-quote.js effects/print-quote-br.js effects/print-fx.js effects/print-session.js effects/print-check.js effects/print-place.js effects/print-place-br.js effects/print-status.js effects/print-status-br.js effects/print-confirm.js effects/print-record.js effects/print-shipped.js effects/print-alert.js effects/conversion-google-ads.js effects/conversion-meta.js ./
+COPY --parents services/airlock/effects.json config.json effects/illustrate-card.js effects/smollm3-draft.js effects/heavy-draft.js effects/print-quote.js effects/print-quote-br.js effects/print-fx.js effects/print-session.js effects/print-check.js effects/print-place.js effects/print-place-br.js effects/print-status.js effects/print-status-br.js effects/print-confirm.js effects/print-record.js effects/print-shipped.js effects/print-alert.js effects/conversion-google-ads.js effects/conversion-meta.js ./
 ARG SOURCE_DATE_EPOCH
 ARG BAYT_CLAMP=1
 RUN if [ "${BAYT_CLAMP:-1}" != 0 ]; then { w=$(pwd); mkdir -p /.bayt-clamp && find "$w" -exec getfattr -dh {} + > /.bayt-clamp/x && if [ ! -s /.bayt-clamp/x ]; then cd / && cp -a "$w" /.bayt-clamp/w && rm -rf "$w" && mv /.bayt-clamp/w "$w"; fi && rm -rf /.bayt-clamp; } && find /monorepo/${BAYT_DIR} -exec touch -hd @${SOURCE_DATE_EPOCH:-0} {} + && { d=$(dirname /monorepo/${BAYT_DIR}); while [ "$d" != / ]; do touch -hd @${SOURCE_DATE_EPOCH:-0} "$d" || exit; d=$(dirname "$d"); done; }; fi

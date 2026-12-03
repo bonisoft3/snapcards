@@ -23,7 +23,7 @@ tasks:
       let pw_dir = (if ((\$env.PLAYWRIGHT_BROWSERS_PATH? | default \"\") != \"\") { \$env.PLAYWRIGHT_BROWSERS_PATH } else { \$default_pw })
       mkdir \$pw_dir
       let marker = (\$pw_dir | path join \".playwright-chromium-1.65.1\")
-      let has_chromium = ((glob (\$pw_dir | path join \"chromium-*\" | str replace -a (char -u 5c) \"/\") | length) > 0)
+      let has_chromium = ((do { cd \$pw_dir; glob \"chromium-*\" } | length) > 0)
       if (not (\$marker | path exists)) or (not \$has_chromium) {
         ^mise x -- deno run -A --node-modules-dir=none npm:playwright@1.65.1 install chromium
         \"\" | save -f \$marker

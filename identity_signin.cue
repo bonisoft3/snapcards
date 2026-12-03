@@ -4,7 +4,7 @@ import "github.com/bonisoft3/pronto/identity"
 
 // Google signs a person in by its own button, for snapcards' own client
 // (Google Cloud project snapcards-fun); staging signs in through the broker
-// in its place (.say.cue). A release turns it on.
+// in its place (meta.deployments). A release turns it on.
 identity.#Signin & {
 	signin: {
 		providers: ["google", "email"]

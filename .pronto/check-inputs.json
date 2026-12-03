@@ -13432,116 +13432,6 @@
   ],
   "duckstreams": {},
   "effects": {
-    "conversion-google-ads": {
-      "key": [
-        "id"
-      ],
-      "name": "conversion-google-ads",
-      "ir": "conversion-google-ads",
-      "input": {
-        "email": "NEW.email_google",
-        "click": {
-          "raw": "(SELECT jsonb_build_object('kind', a.kind, 'click_id', a.click_id) FROM public.pronto_attribution a WHERE a.owner = NEW.person AND a.network = 'google' ORDER BY a.clicked_at DESC, a.id DESC LIMIT 1)"
-        },
-        "customer": "9399163358",
-        "id": "NEW.id",
-        "key": "NEW.key",
-        "login": "7650476300",
-        "action": {
-          "raw": "CASE NEW.\"name\" WHEN 'print_paid' THEN '7922433994' WHEN 'deck_created' THEN '7922433997' END"
-        },
-        "name": "NEW.name",
-        "person": "NEW.person",
-        "amount": "NEW.amount",
-        "currency": "NEW.currency",
-        "minor": "NEW.minor",
-        "at": {
-          "raw": "to_char(NEW.\"at\" AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS\"Z\"')"
-        }
-      },
-      "sink": {
-        "origin": "https://datamanager.googleapis.com",
-        "idempotent": true,
-        "targets": {
-          "docker": {
-            "bridge": "ads"
-          }
-        }
-      },
-      "secrets": [
-        "GOOGLE_DATA_MANAGER_KEY"
-      ],
-      "endowments": [
-        "Crypto",
-        "TextEncoder"
-      ],
-      "precondition": {
-        "sql": "SELECT coalesce((SELECT c.advertising = 'granted' AND c.version = '2026-11-22' FROM public.pronto_consent c WHERE c.owner = $1::jsonb ->> 'person' ORDER BY c.at DESC, c.id DESC LIMIT 1), false)",
-        "skip": "consent"
-      },
-      "note": "Data Manager de-duplicates on transactionId, the conversion's row id, one per (name, key), within its action",
-      "attempts": 5
-    },
-    "conversion-meta": {
-      "key": [
-        "id"
-      ],
-      "name": "conversion-meta",
-      "ir": "conversion-meta",
-      "input": {
-        "email": "NEW.email_meta",
-        "id": "NEW.id",
-        "key": "NEW.key",
-        "name": "NEW.name",
-        "person": "NEW.person",
-        "amount": "NEW.amount",
-        "currency": "NEW.currency",
-        "minor": "NEW.minor",
-        "at": {
-          "raw": "to_char(NEW.\"at\" AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS\"Z\"')"
-        },
-        "pixel": "1518972403470836",
-        "time": {
-          "raw": "floor(extract(epoch FROM NEW.\"at\"))::bigint"
-        },
-        "event": {
-          "raw": "CASE NEW.\"name\" WHEN 'print_paid' THEN 'Purchase' WHEN 'deck_created' THEN 'Lead' END"
-        },
-        "landing": {
-          "raw": "(SELECT a.landing FROM public.pronto_attribution a WHERE a.owner = NEW.person AND a.network = 'meta' ORDER BY a.clicked_at DESC, a.id DESC LIMIT 1)"
-        },
-        "fbclick": {
-          "raw": "(SELECT jsonb_build_object('click_id', a.click_id, 'clicked_ms', (extract(epoch FROM a.clicked_at) * 1000)::bigint) FROM public.pronto_attribution a WHERE a.owner = NEW.person AND a.network = 'meta' ORDER BY a.clicked_at DESC, a.id DESC LIMIT 1)"
-        },
-        "user_agent": {
-          "raw": "(SELECT c.user_agent FROM public.pronto_consent c WHERE c.owner = NEW.person AND c.version = '2026-11-22' ORDER BY c.at DESC, c.id DESC LIMIT 1)"
-        },
-        "page": {
-          "raw": "(SELECT c.page FROM public.pronto_consent c WHERE c.owner = NEW.person AND c.version = '2026-11-22' ORDER BY c.at DESC, c.id DESC LIMIT 1)"
-        }
-      },
-      "sink": {
-        "origin": "https://graph.facebook.com",
-        "idempotent": false,
-        "targets": {
-          "docker": {
-            "bridge": "ads"
-          }
-        },
-        "credential": {
-          "header": "Authorization",
-          "scheme": "Bearer",
-          "secret": "META_CAPI_TOKEN"
-        }
-      },
-      "reentry": "repeat",
-      "attempts": 5,
-      "note": "Meta de-duplicates event_id between its pixel and the server, not between two server sends: a duplicate costs one doubled count",
-      "precondition": {
-        "sql": "SELECT coalesce((SELECT c.advertising = 'granted' AND c.version = '2026-11-22' FROM public.pronto_consent c WHERE c.owner = $1::jsonb ->> 'person' ORDER BY c.at DESC, c.id DESC LIMIT 1), false)",
-        "skip": "consent"
-      }
-    },
     "illustrate-card": {
       "key": [
         "id",
@@ -13593,17 +13483,6 @@
       },
       "sink": {
         "idempotent": true,
-        "origin": {
-          "secret": "PRODIGI_ORIGIN"
-        },
-        "targets": {
-          "docker": {
-            "bridge": "prodigi"
-          },
-          "k8s": {
-            "origin": "https://api.sandbox.prodigi.com"
-          }
-        },
         "credential": {
           "header": "X-API-Key",
           "secret": "PRODIGI_API_KEY"
@@ -13628,13 +13507,7 @@
         "CLOUDPRINTER_API_KEY"
       ],
       "sink": {
-        "idempotent": true,
-        "origin": "https://api.cloudprinter.com",
-        "targets": {
-          "docker": {
-            "bridge": "cloudprinter"
-          }
-        }
+        "idempotent": true
       },
       "note": "A domestic Brazil quote changes nothing at Cloudprinter",
       "attempts": 5
@@ -13653,12 +13526,6 @@
       },
       "sink": {
         "idempotent": true,
-        "origin": "https://api.stripe.com",
-        "targets": {
-          "docker": {
-            "bridge": "stripe"
-          }
-        },
         "credential": {
           "header": "Authorization",
           "scheme": "Bearer",
@@ -13697,12 +13564,6 @@
       ],
       "sink": {
         "idempotent": true,
-        "origin": "https://api.stripe.com",
-        "targets": {
-          "docker": {
-            "bridge": "stripe"
-          }
-        },
         "credential": {
           "header": "Authorization",
           "scheme": "Bearer",
@@ -13728,12 +13589,6 @@
       },
       "sink": {
         "idempotent": true,
-        "origin": "https://api.stripe.com",
-        "targets": {
-          "docker": {
-            "bridge": "stripe"
-          }
-        },
         "credential": {
           "header": "Authorization",
           "scheme": "Bearer",
@@ -13759,17 +13614,6 @@
       },
       "sink": {
         "idempotent": true,
-        "origin": {
-          "secret": "PRODIGI_ORIGIN"
-        },
-        "targets": {
-          "docker": {
-            "bridge": "prodigi"
-          },
-          "k8s": {
-            "origin": "https://api.sandbox.prodigi.com"
-          }
-        },
         "credential": {
           "header": "X-API-Key",
           "secret": "PRODIGI_API_KEY"
@@ -13800,13 +13644,7 @@
         "CLOUDPRINTER_API_KEY"
       ],
       "sink": {
-        "idempotent": true,
-        "origin": "https://api.cloudprinter.com",
-        "targets": {
-          "docker": {
-            "bridge": "cloudprinter"
-          }
-        }
+        "idempotent": true
       },
       "note": "CloudCore enforces unique order reference (409 on repeat), reconciled via /orders/info",
       "attempts": 5
@@ -13824,17 +13662,6 @@
       },
       "sink": {
         "idempotent": true,
-        "origin": {
-          "secret": "PRODIGI_ORIGIN"
-        },
-        "targets": {
-          "docker": {
-            "bridge": "prodigi"
-          },
-          "k8s": {
-            "origin": "https://api.sandbox.prodigi.com"
-          }
-        },
         "credential": {
           "header": "X-API-Key",
           "secret": "PRODIGI_API_KEY"
@@ -13858,13 +13685,7 @@
         "CLOUDPRINTER_API_KEY"
       ],
       "sink": {
-        "idempotent": true,
-        "origin": "https://api.cloudprinter.com",
-        "targets": {
-          "docker": {
-            "bridge": "cloudprinter"
-          }
-        }
+        "idempotent": true
       },
       "note": "A read of the Cloudprinter order",
       "attempts": 5
@@ -13896,12 +13717,6 @@
       ],
       "sink": {
         "idempotent": false,
-        "origin": "https://api.cloudflare.com",
-        "targets": {
-          "docker": {
-            "bridge": "mail"
-          }
-        },
         "credential": {
           "header": "Authorization",
           "scheme": "Bearer",
@@ -13944,12 +13759,6 @@
       ],
       "sink": {
         "idempotent": false,
-        "origin": "https://api.cloudflare.com",
-        "targets": {
-          "docker": {
-            "bridge": "mail"
-          }
-        },
         "credential": {
           "header": "Authorization",
           "scheme": "Bearer",
@@ -13992,12 +13801,6 @@
       ],
       "sink": {
         "idempotent": false,
-        "origin": "https://api.cloudflare.com",
-        "targets": {
-          "docker": {
-            "bridge": "mail"
-          }
-        },
         "credential": {
           "header": "Authorization",
           "scheme": "Bearer",
@@ -14038,12 +13841,6 @@
       ],
       "sink": {
         "idempotent": false,
-        "origin": "https://api.cloudflare.com",
-        "targets": {
-          "docker": {
-            "bridge": "mail"
-          }
-        },
         "credential": {
           "header": "Authorization",
           "scheme": "Bearer",
@@ -14110,6 +13907,104 @@
       },
       "note": "tsbifrost AI gateway heavy text drafting is deterministic for a given (id, topic, locale, region) key; the id names the device's slot, so two devices never share a key",
       "attempts": 5
+    },
+    "conversion-google-ads": {
+      "key": [
+        "id"
+      ],
+      "name": "conversion-google-ads",
+      "ir": "conversion-google-ads",
+      "input": {
+        "email": "NEW.email_google",
+        "click": {
+          "raw": "(SELECT jsonb_build_object('kind', a.kind, 'click_id', a.click_id) FROM public.pronto_attribution a WHERE a.owner = NEW.person AND a.network = 'google' ORDER BY a.clicked_at DESC, a.id DESC LIMIT 1)"
+        },
+        "customer": "9399163358",
+        "id": "NEW.id",
+        "key": "NEW.key",
+        "login": "7650476300",
+        "action": {
+          "raw": "CASE NEW.\"name\" WHEN 'print_paid' THEN '7922433994' WHEN 'deck_created' THEN '7922433997' END"
+        },
+        "name": "NEW.name",
+        "person": "NEW.person",
+        "amount": "NEW.amount",
+        "currency": "NEW.currency",
+        "minor": "NEW.minor",
+        "at": {
+          "raw": "to_char(NEW.\"at\" AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS\"Z\"')"
+        }
+      },
+      "sink": {
+        "idempotent": true
+      },
+      "secrets": [
+        "GOOGLE_DATA_MANAGER_KEY"
+      ],
+      "endowments": [
+        "Crypto",
+        "TextEncoder"
+      ],
+      "precondition": {
+        "sql": "SELECT coalesce((SELECT c.advertising = 'granted' AND c.version = '2026-11-22' FROM public.pronto_consent c WHERE c.owner = $1::jsonb ->> 'person' ORDER BY c.at DESC, c.id DESC LIMIT 1), false)",
+        "skip": "consent"
+      },
+      "note": "Data Manager de-duplicates on transactionId, the conversion's row id, one per (name, key), within its action",
+      "attempts": 5
+    },
+    "conversion-meta": {
+      "key": [
+        "id"
+      ],
+      "name": "conversion-meta",
+      "ir": "conversion-meta",
+      "input": {
+        "email": "NEW.email_meta",
+        "id": "NEW.id",
+        "key": "NEW.key",
+        "name": "NEW.name",
+        "person": "NEW.person",
+        "amount": "NEW.amount",
+        "currency": "NEW.currency",
+        "minor": "NEW.minor",
+        "at": {
+          "raw": "to_char(NEW.\"at\" AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS\"Z\"')"
+        },
+        "pixel": "1518972403470836",
+        "time": {
+          "raw": "floor(extract(epoch FROM NEW.\"at\"))::bigint"
+        },
+        "event": {
+          "raw": "CASE NEW.\"name\" WHEN 'print_paid' THEN 'Purchase' WHEN 'deck_created' THEN 'Lead' END"
+        },
+        "landing": {
+          "raw": "(SELECT a.landing FROM public.pronto_attribution a WHERE a.owner = NEW.person AND a.network = 'meta' ORDER BY a.clicked_at DESC, a.id DESC LIMIT 1)"
+        },
+        "fbclick": {
+          "raw": "(SELECT jsonb_build_object('click_id', a.click_id, 'clicked_ms', (extract(epoch FROM a.clicked_at) * 1000)::bigint) FROM public.pronto_attribution a WHERE a.owner = NEW.person AND a.network = 'meta' ORDER BY a.clicked_at DESC, a.id DESC LIMIT 1)"
+        },
+        "user_agent": {
+          "raw": "(SELECT c.user_agent FROM public.pronto_consent c WHERE c.owner = NEW.person AND c.version = '2026-11-22' ORDER BY c.at DESC, c.id DESC LIMIT 1)"
+        },
+        "page": {
+          "raw": "(SELECT c.page FROM public.pronto_consent c WHERE c.owner = NEW.person AND c.version = '2026-11-22' ORDER BY c.at DESC, c.id DESC LIMIT 1)"
+        }
+      },
+      "sink": {
+        "idempotent": false,
+        "credential": {
+          "header": "Authorization",
+          "scheme": "Bearer",
+          "secret": "META_CAPI_TOKEN"
+        }
+      },
+      "reentry": "repeat",
+      "attempts": 5,
+      "note": "Meta de-duplicates event_id between its pixel and the server, not between two server sends: a duplicate costs one doubled count",
+      "precondition": {
+        "sql": "SELECT coalesce((SELECT c.advertising = 'granted' AND c.version = '2026-11-22' FROM public.pronto_consent c WHERE c.owner = $1::jsonb ->> 'person' ORDER BY c.at DESC, c.id DESC LIMIT 1), false)",
+        "skip": "consent"
+      }
     }
   }
 }

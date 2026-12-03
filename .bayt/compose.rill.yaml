@@ -4,7 +4,7 @@ services:
     build:
       additional_contexts:
         snapcards-lake: service:snapcards-lake
-      context: ..
+      context: ".."
       dockerfile: .bayt/Dockerfile.rill
       target: rill
       tags:
@@ -45,7 +45,7 @@ services:
     build:
       additional_contexts:
         snapcards-lake_bayt: service:snapcards-lake_bayt
-      context: ..
+      context: ".."
       dockerfile: .bayt/Dockerfile.rill
       target: rill_bayt
       args:
@@ -56,7 +56,7 @@ services:
     scale: 0
   snapcards-rill_srcs:
     build:
-      context: ..
+      context: ".."
       dockerfile: .bayt/Dockerfile.rill
       target: rill_srcs
       args:

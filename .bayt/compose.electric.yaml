@@ -7,7 +7,7 @@ services:
         snapcards-migrate: service:snapcards-migrate
         snapcards-airlock-upgrade: service:snapcards-airlock-upgrade
         snapcards-timer-check: service:snapcards-timer-check
-      context: ..
+      context: ".."
       dockerfile: .bayt/Dockerfile.electric
       target: electric
       tags:
@@ -57,7 +57,7 @@ services:
         snapcards-migrate_bayt: service:snapcards-migrate_bayt
         snapcards-airlock-upgrade_bayt: service:snapcards-airlock-upgrade_bayt
         snapcards-timer-check_bayt: service:snapcards-timer-check_bayt
-      context: ..
+      context: ".."
       dockerfile: .bayt/Dockerfile.electric
       target: electric_bayt
       args:

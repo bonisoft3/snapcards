@@ -4,7 +4,7 @@ services:
     build:
       additional_contexts:
         snapcards-rclone-s3: service:snapcards-rclone-s3
-      context: ..
+      context: ".."
       dockerfile: .bayt/Dockerfile.seed-blobs
       target: seed-blobs
       tags:
@@ -25,12 +25,12 @@ services:
       default:
         aliases:
         - seed-blobs
-    restart: no
+    restart: "no"
   snapcards-seed-blobs_bayt:
     build:
       additional_contexts:
         snapcards-rclone-s3_bayt: service:snapcards-rclone-s3_bayt
-      context: ..
+      context: ".."
       dockerfile: .bayt/Dockerfile.seed-blobs
       target: seed-blobs_bayt
       args:
@@ -41,7 +41,7 @@ services:
     scale: 0
   snapcards-seed-blobs_srcs:
     build:
-      context: ..
+      context: ".."
       dockerfile: .bayt/Dockerfile.seed-blobs
       target: seed-blobs_srcs
       args:

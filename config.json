@@ -1,0 +1,322 @@
+{
+  "deployments": {
+    "dev": {
+      "conversions": true,
+      "effects": {
+        "illustrate-card": {
+          "ai": "image",
+          "tier": "heavy",
+          "url": "${TSBIFROST_URL:-http://tsbifrost:8090}"
+        },
+        "smollm3-draft": {
+          "ai": "text",
+          "tier": "cheap",
+          "url": "${TSBIFROST_URL:-http://tsbifrost:8090}"
+        },
+        "heavy-draft": {
+          "ai": "text",
+          "tier": "heavy",
+          "url": "${TSBIFROST_URL:-http://tsbifrost:8090}"
+        },
+        "print-quote": {
+          "bridge": "prodigi",
+          "url": "${BRIDGE_PRODIGI_URL:-http://prodigi-simulator:8080}"
+        },
+        "print-quote-br": {
+          "bridge": "cloudprinter",
+          "url": "${BRIDGE_CLOUDPRINTER_URL:-http://cloudprinter-simulator:8080}"
+        },
+        "print-fx": {
+          "bridge": "stripe",
+          "url": "${BRIDGE_STRIPE_URL:-http://checkout-simulator:8080}"
+        },
+        "print-session": {
+          "bridge": "stripe",
+          "url": "${BRIDGE_STRIPE_URL:-http://checkout-simulator:8080}"
+        },
+        "print-check": {
+          "bridge": "stripe",
+          "url": "${BRIDGE_STRIPE_URL:-http://checkout-simulator:8080}"
+        },
+        "print-place": {
+          "bridge": "prodigi",
+          "url": "${BRIDGE_PRODIGI_URL:-http://prodigi-simulator:8080}"
+        },
+        "print-place-br": {
+          "bridge": "cloudprinter",
+          "url": "${BRIDGE_CLOUDPRINTER_URL:-http://cloudprinter-simulator:8080}"
+        },
+        "print-status": {
+          "bridge": "prodigi",
+          "url": "${BRIDGE_PRODIGI_URL:-http://prodigi-simulator:8080}"
+        },
+        "print-status-br": {
+          "bridge": "cloudprinter",
+          "url": "${BRIDGE_CLOUDPRINTER_URL:-http://cloudprinter-simulator:8080}"
+        },
+        "print-confirm": {
+          "bridge": "mail",
+          "url": "${BRIDGE_MAIL_URL:-http://mail-simulator:8080}"
+        },
+        "print-record": {
+          "bridge": "mail",
+          "url": "${BRIDGE_MAIL_URL:-http://mail-simulator:8080}"
+        },
+        "print-shipped": {
+          "bridge": "mail",
+          "url": "${BRIDGE_MAIL_URL:-http://mail-simulator:8080}"
+        },
+        "print-alert": {
+          "bridge": "mail",
+          "url": "${BRIDGE_MAIL_URL:-http://mail-simulator:8080}"
+        },
+        "conversion-google-ads": {
+          "bridge": "ads",
+          "url": "${BRIDGE_ADS_URL:-http://ads-simulator:8080}"
+        },
+        "conversion-meta": {
+          "bridge": "ads",
+          "url": "${BRIDGE_ADS_URL:-http://ads-simulator:8080}"
+        }
+      },
+      "identity": {
+        "providers": []
+      },
+      "tier": "dev",
+      "target": "compose"
+    },
+    "production": {
+      "conversions": true,
+      "domain": "snapcards.fun",
+      "effects": {
+        "illustrate-card": {
+          "ai": "image",
+          "tier": "heavy",
+          "url": "${TSBIFROST_URL:-http://tsbifrost:8090}"
+        },
+        "smollm3-draft": {
+          "ai": "text",
+          "tier": "cheap",
+          "url": "${TSBIFROST_URL:-http://tsbifrost:8090}"
+        },
+        "heavy-draft": {
+          "ai": "text",
+          "tier": "heavy",
+          "url": "${TSBIFROST_URL:-http://tsbifrost:8090}"
+        },
+        "print-quote": {
+          "origin": "https://api.prodigi.com"
+        },
+        "print-quote-br": {
+          "origin": "https://api.cloudprinter.com"
+        },
+        "print-fx": {
+          "origin": "https://api.stripe.com"
+        },
+        "print-session": {
+          "origin": "https://api.stripe.com"
+        },
+        "print-check": {
+          "origin": "https://api.stripe.com"
+        },
+        "print-place": {
+          "origin": "https://api.prodigi.com"
+        },
+        "print-place-br": {
+          "origin": "https://api.cloudprinter.com"
+        },
+        "print-status": {
+          "origin": "https://api.prodigi.com"
+        },
+        "print-status-br": {
+          "origin": "https://api.cloudprinter.com"
+        },
+        "print-confirm": {
+          "origin": "https://api.cloudflare.com"
+        },
+        "print-record": {
+          "origin": "https://api.cloudflare.com"
+        },
+        "print-shipped": {
+          "origin": "https://api.cloudflare.com"
+        },
+        "print-alert": {
+          "origin": "https://api.cloudflare.com"
+        },
+        "conversion-google-ads": {
+          "origin": "https://datamanager.googleapis.com"
+        },
+        "conversion-meta": {
+          "origin": "https://graph.facebook.com"
+        }
+      },
+      "identity": {
+        "providers": [
+          "google",
+          "email"
+        ]
+      },
+      "ssrOrigin": "https://snapcards.fun",
+      "tier": "production",
+      "target": "cloudflare"
+    },
+    "cloudflare": {
+      "conversions": false,
+      "domain": "snapcards.bonisoft3.com",
+      "effects": {
+        "illustrate-card": {
+          "ai": "image",
+          "tier": "heavy",
+          "url": "${TSBIFROST_URL:-http://tsbifrost:8090}"
+        },
+        "smollm3-draft": {
+          "ai": "text",
+          "tier": "cheap",
+          "url": "${TSBIFROST_URL:-http://tsbifrost:8090}"
+        },
+        "heavy-draft": {
+          "ai": "text",
+          "tier": "heavy",
+          "url": "${TSBIFROST_URL:-http://tsbifrost:8090}"
+        },
+        "print-quote": {
+          "origin": "https://api.sandbox.prodigi.com"
+        },
+        "print-quote-br": {
+          "origin": "https://api.cloudprinter.com"
+        },
+        "print-fx": {
+          "origin": "https://api.stripe.com"
+        },
+        "print-session": {
+          "origin": "https://api.stripe.com"
+        },
+        "print-check": {
+          "origin": "https://api.stripe.com"
+        },
+        "print-place": {
+          "origin": "https://api.sandbox.prodigi.com"
+        },
+        "print-place-br": {
+          "origin": "https://api.cloudprinter.com"
+        },
+        "print-status": {
+          "origin": "https://api.sandbox.prodigi.com"
+        },
+        "print-status-br": {
+          "origin": "https://api.cloudprinter.com"
+        },
+        "print-confirm": {
+          "origin": "https://api.cloudflare.com"
+        },
+        "print-record": {
+          "origin": "https://api.cloudflare.com"
+        },
+        "print-shipped": {
+          "origin": "https://api.cloudflare.com"
+        },
+        "print-alert": {
+          "origin": "https://api.cloudflare.com"
+        },
+        "conversion-google-ads": null,
+        "conversion-meta": null
+      },
+      "identity": {
+        "broker": "https://id.bonisoft3.com",
+        "providers": [
+          "email"
+        ]
+      },
+      "secrets": "staging.secrets.enc.yaml",
+      "ssrOrigin": "https://snapcards.bonisoft3.com",
+      "tier": "sandbox",
+      "target": "cloudflare"
+    },
+    "kind": {
+      "conversions": true,
+      "domain": "snapcards.localhost",
+      "effects": {
+        "illustrate-card": {
+          "ai": "image",
+          "tier": "heavy",
+          "url": "${TSBIFROST_URL:-http://tsbifrost:8090}"
+        },
+        "smollm3-draft": {
+          "ai": "text",
+          "tier": "cheap",
+          "url": "${TSBIFROST_URL:-http://tsbifrost:8090}"
+        },
+        "heavy-draft": {
+          "ai": "text",
+          "tier": "heavy",
+          "url": "${TSBIFROST_URL:-http://tsbifrost:8090}"
+        },
+        "print-quote": {
+          "bridge": "prodigi",
+          "url": "${BRIDGE_PRODIGI_URL:-http://prodigi-simulator:8080}"
+        },
+        "print-quote-br": {
+          "bridge": "cloudprinter",
+          "url": "${BRIDGE_CLOUDPRINTER_URL:-http://cloudprinter-simulator:8080}"
+        },
+        "print-fx": {
+          "bridge": "stripe",
+          "url": "${BRIDGE_STRIPE_URL:-http://checkout-simulator:8080}"
+        },
+        "print-session": {
+          "bridge": "stripe",
+          "url": "${BRIDGE_STRIPE_URL:-http://checkout-simulator:8080}"
+        },
+        "print-check": {
+          "bridge": "stripe",
+          "url": "${BRIDGE_STRIPE_URL:-http://checkout-simulator:8080}"
+        },
+        "print-place": {
+          "bridge": "prodigi",
+          "url": "${BRIDGE_PRODIGI_URL:-http://prodigi-simulator:8080}"
+        },
+        "print-place-br": {
+          "bridge": "cloudprinter",
+          "url": "${BRIDGE_CLOUDPRINTER_URL:-http://cloudprinter-simulator:8080}"
+        },
+        "print-status": {
+          "bridge": "prodigi",
+          "url": "${BRIDGE_PRODIGI_URL:-http://prodigi-simulator:8080}"
+        },
+        "print-status-br": {
+          "bridge": "cloudprinter",
+          "url": "${BRIDGE_CLOUDPRINTER_URL:-http://cloudprinter-simulator:8080}"
+        },
+        "print-confirm": {
+          "bridge": "mail",
+          "url": "${BRIDGE_MAIL_URL:-http://mail-simulator:8080}"
+        },
+        "print-record": {
+          "bridge": "mail",
+          "url": "${BRIDGE_MAIL_URL:-http://mail-simulator:8080}"
+        },
+        "print-shipped": {
+          "bridge": "mail",
+          "url": "${BRIDGE_MAIL_URL:-http://mail-simulator:8080}"
+        },
+        "print-alert": {
+          "bridge": "mail",
+          "url": "${BRIDGE_MAIL_URL:-http://mail-simulator:8080}"
+        },
+        "conversion-google-ads": {
+          "bridge": "ads",
+          "url": "${BRIDGE_ADS_URL:-http://ads-simulator:8080}"
+        },
+        "conversion-meta": {
+          "bridge": "ads",
+          "url": "${BRIDGE_ADS_URL:-http://ads-simulator:8080}"
+        }
+      },
+      "identity": {
+        "providers": []
+      },
+      "tier": "dev",
+      "target": "k8s"
+    }
+  }
+}

@@ -18,11 +18,11 @@ slsa = false
 
 [tools]
 'github:FiloSottile/mkcert' = 'v1.4.4'
-'github:bonisoft3/bayt' = '0.75.0'
-'github:bonisoft3/mecha' = '0.42.0'
-'github:bonisoft3/omnishell' = '0.44.0'
-'github:bonisoft3/pronto' = '1.27.0'
-'github:bonisoft3/sayt' = '0.49.4'
+'github:bonisoft3/bayt' = '0.76.0'
+'github:bonisoft3/mecha' = '0.44.0'
+'github:bonisoft3/omnishell' = '0.45.0'
+'github:bonisoft3/pronto' = '1.28.0'
+'github:bonisoft3/sayt' = '0.49.7'
 'github:bufbuild/buf' = '1.74.0'
 'github:caddyserver/caddy' = '2.11.7'
 'github:cue-lang/cue' = '0.18.0'
@@ -35,6 +35,10 @@ slsa = false
 'github:stripe/stripe-cli' = 'v1.55.3'
 'github:terrastruct/d2' = 'v0.9.0'
 'github:tilt-dev/ctlptl' = 'v0.9.6'
+
+[tools.'github:getsops/sops']
+bin = 'sops'
+version = '3.12.2'
 
 [tools.'http:duckdb']
 version = '1.5.6'

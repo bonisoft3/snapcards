@@ -4,7 +4,7 @@ services:
     build:
       additional_contexts:
         snapcards-setup: service:snapcards-setup
-      context: ..
+      context: ".."
       dockerfile: .bayt/Dockerfile.generate
       target: generate
       tags:
@@ -20,7 +20,7 @@ services:
     build:
       additional_contexts:
         snapcards-setup_bayt: service:snapcards-setup_bayt
-      context: ..
+      context: ".."
       dockerfile: .bayt/Dockerfile.generate
       target: generate_bayt
       args:
@@ -33,7 +33,7 @@ services:
     build:
       additional_contexts:
         snapcards-setup_srcs: service:snapcards-setup_srcs
-      context: ..
+      context: ".."
       dockerfile: .bayt/Dockerfile.generate
       target: generate_srcs
       args:

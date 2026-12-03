@@ -14,7 +14,7 @@ Deno.test("actor lock migration preserves the applied baseline and every live in
   const rule = await Deno.readTextFile(new URL("../migrations/20261113_rule_argument_engines.sql", import.meta.url));
   const transition = await Deno.readTextFile(new URL("../migrations/20261120_transition_engines.sql", import.meta.url));
   const after = await Deno.readTextFile(new URL("../migrations/20261121_after_engines.sql", import.meta.url));
-  const strict = await Deno.readTextFile(new URL("../migrations/20261128_strict_engines.sql", import.meta.url));
+  const strict = await Deno.readTextFile(new URL("../migrations/20261129_strict_engines.sql", import.meta.url));
   const current = await Deno.readTextFile(new URL("../migrations/20261130_ses_engines.sql", import.meta.url));
   const db = new PGlite();
   try {
@@ -51,7 +51,7 @@ Deno.test("actor lock migration preserves the applied baseline and every live in
     const afterMigration = { name: "20261121_after_engines", sql: after };
     assert.deepEqual(await applyScripts(db, [original, migration, engineMigration, ruleMigration, transitionMigration, afterMigration], () => {}), [afterMigration.name]);
     assert.deepEqual(await snapshot(), before);
-    const strictMigration = { name: "20261128_strict_engines", sql: strict };
+    const strictMigration = { name: "20261129_strict_engines", sql: strict };
     assert.deepEqual(await applyScripts(db, [original, migration, engineMigration, ruleMigration, transitionMigration, afterMigration, strictMigration], () => {}), [strictMigration.name]);
     assert.deepEqual(await snapshot(), before);
     const currentMigration = { name: "20261130_ses_engines", sql: current };

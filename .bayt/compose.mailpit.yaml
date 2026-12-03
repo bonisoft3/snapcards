@@ -2,7 +2,7 @@
 services:
   snapcards-mailpit:
     build:
-      context: ..
+      context: ".."
       dockerfile: .bayt/Dockerfile.mailpit
       target: mailpit
       tags:
@@ -31,7 +31,7 @@ services:
         - mailpit
   snapcards-mailpit_bayt:
     build:
-      context: ..
+      context: ".."
       dockerfile: .bayt/Dockerfile.mailpit
       target: mailpit_bayt
       args:

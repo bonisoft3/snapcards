@@ -4,7 +4,7 @@ services:
     build:
       additional_contexts:
         snapcards-served-source: service:snapcards-served-source
-      context: ..
+      context: ".."
       dockerfile: .bayt/Dockerfile.served-release
       target: served-release
       tags:
@@ -24,7 +24,7 @@ services:
     build:
       additional_contexts:
         snapcards-served-source_bayt: service:snapcards-served-source_bayt
-      context: ..
+      context: ".."
       dockerfile: .bayt/Dockerfile.served-release
       target: served-release_bayt
       args:

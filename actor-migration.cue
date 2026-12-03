@@ -18,7 +18,7 @@ _afterEngines: _ @embed(file="migrations/20261121_after_engines.sql", type=text)
 // The engine over SES 2.3.0; 20261121 keeps the bytes a database ran.
 _sesEngines: _ @embed(file="migrations/20261130_ses_engines.sql", type=text)
 
-_strictEngines: _ @embed(file="migrations/20261128_strict_engines.sql", type=text)
+_strictEngines: _ @embed(file="migrations/20261129_strict_engines.sql", type=text)
 
 code: state: migrations: "20261028_deck_press_actor_locks": operations: [{sql: up: _actorLocks}]
 code: state: migrations: "20261105_mecha_engines": operations: [{sql: up: _mechaEngines}]
@@ -27,7 +27,7 @@ code: state: migrations: "20261120_transition_engines": operations: [{sql: up: _
 code: state: migrations: "20261121_after_engines": operations: [{sql: up: _afterEngines}]
 code: state: migrations: "20261130_ses_engines": operations: [{sql: up: _sesEngines}]
 
-code: state: migrations: "20261128_strict_engines": operations: [{sql: up: _strictEngines}]
+code: state: migrations: "20261129_strict_engines": operations: [{sql: up: _strictEngines}]
 
 loop: surface: checks: "actor-migration": {
 	verb: "test"

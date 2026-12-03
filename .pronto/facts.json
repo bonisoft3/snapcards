@@ -2436,10 +2436,10 @@
     {"path":"shell/shared/chrome.css","token":"--snapcards-surface-muted"}
   ],
   "artifact": [
-    {"path":"program.cue","sha256":"5a21e93c6bce05386300cb0ee831326dbaac2b21e6ebd9cc2dd3d08c4b55fd01","derived":false},
+    {"path":"program.cue","sha256":"eeac1d3874e66899aba2a7e1b3c1e10bf66761fbcb7e0555dac14263438c605d","derived":false},
     {"path":"seed.cue","sha256":"bb16fb82dc3e82232417e706acdf96532ad377ff1b3fdfee4c4aac61dea7ddc8","derived":false},
     {"path":"DESIGN.md","sha256":"c3720a46a4974c2fb242a6aabd63b4a6bd3b6cfec43fa27c2b8f316f131646ac","derived":false},
-    {"path":"ir.html","sha256":"3a7dd0dfe34bc9128d964adcae798964dfe2c38d44dccb6bf5c47667d04bb3a9","derived":false},
+    {"path":"ir.html","sha256":"421304c8f15d4a5eff8cb1d0edd857bff727c247c58aa00e16bfe470605510bc","derived":false},
     {"path":"acceptance.md","sha256":"15602b061229e37621c74d99f04fa5cf2055cbcf6f53c857d78f5529fec17c60","derived":false},
     {"path":".pronto/cel.json","sha256":"ba25e3970575dc7e49e36542181499f66f6b51764abe47288280353861171845","derived":true},
     {"path":"program_cel.cue","sha256":"c479efc998cf6c7f59ecbbbd809046f3ed19b828be47ba13554c617ae8d21cc6","derived":true},

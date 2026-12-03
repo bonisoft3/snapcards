@@ -60,7 +60,7 @@
     "preambleCopyContexts": [
       {
         "name": "bayt",
-        "image": "bonitao/bayt-runtime:1.5.4@sha256:5bda4d9d7a43bdeca9ccaa0597eaf542f1a14d7f55c84e8cd79cbf19a40cffdd"
+        "image": "bonitao/bayt-runtime:1.5.5@sha256:62216c5abe99583fccaf1976446ba6cb59619fea047b6109a72dc7195a8e62fe"
       },
       {
         "name": "alpine/socat:1.8.0.0@sha256:a6be4c0262b339c53ddad723cdd178a1a13271e1137c65e27f90a08c16de02b8"
@@ -680,6 +680,7 @@
         "render_srcs",
         "database_srcs",
         "migrate_srcs",
+        "auth_srcs",
         "conduit_srcs",
         "transform_srcs",
         "rill_srcs",
@@ -813,6 +814,7 @@
           "outs": {
             "globs": [
               "services/airlock/effects.json",
+              "config.json",
               "effects/illustrate-card.js",
               "effects/smollm3-draft.js",
               "effects/heavy-draft.js",
@@ -1176,7 +1178,7 @@
               "services/database/pgroll/20261120_transition_engines.json",
               "services/database/pgroll/20261121_after_engines.json",
               "services/database/pgroll/20261130_ses_engines.json",
-              "services/database/pgroll/20261128_strict_engines.json",
+              "services/database/pgroll/20261129_strict_engines.json",
               "services/database/pgroll/20261105_cortex_generation.json",
               "services/database/pgroll/20261113_origin_reducers.json",
               "services/database/pgroll/20261113_trigger_origin_reducers.json",
@@ -1209,6 +1211,17 @@
               "services/database/pgroll/20261127_conversion_reducers.json",
               "services/database/pgroll/20261102_pictures_are_objects.json",
               "services/database/pgroll/20261115_pictures_same_origin.json"
+            ],
+            "exclude": []
+          }
+        },
+        {
+          "project": "snapcards",
+          "name": "auth_srcs",
+          "dir": ".",
+          "outs": {
+            "globs": [
+              "config.json"
             ],
             "exclude": []
           }
@@ -1255,24 +1268,7 @@
           "dir": ".",
           "outs": {
             "globs": [
-              "services/airlock/dapr/illustrate-card.yaml",
-              "services/airlock/dapr/smollm3-draft.yaml",
-              "services/airlock/dapr/heavy-draft.yaml",
-              "services/airlock/dapr/print-quote.yaml",
-              "services/airlock/dapr/print-quote-br.yaml",
-              "services/airlock/dapr/print-fx.yaml",
-              "services/airlock/dapr/print-session.yaml",
-              "services/airlock/dapr/print-check.yaml",
-              "services/airlock/dapr/print-place.yaml",
-              "services/airlock/dapr/print-place-br.yaml",
-              "services/airlock/dapr/print-status.yaml",
-              "services/airlock/dapr/print-status-br.yaml",
-              "services/airlock/dapr/print-confirm.yaml",
-              "services/airlock/dapr/print-record.yaml",
-              "services/airlock/dapr/print-shipped.yaml",
-              "services/airlock/dapr/print-alert.yaml",
-              "services/airlock/dapr/conversion-google-ads.yaml",
-              "services/airlock/dapr/conversion-meta.yaml"
+              "config.json"
             ],
             "exclude": []
           }
@@ -1299,6 +1295,7 @@
           "outs": {
             "globs": [
               "tests/**",
+              ".pronto/cluster.json",
               "messages/*.json"
             ],
             "exclude": []
@@ -1326,6 +1323,7 @@
           "outs": {
             "globs": [
               "tests/**",
+              ".pronto/cluster.json",
               "checkout-ui/*.ts",
               "commerce/catalogue.ts",
               "commerce/money.ts",
@@ -1348,6 +1346,7 @@
           "outs": {
             "globs": [
               "tests/**",
+              ".pronto/cluster.json",
               "commerce/*.ts",
               "commerce/deno.json",
               "commerce/deno.lock",
@@ -1363,6 +1362,7 @@
           "outs": {
             "globs": [
               "tests/**",
+              ".pronto/cluster.json",
               "shell/**"
             ],
             "exclude": []
@@ -1491,6 +1491,7 @@
     "render_srcs",
     "database_srcs",
     "migrate_srcs",
+    "auth_srcs",
     "conduit_srcs",
     "transform_srcs",
     "rill_srcs",
@@ -1825,6 +1826,7 @@
       "outs": {
         "globs": [
           "services/airlock/effects.json",
+          "config.json",
           "effects/illustrate-card.js",
           "effects/smollm3-draft.js",
           "effects/heavy-draft.js",
@@ -2188,7 +2190,7 @@
           "services/database/pgroll/20261120_transition_engines.json",
           "services/database/pgroll/20261121_after_engines.json",
           "services/database/pgroll/20261130_ses_engines.json",
-          "services/database/pgroll/20261128_strict_engines.json",
+          "services/database/pgroll/20261129_strict_engines.json",
           "services/database/pgroll/20261105_cortex_generation.json",
           "services/database/pgroll/20261113_origin_reducers.json",
           "services/database/pgroll/20261113_trigger_origin_reducers.json",
@@ -2221,6 +2223,17 @@
           "services/database/pgroll/20261127_conversion_reducers.json",
           "services/database/pgroll/20261102_pictures_are_objects.json",
           "services/database/pgroll/20261115_pictures_same_origin.json"
+        ],
+        "exclude": []
+      }
+    },
+    {
+      "name": "auth_srcs",
+      "project": "snapcards",
+      "dir": ".",
+      "outs": {
+        "globs": [
+          "config.json"
         ],
         "exclude": []
       }
@@ -2267,24 +2280,7 @@
       "dir": ".",
       "outs": {
         "globs": [
-          "services/airlock/dapr/illustrate-card.yaml",
-          "services/airlock/dapr/smollm3-draft.yaml",
-          "services/airlock/dapr/heavy-draft.yaml",
-          "services/airlock/dapr/print-quote.yaml",
-          "services/airlock/dapr/print-quote-br.yaml",
-          "services/airlock/dapr/print-fx.yaml",
-          "services/airlock/dapr/print-session.yaml",
-          "services/airlock/dapr/print-check.yaml",
-          "services/airlock/dapr/print-place.yaml",
-          "services/airlock/dapr/print-place-br.yaml",
-          "services/airlock/dapr/print-status.yaml",
-          "services/airlock/dapr/print-status-br.yaml",
-          "services/airlock/dapr/print-confirm.yaml",
-          "services/airlock/dapr/print-record.yaml",
-          "services/airlock/dapr/print-shipped.yaml",
-          "services/airlock/dapr/print-alert.yaml",
-          "services/airlock/dapr/conversion-google-ads.yaml",
-          "services/airlock/dapr/conversion-meta.yaml"
+          "config.json"
         ],
         "exclude": []
       }
@@ -2311,6 +2307,7 @@
       "outs": {
         "globs": [
           "tests/**",
+          ".pronto/cluster.json",
           "messages/*.json"
         ],
         "exclude": []
@@ -2338,6 +2335,7 @@
       "outs": {
         "globs": [
           "tests/**",
+          ".pronto/cluster.json",
           "checkout-ui/*.ts",
           "commerce/catalogue.ts",
           "commerce/money.ts",
@@ -2360,6 +2358,7 @@
       "outs": {
         "globs": [
           "tests/**",
+          ".pronto/cluster.json",
           "commerce/*.ts",
           "commerce/deno.json",
           "commerce/deno.lock",
@@ -2375,6 +2374,7 @@
       "outs": {
         "globs": [
           "tests/**",
+          ".pronto/cluster.json",
           "shell/**"
         ],
         "exclude": []

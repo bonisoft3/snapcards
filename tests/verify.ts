@@ -15,7 +15,7 @@ type Page = {
   selectOption(selector: string, value: string): Promise<unknown>;
   evaluate<T>(fn: (arg: never) => T, arg?: unknown): Promise<T>;
 };
-type Ctx = { targetUrl?: string; baseUrl?: string };
+type Ctx = { targetUrl?: string; baseUrl?: string; deployment?: unknown };
 
 const screenIs = (page: Page, screen: string, timeout: number) =>
   page.waitForFunction((name: string) => {
@@ -252,19 +252,27 @@ const printCheckout = {
   },
 };
 
+// The sign-in of the deployment verify@<name> checks, as its config.json
+// section names it (pronto's verify passes it as ctx.deployment).
+function deployedIdentity(ctx?: { deployment?: unknown }): { providers: string[]; broker?: string } {
+  const identity = (ctx?.deployment as { identity?: { providers: string[]; broker?: string } } | undefined)?.identity;
+  if (identity === undefined) throw new Error("verify names no deployment whose sign-in to check: run verify@<deployment>");
+  return identity;
+}
+
 // Production signs in with Google's own button framed from the auth service;
-// a deployment with OIDC_BROKER (staging, .say.cue) redirects its configured
-// OIDC_PROVIDERS through the broker instead.
+// a deployment with a broker redirects the providers it offers through the
+// broker instead.
 const googleSignIn = {
   spec: { screen: "cards", accepts: "accept-signin-google" },
   async run(page: Page, ctx?: Ctx) {
     const origin = new URL(ctx?.baseUrl ?? ctx?.targetUrl ?? "").origin;
     await page.goto(`${origin}/auth/oidc`, { waitUntil: "domcontentloaded" });
     const offered = JSON.parse(await page.evaluate(() => document.body?.textContent ?? "")) as { providers?: string[]; credential?: Record<string, string> };
-    if (Deno.env.get("OIDC_BROKER")) {
-      const expected = (Deno.env.get("OIDC_PROVIDERS") ?? "google").split(",").map((s) => s.trim()).filter((s) => s !== "");
-      if (expected.length === 0) throw new Error("OIDC_BROKER is set with empty OIDC_PROVIDERS");
-      for (const provider of expected) {
+    const deployed = deployedIdentity(ctx);
+    if (deployed.broker !== undefined) {
+      if (deployed.providers.length === 0) throw new Error("the deployment names a broker and offers no provider");
+      for (const provider of deployed.providers) {
         if (!offered.providers?.includes(provider) || offered.credential?.[provider] !== undefined) {
           throw new Error(`the broker release misconfigured ${provider} sign-in: ${JSON.stringify(offered)}`);
         }

@@ -1113,6 +1113,27 @@ code: pronto.#App & {
 			})
 		}
 		targets: ["cloudflare", "k8s"]
+		// Each released as `release@<name>` and checked as `verify@<name>`:
+		// `release@cloudflare` the sandbox, paying with Stripe's test keys
+		// from its SOPS file and, as a sandbox, reporting no purchase to
+		// Google or Meta; `release@production` snapcards.fun, its Worker
+		// keeping the name its data lives under.
+		deployments: {
+			production: {target: "cloudflare", tier: "production", domain: "snapcards.fun", ssrOrigin: "https://snapcards.fun", name: "snapcards"}
+			cloudflare: {
+				target:    "cloudflare"
+				tier:      "sandbox"
+				domain:    "snapcards.bonisoft3.com"
+				ssrOrigin: "https://snapcards.bonisoft3.com"
+				secrets:   "staging.secrets.enc.yaml"
+				// Showcase Passkey and the broker's More options; production
+				// keeps Snapcards' own Google client beside them.
+				with: identity: {broker: "https://id.bonisoft3.com", providers: ["email"]}
+			}
+			// The local stack on a cluster (pronto's k8s/README.md): its
+			// effects reach the stack's own simulators, released to kind.
+			kind: {target: "k8s", tier: "dev", domain: "snapcards.localhost"}
+		}
 		clocks: ["cloudflare", "k8s"]
 		i18n: {
 			default: "pt"

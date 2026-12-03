@@ -5,8 +5,8 @@ services:
       additional_contexts:
         snapcards-crud: service:snapcards-crud
         snapcards-served: service:snapcards-served
-        root: ..
-      context: ..
+        root: ".."
+      context: ".."
       dockerfile: .bayt/Dockerfile.caddy
       target: caddy
       tags:
@@ -642,7 +642,7 @@ services:
       additional_contexts:
         snapcards-crud_bayt: service:snapcards-crud_bayt
         snapcards-served_bayt: service:snapcards-served_bayt
-      context: ..
+      context: ".."
       dockerfile: .bayt/Dockerfile.caddy
       target: caddy_bayt
       args:
@@ -653,7 +653,7 @@ services:
     scale: 0
   snapcards-caddy_srcs:
     build:
-      context: ..
+      context: ".."
       dockerfile: .bayt/Dockerfile.caddy
       target: caddy_srcs
       args:

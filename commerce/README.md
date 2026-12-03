@@ -131,7 +131,7 @@ real Brazil flip-deck must confirm Wire-O coil punch clearance on the 105 mm sho
 
 ## Local mode
 
-Every launch plays the providers: `targets: docker` points each sink at a simulator on the compose
+Every launch plays the providers: the dev tier points each sink at a simulator on the compose
 stack, whose keys are fakes with a default.
 
 | Simulator | Plays | Published |
@@ -148,7 +148,7 @@ stack, whose keys are fakes with a default.
 
 Sandbox or live is each deployment's, never the build's: one generated tree serves both, and a
 deployment is live because its Workers hold live values. They are secrets of its `<name>-airlock`
-Worker, which the publish carries from its environment or finds held and `sayt verify@cloudflare`
+Worker, which the publish carries from its environment or finds held and `sayt verify@<name>`
 checks by name:
 
 | Secret | Sandbox (staging) | Live (production) |
@@ -156,7 +156,6 @@ checks by name:
 | `STRIPE_SECRET_KEY` | `rk_test_…` | `rk_live_…` |
 | `STRIPE_PUBLISHABLE_KEY` | `pk_test_…` | `pk_live_…` |
 | `PRODIGI_API_KEY` | sandbox key | live key |
-| `PRODIGI_ORIGIN` | `https://api.sandbox.prodigi.com` | `https://api.prodigi.com` |
 | `CLOUDPRINTER_API_KEY` | sandbox interface key (`https://api.cloudprinter.com`) | live interface key (`https://api.cloudprinter.com`) |
 | `MAIL_API_TOKEN`, `MAIL_ACCOUNT_ID` | the deployment's own token | the deployment's own token |
 
@@ -172,6 +171,6 @@ webhook endpoint, `https://<domain>/signal/stripe`, listening for `checkout.sess
 `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed` and
 `checkout.session.expired`; it only makes an order ask, so nothing else is needed of it. Pix must be
 enabled among the account's payment methods for Checkout to offer it.
-A local stack uses the simulators; taking a sink's `targets` entry off for a launch points it at the
-real vendor with `secrets.enc.yaml`'s sandbox keys.
+A local stack uses the simulators; giving the dev tier a sink's vendor origin for a launch points it
+at the real vendor with `secrets.enc.yaml`'s sandbox keys.
 Pages has no cluster, so its screen simulates: approval shows paid demo status, and nothing is charged or sent.

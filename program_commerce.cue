@@ -26,7 +26,7 @@ _printCountryInSql: _ @embed(file="migrations/20261125_print_country_in.sql", ty
 _conversionReducersSql: _ @embed(file="migrations/20261127_conversion_reducers.sql", type=text)
 
 // Sandbox or live is each deployment's own: its secret store holds Stripe's,
-// Prodigi's and Cloudprinter's keys, STRIPE_PUBLISHABLE_KEY and PRODIGI_ORIGIN
+// Prodigi's and Cloudprinter's keys and STRIPE_PUBLISHABLE_KEY
 // (commerce/README.md#going-live), and an order reads its mode from its session.
 // A percentage added to the printer's non-shipping cost; shipping passes through at 1x.
 _printMarkupPercent: 80
@@ -50,29 +50,41 @@ _vendorRecheckMs:      "7200000"
 _vendorRecheckHorizon: "30 days"
 _mailTo:               "davi@davi.eng.br"
 
-_prodigiSink: {
-	origin: secret: "PRODIGI_ORIGIN"
-	// Prodigi tells sandbox from live by its host, not its key, and k8s reads
-	// no origin from a secret. No k8s release of Snapcards places live orders
-	// (production is Cloudflare's, at PRODIGI_ORIGIN): eks and aks reach the
-	// sandbox, which refuses a live key rather than printing it; kind reaches
-	// the simulator.
-	targets: {docker: bridge: "prodigi", k8s: origin: "https://api.sandbox.prodigi.com"}
-	credential: {header: "X-API-Key", secret: "PRODIGI_API_KEY"}
-}
-_cloudprinterSink: {
-	origin: "https://api.cloudprinter.com"
-	targets: docker: bridge: "cloudprinter"
-}
-_stripeSink: {
-	origin: "https://api.stripe.com"
-	targets: docker: bridge: "stripe"
-	credential: {scheme: "Bearer", secret: "STRIPE_SECRET_KEY"}
-}
-_mailSink: {
-	origin: "https://api.cloudflare.com"
-	targets: docker: bridge: "mail"
-	credential: {scheme: "Bearer", secret: "MAIL_API_TOKEN"}
+// What a vendor's sink sends from every deployment; where it is, each tier's
+// (_vendorTiers).
+_prodigiSink: credential: {header: "X-API-Key", secret: "PRODIGI_API_KEY"}
+_cloudprinterSink: {}
+_stripeSink: credential: {scheme: "Bearer", secret: "STRIPE_SECRET_KEY"}
+_mailSink: credential: {scheme: "Bearer", secret: "MAIL_API_TOKEN"}
+
+// Each vendor's sink per tier, its stand-in on dev, and the effects reaching it.
+_vendorTiers: {
+	prodigi: {
+		effects: ["print-quote", "print-place", "print-status"]
+		dev: bridge: "prodigi"
+		// Prodigi tells sandbox from live by its host, not its key.
+		sandbox: origin: "https://api.sandbox.prodigi.com"
+		production: origin: "https://api.prodigi.com"
+	}
+	cloudprinter: {
+		effects: ["print-quote-br", "print-place-br", "print-status-br"]
+		dev: bridge: "cloudprinter"
+		sandbox: origin: "https://api.cloudprinter.com"
+		production: sandbox
+	}
+	// Stripe's sandbox is its test keys, not another host.
+	stripe: {
+		effects: ["print-fx", "print-session", "print-check"]
+		dev: bridge: "stripe"
+		sandbox: origin: "https://api.stripe.com"
+		production: sandbox
+	}
+	mail: {
+		effects: ["print-confirm", "print-record", "print-shipped", "print-alert"]
+		dev: bridge: "mail"
+		sandbox: origin: "https://api.cloudflare.com"
+		production: sandbox
+	}
 }
 _mailFacts: {
 	to:       _mailTo
@@ -379,6 +391,7 @@ code: {
 	}
 	// Each container is already its provider's simulator, so the local stack
 	// runs it as it is ({}); no release target deploys one.
+	meta: tiers: {for t in ["dev", "sandbox", "production"] {(t): effects: {for _, v in _vendorTiers for e in v.effects {(e): sink: v[t]}}}}
 	state: bridges: {
 		stripe: {container: "checkout-simulator", port: 8080, simulator: {}}
 		prodigi: {container: "prodigi-simulator", port: 8080, simulator: {}}

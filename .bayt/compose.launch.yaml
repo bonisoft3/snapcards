@@ -23,7 +23,7 @@ services:
         snapcards-airlock: service:snapcards-airlock
         snapcards-vector: service:snapcards-vector
         snapcards-lake: service:snapcards-lake
-      context: ..
+      context: ".."
       dockerfile: .bayt/Dockerfile.launch
       target: launch
       tags:
@@ -127,7 +127,7 @@ services:
         snapcards-airlock_bayt: service:snapcards-airlock_bayt
         snapcards-vector_bayt: service:snapcards-vector_bayt
         snapcards-lake_bayt: service:snapcards-lake_bayt
-      context: ..
+      context: ".."
       dockerfile: .bayt/Dockerfile.launch
       target: launch_bayt
       args:

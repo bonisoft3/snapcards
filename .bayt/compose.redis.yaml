@@ -2,7 +2,7 @@
 services:
   snapcards-redis:
     build:
-      context: ..
+      context: ".."
       dockerfile: .bayt/Dockerfile.redis
       target: redis
       tags:
@@ -30,7 +30,7 @@ services:
         - redis
   snapcards-redis_bayt:
     build:
-      context: ..
+      context: ".."
       dockerfile: .bayt/Dockerfile.redis
       target: redis_bayt
       args:

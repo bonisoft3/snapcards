@@ -4,7 +4,7 @@ services:
     build:
       additional_contexts:
         snapcards-mailpit: service:snapcards-mailpit
-      context: ..
+      context: ".."
       dockerfile: .bayt/Dockerfile.mail-simulator
       target: mail-simulator
       tags:
@@ -47,7 +47,7 @@ services:
     build:
       additional_contexts:
         snapcards-mailpit_bayt: service:snapcards-mailpit_bayt
-      context: ..
+      context: ".."
       dockerfile: .bayt/Dockerfile.mail-simulator
       target: mail-simulator_bayt
       args:
@@ -58,7 +58,7 @@ services:
     scale: 0
   snapcards-mail-simulator_srcs:
     build:
-      context: ..
+      context: ".."
       dockerfile: .bayt/Dockerfile.mail-simulator
       target: mail-simulator_srcs
       args:

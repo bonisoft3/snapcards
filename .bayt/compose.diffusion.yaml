@@ -2,7 +2,7 @@
 services:
   snapcards-diffusion:
     build:
-      context: ..
+      context: ".."
       dockerfile: .bayt/Dockerfile.diffusion
       target: diffusion
       tags:
@@ -34,7 +34,7 @@ services:
         - diffusion
   snapcards-diffusion_bayt:
     build:
-      context: ..
+      context: ".."
       dockerfile: .bayt/Dockerfile.diffusion
       target: diffusion_bayt
       args:

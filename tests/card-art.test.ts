@@ -1,7 +1,8 @@
 import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
 import { createEdgeAirlock, type EdgeEffects } from "@bonisoft3/mecha/packages/mecha-edge/src/airlock.ts";
-import { type DispatchedRun, dispatchRun } from "@bonisoft3/mecha/packages/mecha-edge/src/dispatch.ts";
+import { type DispatchedRun, dispatchRun, edgeDeployment } from "@bonisoft3/mecha/packages/mecha-edge/src/dispatch.ts";
+import { parseConfig } from "@bonisoft3/mecha/services/airlock/config.ts";
 import { cluster as cortexCluster } from "./cortex-cluster.ts";
 import * as illustrate from "../effects/illustrate-card.js";
 
@@ -41,7 +42,9 @@ async function cluster() {
   const db = await cortexCluster();
   const shell = JSON.parse(await Deno.readTextFile(new URL("../shell/shell.json", import.meta.url)));
   const declarations = JSON.parse(await Deno.readTextFile(new URL("../services/airlock/effects.json", import.meta.url))).effects;
-  return { db, shell, declarations };
+  const config = new URL("../config.json", import.meta.url);
+  const deployment = edgeDeployment(parseConfig(await Deno.readTextFile(config), config.pathname), { PRONTO_DEPLOYMENT: "production" });
+  return { db, shell, declarations, deployment };
 }
 
 /** A device's two idle text slots, as create_set puts them when it mints the key. */
@@ -67,9 +70,9 @@ async function deck(db: Awaited<ReturnType<typeof cluster>>["db"], withSlots = t
  * backoff; each pass moves the clock past it, so no pass waits. */
 async function run(ctx: Awaited<ReturnType<typeof cluster>>, text: Record<string, Text>, images: Images, calls: string[], models: Array<[string, unknown]> = []) {
   const effects: EdgeEffects = {
-    "smollm3-draft": { declaration: ctx.declarations["smollm3-draft"], target: { kind: "tsbifrost" }, issue: () => text["smollm3-draft"] },
-    "heavy-draft": { declaration: ctx.declarations["heavy-draft"], target: { kind: "tsbifrost" }, issue: () => text["heavy-draft"] },
-    "illustrate-card": { declaration: ctx.declarations["illustrate-card"], target: { kind: "tsbifrost" }, issue: illustrate.issue },
+    "smollm3-draft": { declaration: ctx.declarations["smollm3-draft"], issue: () => text["smollm3-draft"] },
+    "heavy-draft": { declaration: ctx.declarations["heavy-draft"], issue: () => text["heavy-draft"] },
+    "illustrate-card": { declaration: ctx.declarations["illustrate-card"], issue: illustrate.issue },
   };
   const asked = (tier: string, prompt: string) => `${tier} ${prompt.replace(/^Subject: a single /, "")}`;
   const AI = {
@@ -103,10 +106,10 @@ async function run(ctx: Awaited<ReturnType<typeof cluster>>, text: Record<string
     await ctx.db.exec("UPDATE graphile_worker._private_jobs SET run_at = now() WHERE locked_at IS NULL AND run_at > now()");
     // The object enqueues each run; the dispatcher Worker runs it and answers.
     const queued: DispatchedRun[] = [];
-    const airlock = createEdgeAirlock({ db: ctx.db, serialize: (fn) => fn(), effects, dispatch: (run) => Promise.resolve(void queued.push(run)), log: () => {} });
+    const airlock = createEdgeAirlock({ db: ctx.db, serialize: (fn) => fn(), effects, deployment: ctx.deployment, dispatch: (run) => Promise.resolve(void queued.push(run)), log: () => {} });
     await airlock.drain();
     const object = { effectClaim: airlock.claim, effectAnswer: airlock.answer };
-    for (const run of queued) await dispatchRun(object, effects, run, { ai: ctx.shell.ai, env: { AI, AI_IMAGE_HEAVY: "google", GEMINI_API_KEY: "test" }, fetcher: gemini as never, log: () => {}, blobs });
+    for (const run of queued) await dispatchRun(object, effects, run, ctx.deployment, {}, { ai: ctx.shell.ai, env: { AI, AI_IMAGE_HEAVY: "google", GEMINI_API_KEY: "test" }, fetcher: gemini as never, log: () => {}, blobs });
   }
   throw new Error("effects still owed after twelve passes");
 }

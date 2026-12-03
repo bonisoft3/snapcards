@@ -1,3 +1,5 @@
 creation_rules:
   - path_regex: secrets\.enc\.yaml$
     gcp_kms: projects/trash-362115/locations/global/keyRings/sops/cryptoKeys/sops-key
+    # CD decrypts staging with SOPS_AGE_KEY, the private half of this recipient.
+    age: age1jzyfukvhsqls7zp5h8v2yhy40uduvcmem8rm3v3gvee3vlcd4y9sjllap9

@@ -4,7 +4,7 @@ services:
     build:
       additional_contexts:
         snapcards-rclone-s3: service:snapcards-rclone-s3
-      context: ..
+      context: ".."
       dockerfile: .bayt/Dockerfile.imgproxy
       target: imgproxy
       tags:
@@ -48,7 +48,7 @@ services:
     build:
       additional_contexts:
         snapcards-rclone-s3_bayt: service:snapcards-rclone-s3_bayt
-      context: ..
+      context: ".."
       dockerfile: .bayt/Dockerfile.imgproxy
       target: imgproxy_bayt
       args:

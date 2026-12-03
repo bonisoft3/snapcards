@@ -2,7 +2,7 @@
 services:
   snapcards-cloudprinter-simulator:
     build:
-      context: ..
+      context: ".."
       dockerfile: .bayt/Dockerfile.cloudprinter-simulator
       target: cloudprinter-simulator
       tags:
@@ -41,7 +41,7 @@ services:
     restart: on-failure
   snapcards-cloudprinter-simulator_bayt:
     build:
-      context: ..
+      context: ".."
       dockerfile: .bayt/Dockerfile.cloudprinter-simulator
       target: cloudprinter-simulator_bayt
       args:
@@ -52,7 +52,7 @@ services:
     scale: 0
   snapcards-cloudprinter-simulator_srcs:
     build:
-      context: ..
+      context: ".."
       dockerfile: .bayt/Dockerfile.cloudprinter-simulator
       target: cloudprinter-simulator_srcs
       args:

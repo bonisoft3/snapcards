@@ -2,7 +2,7 @@
 services:
   snapcards-checkout-simulator:
     build:
-      context: ..
+      context: ".."
       dockerfile: .bayt/Dockerfile.checkout-simulator
       target: checkout-simulator
       tags:
@@ -42,7 +42,7 @@ services:
     restart: on-failure
   snapcards-checkout-simulator_bayt:
     build:
-      context: ..
+      context: ".."
       dockerfile: .bayt/Dockerfile.checkout-simulator
       target: checkout-simulator_bayt
       args:
@@ -53,7 +53,7 @@ services:
     scale: 0
   snapcards-checkout-simulator_srcs:
     build:
-      context: ..
+      context: ".."
       dockerfile: .bayt/Dockerfile.checkout-simulator
       target: checkout-simulator_srcs
       args:

@@ -38,46 +38,27 @@
       "build": "ads-simulator-appliance"
     }
   ],
-  "endpoints": {
-    "k8s": {
-      "illustrate-card": "http://tsbifrost:8090",
-      "smollm3-draft": "http://tsbifrost:8090",
-      "heavy-draft": "http://tsbifrost:8090",
-      "print-quote": "https://api.sandbox.prodigi.com",
-      "print-quote-br": "https://api.cloudprinter.com",
-      "print-fx": "https://api.stripe.com",
-      "print-session": "https://api.stripe.com",
-      "print-check": "https://api.stripe.com",
-      "print-place": "https://api.sandbox.prodigi.com",
-      "print-place-br": "https://api.cloudprinter.com",
-      "print-status": "https://api.sandbox.prodigi.com",
-      "print-status-br": "https://api.cloudprinter.com",
-      "print-confirm": "https://api.cloudflare.com",
-      "print-record": "https://api.cloudflare.com",
-      "print-shipped": "https://api.cloudflare.com",
-      "print-alert": "https://api.cloudflare.com",
-      "conversion-google-ads": "https://datamanager.googleapis.com",
-      "conversion-meta": "https://graph.facebook.com"
-    },
-    "docker": {
-      "illustrate-card": "http://tsbifrost:8090",
-      "smollm3-draft": "http://tsbifrost:8090",
-      "heavy-draft": "http://tsbifrost:8090",
-      "print-quote": "http://prodigi-simulator:8080",
-      "print-quote-br": "http://cloudprinter-simulator:8080",
-      "print-fx": "http://checkout-simulator:8080",
-      "print-session": "http://checkout-simulator:8080",
-      "print-check": "http://checkout-simulator:8080",
-      "print-place": "http://prodigi-simulator:8080",
-      "print-place-br": "http://cloudprinter-simulator:8080",
-      "print-status": "http://prodigi-simulator:8080",
-      "print-status-br": "http://cloudprinter-simulator:8080",
-      "print-confirm": "http://mail-simulator:8080",
-      "print-record": "http://mail-simulator:8080",
-      "print-shipped": "http://mail-simulator:8080",
-      "print-alert": "http://mail-simulator:8080",
-      "conversion-google-ads": "http://ads-simulator:8080",
-      "conversion-meta": "http://ads-simulator:8080"
+  "deploymentKeys": {
+    "kind": {
+      "airlock": [
+        "CLOUDPRINTER_API_KEY",
+        "GOOGLE_DATA_MANAGER_KEY",
+        "MAIL_ACCOUNT_ID",
+        "MAIL_API_TOKEN",
+        "META_CAPI_TOKEN",
+        "PRODIGI_API_KEY",
+        "STRIPE_PUBLISHABLE_KEY",
+        "STRIPE_SECRET_KEY"
+      ],
+      "mesh": [],
+      "meshDefaulted": [
+        "BRIDGE_ADS_URL",
+        "BRIDGE_CLOUDPRINTER_URL",
+        "BRIDGE_MAIL_URL",
+        "BRIDGE_PRODIGI_URL",
+        "BRIDGE_STRIPE_URL",
+        "TSBIFROST_URL"
+      ]
     }
   },
   "prunesTokenRoles": true,
@@ -2638,7 +2619,7 @@
     "target": "database",
     "initdb": "/docker-entrypoint-initdb.d"
   },
-  "database": "bonitao/mecha-database:0.42.0@sha256:7aa1ae87e3d9a3a25308255c25595a49d922ccf4b524e1cdf766fb65696eda42",
+  "database": "bonitao/mecha-database:0.44.0@sha256:7c92f9ae1fbf77fd540c7dfe440e65f23e91df8be49db7fe8006f02dd765b9c6",
   "server": true,
   "tokenRoles": [
     "anon",
