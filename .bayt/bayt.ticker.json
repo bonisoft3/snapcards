@@ -5,7 +5,7 @@
     "manual": false,
     "build": {
       "additional_contexts": {
-        "libraries_mecha-ticker-image": "${MONOREPO_COMPOSE_MODE:-docker-image://bonitao/mecha-ticker:0.44.0@sha256:66ae0844651c5f6e836a69af9baf20f1482851c309bf2e36449893011df1031a}${MONOREPO_COMPOSE_MODE:+:libraries_mecha-ticker-image}"
+        "libraries_mecha-ticker-image": "${MONOREPO_COMPOSE_MODE:-docker-image://bonitao/mecha-ticker:0.47.0@sha256:4e95e516a0ad986b330ba6047a41d3a2d32b67919c085a9829414ef03d082cfe}${MONOREPO_COMPOSE_MODE:+:libraries_mecha-ticker-image}"
       },
       "secrets": [],
       "args": {}

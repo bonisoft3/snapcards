@@ -4,7 +4,6 @@
 #   sayt launch             bring up Docker Compose stack and detach when healthy.
 #   sayt launch --watch     foreground + file sync for live development.
 #   sayt launch@host       local machine launch with host-native Metal Ollama.
-#   sayt launch@cloudflare  mix local compose with Cloudflare Workers AI.
 
 use compose.nu [compose-vup]
 use tools.nu [run-docker-compose]

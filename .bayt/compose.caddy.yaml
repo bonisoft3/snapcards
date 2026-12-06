@@ -197,6 +197,9 @@ services:
         path: ../pipelines/favorite-recount.js
         target: /srv/pipelines/favorite-recount.js
       - action: rebuild
+        path: ../shell/hatches/library-return.js
+        target: /srv/shell/hatches/library-return.js
+      - action: rebuild
         path: ../shell/hatches/print-checkout.js
         target: /srv/shell/hatches/print-checkout.js
       - action: rebuild

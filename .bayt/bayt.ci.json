@@ -678,6 +678,7 @@
         "served-source_srcs",
         "seed-blobs_srcs",
         "render_srcs",
+        "tsbifrost_srcs",
         "database_srcs",
         "migrate_srcs",
         "auth_srcs",
@@ -899,6 +900,7 @@
               "shell/shared/nav.css",
               "shell/shared/translation-feedback.css",
               "pipelines/favorite-recount.js",
+              "shell/hatches/library-return.js",
               "shell/hatches/print-checkout.js",
               "shell/hatches/window-print.js",
               "shell/units/ai-browser/unit.js",
@@ -1104,6 +1106,7 @@
               "shell/shared/landing.css",
               "shell/shared/nav.css",
               "shell/shared/translation-feedback.css",
+              "shell/hatches/library-return.js",
               "shell/hatches/print-checkout.js",
               "shell/hatches/window-print.js",
               "shell/units/ai-browser/unit.js",
@@ -1129,6 +1132,17 @@
               "shell/shared/fonts/noto-sans-devanagari-devanagari-wght-normal.woff2",
               "shell/favicon.svg",
               "shell/tag.html"
+            ],
+            "exclude": []
+          }
+        },
+        {
+          "project": "snapcards",
+          "name": "tsbifrost_srcs",
+          "dir": ".",
+          "outs": {
+            "globs": [
+              "config.json"
             ],
             "exclude": []
           }
@@ -1178,6 +1192,7 @@
               "services/database/pgroll/20261120_transition_engines.json",
               "services/database/pgroll/20261121_after_engines.json",
               "services/database/pgroll/20261130_ses_engines.json",
+              "services/database/pgroll/20261205_cached_engines.json",
               "services/database/pgroll/20261129_strict_engines.json",
               "services/database/pgroll/20261105_cortex_generation.json",
               "services/database/pgroll/20261113_origin_reducers.json",
@@ -1209,6 +1224,7 @@
               "services/database/pgroll/20261123_br_textbook_min_pages.json",
               "services/database/pgroll/20261125_print_country_in.json",
               "services/database/pgroll/20261127_conversion_reducers.json",
+              "services/database/pgroll/20261203_conversion_google_login.json",
               "services/database/pgroll/20261102_pictures_are_objects.json",
               "services/database/pgroll/20261115_pictures_same_origin.json"
             ],
@@ -1489,6 +1505,7 @@
     "served-source_srcs",
     "seed-blobs_srcs",
     "render_srcs",
+    "tsbifrost_srcs",
     "database_srcs",
     "migrate_srcs",
     "auth_srcs",
@@ -1911,6 +1928,7 @@
           "shell/shared/nav.css",
           "shell/shared/translation-feedback.css",
           "pipelines/favorite-recount.js",
+          "shell/hatches/library-return.js",
           "shell/hatches/print-checkout.js",
           "shell/hatches/window-print.js",
           "shell/units/ai-browser/unit.js",
@@ -2116,6 +2134,7 @@
           "shell/shared/landing.css",
           "shell/shared/nav.css",
           "shell/shared/translation-feedback.css",
+          "shell/hatches/library-return.js",
           "shell/hatches/print-checkout.js",
           "shell/hatches/window-print.js",
           "shell/units/ai-browser/unit.js",
@@ -2141,6 +2160,17 @@
           "shell/shared/fonts/noto-sans-devanagari-devanagari-wght-normal.woff2",
           "shell/favicon.svg",
           "shell/tag.html"
+        ],
+        "exclude": []
+      }
+    },
+    {
+      "name": "tsbifrost_srcs",
+      "project": "snapcards",
+      "dir": ".",
+      "outs": {
+        "globs": [
+          "config.json"
         ],
         "exclude": []
       }
@@ -2190,6 +2220,7 @@
           "services/database/pgroll/20261120_transition_engines.json",
           "services/database/pgroll/20261121_after_engines.json",
           "services/database/pgroll/20261130_ses_engines.json",
+          "services/database/pgroll/20261205_cached_engines.json",
           "services/database/pgroll/20261129_strict_engines.json",
           "services/database/pgroll/20261105_cortex_generation.json",
           "services/database/pgroll/20261113_origin_reducers.json",
@@ -2221,6 +2252,7 @@
           "services/database/pgroll/20261123_br_textbook_min_pages.json",
           "services/database/pgroll/20261125_print_country_in.json",
           "services/database/pgroll/20261127_conversion_reducers.json",
+          "services/database/pgroll/20261203_conversion_google_login.json",
           "services/database/pgroll/20261102_pictures_are_objects.json",
           "services/database/pgroll/20261115_pictures_same_origin.json"
         ],

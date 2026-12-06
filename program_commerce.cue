@@ -24,6 +24,7 @@ _machineClockSql:   _ @embed(file="migrations/20261121_machine_clock.sql", type=
 _brMinPagesSql:     _ @embed(file="migrations/20261123_br_textbook_min_pages.sql", type=text)
 _printCountryInSql: _ @embed(file="migrations/20261125_print_country_in.sql", type=text)
 _conversionReducersSql: _ @embed(file="migrations/20261127_conversion_reducers.sql", type=text)
+_conversionGoogleLoginSql: _ @embed(file="migrations/20261203_conversion_google_login.sql", type=text)
 
 // Sandbox or live is each deployment's own: its secret store holds Stripe's,
 // Prodigi's and Cloudprinter's keys and STRIPE_PUBLISHABLE_KEY
@@ -390,13 +391,13 @@ code: {
 		}
 	}
 	// Each container is already its provider's simulator, so the local stack
-	// runs it as it is ({}); no release target deploys one.
+	// runs it as its own stand-in; no release target deploys one.
 	meta: tiers: {for t in ["dev", "sandbox", "production"] {(t): effects: {for _, v in _vendorTiers for e in v.effects {(e): sink: v[t]}}}}
 	state: bridges: {
-		stripe: {container: "checkout-simulator", port: 8080, simulator: {}}
-		prodigi: {container: "prodigi-simulator", port: 8080, simulator: {}}
-		cloudprinter: {container: "cloudprinter-simulator", port: 8080, simulator: {}}
-		mail: {container: "mail-simulator", port: 8080, simulator: {}}
+		stripe: {container: "checkout-simulator", port: 8080, simulator: true}
+		prodigi: {container: "prodigi-simulator", port: 8080, simulator: true}
+		cloudprinter: {container: "cloudprinter-simulator", port: 8080, simulator: true}
+		mail: {container: "mail-simulator", port: 8080, simulator: true}
 	}
 	state: signals: {
 		stripe: {machine: "PrintOrderMachine", event: "recheck", id: {body: ["data", "object", "client_reference_id"]}, count: "checks"}
@@ -527,6 +528,7 @@ code: {
 	// The order's margin and the reducers that propose its conversions and the
 	// deck's, after the Conversion table's own migration.
 	state: migrations: "20261127_conversion_reducers": {operations: [{sql: {up: _conversionReducersSql, onComplete: true}}]}
+	state: migrations: "20261203_conversion_google_login": {operations: [{sql: {up: _conversionGoogleLoginSql, onComplete: true}}]}
 }
 
 loop: surface: checks: "print-order-migration": {

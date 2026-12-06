@@ -582,28 +582,25 @@ processes:
     - --
     - nu
     - -c
-    - >-
-      let app = (if (($$env.AIRLOCK_APP_DIR? | default '') != '') {
-      $$env.AIRLOCK_APP_DIR } else if ('services/airlock/tsbifrost.ts' | path exists) {
-      'services/airlock' } else { ((^mise where github:bonisoft3/mecha | str trim) | path join
-      'services/airlock') }); exec deno run --node-modules-dir=auto --allow-net --allow-env
-      --config ($$app | path join 'deno.json') ($$app | path join 'tsbifrost.ts')
+    - "let app = (if (($$env.AIRLOCK_APP_DIR? | default '') != '') { $$env.AIRLOCK_APP_DIR } else if ('services/airlock/tsbifrost.ts' | path exists) { 'services/airlock' } else { ((^mise where github:bonisoft3/mecha | str trim) | path join 'services/airlock') }); let config = ('config.json' | path expand); with-env {PRONTO_CONFIG: $$config} { exec deno run --node-modules-dir=auto --allow-net --allow-env $$\"--allow-read=($$config)\" --config ($$app | path join 'deno.json') ($$app | path join 'tsbifrost.ts') }"
     availability:
       exit_on_skipped: true
       restart: on_failure
       backoff_seconds: 1
       max_restarts: 15
     environment:
+    - AI_HOST_IMAGE_CHEAP=${AI_HOST_IMAGE_CHEAP:-}
+    - AI_HOST_IMAGE_HEAVY=${AI_HOST_IMAGE_HEAVY:-}
+    - AI_HOST_TEXT_CHEAP=${AI_HOST_TEXT_CHEAP:-}
+    - AI_HOST_TEXT_HEAVY=${AI_HOST_TEXT_HEAVY:-}
     - AI_LOCAL_OLLAMA_HOST=http://127.0.0.1:${SMOLLM3_API_PORT:-13058}
     - AI_LOCAL_SDCPP_HOST=http://127.0.0.1:${DIFFUSION_API_PORT:-30201}
-    - >-
-      AI_MODELS={"text":["browser","cheap","heavy"],"image":["browser","cheap","heavy"],"targets":{"cloudflare":{"image":{"heavy":{"secret":"AI_IMAGE_HEAVY","routes":{"google":{"provider":"google","model":"gemini-3.1-flash-lite-image","params":{"generationConfig":{"imageConfig":{"aspectRatio":"1:1"}}}},"cloudflare":{"provider":"cloudflare","model":"@cf/black-forest-labs/flux-1-schnell","size":"512x512","steps":4}}}}},"local":{"text":{"cheap":"gemma3:1b","heavy":"gemma3:4b"},"image":{"cheap":{"model":"sd-turbo-q8_0","size":"256x256","steps":1},"heavy":{"model":"flux1-schnell-q4_k","size":"384x384","steps":2}}}}}
-    - AI_TARGET=${AI_TARGET:-${SAYT_PLATFORM:-docker}}
     - CF_ACCOUNT_ID=${CF_ACCOUNT_ID:-}
     - CF_API_TOKEN=${CF_API_TOKEN:-}
     - GEMINI_API_KEY=${GEMINI_API_KEY:-}
     - GOOGLE_API_KEY=${GOOGLE_API_KEY:-}
     - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+    - PRONTO_DEPLOYMENT=dev
     - TSBIFROST_PORT=${TSBIFROST_HTTP_PORT:-16822}
     readiness_probe:
       exec:
@@ -839,6 +836,8 @@ processes:
     - AUTH_STATEMENT_TIMEOUT_MS=5000
     - >-
       DATABASE_URL=postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@127.0.0.1:${DATABASE_PG_PORT:-18548}/${POSTGRES_DB:-snapcards}
+    - ELECTRIC_SECRET=${ELECTRIC_SECRET:-dev-electric-secret}
+    - ELECTRIC_URL=http://127.0.0.1:${ELECTRIC_HTTP_PORT:-17858}
     - NATIVE_SCHEMES=${NATIVE_SCHEMES:-}
     - OIDC_EMAIL_AUTHORIZE_PARAMS=${OIDC_EMAIL_AUTHORIZE_PARAMS:-}
     - OIDC_EMAIL_CLIENT_ID=${OIDC_EMAIL_CLIENT_ID:-origin}

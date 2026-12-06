@@ -40,11 +40,10 @@ type Images = (prompt: string) => string | Error;
 
 async function cluster() {
   const db = await cortexCluster();
-  const shell = JSON.parse(await Deno.readTextFile(new URL("../shell/shell.json", import.meta.url)));
   const declarations = JSON.parse(await Deno.readTextFile(new URL("../services/airlock/effects.json", import.meta.url))).effects;
   const config = new URL("../config.json", import.meta.url);
   const deployment = edgeDeployment(parseConfig(await Deno.readTextFile(config), config.pathname), { PRONTO_DEPLOYMENT: "production" });
-  return { db, shell, declarations, deployment };
+  return { db, declarations, deployment };
 }
 
 /** A device's two idle text slots, as create_set puts them when it mints the key. */
@@ -109,7 +108,7 @@ async function run(ctx: Awaited<ReturnType<typeof cluster>>, text: Record<string
     const airlock = createEdgeAirlock({ db: ctx.db, serialize: (fn) => fn(), effects, deployment: ctx.deployment, dispatch: (run) => Promise.resolve(void queued.push(run)), log: () => {} });
     await airlock.drain();
     const object = { effectClaim: airlock.claim, effectAnswer: airlock.answer };
-    for (const run of queued) await dispatchRun(object, effects, run, ctx.deployment, {}, { ai: ctx.shell.ai, env: { AI, AI_IMAGE_HEAVY: "google", GEMINI_API_KEY: "test" }, fetcher: gemini as never, log: () => {}, blobs });
+    for (const run of queued) await dispatchRun(object, effects, run, ctx.deployment, {}, { env: { AI, AI_IMAGE_HEAVY: "google", GEMINI_API_KEY: "test" }, fetcher: gemini as never, log: () => {}, blobs });
   }
   throw new Error("effects still owed after twelve passes");
 }

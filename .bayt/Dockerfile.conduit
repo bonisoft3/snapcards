@@ -12,7 +12,8 @@ HEALTHCHECK --interval=5s --timeout=5s --retries=20 --start-period=120s CMD ["ht
 
 FROM busybox:musl@sha256:03db190ed4c1ceb1c55d179a0940e2d71d42130636a780272629735893292223 AS conduit_ctxs
 ARG BAYT_DIR
-WORKDIR /monorepo/${BAYT_DIR}
+WORKDIR /monorepo
+WORKDIR ./${BAYT_DIR}
 COPY --parents docker/conduit-pipeline.yaml ./
 ARG SOURCE_DATE_EPOCH
 ARG BAYT_CLAMP=1
@@ -22,7 +23,8 @@ COPY --from=conduit_ctxs /monorepo /monorepo
 
 FROM busybox:musl@sha256:03db190ed4c1ceb1c55d179a0940e2d71d42130636a780272629735893292223 AS conduit_bayt_ctxs
 ARG BAYT_DIR
-WORKDIR /monorepo/${BAYT_DIR}
+WORKDIR /monorepo
+WORKDIR ./${BAYT_DIR}
 COPY --parents .bayt/compose.conduit.yaml .bayt/Dockerfile.conduit .bayt/bayt.conduit.json .bayt/Taskfile.yml .bayt/Taskfile.bayt.yml .bayt/process-compose.yaml ./
 ARG SOURCE_DATE_EPOCH
 ARG BAYT_CLAMP=1

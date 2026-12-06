@@ -6,7 +6,8 @@ ADD --checksum=sha256:98e02400a05d1da74a6506a4ffb2682b1205b18f02ecfbfdea1005f938
 FROM fetch_ci-replay_0_$TARGETARCH AS fetch_ci-replay_0
 FROM snapcards-database AS ci-replay
 ARG BAYT_DIR
-WORKDIR /monorepo/${BAYT_DIR}
+WORKDIR /monorepo
+WORKDIR ./${BAYT_DIR}
 ENV PATH=/root/.local/bin:/root/.local/share/mise/shims:/root/.local/share/lazybox/bin:$PATH
 ENV MISE_TRUSTED_CONFIG_PATHS=/monorepo
 ENV CADDY_TLS_HOST_PORT=8443
@@ -23,7 +24,8 @@ COPY .bayt/Taskfile.yml .bayt/Taskfile.bayt.yml .bayt/Taskfile.ci-replay.yaml .b
 
 FROM busybox:musl@sha256:03db190ed4c1ceb1c55d179a0940e2d71d42130636a780272629735893292223 AS ci-replay_ctxs
 ARG BAYT_DIR
-WORKDIR /monorepo/${BAYT_DIR}
+WORKDIR /monorepo
+WORKDIR ./${BAYT_DIR}
 COPY --parents .bayt/process-compose.yaml .pronto/cluster.json services/database/migrations/** tests/[r]eplay.json tests/[r]eplay/** ./
 ARG SOURCE_DATE_EPOCH
 ARG BAYT_CLAMP=1
@@ -36,7 +38,8 @@ COPY --from=snapcards-migrate_srcs /monorepo /monorepo
 
 FROM busybox:musl@sha256:03db190ed4c1ceb1c55d179a0940e2d71d42130636a780272629735893292223 AS ci-replay_bayt_ctxs
 ARG BAYT_DIR
-WORKDIR /monorepo/${BAYT_DIR}
+WORKDIR /monorepo
+WORKDIR ./${BAYT_DIR}
 COPY --parents .bayt/compose.ci-replay.yaml .bayt/Dockerfile.ci-replay .bayt/bayt.ci-replay.json .bayt/Taskfile.yml .bayt/Taskfile.bayt.yml .bayt/Taskfile.ci-replay.yaml .bayt/process-compose.yaml ./
 ARG SOURCE_DATE_EPOCH
 ARG BAYT_CLAMP=1

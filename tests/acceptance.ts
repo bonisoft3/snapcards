@@ -959,6 +959,51 @@ const CASES: TestCase[] = [
     },
   },
   {
+    id: "library-return-scroll",
+    accepts: ["accept-browse"],
+    run: async (page, base) => {
+      const gallery = `${base}/en/gallery`;
+      const deckId = "8c406e8f-abb7-181c-7904-3551846fe884";
+      const deck = page.locator(`.shell-screen:not([hidden]) .card-set-title a[data-param-deck="${deckId}"]`);
+      const back = page.locator('.shell-screen:not([hidden]) .nav-back-link');
+      for (const [width, advance] of [[390, false], [1280, true]] as const) {
+        const viewport = { width, height: 600 };
+        await page.setViewportSize(viewport);
+        await page.goto(gallery, { waitUntil: "domcontentloaded" });
+        await waitForPronto(page);
+        await deck.scrollIntoViewIfNeeded();
+        const scroll = await page.evaluate(() => window.scrollY);
+        if (scroll <= 0) throw new Error('The gallery must scroll before opening a deck');
+        await deck.click();
+        await page.waitForURL(/\/explore\/[^/]+\/[^/]+$/);
+        await waitForPronto(page);
+        const card = page.url();
+        if (advance) {
+          await page.locator('.shell-screen:not([hidden]) #btn-next').click();
+          await page.waitForURL(url => url.href !== card && /\/explore\/[^/]+\/[^/]+$/.test(url.pathname));
+          await waitForPronto(page);
+        }
+        await back.click();
+        await page.waitForURL(/\/en(?:\/gallery)?$/);
+        await waitForPronto(page);
+        const restored = await page.evaluate(() => window.scrollY);
+        if (page.url() !== gallery || restored !== scroll) {
+          throw new Error(`Back to Library returned to ${page.url()} at scroll ${restored}, expected ${gallery} at ${scroll}`);
+        }
+        await page.goForward();
+        await page.waitForURL(card);
+        await waitForPronto(page);
+      }
+      await page.goto(`${base}/en/generate`, { waitUntil: "domcontentloaded" });
+      await page.goto(`${base}/en/explore/${deckId}`, { waitUntil: "domcontentloaded" });
+      await page.waitForURL(/\/explore\/[^/]+\/[^/]+$/);
+      await waitForPronto(page);
+      await back.click();
+      await page.waitForURL(`${base}/en`);
+      await waitForPronto(page);
+    },
+  },
+  {
     id: "language-feedback-styles",
     accepts: ["accept-play-flip"],
     run: async (page, base) => {

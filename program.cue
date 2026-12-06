@@ -46,6 +46,21 @@ _anonPublicSelectSql: """
 	NOTIFY pgrst, 'reload schema';
 	"""
 
+// Level 3 is each edge deployment's AI_IMAGE_HEAVY. `google` is Gemini, for
+// production: Phoenix drew a paca as an alpaca and a giant anteater as a
+// mongoose whatever the prompt said, and invented every coin but the US
+// quarter; Flash Lite drew them all as they are, at the lowest price of
+// Gemini's image models, keyed by the dispatcher's GEMINI_API_KEY.
+// `cloudflare` is level 2's free Workers AI model at twice its steps, for
+// staging, which holds no Gemini key.
+_edgeAi: image: heavy: {
+	secret: "AI_IMAGE_HEAVY"
+	routes: {
+		google: {provider: "google", model: "gemini-3.1-flash-lite-image", params: generationConfig: imageConfig: aspectRatio: "1:1"}
+		cloudflare: {provider: "cloudflare", model: "@cf/black-forest-labs/flux-1-schnell", size: "512x512", steps: 4}
+	}
+}
+
 code: pronto.#App & {
 	state: entities: {
 		AppUser: {
@@ -552,10 +567,10 @@ code: pronto.#App & {
 	state: baseline: {
 		entities: ["CardArt", "DeckLevel", "DeckProgress", "AppUser", "CardSet", "Flashcard", "Me", "Favorite", "FavoriteCount", "DeckStats", "DeckTranslation", "CardTranslation", "GenerationDraft", "DeckPressSeat"]
 		after: "20261106"
-		// 20261106_print_order_payments, 20261107_print_order_file, 20261113_bounded_job_keys, 20261113_job_key_once, 20261115_session_mode, 20261118_br_spiral_flip_deck, 20261119_order_confirmation_thread, 20261119_order_tracking_and_ship_mail, 20261121_machine_clock, 20261125_print_country_in and 20261127_conversion_reducers carry the order since its release.
+		// 20261106_print_order_payments, 20261107_print_order_file, 20261113_bounded_job_keys, 20261113_job_key_once, 20261115_session_mode, 20261118_br_spiral_flip_deck, 20261119_order_confirmation_thread, 20261119_order_tracking_and_ship_mail, 20261121_machine_clock, 20261125_print_country_in 20261127_conversion_reducers and 20261203_conversion_google_login carry the order since its release.
 		carried: {
 			"20261106_print_order":         "f89a1d12c43cecdd5290ac91c2a5c950f53749665c29bfee6c288f2c27a6d538"
-			"20261127_conversion":          "335c6f2edd6e319589f2b970ac836e7a2b63d16fb4d6d137f52f59300efc6b44"
+			"20261127_conversion":          "7ee57affdc972d4ba822883cd2ee9a927e864f3d083b6d3b3981cfa9850dd977"
 			"20261201_pronto_admin_member": "84b2b01cf13827b9d35014e0f1a68f704869c9140cf1ef28287ca2b2476b317f"
 		}
 		arrived: {
@@ -782,34 +797,16 @@ code: pronto.#App & {
 		// imported ones; the database holds their URLs (services/airlock/blobs.ts).
 		blobs: true
 		ai: {
-			text: ["browser", "cheap", "heavy"]
-			image: ["browser", "cheap", "heavy"]
-			targets: local: {
-				text: {
-					cheap: "gemma3:1b"
-					heavy: "gemma3:4b"
-				}
-				image: {
-					cheap: {model: "sd-turbo-q8_0", size: "256x256", steps: 1}
-					heavy: {model: "flux1-schnell-q4_k", size: "384x384", steps: 2}
-				}
-			}
-			// Level 3 is each deployment's AI_IMAGE_HEAVY. `google` is Gemini, for
-			// production: Phoenix drew a paca as an alpaca and a giant anteater as
-			// a mongoose whatever the prompt said, and invented every coin but the
-			// US quarter; Flash Lite drew them all as they are, at the lowest price
-			// of Gemini's image models, keyed by the dispatcher's GEMINI_API_KEY.
-			// `cloudflare` is level 2's free Workers AI model at twice its steps,
-			// for staging, which holds no Gemini key.
-			targets: cloudflare: image: heavy: {
-				secret: "AI_IMAGE_HEAVY"
-				routes: {
-					google: {provider: "google", model: "gemini-3.1-flash-lite-image", params: generationConfig: imageConfig: aspectRatio: "1:1"}
-					cloudflare: {provider: "cloudflare", model: "@cf/black-forest-labs/flux-1-schnell", size: "512x512", steps: 4}
-				}
-			}
+			text: ["device", "cheap", "heavy"]
+			image: ["device", "cheap", "heavy"]
 		}
 		hatches: {
+			"library-return": {
+				kind: "host-dom"
+				src:  "shell/hatches/library-return.js"
+				files: ["shell/hatches/library-return.js"]
+				note: "Returns to the preceding library history entry to resume the reader's scroll position."
+			}
 			"window-print": {
 				kind: "host-dom"
 				src:  "shell/hatches/window-print.js"
@@ -907,7 +904,7 @@ code: pronto.#App & {
 				route: "/explore"
 				label: "nav_explore"
 				states: ["playing", "completed"]
-				hatches: ["window-print"]
+				hatches: ["window-print", "library-return"]
 				paths: {
 					flip: {states: ["playing", "playing"], accepts: ["accept-play-flip"]}
 					next: {states: ["playing", "completed"], accepts: ["accept-play-flip"]}
@@ -926,7 +923,7 @@ code: pronto.#App & {
 				keep:    0
 				strip:   false
 				states:  ["playing", "completed"]
-				hatches: ["window-print"]
+				hatches: ["window-print", "library-return"]
 				paths: {
 					flip: {states: ["playing", "playing"], accepts: ["accept-play-flip"]}
 					next: {states: ["playing", "completed"], accepts: ["accept-play-flip"]}
@@ -941,7 +938,7 @@ code: pronto.#App & {
 				route: "/explore/:deck/:card"
 				strip: false
 				states: ["playing", "completed"]
-				hatches: ["window-print"]
+				hatches: ["window-print", "library-return"]
 				paths: {
 					flip: {states: ["playing", "playing"], accepts: ["accept-play-flip"]}
 					next: {states: ["playing", "completed"], accepts: ["accept-play-flip"]}
@@ -1041,9 +1038,8 @@ code: pronto.#App & {
 				hosts: [domain, "www.\(domain)"]
 				// Google Ads' "Sign-up (web)".
 				conversions: signup: "BAXrCP28w78dEJbG4L8q"
-				// Snapcards' Google Ads account, uploaded to through the Bonisoft manager account.
+				// Snapcards' Google Ads account, where the Data Manager service account is a user.
 				customer: "9399163358"
-				login:    "7650476300"
 			}
 			// Meta's "Snapcards" dataset.
 			meta: pixel: "1518972403470836"
@@ -1119,7 +1115,7 @@ code: pronto.#App & {
 		// Google or Meta; `release@production` snapcards.fun, its Worker
 		// keeping the name its data lives under.
 		deployments: {
-			production: {target: "cloudflare", tier: "production", domain: "snapcards.fun", ssrOrigin: "https://snapcards.fun", name: "snapcards"}
+			production: {target: "cloudflare", tier: "production", domain: "snapcards.fun", ssrOrigin: "https://snapcards.fun", name: "snapcards", with: ai: _edgeAi}
 			cloudflare: {
 				target:    "cloudflare"
 				tier:      "sandbox"
@@ -1129,10 +1125,12 @@ code: pronto.#App & {
 				// Showcase Passkey and the broker's More options; production
 				// keeps Snapcards' own Google client beside them.
 				with: identity: {broker: "https://id.bonisoft3.com", providers: ["email"]}
+				with: ai: _edgeAi
 			}
 			// The local stack on a cluster (pronto's k8s/README.md): its
-			// effects reach the stack's own simulators, released to kind.
-			kind: {target: "k8s", tier: "dev", domain: "snapcards.localhost"}
+			// effects reach the stack's own simulators, released to kind in
+			// the namespace named for the app.
+			kind: {target: "k8s", tier: "dev", domain: "snapcards.localhost", name: "snapcards"}
 		}
 		clocks: ["cloudflare", "k8s"]
 		i18n: {
@@ -1600,15 +1598,6 @@ loop: surface: sayYaml: say: launch: {
 			cmds: [
 				{do: "let san = (if ('.certs/localhost.pem' | path exists) { try { ^openssl x509 -in .certs/localhost.pem -noout -ext subjectAltName } catch { '' } } else { '' }); if (not ('.certs/localhost.pem' | path exists)) or (not ($san | str contains 'DNS:payments.localhost')) or (not ($san | str contains 'DNS:payments.caddy')) { mkdir .certs; mise exec -- mkcert -cert-file .certs/localhost.pem -key-file .certs/localhost-key.pem localhost payments.localhost caddy payments.caddy 127.0.0.1 ::1 }"},
 				{use: "./tools.nu", do: distribution.#Project.launch},
-			]
-		}
-		cloudflare: {
-			platform: "cloudflare"
-			priority: -1
-			stop:     true
-			cmds: [
-				{do: "let san = (if ('.certs/localhost.pem' | path exists) { try { ^openssl x509 -in .certs/localhost.pem -noout -ext subjectAltName } catch { '' } } else { '' }); if (not ('.certs/localhost.pem' | path exists)) or (not ($san | str contains 'DNS:payments.localhost')) or (not ($san | str contains 'DNS:payments.caddy')) { mkdir .certs; mise exec -- mkcert -cert-file .certs/localhost.pem -key-file .certs/localhost-key.pem localhost payments.localhost caddy payments.caddy 127.0.0.1 ::1 }"},
-				{use: "./tools.nu", do: "def --wrapped launch-edge [...args] { with-env { AI_PROVIDER: 'cloudflare' } { \(distribution.#Project.launch) ...$args } }; launch-edge"},
 			]
 		}
 	}

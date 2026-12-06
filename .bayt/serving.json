@@ -563,6 +563,11 @@
       "watch": true
     },
     {
+      "file": "shell/hatches/library-return.js",
+      "target": "/srv/shell/hatches/library-return.js",
+      "watch": true
+    },
+    {
       "file": "shell/hatches/print-checkout.js",
       "target": "/srv/shell/hatches/print-checkout.js",
       "watch": true

@@ -17,6 +17,9 @@ _transitionEngines: _ @embed(file="migrations/20261120_transition_engines.sql", 
 _afterEngines: _ @embed(file="migrations/20261121_after_engines.sql", type=text)
 // The engine over SES 2.3.0; 20261121 keeps the bytes a database ran.
 _sesEngines: _ @embed(file="migrations/20261130_ses_engines.sql", type=text)
+// The engine that builds its compartment once a connection; 20261130 keeps
+// the bytes a database ran.
+_cachedEngines: _ @embed(file="migrations/20261205_cached_engines.sql", type=text)
 
 _strictEngines: _ @embed(file="migrations/20261129_strict_engines.sql", type=text)
 
@@ -26,6 +29,7 @@ code: state: migrations: "20261113_rule_argument_engines": operations: [{sql: up
 code: state: migrations: "20261120_transition_engines": operations: [{sql: up: _transitionEngines}]
 code: state: migrations: "20261121_after_engines": operations: [{sql: up: _afterEngines}]
 code: state: migrations: "20261130_ses_engines": operations: [{sql: up: _sesEngines}]
+code: state: migrations: "20261205_cached_engines": operations: [{sql: up: _cachedEngines}]
 
 code: state: migrations: "20261129_strict_engines": operations: [{sql: up: _strictEngines}]
 

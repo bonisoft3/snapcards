@@ -6710,7 +6710,7 @@
       },
       "name": "Me",
       "ir": "Me",
-      "read": "eager",
+      "read": "lazy",
       "table": "me",
       "id": "0xab19136dc12029d9",
       "fields": [
@@ -13321,6 +13321,15 @@
       ],
       "note": "generated decks without device slots admit the first slot; its lifecycle ensures its sibling"
     },
+    "library-return": {
+      "ir": "library-return",
+      "kind": "host-dom",
+      "note": "Returns to the preceding library history entry to resume the reader's scroll position.",
+      "src": "shell/hatches/library-return.js",
+      "files": [
+        "shell/hatches/library-return.js"
+      ]
+    },
     "print-checkout": {
       "ir": "print-checkout",
       "kind": "host-dom",
@@ -13922,7 +13931,7 @@
         "customer": "9399163358",
         "id": "NEW.id",
         "key": "NEW.key",
-        "login": "7650476300",
+        "login": null,
         "action": {
           "raw": "CASE NEW.\"name\" WHEN 'print_paid' THEN '7922433994' WHEN 'deck_created' THEN '7922433997' END"
         },

@@ -10,6 +10,7 @@ code: surface: screens: {
 		charts: [
 			{table: "device", field: "theme", writes: []},
 		]
+		controls: []
 		files: {handlers: [], adapters: []}
 	}
 	card: {
@@ -87,6 +88,10 @@ code: surface: screens: {
 			{table: "play_session", field: "flipped", writes: []},
 			{table: "card_delete", field: "state", writes: []},
 		]
+		controls: [
+			{table: "flashcard", name: "description", type: "textarea", required: false},
+			{table: "flashcard", name: "redraw", type: "hidden", required: false},
+		]
 		files: {handlers: ["shell/handlers/create_set.js", "shell/handlers/localize_content.js", "shell/handlers/play_master.js", "shell/handlers/play_next.js", "shell/handlers/play_prev.js", "shell/handlers/play_restart.js", "shell/handlers/play_select.js", "shell/handlers/print_select.js", "shell/handlers/row-is.js"], adapters: []}
 	}
 	cards: {
@@ -147,6 +152,10 @@ code: surface: screens: {
 			{table: "device", field: "theme", writes: []},
 			{table: "play_session", field: "status", writes: []},
 		]
+		controls: [
+			{table: "favorite", name: "deck_id", type: "hidden", required: false},
+			{table: "favorite", name: "deleted_at", type: "hidden", required: false},
+		]
 		files: {handlers: ["shell/handlers/create_set.js", "shell/handlers/localize_content.js", "shell/handlers/play_select.js", "shell/handlers/print_select.js", "shell/handlers/row-is.js"], adapters: []}
 	}
 	deck: {
@@ -162,6 +171,7 @@ code: surface: screens: {
 			{table: "play_session", op: "reduce"},
 		]
 		charts: []
+		controls: []
 		files: {handlers: ["shell/handlers/play_select.js"], adapters: []}
 	}
 	explore: {
@@ -248,6 +258,10 @@ code: surface: screens: {
 			{table: "play_session", field: "status", writes: []},
 			{table: "play_session", field: "flipped", writes: []},
 			{table: "card_delete", field: "state", writes: []},
+		]
+		controls: [
+			{table: "flashcard", name: "description", type: "textarea", required: false},
+			{table: "flashcard", name: "redraw", type: "hidden", required: false},
 		]
 		files: {handlers: ["shell/handlers/create_set.js", "shell/handlers/localize_content.js", "shell/handlers/play_master.js", "shell/handlers/play_next.js", "shell/handlers/play_prev.js", "shell/handlers/play_restart.js", "shell/handlers/play_select.js", "shell/handlers/print_select.js", "shell/handlers/row-is.js"], adapters: []}
 	}
@@ -343,6 +357,7 @@ code: surface: screens: {
 			{table: "play_session", field: "status", writes: []},
 			{table: "generation_form", field: "status", writes: []},
 		]
+		controls: []
 		files: {handlers: ["shell/handlers/count-step.js", "shell/handlers/create_set.js", "shell/handlers/generation-input.js", "shell/handlers/legacy-generation-run.js", "shell/handlers/localize_content.js", "shell/handlers/play_select.js", "shell/handlers/row-is.js", "shell/handlers/tab-fill.js"], adapters: []}
 	}
 	kids: {
@@ -353,6 +368,7 @@ code: surface: screens: {
 		charts: [
 			{table: "device", field: "theme", writes: []},
 		]
+		controls: []
 		files: {handlers: [], adapters: []}
 	}
 	print: {
@@ -434,6 +450,7 @@ code: surface: screens: {
 			{table: "print_config", field: "layout", writes: []},
 			{table: "print_config", field: "cut_lines", writes: []},
 		]
+		controls: []
 		files: {handlers: ["shell/handlers/create_set.js", "shell/handlers/delivery_accept.js", "shell/handlers/delivery_address_q.js", "shell/handlers/delivery_found.js", "shell/handlers/delivery_offers.js", "shell/handlers/delivery_pin.js", "shell/handlers/delivery_submitted.js", "shell/handlers/is_key.js", "shell/handlers/localize_content.js", "shell/handlers/print_select.js", "shell/handlers/row-is.js"], adapters: []}
 	}
 	printed: {
@@ -444,6 +461,7 @@ code: surface: screens: {
 		charts: [
 			{table: "device", field: "theme", writes: []},
 		]
+		controls: []
 		files: {handlers: [], adapters: []}
 	}
 	teachers: {
@@ -454,6 +472,7 @@ code: surface: screens: {
 		charts: [
 			{table: "device", field: "theme", writes: []},
 		]
+		controls: []
 		files: {handlers: [], adapters: []}
 	}
 }

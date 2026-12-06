@@ -5,7 +5,7 @@
     "manual": false,
     "build": {
       "additional_contexts": {
-        "libraries_mecha-auth-image": "${MONOREPO_COMPOSE_MODE:-docker-image://bonitao/mecha-auth:0.44.0@sha256:5549a6c8015380e3b2b72e436f92bf9a29b42aa0d3c31f8f18656976491ef01e}${MONOREPO_COMPOSE_MODE:+:libraries_mecha-auth-image}"
+        "libraries_mecha-auth-image": "${MONOREPO_COMPOSE_MODE:-docker-image://bonitao/mecha-auth:0.47.0@sha256:bfd55428b9af8e7f1edc0c85146e68453d33121098c764974c1ac99d085f3be9}${MONOREPO_COMPOSE_MODE:+:libraries_mecha-auth-image}"
       },
       "secrets": [],
       "args": {}
@@ -13,6 +13,8 @@
     "environment": {
       "PRONTO_CONFIG": "/auth/config.json",
       "DATABASE_URL": "postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@database:5432/${POSTGRES_DB:-snapcards}",
+      "ELECTRIC_URL": "http://electric:3000",
+      "ELECTRIC_SECRET": "${ELECTRIC_SECRET:-dev-electric-secret}",
       "ADMIN_POLICY": "{\"emails\":[\"davi@davi.eng.br\"],\"membership\":{\"table\":\"pronto_admin_member\",\"group\":\"group_id\",\"user\":\"user_id\"},\"conversions\":true}",
       "AUTH_STATEMENT_TIMEOUT_MS": "5000",
       "PGRST_JWT_SECRET": "${PGRST_JWT_SECRET:-mecha-dev-secret-please-override-32ch}",
@@ -122,6 +124,14 @@
         "/${POSTGRES_DB:-snapcards}"
       ],
       "AUTH_STATEMENT_TIMEOUT_MS": "5000",
+      "ELECTRIC_URL": {
+        "peer": "electric",
+        "port": "http",
+        "part": "addr",
+        "prefix": "http://",
+        "suffix": ""
+      },
+      "ELECTRIC_SECRET": "${ELECTRIC_SECRET:-dev-electric-secret}",
       "PGRST_JWT_SECRET": "${PGRST_JWT_SECRET:-mecha-dev-secret-please-override-32ch}",
       "WEBAUTHN_RP_ID": "${WEBAUTHN_RP_ID:-localhost}",
       "WEBAUTHN_ORIGIN": "${WEBAUTHN_ORIGIN:-https://localhost:*}",

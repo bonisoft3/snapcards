@@ -62,6 +62,7 @@ services:
         snapcards-served-source_srcs: service:snapcards-served-source_srcs
         snapcards-seed-blobs_srcs: service:snapcards-seed-blobs_srcs
         snapcards-render_srcs: service:snapcards-render_srcs
+        snapcards-tsbifrost_srcs: service:snapcards-tsbifrost_srcs
         snapcards-database_srcs: service:snapcards-database_srcs
         snapcards-migrate_srcs: service:snapcards-migrate_srcs
         snapcards-auth_srcs: service:snapcards-auth_srcs
@@ -202,6 +203,7 @@ services:
         snapcards-served-source_bayt: service:snapcards-served-source_bayt
         snapcards-seed-blobs_bayt: service:snapcards-seed-blobs_bayt
         snapcards-render_bayt: service:snapcards-render_bayt
+        snapcards-tsbifrost_bayt: service:snapcards-tsbifrost_bayt
         snapcards-database_bayt: service:snapcards-database_bayt
         snapcards-migrate_bayt: service:snapcards-migrate_bayt
         snapcards-auth_bayt: service:snapcards-auth_bayt

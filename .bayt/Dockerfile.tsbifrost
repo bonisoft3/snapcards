@@ -6,12 +6,12 @@ COPY <<'TSBIFROST' /app/airlock/tsbifrost.ts
 import { whiteBackgroundBase64 } from "./white-background.ts";
 import {
   type AiBackendTier,
-  type AiCapabilitiesConfig,
+  type AiDeploymentConfig,
   type AiModality,
   type AiModelSpec,
-  type AiTarget,
+  type AiTable,
   type AiTier,
-  DEFAULT_AI_MODELS,
+  aiTable,
   providerKey,
   resolveCallSpec,
   resolveModelSpec,
@@ -21,15 +21,15 @@ export * from "./ai-models.ts";
 // The AI gateway bridge (tsbifrost): OpenAI-compatible HTTP from the airlock's
 // daprd in, tier-and-target-routed model calls out.
 //
-// An app declares its modalities and tiers in `capabilities.ai`, with optional
-// per-tier or per-target model overrides. Effect handlers inside the airlock
-// cage speak a single normalized contract:
+// An app declares its modalities and tiers in `capabilities.ai`, and each
+// deployment's models in its section of config.json (ai-models.ts). Effect
+// handlers inside the airlock cage speak a single normalized contract:
 //   - POST /v1/chat/completions   ({ tier: "cheap" | "heavy", messages, ... })
 //   - POST /v1/images/generations ({ tier: "cheap" | "heavy", prompt, ... })
 //   - GET  /v1/models
 //   - GET  /healthz
 //
-// tsbifrost resolves (target, modality, tier) to the concrete provider, model,
+// tsbifrost resolves (table, modality, tier) to the concrete provider, model,
 // endpoint, image dimensions, and step budget, translates the wire payload for
 // Ollama, sd.cpp, Cloudflare Workers AI, Google Gemini / Imagen, or OpenAI,
 // and returns a normalized OpenAI-shaped response with `model` and `tier`.
@@ -37,7 +37,7 @@ export * from "./ai-models.ts";
 // What the provider is sent, each layer merged into the one before it
 // (mergeExtra: objects field by field, anything else replaced):
 //   1. the body tsbifrost builds from the request's normalized fields;
-//   2. the model's `params` from `capabilities.ai`, provider-specific fields
+//   2. the model's `params` from the deployment's models, provider-specific fields
 //      (Phoenix's `guidance`) declared beside the model they belong to;
 //   3. the request's `extra_params`, only under the header
 //      `x-bf-passthrough-extra-params: true`, Bifrost's own contract
@@ -53,8 +53,10 @@ export interface CloudflareAiBinding {
 }
 
 export type TsBifrostOptions = {
-  target?: AiTarget;
-  config?: AiCapabilitiesConfig;
+  /** The defaults the deployment's models apply over (aiTable). */
+  target: AiTable;
+  /** The deployment's `ai` from its section of config.json. */
+  config?: AiDeploymentConfig;
   env?: Record<string, string | undefined>;
   fetcher?: typeof fetch;
   aiBinding?: CloudflareAiBinding;
@@ -102,15 +104,23 @@ export function mergeExtra(base: Extra, extra: Extra): Extra {
   return out;
 }
 
-// The sayt platforms whose name differs from the AI target they run on.
-const SAYT_PLATFORM_TARGETS: Record<string, AiTarget> = { host: "local", compose: "docker" };
+/** What a running gateway calls with: the section of the config.json at
+ * PRONTO_CONFIG that PRONTO_DEPLOYMENT names, its `ai`, and the table its
+ * defaults come from. */
+export function deploymentModels(configText: string, env: Record<string, string | undefined>): { target: AiTable; config: AiDeploymentConfig } {
+  const config = JSON.parse(configText) as { deployments?: Record<string, { tier?: unknown; target?: unknown; ai?: AiDeploymentConfig }> };
+  const name = env.PRONTO_DEPLOYMENT;
+  if (!name) throw new Error("PRONTO_DEPLOYMENT is not set: the gateway calls the models of the deployment it names");
+  const section = config.deployments?.[name];
+  if (section === undefined) throw new Error(`PRONTO_DEPLOYMENT names ${name}, which config.json does not: generate the app`);
+  if (section.ai === undefined) throw new Error(`deployment ${name} declares no AI: its section of config.json carries no ai`);
+  return { target: aiTable(section, env), config: section.ai };
+}
 
-export function createTsBifrost(opts: TsBifrostOptions = {}): (req: Request) => Promise<Response> {
+export function createTsBifrost(opts: TsBifrostOptions): (req: Request) => Promise<Response> {
   const env = opts.env ?? (typeof Deno !== "undefined" ? Deno.env.toObject() : {});
-  const rawPlatform = opts.target ?? env.AI_TARGET ?? env.SAYT_PLATFORM ?? "docker";
-  const rawTarget = (SAYT_PLATFORM_TARGETS[rawPlatform] ?? rawPlatform) as AiTarget;
-  const target: AiTarget = rawTarget in DEFAULT_AI_MODELS ? rawTarget : "docker";
-  const config: AiCapabilitiesConfig = opts.config ?? (env.AI_MODELS ? JSON.parse(env.AI_MODELS) : {});
+  const target = opts.target;
+  const config: AiDeploymentConfig = opts.config ?? {};
   const fetcher = opts.fetcher ?? fetch;
   const aiBinding = opts.aiBinding;
 
@@ -129,7 +139,7 @@ export function createTsBifrost(opts: TsBifrostOptions = {}): (req: Request) => 
     }
 
     if (req.method === "GET" && url.pathname === "/v1/models") {
-      const tiers: AiTier[] = ["browser", "cheap", "heavy"];
+      const tiers: AiTier[] = ["device", "cheap", "heavy"];
       const modalities: AiModality[] = ["text", "image"];
       const data = modalities.flatMap((modality) =>
         tiers.map((tier) => {
@@ -301,7 +311,7 @@ function googleParts(content: ChatMessageContent): Array<Record<string, unknown>
 }
 
 async function dispatchText(
-  target: AiTarget,
+  target: AiTable,
   spec: AiModelSpec,
   model: string,
   messages: Array<{ role: string; content: ChatMessageContent }>,
@@ -324,7 +334,7 @@ async function dispatchText(
   if (spec.provider === "ollama") {
     const rawEndpoint = spec.endpoint ?? env.OLLAMA_HOST ?? "http://smollm3:11434";
     const endpoint = (
-      target === "local" && env.AI_LOCAL_OLLAMA_HOST && rawEndpoint.includes("127.0.0.1")
+      target === "host" && env.AI_LOCAL_OLLAMA_HOST && rawEndpoint.includes("127.0.0.1")
         ? env.AI_LOCAL_OLLAMA_HOST
         : rawEndpoint
     ).replace(/\/$/, "");
@@ -518,7 +528,7 @@ async function dispatchText(
 }
 
 async function dispatchImage(
-  target: AiTarget,
+  target: AiTable,
   spec: AiModelSpec,
   model: string,
   prompt: string,
@@ -669,7 +679,7 @@ async function dispatchImage(
   // sd.cpp / OpenAI-compatible /v1/images/generations
   const rawEndpoint = spec.endpoint ?? env.SDCPP_HOST ?? "http://diffusion:8000";
   const endpoint = (
-    target === "local" && env.AI_LOCAL_SDCPP_HOST && rawEndpoint.includes("127.0.0.1")
+    target === "host" && env.AI_LOCAL_SDCPP_HOST && rawEndpoint.includes("127.0.0.1")
       ? env.AI_LOCAL_SDCPP_HOST
       : rawEndpoint
   ).replace(/\/$/, "");
@@ -702,9 +712,11 @@ async function dispatchImage(
 }
 
 if (import.meta.main) {
-  const port = Number(Deno.env.get("TSBIFROST_PORT") ?? TSBIFROST_PORT);
-  const plat = Deno.env.get("SAYT_PLATFORM");
-  Deno.serve({ hostname: plat === "host" ? "127.0.0.1" : "0.0.0.0", port }, createTsBifrost());
+  const env = Deno.env.toObject();
+  const port = Number(env.TSBIFROST_PORT ?? TSBIFROST_PORT);
+  if (!env.PRONTO_CONFIG) throw new Error("PRONTO_CONFIG is not set: the gateway reads its deployment's models from config.json");
+  const models = deploymentModels(await Deno.readTextFile(env.PRONTO_CONFIG), env);
+  Deno.serve({ hostname: env.SAYT_PLATFORM === "host" ? "127.0.0.1" : "0.0.0.0", port }, createTsBifrost({ ...models, env }));
 }
 
 TSBIFROST
@@ -788,14 +800,24 @@ export function whiteBackgroundBase64(base64: string): string {
 
 WHITE_BACKGROUND
 COPY <<'AI_MODELS' /app/airlock/ai-models.ts
-// The models an app's AI tiers resolve to, per release target, and the keys
+// The models an app's AI tiers resolve to, per table of defaults, and the keys
 // each provider reads: what tsbifrost.ts calls with, and what a release reads
 // to know which secrets its effects need, without loading the gateway.
+//
+// A deployment's section of config.json carries its `ai` (pronto's
+// deployments.cue): the tiers it declares and the overrides its program and
+// layers state. They apply over the defaults of its target, or for a dev-tier
+// deployment, which reaches the stand-ins, of the stack it runs in: `compose`
+// or `host` (aiTable).
+
+import { expandString } from "./expand.ts";
 
 export type AiModality = "text" | "image";
-export type AiTier = "browser" | "cheap" | "heavy";
+export type AiTier = "device" | "cheap" | "heavy";
 export type AiBackendTier = "cheap" | "heavy";
-export type AiTarget = "browser" | "pages" | "docker" | "local" | "cloudflare" | "gcp" | "k8s" | "aws";
+/** Where a deployment's defaults come from: its release target, or the dev
+ * stack it runs in. */
+export type AiTable = "pages" | "compose" | "host" | "cloudflare" | "gcp" | "k8s" | "aws";
 export type AiProvider = "browser" | "ollama" | "sdcpp" | "cloudflare" | "google" | "openai";
 
 export type AiModelSpec = {
@@ -812,7 +834,7 @@ export type AiModelSpec = {
 export type AiModelOverride = string | Partial<AiModelSpec>;
 
 export type AiTierMap<T = AiModelSpec> = {
-  browser?: T;
+  device?: T;
   cheap?: T;
   heavy?: T;
 };
@@ -822,115 +844,120 @@ export type AiModalityMap<T = AiModelSpec> = {
   image?: AiTierMap<T>;
 };
 
-export type AiCapabilitiesConfig = {
-  text?: AiTier[];
-  image?: AiTier[];
-  models?: AiModalityMap<AiModelOverride>;
-  targets?: Partial<Record<AiTarget, AiModalityMap<AiModelOverride | AiRoutedOverride>>>;
-};
-
 /** A deployment's choice among declared models: `env[secret]` names one of
  * `routes` at each call, so one release calls Gemini from production and
- * Workers AI from staging. */
+ * Workers AI from staging. Only cloudflare's dispatcher reads its environment
+ * per call, so only a cloudflare deployment routes. */
 export type AiRoutedOverride = { secret: string; routes: Record<string, AiModelOverride> };
+
+/** A deployment's `ai`, as its section of config.json carries it. */
+export type AiDeploymentConfig = {
+  text?: AiTier[];
+  image?: AiTier[];
+  models?: AiModalityMap<AiModelOverride | AiRoutedOverride>;
+};
+
+/** The table a deployment's defaults come from: a dev-tier one reaches the
+ * stand-ins of the stack it runs in, which SAYT_PLATFORM names (kind's
+ * tsbifrost runs compose's), any other its target's. */
+export function aiTable(section: { tier?: unknown; target?: unknown }, env: Record<string, string | undefined>): AiTable {
+  if (section.tier === "dev") {
+    const platform = env.SAYT_PLATFORM;
+    if (platform === "compose" || platform === "host") return platform;
+    throw new Error(`a dev-tier deployment's AI defaults are the stack's it runs in, and SAYT_PLATFORM is ${platform === undefined ? "not set" : platform}: compose or host`);
+  }
+  const target = section.target;
+  if (typeof target === "string" && Object.hasOwn(DEFAULT_AI_MODELS, target)) return target as AiTable;
+  throw new Error(`a deployment on ${String(target)} runs no AI gateway: its target has no AI defaults`);
+}
 
 const GEMMA_4_NO_THINKING = { chat_template_kwargs: { enable_thinking: false } };
 
-export const DEFAULT_AI_MODELS: Record<AiTarget, Record<AiModality, Record<AiTier, AiModelSpec>>> = {
-  browser: {
-    text: {
-      browser: { provider: "browser", model: "HuggingFaceTB/SmolLM2-135M-Instruct" },
-      cheap: { provider: "browser", model: "HuggingFaceTB/SmolLM2-135M-Instruct" },
-      heavy: { provider: "browser", model: "HuggingFaceTB/SmolLM2-135M-Instruct" },
-    },
-    image: {
-      browser: { provider: "browser", model: "procedural-svg", size: "256x256", steps: 1 },
-      cheap: { provider: "browser", model: "procedural-svg", size: "256x256", steps: 1 },
-      heavy: { provider: "browser", model: "procedural-svg", size: "512x512", steps: 2 },
-    },
-  },
+// The host's models are the developer's machine's, so each backend tier's is a
+// setting of its environment in expand.ts's grammar, AI_HOST_<MODALITY>_<TIER>.
+export const DEFAULT_AI_MODELS: Record<AiTable, Record<AiModality, Record<AiTier, AiModelSpec>>> = {
   pages: {
     text: {
-      browser: { provider: "browser", model: "HuggingFaceTB/SmolLM2-135M-Instruct" },
+      device: { provider: "browser", model: "HuggingFaceTB/SmolLM2-135M-Instruct" },
       cheap: { provider: "browser", model: "HuggingFaceTB/SmolLM2-135M-Instruct" },
       heavy: { provider: "browser", model: "HuggingFaceTB/SmolLM2-135M-Instruct" },
     },
     image: {
-      browser: { provider: "browser", model: "procedural-svg", size: "256x256", steps: 1 },
+      device: { provider: "browser", model: "procedural-svg", size: "256x256", steps: 1 },
       cheap: { provider: "browser", model: "procedural-svg", size: "256x256", steps: 1 },
       heavy: { provider: "browser", model: "procedural-svg", size: "512x512", steps: 2 },
     },
   },
-  docker: {
+  compose: {
     text: {
-      browser: { provider: "browser", model: "google/gemma-4-e2b-it" },
+      device: { provider: "browser", model: "google/gemma-4-e2b-it" },
       cheap: { provider: "ollama", model: "smollm3:latest", endpoint: "http://smollm3:11434" },
       heavy: { provider: "ollama", model: "smollm3:latest", endpoint: "http://smollm3:11434" },
     },
     image: {
-      browser: { provider: "browser", model: "procedural-svg-sketch", size: "256x256", steps: 1 },
+      device: { provider: "browser", model: "procedural-svg-sketch", size: "256x256", steps: 1 },
       cheap: { provider: "sdcpp", model: "sd-turbo-q4_0", endpoint: "http://diffusion:8000", size: "256x256", steps: 1 },
       heavy: { provider: "sdcpp", model: "sd-turbo-q8_0", endpoint: "http://diffusion:8000", size: "512x512", steps: 2 },
     },
   },
-  local: {
+  host: {
     text: {
-      browser: { provider: "browser", model: "google/gemma-4-e2b-it" },
-      cheap: { provider: "ollama", model: "gemma4:e4b", endpoint: "http://127.0.0.1:11434" },
-      heavy: { provider: "ollama", model: "gemma4:26b", endpoint: "http://127.0.0.1:11434" },
+      device: { provider: "browser", model: "google/gemma-4-e2b-it" },
+      cheap: { provider: "ollama", model: "${AI_HOST_TEXT_CHEAP:-gemma4:e4b}", endpoint: "http://127.0.0.1:11434" },
+      heavy: { provider: "ollama", model: "${AI_HOST_TEXT_HEAVY:-gemma4:26b}", endpoint: "http://127.0.0.1:11434" },
     },
     image: {
-      browser: { provider: "browser", model: "procedural-svg-sketch", size: "256x256", steps: 1 },
-      cheap: { provider: "sdcpp", model: "sd-turbo-q8_0", endpoint: "http://127.0.0.1:8000", size: "512x512", steps: 1 },
-      heavy: { provider: "sdcpp", model: "flux1-schnell-q4_k", endpoint: "http://127.0.0.1:8000", size: "512x512", steps: 4 },
+      device: { provider: "browser", model: "procedural-svg-sketch", size: "256x256", steps: 1 },
+      cheap: { provider: "sdcpp", model: "${AI_HOST_IMAGE_CHEAP:-sd-turbo-q8_0}", endpoint: "http://127.0.0.1:8000", size: "512x512", steps: 1 },
+      heavy: { provider: "sdcpp", model: "${AI_HOST_IMAGE_HEAVY:-flux1-schnell-q4_k}", endpoint: "http://127.0.0.1:8000", size: "512x512", steps: 4 },
     },
   },
   cloudflare: {
     text: {
-      browser: { provider: "browser", model: "google/gemma-4-e2b-it" },
+      device: { provider: "browser", model: "google/gemma-4-e2b-it" },
       // Thinking, Gemma 4 spent its whole budget before answering: a deck's words took 32 s
       // where they take 5 s without, past the airlock's 45 s bound once the deck is long.
       cheap: { provider: "cloudflare", model: "@cf/google/gemma-4-26b-a4b-it", params: GEMMA_4_NO_THINKING },
       heavy: { provider: "cloudflare", model: "@cf/google/gemma-4-26b-a4b-it", params: GEMMA_4_NO_THINKING },
     },
     image: {
-      browser: { provider: "browser", model: "procedural-svg-sketch", size: "256x256", steps: 1 },
+      device: { provider: "browser", model: "procedural-svg-sketch", size: "256x256", steps: 1 },
       cheap: { provider: "cloudflare", model: "@cf/black-forest-labs/flux-1-schnell", size: "512x512", steps: 2 },
       heavy: { provider: "cloudflare", model: "@cf/leonardo/phoenix-1.0", size: "512x512", steps: 20 },
     },
   },
   gcp: {
     text: {
-      browser: { provider: "browser", model: "google/gemma-4-e2b-it" },
+      device: { provider: "browser", model: "google/gemma-4-e2b-it" },
       cheap: { provider: "google", model: "gemma-4-26b-a4b-it" },
       heavy: { provider: "google", model: "gemma-4-31b-it" },
     },
     image: {
-      browser: { provider: "browser", model: "procedural-svg-sketch", size: "256x256", steps: 1 },
+      device: { provider: "browser", model: "procedural-svg-sketch", size: "256x256", steps: 1 },
       cheap: { provider: "google", model: "imagen-4.0-fast-generate-001", size: "512x512", steps: 2 },
       heavy: { provider: "google", model: "imagen-4.0-ultra-generate-001", size: "1024x1024", steps: 4 },
     },
   },
   k8s: {
     text: {
-      browser: { provider: "browser", model: "google/gemma-4-e2b-it" },
+      device: { provider: "browser", model: "google/gemma-4-e2b-it" },
       cheap: { provider: "google", model: "gemma-4-26b-a4b-it" },
       heavy: { provider: "google", model: "gemma-4-31b-it" },
     },
     image: {
-      browser: { provider: "browser", model: "procedural-svg-sketch", size: "256x256", steps: 1 },
+      device: { provider: "browser", model: "procedural-svg-sketch", size: "256x256", steps: 1 },
       cheap: { provider: "google", model: "imagen-4.0-fast-generate-001", size: "512x512", steps: 2 },
       heavy: { provider: "google", model: "imagen-4.0-ultra-generate-001", size: "1024x1024", steps: 4 },
     },
   },
   aws: {
     text: {
-      browser: { provider: "browser", model: "google/gemma-4-e2b-it" },
+      device: { provider: "browser", model: "google/gemma-4-e2b-it" },
       cheap: { provider: "google", model: "gemma-4-26b-a4b-it" },
       heavy: { provider: "google", model: "gemma-4-31b-it" },
     },
     image: {
-      browser: { provider: "browser", model: "procedural-svg-sketch", size: "256x256", steps: 1 },
+      device: { provider: "browser", model: "procedural-svg-sketch", size: "256x256", steps: 1 },
       cheap: { provider: "google", model: "imagen-4.0-fast-generate-001", size: "512x512", steps: 2 },
       heavy: { provider: "google", model: "imagen-4.0-ultra-generate-001", size: "1024x1024", steps: 4 },
     },
@@ -971,36 +998,30 @@ function routed(override: AiModelOverride | AiRoutedOverride | undefined, env: R
   return override.routes[value];
 }
 
-/** Resolves the concrete model specification for `(target, modality, tier)`
- * after layering global tier overrides (`config.models`), release-target
- * overrides (`config.targets[target]`, a routed one by the deployment's
- * setting in `env`), and environment overrides. */
+/** Resolves the concrete model specification for `(table, modality, tier)`:
+ * the table's default under the deployment's override (`config.models`), a
+ * routed one by the deployment's setting in `env`, its model and endpoint
+ * expanded from `env` (expand.ts), as the host's defaults name theirs. */
 export function resolveModelSpec(
-  config: AiCapabilitiesConfig | undefined,
-  target: AiTarget,
+  config: AiDeploymentConfig | undefined,
+  table: AiTable,
   modality: AiModality,
   tier: AiTier,
   env: Record<string, string | undefined> = {},
 ): AiModelSpec {
-  const targetTable = DEFAULT_AI_MODELS[target] ?? DEFAULT_AI_MODELS.docker;
-  const base = targetTable[modality][tier];
-  const withGlobal = applyOverride(base, config?.models?.[modality]?.[tier]);
-  const withTarget = applyOverride(withGlobal, routed(config?.targets?.[target]?.[modality]?.[tier], env));
-
-  const envPrefix = `AI_${modality.toUpperCase()}_${tier.toUpperCase()}`;
-  const envModel = env[`${envPrefix}_MODEL`];
-  const envEndpoint = env[`${envPrefix}_ENDPOINT`];
-  const envProvider = env[`${envPrefix}_PROVIDER`] as AiProvider | undefined;
-  const envSize = env[`${envPrefix}_SIZE`];
-  const envSteps = env[`${envPrefix}_STEPS`];
-
+  const spec = unexpanded(config, table, modality, tier, env);
+  const at = `ai.${modality}.${tier}`;
   return {
-    ...forModel(withTarget, envModel || withTarget.model),
-    ...(envProvider ? { provider: envProvider } : {}),
-    ...(envEndpoint ? { endpoint: envEndpoint } : {}),
-    ...(envSize ? { size: envSize } : {}),
-    ...(envSteps && Number.isInteger(Number(envSteps)) ? { steps: Number(envSteps) } : {}),
+    ...spec,
+    model: expandString(spec.model, env, `${at}.model`),
+    ...(spec.endpoint !== undefined ? { endpoint: expandString(spec.endpoint, env, `${at}.endpoint`) } : {}),
   };
+}
+
+/** A tier's spec before its references are expanded: what names its provider,
+ * which a release reads without the deployment's environment. */
+function unexpanded(config: AiDeploymentConfig | undefined, table: AiTable, modality: AiModality, tier: AiTier, env: Record<string, string | undefined>): AiModelSpec {
+  return applyOverride(DEFAULT_AI_MODELS[table][modality][tier], routed(config?.models?.[modality]?.[tier], env));
 }
 
 /** The environment a provider's key is read from, the first set name
@@ -1016,9 +1037,9 @@ export function providerKey(provider: AiProvider, env: Record<string, string | u
   return "";
 }
 
-function backendTiers(config: AiCapabilitiesConfig | undefined): [AiModality, AiBackendTier][] {
+function backendTiers(config: AiDeploymentConfig | undefined): [AiModality, AiBackendTier][] {
   return (["text", "image"] as const).flatMap((modality) =>
-    (config?.[modality] ?? []).flatMap((tier): [AiModality, AiBackendTier][] => tier === "browser" ? [] : [[modality, tier]])
+    (config?.[modality] ?? []).flatMap((tier): [AiModality, AiBackendTier][] => tier === "device" ? [] : [[modality, tier]])
   );
 }
 
@@ -1028,24 +1049,24 @@ function keyGroups(specs: AiModelSpec[]): string[][] {
   return [...groups.values()];
 }
 
-/** The keys a target's calls read whatever its deployment selects, as
+/** The keys a deployment's calls read whatever it selects, as
  * resolveModelSpec resolves every backend tier the config declares and no
  * setting routes: one group per provider, any of whose names serves. */
-export function providerKeyGroups(config: AiCapabilitiesConfig | undefined, target: AiTarget): string[][] {
+export function providerKeyGroups(config: AiDeploymentConfig | undefined, table: AiTable): string[][] {
   return keyGroups(
     backendTiers(config)
-      .filter(([modality, tier]) => !isRouted(config?.targets?.[target]?.[modality]?.[tier]))
-      .map(([modality, tier]) => resolveModelSpec(config, target, modality, tier)),
+      .filter(([modality, tier]) => !isRouted(config?.models?.[modality]?.[tier]))
+      .map(([modality, tier]) => unexpanded(config, table, modality, tier, {})),
   );
 }
 
-/** Each setting a target's routed tiers read, and the key groups each of its
- * routes needs. A setting shared by tiers declares the same routes in each,
- * or a value one accepts the other refuses. */
-export function routedSettings(config: AiCapabilitiesConfig | undefined, target: AiTarget): Record<string, Record<string, string[][]>> {
+/** Each setting a deployment's routed tiers read, and the key groups each of
+ * its routes needs. A setting shared by tiers declares the same routes in
+ * each, or a value one accepts the other refuses. */
+export function routedSettings(config: AiDeploymentConfig | undefined, table: AiTable): Record<string, Record<string, string[][]>> {
   const settings = new Map<string, Map<string, AiModelSpec[]>>();
   for (const [modality, tier] of backendTiers(config)) {
-    const override = config?.targets?.[target]?.[modality]?.[tier];
+    const override = config?.models?.[modality]?.[tier];
     if (!isRouted(override)) continue;
     const names = Object.keys(override.routes).sort();
     if (names.length === 0) throw new Error(`AI setting ${override.secret} routes ${modality} ${tier} nowhere`);
@@ -1054,7 +1075,7 @@ export function routedSettings(config: AiCapabilitiesConfig | undefined, target:
       throw new Error(`AI setting ${override.secret} routes ${modality} ${tier} by ${names.join(", ")} and another tier by ${[...known.keys()].join(", ")}`);
     }
     const routes = known ?? new Map(names.map((name) => [name, [] as AiModelSpec[]]));
-    for (const name of names) routes.get(name)!.push(resolveModelSpec(config, target, modality, tier, { [override.secret]: name }));
+    for (const name of names) routes.get(name)!.push(unexpanded(config, table, modality, tier, { [override.secret]: name }));
     settings.set(override.secret, routes);
   }
   return Object.fromEntries([...settings].map(([secret, routes]) => [secret, Object.fromEntries([...routes].map(([name, specs]) => [name, keyGroups(specs)]))]));
@@ -1064,14 +1085,14 @@ export function routedSettings(config: AiCapabilitiesConfig | undefined, target:
  * setting routes that tier to a provider whose key it does not hold: read for
  * the call alone, so an unkeyed route blocks only the work that takes it. */
 export function resolveCallSpec(
-  config: AiCapabilitiesConfig | undefined,
-  target: AiTarget,
+  config: AiDeploymentConfig | undefined,
+  table: AiTable,
   modality: AiModality,
   tier: AiTier,
   env: Record<string, string | undefined>,
 ): AiModelSpec {
-  const spec = resolveModelSpec(config, target, modality, tier, env);
-  const override = tier === "browser" ? undefined : config?.targets?.[target]?.[modality]?.[tier];
+  const spec = resolveModelSpec(config, table, modality, tier, env);
+  const override = config?.models?.[modality]?.[tier];
   const keys = PROVIDER_KEYS[spec.provider];
   if (isRouted(override) && keys && !keys.some((name) => env[name])) {
     throw new Error(`AI setting ${override.secret} routes ${modality} ${tier} to ${spec.provider}, which reads ${keys.join(" or ")}, and this deployment holds none`);
@@ -1080,6 +1101,95 @@ export function resolveCallSpec(
 }
 
 AI_MODELS
+COPY <<'EXPAND' /app/airlock/expand.ts
+// Environment references in a configuration's string values, in the shell's
+// spelling and only its plainest forms:
+//   $NAME, ${NAME}       the variable's value; unset is an error
+//   ${NAME:-default}     the default when the variable is unset or empty
+//   $$                   a literal dollar
+// A name is the longest [A-Za-z_][A-Za-z0-9_]*, as in POSIX; a `$` that starts
+// no name stays literal, as in compose. Every other shell form is refused, and
+// a default is literal text, never another reference.
+
+export type Json = string | number | boolean | null | readonly Json[] | { readonly [key: string]: Json };
+type Env = Readonly<Record<string, string | undefined>>;
+
+const NAME = /^[A-Za-z_][A-Za-z0-9_]*/;
+const FORMS = "$NAME, ${NAME} or ${NAME:-default}";
+
+const lookup = (env: Env, name: string): string | undefined => Object.hasOwn(env, name) ? env[name] : undefined;
+
+const required = (env: Env, name: string, at: string): string => {
+  const value = lookup(env, name);
+  if (value === undefined) throw new Error(`${name} is not set (${at})`);
+  return value;
+};
+
+/** Expands one string; `at` names where it was read, for the error. */
+export const expandString = (s: string, env: Env, at = "value"): string => {
+  let out = "";
+  let i = 0;
+  while (i < s.length) {
+    const dollar = s.indexOf("$", i);
+    if (dollar < 0) return out + s.slice(i);
+    out += s.slice(i, dollar);
+    const rest = s.slice(dollar + 1);
+    if (rest.startsWith("$")) {
+      out += "$";
+      i = dollar + 2;
+    } else if (rest.startsWith("{")) {
+      const close = rest.indexOf("}");
+      if (close < 0) throw new Error(`an unterminated \${ in ${JSON.stringify(s)} (${at}): write ${FORMS}`);
+      const body = rest.slice(1, close);
+      const name = NAME.exec(body)?.[0];
+      const operator = name === undefined ? body : body.slice(name.length);
+      if (name !== undefined && operator === "") {
+        out += required(env, name, at);
+      } else if (name !== undefined && operator.startsWith(":-") && !operator.includes("$")) {
+        const value = lookup(env, name);
+        out += value === undefined || value === "" ? operator.slice(2) : value;
+      } else {
+        throw new Error(`\${${body}} in ${JSON.stringify(s)} (${at}) is not a supported form: write ${FORMS}`);
+      }
+      i = dollar + 2 + close;
+    } else {
+      const name = NAME.exec(rest)?.[0];
+      if (name === undefined) {
+        out += "$";
+        i = dollar + 1;
+      } else {
+        out += required(env, name, at);
+        i = dollar + 1 + name.length;
+      }
+    }
+  }
+  return out;
+};
+
+const walk = (value: Json, env: Env, at: string): Json => {
+  if (typeof value === "string") return expandString(value, env, at);
+  if (Array.isArray(value)) return Object.freeze(value.map((v, i) => walk(v, env, `${at}[${i}]`)));
+  if (value !== null && typeof value === "object") {
+    return Object.freeze(Object.fromEntries(Object.entries(value).map(([k, v]) => [k, walk(v, env, at === "" ? k : `${at}.${k}`)])));
+  }
+  return value;
+};
+
+/** A configuration with every string value expanded, deeply frozen; keys are never expanded. */
+export const expand = (config: Json, env: Env): Json => walk(config, env, "");
+
+/** The variables a string's references name, each once, in order, and
+ * whether one has no default, so an unset one stops the deployment. */
+export const references = (s: string): { name: string; required: boolean }[] => {
+  const seen = new Map<string, boolean>();
+  for (const m of s.replaceAll("$$", "").matchAll(/\$(?:\{([A-Za-z_][A-Za-z0-9_]*)(:-[^}]*)?\}|([A-Za-z_][A-Za-z0-9_]*))/g)) {
+    const name = m[1] ?? m[3];
+    seen.set(name, (seen.get(name) ?? false) || m[2] === undefined);
+  }
+  return [...seen].map(([name, required]) => ({ name, required }));
+};
+
+EXPAND
 COPY <<'PACKAGE' /app/airlock/package.json
 {
   "private": true,
@@ -1936,15 +2046,29 @@ COPY <<'LOCK' /app/airlock/deno.lock
 
 LOCK
 COPY --chmod=755 --from=tarampampam/microcheck:1@sha256:79c187c05bfa67518078bf4db117771942fa8fe107dc79a905861c75ddf28dfa /bin/portcheck /usr/local/bin/portcheck
+COPY config.json /airlock/config.json
+COPY --parents config.json ./
 RUN --mount=type=cache,target=/deno-store,id=snapcards-tsbifrost:/deno-store,sharing=locked sh -c 'd="${DENO_DIR:-/root/.cache/deno}"; s=/deno-store; k="$(sha256sum deno.lock */deno.lock */*/deno.lock deno.json */deno.json */*/deno.json package.json */package.json 2>/dev/null | sha256sum | cut -d'\'' '\'' -f1)"; mkdir -p "$d" "$s"; for sub in remote npm jsr; do if [ -d "$s/$k/$sub" ]; then mkdir -p "$d/$sub" && cp -a "$s/$k/$sub"/. "$d/$sub"/ 2>/dev/null || true; fi; done; (deno cache --frozen --node-modules-dir=auto tsbifrost.ts) || exit; t="$s/.tmp.$$"; rm -rf "$t"; mkdir -p "$t"; for sub in remote npm jsr; do if [ -d "$d/$sub" ]; then mkdir -p "$t/$sub" && cp -a "$d/$sub"/. "$t/$sub"/ 2>/dev/null || true; fi; done; rm -rf "$s/$k" && mv "$t" "$s/$k" 2>/dev/null || rm -rf "$t"; find "$s" -mindepth 1 -maxdepth 1 ! -name "$k" -exec rm -rf {} + 2>/dev/null || true'
 COPY .bayt/Taskfile.yml .bayt/Taskfile.bayt.yml .bayt/bayt.tsbifrost.json ./.bayt/
 EXPOSE 8090
-CMD ["run", "--allow-net", "--allow-env", "/app/airlock/tsbifrost.ts"]
+CMD ["run", "--allow-net", "--allow-env", "--allow-read=/airlock/config.json", "/app/airlock/tsbifrost.ts"]
 HEALTHCHECK --interval=5s --timeout=5s --retries=30 --start-period=30s CMD ["portcheck","--port","8090"]
+
+FROM busybox:musl@sha256:03db190ed4c1ceb1c55d179a0940e2d71d42130636a780272629735893292223 AS tsbifrost_ctxs
+ARG BAYT_DIR
+WORKDIR /monorepo
+WORKDIR ./${BAYT_DIR}
+COPY --parents config.json ./
+ARG SOURCE_DATE_EPOCH
+ARG BAYT_CLAMP=1
+RUN if [ "${BAYT_CLAMP:-1}" != 0 ]; then { w=$(pwd); mkdir -p /.bayt-clamp && find "$w" -exec getfattr -dh {} + > /.bayt-clamp/x && if [ ! -s /.bayt-clamp/x ]; then cd / && cp -a "$w" /.bayt-clamp/w && rm -rf "$w" && mv /.bayt-clamp/w "$w"; fi && rm -rf /.bayt-clamp; } && find /monorepo/${BAYT_DIR} -exec touch -hd @${SOURCE_DATE_EPOCH:-0} {} + && { d=$(dirname /monorepo/${BAYT_DIR}); while [ "$d" != / ]; do touch -hd @${SOURCE_DATE_EPOCH:-0} "$d" || exit; d=$(dirname "$d"); done; }; fi
+FROM scratch AS tsbifrost_srcs
+COPY --from=tsbifrost_ctxs /monorepo /monorepo
 
 FROM busybox:musl@sha256:03db190ed4c1ceb1c55d179a0940e2d71d42130636a780272629735893292223 AS tsbifrost_bayt_ctxs
 ARG BAYT_DIR
-WORKDIR /monorepo/${BAYT_DIR}
+WORKDIR /monorepo
+WORKDIR ./${BAYT_DIR}
 COPY --parents .bayt/compose.tsbifrost.yaml .bayt/Dockerfile.tsbifrost .bayt/bayt.tsbifrost.json .bayt/Taskfile.yml .bayt/Taskfile.bayt.yml .bayt/process-compose.yaml ./
 ARG SOURCE_DATE_EPOCH
 ARG BAYT_CLAMP=1

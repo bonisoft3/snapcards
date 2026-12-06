@@ -89,61 +89,15 @@
   },
   "ai": {
     "text": [
-      "browser",
+      "device",
       "cheap",
       "heavy"
     ],
     "image": [
-      "browser",
+      "device",
       "cheap",
       "heavy"
-    ],
-    "targets": {
-      "cloudflare": {
-        "image": {
-          "heavy": {
-            "secret": "AI_IMAGE_HEAVY",
-            "routes": {
-              "google": {
-                "provider": "google",
-                "model": "gemini-3.1-flash-lite-image",
-                "params": {
-                  "generationConfig": {
-                    "imageConfig": {
-                      "aspectRatio": "1:1"
-                    }
-                  }
-                }
-              },
-              "cloudflare": {
-                "provider": "cloudflare",
-                "model": "@cf/black-forest-labs/flux-1-schnell",
-                "size": "512x512",
-                "steps": 4
-              }
-            }
-          }
-        }
-      },
-      "local": {
-        "text": {
-          "cheap": "gemma3:1b",
-          "heavy": "gemma3:4b"
-        },
-        "image": {
-          "cheap": {
-            "model": "sd-turbo-q8_0",
-            "size": "256x256",
-            "steps": 1
-          },
-          "heavy": {
-            "model": "flux1-schnell-q4_k",
-            "size": "384x384",
-            "steps": 2
-          }
-        }
-      }
-    }
+    ]
   },
   "app": "snapcards",
   "auth": {
@@ -2291,6 +2245,10 @@
     "touch": 24
   },
   "hostDom": {
+    "library-return": {
+      "src": "shell/hatches/library-return.js",
+      "note": "Returns to the preceding library history entry to resume the reader's scroll position."
+    },
     "window-print": {
       "src": "shell/hatches/window-print.js",
       "note": "calls window.print() when the user clicks #btn-window-print"
@@ -2401,6 +2359,7 @@
     "deck_level": "lazy",
     "deck_progress": "lazy",
     "flashcard": "lazy",
+    "me": "lazy",
     "deck_stats": "lazy",
     "card_translation": "lazy",
     "generation_draft": "lazy"
@@ -2529,7 +2488,8 @@
     },
     {
       "hatches": [
-        "window-print"
+        "window-print",
+        "library-return"
       ],
       "path": "/explore",
       "screen": "explore",
@@ -2568,7 +2528,8 @@
     },
     {
       "hatches": [
-        "window-print"
+        "window-print",
+        "library-return"
       ],
       "keep": 0,
       "path": "/explore/:deck",
@@ -2598,7 +2559,8 @@
     },
     {
       "hatches": [
-        "window-print"
+        "window-print",
+        "library-return"
       ],
       "path": "/explore/:deck/:card",
       "screen": "card",
@@ -2856,6 +2818,7 @@
             "failed",
             "unknown"
           ],
+          "machine": true,
           "name": "status",
           "type": "string",
           "required": true
@@ -2976,6 +2939,7 @@
             "partial",
             "failed"
           ],
+          "machine": true,
           "name": "status",
           "type": "string",
           "required": true
@@ -3019,6 +2983,7 @@
             "partial",
             "failed"
           ],
+          "machine": true,
           "name": "status",
           "type": "string",
           "required": true
@@ -3109,6 +3074,7 @@
           "defaulted": true,
           "name": "owner",
           "ref": "app_user",
+          "subject": true,
           "type": "uuid",
           "required": false
         },
@@ -3240,6 +3206,7 @@
             "settled",
             "drawing"
           ],
+          "machine": true,
           "name": "redraw",
           "type": "string",
           "required": true
@@ -3248,6 +3215,7 @@
           "defaulted": true,
           "name": "owner",
           "ref": "app_user",
+          "subject": true,
           "type": "uuid",
           "required": false
         }
@@ -3279,6 +3247,7 @@
           "defaulted": true,
           "name": "user_id",
           "ref": "app_user",
+          "subject": true,
           "type": "uuid",
           "required": true
         },
@@ -4612,6 +4581,7 @@
             "done",
             "failed"
           ],
+          "machine": true,
           "name": "status",
           "type": "string",
           "required": true

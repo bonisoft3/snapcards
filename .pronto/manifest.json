@@ -127,6 +127,8 @@
     "services/database/pgroll/20261201_portable_json_aggregates.json",
     "services/database/pgroll/20261201_pronto_admin_member.json",
     "services/database/pgroll/20261202_anon_public_select.json",
+    "services/database/pgroll/20261203_conversion_google_login.json",
+    "services/database/pgroll/20261205_cached_engines.json",
     "shell/boot.js",
     "shell/design.css",
     "shell/favicon.svg",

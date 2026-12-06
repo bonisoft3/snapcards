@@ -7,8 +7,7 @@ import (
 
 // App defines the release specification for the snapcards press.
 App: schema.#ReleaseSpec & {
-	name: "snapcards"
-
+	name: *"snapcards" | string
 	image: {
 		tag: "latest"
 	}

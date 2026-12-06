@@ -1,6 +1,18 @@
 {
   "deployments": {
     "dev": {
+      "ai": {
+        "text": [
+          "device",
+          "cheap",
+          "heavy"
+        ],
+        "image": [
+          "device",
+          "cheap",
+          "heavy"
+        ]
+      },
       "conversions": true,
       "effects": {
         "illustrate-card": {
@@ -86,6 +98,44 @@
       "target": "compose"
     },
     "production": {
+      "ai": {
+        "models": {
+          "image": {
+            "heavy": {
+              "secret": "AI_IMAGE_HEAVY",
+              "routes": {
+                "google": {
+                  "provider": "google",
+                  "model": "gemini-3.1-flash-lite-image",
+                  "params": {
+                    "generationConfig": {
+                      "imageConfig": {
+                        "aspectRatio": "1:1"
+                      }
+                    }
+                  }
+                },
+                "cloudflare": {
+                  "provider": "cloudflare",
+                  "model": "@cf/black-forest-labs/flux-1-schnell",
+                  "size": "512x512",
+                  "steps": 4
+                }
+              }
+            }
+          }
+        },
+        "text": [
+          "device",
+          "cheap",
+          "heavy"
+        ],
+        "image": [
+          "device",
+          "cheap",
+          "heavy"
+        ]
+      },
       "conversions": true,
       "domain": "snapcards.fun",
       "effects": {
@@ -161,6 +211,44 @@
       "target": "cloudflare"
     },
     "cloudflare": {
+      "ai": {
+        "models": {
+          "image": {
+            "heavy": {
+              "secret": "AI_IMAGE_HEAVY",
+              "routes": {
+                "google": {
+                  "provider": "google",
+                  "model": "gemini-3.1-flash-lite-image",
+                  "params": {
+                    "generationConfig": {
+                      "imageConfig": {
+                        "aspectRatio": "1:1"
+                      }
+                    }
+                  }
+                },
+                "cloudflare": {
+                  "provider": "cloudflare",
+                  "model": "@cf/black-forest-labs/flux-1-schnell",
+                  "size": "512x512",
+                  "steps": 4
+                }
+              }
+            }
+          }
+        },
+        "text": [
+          "device",
+          "cheap",
+          "heavy"
+        ],
+        "image": [
+          "device",
+          "cheap",
+          "heavy"
+        ]
+      },
       "conversions": false,
       "domain": "snapcards.bonisoft3.com",
       "effects": {
@@ -233,6 +321,18 @@
       "target": "cloudflare"
     },
     "kind": {
+      "ai": {
+        "text": [
+          "device",
+          "cheap",
+          "heavy"
+        ],
+        "image": [
+          "device",
+          "cheap",
+          "heavy"
+        ]
+      },
       "conversions": true,
       "domain": "snapcards.localhost",
       "effects": {

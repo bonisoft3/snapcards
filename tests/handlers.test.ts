@@ -900,8 +900,8 @@ Deno.test("shell manifest and screens contain no pdf-press references, the ai-br
   assertEquals(parsedShell.units?.["ai-browser"]?.isolation, "agent");
   assertEquals(parsedShell.units?.["print-payment"]?.subdomain, "payments");
   assertEquals(parsedShell.units?.["print-payment"]?.grants, ["payment"]);
-  assertEquals(parsedShell.ai?.text, ["browser", "cheap", "heavy"]);
-  assertEquals(parsedShell.ai?.image, ["browser", "cheap", "heavy"]);
+  assertEquals(parsedShell.ai?.text, ["device", "cheap", "heavy"]);
+  assertEquals(parsedShell.ai?.image, ["device", "cheap", "heavy"]);
   const hatchSrc = await Deno.readTextFile(new URL("../shell/hatches/window-print.js", import.meta.url));
   assertEquals(hatchSrc.trim().split("\n").length, 4);
   const screens = ["cards", "generate", "explore", "deck", "card", "print"];

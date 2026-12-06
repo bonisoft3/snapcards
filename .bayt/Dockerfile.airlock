@@ -31,7 +31,8 @@ HEALTHCHECK --interval=5s --timeout=5s --retries=30 --start-period=30s CMD ["por
 
 FROM busybox:musl@sha256:03db190ed4c1ceb1c55d179a0940e2d71d42130636a780272629735893292223 AS airlock_ctxs
 ARG BAYT_DIR
-WORKDIR /monorepo/${BAYT_DIR}
+WORKDIR /monorepo
+WORKDIR ./${BAYT_DIR}
 COPY --parents services/airlock/effects.json config.json effects/illustrate-card.js effects/smollm3-draft.js effects/heavy-draft.js effects/print-quote.js effects/print-quote-br.js effects/print-fx.js effects/print-session.js effects/print-check.js effects/print-place.js effects/print-place-br.js effects/print-status.js effects/print-status-br.js effects/print-confirm.js effects/print-record.js effects/print-shipped.js effects/print-alert.js effects/conversion-google-ads.js effects/conversion-meta.js ./
 ARG SOURCE_DATE_EPOCH
 ARG BAYT_CLAMP=1
@@ -41,7 +42,8 @@ COPY --from=airlock_ctxs /monorepo /monorepo
 
 FROM busybox:musl@sha256:03db190ed4c1ceb1c55d179a0940e2d71d42130636a780272629735893292223 AS airlock_bayt_ctxs
 ARG BAYT_DIR
-WORKDIR /monorepo/${BAYT_DIR}
+WORKDIR /monorepo
+WORKDIR ./${BAYT_DIR}
 COPY --parents .bayt/compose.airlock.yaml .bayt/Dockerfile.airlock .bayt/bayt.airlock.json .bayt/Taskfile.yml .bayt/Taskfile.bayt.yml .bayt/process-compose.yaml ./
 ARG SOURCE_DATE_EPOCH
 ARG BAYT_CLAMP=1
