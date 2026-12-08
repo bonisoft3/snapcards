@@ -3,8 +3,8 @@
 // the card's word and what the reader wrote of the deck (its title, details and
 // audience, and a redraw's description): no description a model wrote reaches the
 // image model, since one invented a coin that never existed and the picture followed
-// it. Level 3's Gemini reads the reader's language and takes their words as written.
-// Level 2's model reads English alone, so the cheap text tier translates them, and
+// it. Gemini takes the reader's words as written. Workers AI uses an English prompt,
+// so the cheap text tier translates the reader's words, and
 // the card's own word rides beside its translation: a translator that swaps a
 // regional species for a related one (paca for agouti) then misleads less.
 
@@ -68,7 +68,8 @@ const TRANSLATE = "Translate each value of this JSON object into English, word f
 
 async function call(sink, path, body) {
   try {
-    return await sink.fetch(path, { method: "POST", body });
+    const headers = body.extra_params ? { "X-Bf-Passthrough-Extra-Params": "true" } : {};
+    return await sink.fetch(path, { method: "POST", headers, body });
   } catch (e) {
     return { thrown: e instanceof Error ? e.message : String(e) };
   }
@@ -94,7 +95,7 @@ function prompt(en, audienceKey, original) {
   return [`Subject: a single ${subject}.`, `Context: ${context}.`, style, WHITE].filter(Boolean).join(" ");
 }
 
-export async function issue(input, sink) {
+export async function issue(input, sink, _secrets, flags) {
   const level = LEVELS[input?.level];
   if (!level) throw new TypeError(`illustrate-card draws levels 2 and 3, got ${JSON.stringify(input?.level)}`);
   if (!Number.isInteger(input.redraws)) throw new TypeError(`illustrate-card seeds by the row's redraws, got ${JSON.stringify(input.redraws)}`);
@@ -103,12 +104,25 @@ export async function issue(input, sink) {
   const words = readerWords(input);
   if (!words.word || !words.title) return { failed: { status: 422, detail: `no card word or deck title to draw: ${JSON.stringify(words)}` } };
   if (input.audience_key && !STYLE[input.audience_key]) return { failed: { status: 422, detail: `no style for audience ${JSON.stringify(input.audience_key)}` } };
-  const drawn = input.level === 3
+  const selection = input.level === 3 ? flags?.illustrationModel : null;
+  const model = typeof selection?.model === "string" ? selection.model.trim() : "";
+  if (input.level === 3 && (!selection || !["cloudflare", "google", "sdcpp"].includes(selection.provider) ||
+      !model ||
+      (model === "auto" && selection.provider !== "sdcpp"))) {
+    return { failed: { status: 422, detail: "illustrationModel needs a provider and model ID" } };
+  }
+  const drawn = input.level === 3 && selection.provider !== "cloudflare"
     ? `${prompt(words, input.audience_key ?? "")} ${PLAIN}`
     : await translated(words, sink, input.audience_key ?? "");
   if (typeof drawn !== "string") return drawn;
   const res = await call(sink, "/v1/images/generations", {
-    ...level.body(input, drawn), negative_prompt: NEGATIVE, background: "white", n: 1, response_format: "b64_json",
+    ...level.body(input, drawn),
+    ...(selection ? { model } : {}),
+    ...(selection?.provider === "google" ? { extra_params: model.startsWith("gemini-")
+      ? { generationConfig: { imageConfig: { aspectRatio: "1:1" } } }
+      : { parameters: { aspectRatio: "1:1" } } } : {}),
+    ...(selection ? (selection.provider === "sdcpp" ? { provider: "sdcpp" } : { route: selection.provider }) : {}),
+    negative_prompt: NEGATIVE, background: "white", n: 1, response_format: "b64_json",
   });
   const refusal = classify(res);
   if (refusal) return refusal;

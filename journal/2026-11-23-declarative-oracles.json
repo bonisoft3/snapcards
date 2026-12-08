@@ -1,0 +1,1606 @@
+{
+  "scope": "Snapcards PGlite suites; browser/native PostgreSQL and other unit suites unchanged",
+  "coverage": {
+    "migratedLegacyTests": 17,
+    "retainedLegacyTests": 11,
+    "authoredCases": 32,
+    "authoredOracles": 77,
+    "fullCases": 135,
+    "fullOracles": 281,
+    "coveredArrows": 117,
+    "declaredArrows": 183,
+    "previousCoveredArrows": 111
+  },
+  "medianExecutionMs": {
+    "legacy": 5919.462332999998,
+    "declarative": 6327.901458,
+    "legacy-all": 11329.100583,
+    "replacement-all": 20488.987333000005
+  },
+  "runs": {
+    "legacy": {
+      "mode": "legacy",
+      "workers": 2,
+      "preparationMs": 76.08920899999998,
+      "runtime": {
+        "deno": "2.9.7",
+        "v8": "15.0.245.2-rusty",
+        "typescript": "6.0.3"
+      },
+      "platform": {
+        "target": "aarch64-apple-darwin",
+        "arch": "aarch64",
+        "os": "darwin",
+        "vendor": "apple",
+        "standalone": false
+      },
+      "results": [
+        {
+          "repeat": 0,
+          "elapsedMs": 6084.802666,
+          "suites": [
+            {
+              "id": "snapcards/card-art",
+              "cases": 14,
+              "caseElapsedMs": 10968.380873000004
+            },
+            {
+              "id": "snapcards/generation-lifecycle",
+              "cases": 3,
+              "caseElapsedMs": 998.5940010000004
+            }
+          ]
+        },
+        {
+          "repeat": 1,
+          "elapsedMs": 5801.22,
+          "suites": [
+            {
+              "id": "snapcards/card-art",
+              "cases": 14,
+              "caseElapsedMs": 10418.699209
+            },
+            {
+              "id": "snapcards/generation-lifecycle",
+              "cases": 3,
+              "caseElapsedMs": 989.2315829999998
+            }
+          ]
+        },
+        {
+          "repeat": 2,
+          "elapsedMs": 5919.462332999998,
+          "suites": [
+            {
+              "id": "snapcards/card-art",
+              "cases": 14,
+              "caseElapsedMs": 10561.279127000002
+            },
+            {
+              "id": "snapcards/generation-lifecycle",
+              "cases": 3,
+              "caseElapsedMs": 1000.0206250000001
+            }
+          ]
+        }
+      ]
+    },
+    "declarative": {
+      "mode": "declarative",
+      "runtime": {
+        "deno": "2.9.7",
+        "v8": "15.0.245.2-rusty",
+        "typescript": "6.0.3"
+      },
+      "platform": {
+        "target": "aarch64-apple-darwin",
+        "arch": "aarch64",
+        "os": "darwin",
+        "vendor": "apple",
+        "standalone": false
+      },
+      "workers": 2,
+      "preparationMs": 7585.034667,
+      "setupMs": 1919.1022090000006,
+      "cases": 32,
+      "oracles": 77,
+      "results": [
+        {
+          "repeat": 0,
+          "elapsedMs": 6653.642249999999,
+          "deliveries": 112,
+          "forks": 13,
+          "opens": 24,
+          "checkpoints": 6,
+          "assertions": 32,
+          "oracleQueries": 0,
+          "independentDeliveries": 215,
+          "workerExecutionMs": 10872.685792,
+          "workers": 2,
+          "jobs": 2,
+          "retainedCases": 0,
+          "retainedElapsedMs": 0,
+          "combinedExecutionMs": 6653.642249999999,
+          "planning": {
+            "elapsedMs": 109.65487500000017,
+            "solver": {
+              "backend": "native",
+              "executable": "/Users/davi/.local/share/mise/installs/github-z3-prover-z3/z3-4.15.4/bin/z3",
+              "version": "4.15.4"
+            },
+            "retention": {
+              "checkpoints": 0,
+              "fuel": 0,
+              "storage": 0
+            },
+            "fuelBudget": 1358,
+            "fuel": 961,
+            "score": 117,
+            "snapshots": 6,
+            "workerFuel": [
+              630,
+              331
+            ],
+            "selected": [
+              "business-level3-waits-before-level2-settles",
+              "business-count-closes-facts-before-nested-write",
+              "business-deleted-card-recounts-without-extra-write",
+              "business-advance-waits-for-last-card",
+              "business-advance-claims-on-last-card-once",
+              "business-heavy-slot-copies-deck-facts",
+              "business-heavy-slot-keeps-waiting-deck-out",
+              "business-heavy-slot-claims-waiting-deck-after-receipt",
+              "business-lost-slots-are-restored",
+              "business-redraw-starts-new-level3-run",
+              "business-redraw-replaces-art-and-preserves-on-refusal",
+              "business-first-redraw-settles-and-replaces-art",
+              "business-second-redraw-has-a-new-run",
+              "business-redraw-reopens-after-failure",
+              "business-unsettled-level3-is-not-redraw-terminal",
+              "business-curated-deck-has-no-art",
+              "business-deck-numbers-are-owner-local-and-monotonic",
+              "business-stored-cards-complete-without-browser-wake",
+              "generation-provisions-slots-from-cheap",
+              "generation-provisions-slots-from-heavy",
+              "card-set-provisions-durable-drafting-progress",
+              "raw-translation-start-queues-cheap-generation",
+              "long-heavy-generation-uses-a-bounded-job-key",
+              "translation-first-attempt-commits-one-revision",
+              "translation-failure-captures-the-settlement-revision",
+              "translation-restart-uses-a-new-region",
+              "provider-completes-six-images-with-tier-models-and-blobs",
+              "provider-refusal-is-local-and-capacity-retries-one-card",
+              "provider-runs-heavy-capacity-through-five-attempts",
+              "provider-keeps-two-devices-on-their-own-calls",
+              "provider-first-redraw-replaces-the-served-blob",
+              "provider-second-redraw-changes-blob-and-refusal-retains-it"
+            ],
+            "skipped": [],
+            "operations": {
+              "opens": 24,
+              "deliveries": 112,
+              "checkpoints": 6,
+              "assertions": 32
+            }
+          },
+          "coverage": [
+            {
+              "machine": "DeckProgressMachine",
+              "covered": 8,
+              "declared": 136
+            },
+            {
+              "machine": "GenerationMachine",
+              "covered": 10,
+              "declared": 22
+            },
+            {
+              "machine": "CardArtMachine",
+              "covered": 7,
+              "declared": 10
+            },
+            {
+              "machine": "CardRedrawMachine",
+              "covered": 2,
+              "declared": 3
+            },
+            {
+              "machine": "DeckLevelMachine",
+              "covered": 3,
+              "declared": 12
+            }
+          ]
+        },
+        {
+          "repeat": 1,
+          "elapsedMs": 6327.901458,
+          "deliveries": 112,
+          "forks": 13,
+          "opens": 24,
+          "checkpoints": 6,
+          "assertions": 32,
+          "oracleQueries": 0,
+          "independentDeliveries": 215,
+          "workerExecutionMs": 10411.491083,
+          "workers": 2,
+          "jobs": 2,
+          "retainedCases": 0,
+          "retainedElapsedMs": 0,
+          "combinedExecutionMs": 6327.901458,
+          "planning": {
+            "elapsedMs": 0.5153750000008586,
+            "solver": {
+              "backend": "native",
+              "executable": "/Users/davi/.local/share/mise/installs/github-z3-prover-z3/z3-4.15.4/bin/z3",
+              "version": "4.15.4"
+            },
+            "retention": {
+              "checkpoints": 0,
+              "fuel": 0,
+              "storage": 0
+            },
+            "fuelBudget": 1358,
+            "fuel": 961,
+            "score": 117,
+            "snapshots": 6,
+            "workerFuel": [
+              630,
+              331
+            ],
+            "selected": [
+              "business-level3-waits-before-level2-settles",
+              "business-count-closes-facts-before-nested-write",
+              "business-deleted-card-recounts-without-extra-write",
+              "business-advance-waits-for-last-card",
+              "business-advance-claims-on-last-card-once",
+              "business-heavy-slot-copies-deck-facts",
+              "business-heavy-slot-keeps-waiting-deck-out",
+              "business-heavy-slot-claims-waiting-deck-after-receipt",
+              "business-lost-slots-are-restored",
+              "business-redraw-starts-new-level3-run",
+              "business-redraw-replaces-art-and-preserves-on-refusal",
+              "business-first-redraw-settles-and-replaces-art",
+              "business-second-redraw-has-a-new-run",
+              "business-redraw-reopens-after-failure",
+              "business-unsettled-level3-is-not-redraw-terminal",
+              "business-curated-deck-has-no-art",
+              "business-deck-numbers-are-owner-local-and-monotonic",
+              "business-stored-cards-complete-without-browser-wake",
+              "generation-provisions-slots-from-cheap",
+              "generation-provisions-slots-from-heavy",
+              "card-set-provisions-durable-drafting-progress",
+              "raw-translation-start-queues-cheap-generation",
+              "long-heavy-generation-uses-a-bounded-job-key",
+              "translation-first-attempt-commits-one-revision",
+              "translation-failure-captures-the-settlement-revision",
+              "translation-restart-uses-a-new-region",
+              "provider-completes-six-images-with-tier-models-and-blobs",
+              "provider-refusal-is-local-and-capacity-retries-one-card",
+              "provider-runs-heavy-capacity-through-five-attempts",
+              "provider-keeps-two-devices-on-their-own-calls",
+              "provider-first-redraw-replaces-the-served-blob",
+              "provider-second-redraw-changes-blob-and-refusal-retains-it"
+            ],
+            "skipped": [],
+            "operations": {
+              "opens": 24,
+              "deliveries": 112,
+              "checkpoints": 6,
+              "assertions": 32
+            }
+          },
+          "coverage": [
+            {
+              "machine": "DeckProgressMachine",
+              "covered": 8,
+              "declared": 136
+            },
+            {
+              "machine": "GenerationMachine",
+              "covered": 10,
+              "declared": 22
+            },
+            {
+              "machine": "CardArtMachine",
+              "covered": 7,
+              "declared": 10
+            },
+            {
+              "machine": "CardRedrawMachine",
+              "covered": 2,
+              "declared": 3
+            },
+            {
+              "machine": "DeckLevelMachine",
+              "covered": 3,
+              "declared": 12
+            }
+          ]
+        },
+        {
+          "repeat": 2,
+          "elapsedMs": 6313.382416,
+          "deliveries": 112,
+          "forks": 13,
+          "opens": 24,
+          "checkpoints": 6,
+          "assertions": 32,
+          "oracleQueries": 0,
+          "independentDeliveries": 215,
+          "workerExecutionMs": 10338.235126000001,
+          "workers": 2,
+          "jobs": 2,
+          "retainedCases": 0,
+          "retainedElapsedMs": 0,
+          "combinedExecutionMs": 6313.382416,
+          "planning": {
+            "elapsedMs": 0.5455419999998412,
+            "solver": {
+              "backend": "native",
+              "executable": "/Users/davi/.local/share/mise/installs/github-z3-prover-z3/z3-4.15.4/bin/z3",
+              "version": "4.15.4"
+            },
+            "retention": {
+              "checkpoints": 0,
+              "fuel": 0,
+              "storage": 0
+            },
+            "fuelBudget": 1358,
+            "fuel": 961,
+            "score": 117,
+            "snapshots": 6,
+            "workerFuel": [
+              630,
+              331
+            ],
+            "selected": [
+              "business-level3-waits-before-level2-settles",
+              "business-count-closes-facts-before-nested-write",
+              "business-deleted-card-recounts-without-extra-write",
+              "business-advance-waits-for-last-card",
+              "business-advance-claims-on-last-card-once",
+              "business-heavy-slot-copies-deck-facts",
+              "business-heavy-slot-keeps-waiting-deck-out",
+              "business-heavy-slot-claims-waiting-deck-after-receipt",
+              "business-lost-slots-are-restored",
+              "business-redraw-starts-new-level3-run",
+              "business-redraw-replaces-art-and-preserves-on-refusal",
+              "business-first-redraw-settles-and-replaces-art",
+              "business-second-redraw-has-a-new-run",
+              "business-redraw-reopens-after-failure",
+              "business-unsettled-level3-is-not-redraw-terminal",
+              "business-curated-deck-has-no-art",
+              "business-deck-numbers-are-owner-local-and-monotonic",
+              "business-stored-cards-complete-without-browser-wake",
+              "generation-provisions-slots-from-cheap",
+              "generation-provisions-slots-from-heavy",
+              "card-set-provisions-durable-drafting-progress",
+              "raw-translation-start-queues-cheap-generation",
+              "long-heavy-generation-uses-a-bounded-job-key",
+              "translation-first-attempt-commits-one-revision",
+              "translation-failure-captures-the-settlement-revision",
+              "translation-restart-uses-a-new-region",
+              "provider-completes-six-images-with-tier-models-and-blobs",
+              "provider-refusal-is-local-and-capacity-retries-one-card",
+              "provider-runs-heavy-capacity-through-five-attempts",
+              "provider-keeps-two-devices-on-their-own-calls",
+              "provider-first-redraw-replaces-the-served-blob",
+              "provider-second-redraw-changes-blob-and-refusal-retains-it"
+            ],
+            "skipped": [],
+            "operations": {
+              "opens": 24,
+              "deliveries": 112,
+              "checkpoints": 6,
+              "assertions": 32
+            }
+          },
+          "coverage": [
+            {
+              "machine": "DeckProgressMachine",
+              "covered": 8,
+              "declared": 136
+            },
+            {
+              "machine": "GenerationMachine",
+              "covered": 10,
+              "declared": 22
+            },
+            {
+              "machine": "CardArtMachine",
+              "covered": 7,
+              "declared": 10
+            },
+            {
+              "machine": "CardRedrawMachine",
+              "covered": 2,
+              "declared": 3
+            },
+            {
+              "machine": "DeckLevelMachine",
+              "covered": 3,
+              "declared": 12
+            }
+          ]
+        }
+      ]
+    },
+    "legacy-all": {
+      "mode": "legacy-all",
+      "workers": 2,
+      "preparationMs": 42.421666999999985,
+      "runtime": {
+        "deno": "2.9.7",
+        "v8": "15.0.245.2-rusty",
+        "typescript": "6.0.3"
+      },
+      "platform": {
+        "target": "aarch64-apple-darwin",
+        "arch": "aarch64",
+        "os": "darwin",
+        "vendor": "apple",
+        "standalone": false
+      },
+      "results": [
+        {
+          "repeat": 0,
+          "elapsedMs": 12001.499415999999,
+          "suites": [
+            {
+              "id": "snapcards/actor-migration",
+              "cases": 2,
+              "caseElapsedMs": 1002.5576249999999
+            },
+            {
+              "id": "snapcards/card-art",
+              "cases": 14,
+              "caseElapsedMs": 10450.355832000001
+            },
+            {
+              "id": "snapcards/cortex-upgrade",
+              "cases": 4,
+              "caseElapsedMs": 4002.740124000001
+            },
+            {
+              "id": "snapcards/effect-queue",
+              "cases": 2,
+              "caseElapsedMs": 1602.3272080000006
+            },
+            {
+              "id": "snapcards/generation-lifecycle",
+              "cases": 3,
+              "caseElapsedMs": 1070.5452079999995
+            },
+            {
+              "id": "snapcards/print-order-migration",
+              "cases": 2,
+              "caseElapsedMs": 2983.9287920000006
+            },
+            {
+              "id": "snapcards/pictures-same-origin-migration",
+              "cases": 1,
+              "caseElapsedMs": 1448.4220420000001
+            }
+          ]
+        },
+        {
+          "repeat": 1,
+          "elapsedMs": 11329.100583,
+          "suites": [
+            {
+              "id": "snapcards/actor-migration",
+              "cases": 2,
+              "caseElapsedMs": 928.4748339999999
+            },
+            {
+              "id": "snapcards/card-art",
+              "cases": 14,
+              "caseElapsedMs": 9812.425418999997
+            },
+            {
+              "id": "snapcards/cortex-upgrade",
+              "cases": 4,
+              "caseElapsedMs": 3848.548917
+            },
+            {
+              "id": "snapcards/effect-queue",
+              "cases": 2,
+              "caseElapsedMs": 1430.8117079999993
+            },
+            {
+              "id": "snapcards/generation-lifecycle",
+              "cases": 3,
+              "caseElapsedMs": 1032.3500419999982
+            },
+            {
+              "id": "snapcards/print-order-migration",
+              "cases": 2,
+              "caseElapsedMs": 2746.2095420000005
+            },
+            {
+              "id": "snapcards/pictures-same-origin-migration",
+              "cases": 1,
+              "caseElapsedMs": 1321.858459000001
+            }
+          ]
+        },
+        {
+          "repeat": 2,
+          "elapsedMs": 11228.295167,
+          "suites": [
+            {
+              "id": "snapcards/actor-migration",
+              "cases": 2,
+              "caseElapsedMs": 925.867416
+            },
+            {
+              "id": "snapcards/card-art",
+              "cases": 14,
+              "caseElapsedMs": 9821.556833000002
+            },
+            {
+              "id": "snapcards/cortex-upgrade",
+              "cases": 4,
+              "caseElapsedMs": 3827.496083
+            },
+            {
+              "id": "snapcards/effect-queue",
+              "cases": 2,
+              "caseElapsedMs": 1361.5608749999992
+            },
+            {
+              "id": "snapcards/generation-lifecycle",
+              "cases": 3,
+              "caseElapsedMs": 1047.772833
+            },
+            {
+              "id": "snapcards/print-order-migration",
+              "cases": 2,
+              "caseElapsedMs": 2744.2462909999995
+            },
+            {
+              "id": "snapcards/pictures-same-origin-migration",
+              "cases": 1,
+              "caseElapsedMs": 1346.5857500000002
+            }
+          ]
+        }
+      ]
+    },
+    "replacement-all": {
+      "mode": "replacement-all",
+      "runtime": {
+        "deno": "2.9.7",
+        "v8": "15.0.245.2-rusty",
+        "typescript": "6.0.3"
+      },
+      "platform": {
+        "target": "aarch64-apple-darwin",
+        "arch": "aarch64",
+        "os": "darwin",
+        "vendor": "apple",
+        "standalone": false
+      },
+      "workers": 2,
+      "preparationMs": 7495.056833,
+      "setupMs": 1886.1735419999995,
+      "cases": 135,
+      "oracles": 281,
+      "results": [
+        {
+          "repeat": 0,
+          "elapsedMs": 14247.832833000002,
+          "deliveries": 374,
+          "forks": 40,
+          "opens": 60,
+          "checkpoints": 30,
+          "assertions": 135,
+          "oracleQueries": 0,
+          "independentDeliveries": 4307,
+          "workerExecutionMs": 25757.473625000002,
+          "workers": 2,
+          "jobs": 2,
+          "retainedCases": 11,
+          "retainedElapsedMs": 6241.154500000001,
+          "combinedExecutionMs": 20488.987333000005,
+          "planning": {
+            "elapsedMs": 1263.0192079999997,
+            "solver": {
+              "backend": "native",
+              "executable": "/Users/davi/.local/share/mise/installs/github-z3-prover-z3/z3-4.15.4/bin/z3",
+              "version": "4.15.4"
+            },
+            "retention": {
+              "checkpoints": 0,
+              "fuel": 0,
+              "storage": 0
+            },
+            "fuelBudget": 8174,
+            "fuel": 2520,
+            "score": 1176,
+            "snapshots": 30,
+            "workerFuel": [
+              1260,
+              1260
+            ],
+            "selected": [
+              "card-art-refuses-a-missing-word",
+              "card-art-provider-done",
+              "card-art-provider-failed",
+              "card-art-provider-unknown",
+              "redraw-restarts-done-art",
+              "redraw-restarts-failed-art",
+              "redraw-restarts-unknown-art",
+              "complete-levels-redraw-through-the-reader-command",
+              "levels-complete-complete",
+              "levels-complete-partial",
+              "levels-complete-failed",
+              "levels-partial-complete",
+              "levels-partial-partial",
+              "levels-partial-failed",
+              "levels-failed-complete",
+              "levels-failed-partial",
+              "levels-failed-failed",
+              "level2-complete-before-level3-exists",
+              "level2-partial-before-level3-exists",
+              "level2-failed-before-level3-exists",
+              "sequential-levels-complete-complete",
+              "sequential-levels-complete-partial",
+              "sequential-levels-complete-failed",
+              "sequential-levels-partial-complete",
+              "sequential-levels-partial-partial",
+              "sequential-levels-partial-failed",
+              "sequential-levels-failed-complete",
+              "sequential-levels-failed-partial",
+              "sequential-levels-failed-failed",
+              "deck-level-partial-reopens-on-a-real-redraw",
+              "deck-level-failed-reopens-on-a-real-redraw",
+              "generation-claims-both-slots-from-real-deck-facts",
+              "generation-provider-failure-fans-out-a-real-deck",
+              "generation-heavy-provider-failure-fans-out-a-real-deck",
+              "generation-failed-claims-the-next-real-card-run",
+              "generation-done-claims-the-next-real-card-run",
+              "deck-progress-command-00",
+              "deck-progress-command-01",
+              "deck-progress-command-02",
+              "deck-progress-command-03",
+              "deck-progress-command-04",
+              "deck-progress-command-05",
+              "deck-progress-command-06",
+              "deck-progress-command-07",
+              "deck-progress-command-08",
+              "deck-progress-command-09",
+              "deck-progress-command-10",
+              "deck-progress-command-11",
+              "deck-progress-command-12",
+              "deck-progress-command-13",
+              "deck-progress-command-14",
+              "deck-progress-command-15",
+              "deck-progress-command-16",
+              "deck-progress-command-17",
+              "deck-progress-command-18",
+              "deck-progress-command-19",
+              "deck-progress-command-20",
+              "deck-progress-command-21",
+              "deck-progress-command-22",
+              "deck-progress-command-23",
+              "deck-progress-command-24",
+              "deck-progress-command-25",
+              "deck-progress-command-26",
+              "deck-progress-command-27",
+              "deck-progress-command-28",
+              "deck-progress-command-29",
+              "deck-progress-command-30",
+              "deck-progress-command-31",
+              "deck-progress-command-32",
+              "deck-progress-command-33",
+              "deck-progress-command-34",
+              "deck-progress-command-35",
+              "deck-progress-command-36",
+              "deck-progress-command-37",
+              "deck-progress-command-38",
+              "deck-progress-command-39",
+              "deck-progress-command-40",
+              "deck-progress-command-41",
+              "deck-progress-command-42",
+              "deck-progress-command-43",
+              "deck-progress-command-44",
+              "deck-progress-command-45",
+              "deck-progress-command-46",
+              "deck-progress-command-47",
+              "deck-progress-command-48",
+              "deck-progress-command-49",
+              "deck-progress-command-50",
+              "deck-progress-command-51",
+              "deck-progress-command-52",
+              "deck-progress-command-53",
+              "deck-progress-command-54",
+              "deck-progress-command-55",
+              "deck-progress-command-56",
+              "deck-progress-command-57",
+              "deck-progress-command-58",
+              "deck-progress-command-59",
+              "deck-progress-command-60",
+              "deck-progress-command-61",
+              "deck-progress-command-62",
+              "deck-progress-command-63",
+              "deck-progress-command-64",
+              "deck-progress-command-65",
+              "deck-progress-command-66",
+              "business-level3-waits-before-level2-settles",
+              "business-count-closes-facts-before-nested-write",
+              "business-deleted-card-recounts-without-extra-write",
+              "business-advance-waits-for-last-card",
+              "business-advance-claims-on-last-card-once",
+              "business-heavy-slot-copies-deck-facts",
+              "business-heavy-slot-keeps-waiting-deck-out",
+              "business-heavy-slot-claims-waiting-deck-after-receipt",
+              "business-lost-slots-are-restored",
+              "business-redraw-starts-new-level3-run",
+              "business-redraw-replaces-art-and-preserves-on-refusal",
+              "business-first-redraw-settles-and-replaces-art",
+              "business-second-redraw-has-a-new-run",
+              "business-redraw-reopens-after-failure",
+              "business-unsettled-level3-is-not-redraw-terminal",
+              "business-curated-deck-has-no-art",
+              "business-deck-numbers-are-owner-local-and-monotonic",
+              "business-stored-cards-complete-without-browser-wake",
+              "generation-provisions-slots-from-cheap",
+              "generation-provisions-slots-from-heavy",
+              "card-set-provisions-durable-drafting-progress",
+              "raw-translation-start-queues-cheap-generation",
+              "long-heavy-generation-uses-a-bounded-job-key",
+              "translation-first-attempt-commits-one-revision",
+              "translation-failure-captures-the-settlement-revision",
+              "translation-restart-uses-a-new-region",
+              "provider-completes-six-images-with-tier-models-and-blobs",
+              "provider-refusal-is-local-and-capacity-retries-one-card",
+              "provider-runs-heavy-capacity-through-five-attempts",
+              "provider-keeps-two-devices-on-their-own-calls",
+              "provider-first-redraw-replaces-the-served-blob",
+              "provider-second-redraw-changes-blob-and-refusal-retains-it"
+            ],
+            "skipped": [],
+            "operations": {
+              "opens": 60,
+              "deliveries": 374,
+              "checkpoints": 30,
+              "assertions": 135
+            }
+          },
+          "coverage": [
+            {
+              "machine": "DeckProgressMachine",
+              "covered": 89,
+              "declared": 136
+            },
+            {
+              "machine": "GenerationMachine",
+              "covered": 12,
+              "declared": 22
+            },
+            {
+              "machine": "CardArtMachine",
+              "covered": 8,
+              "declared": 10
+            },
+            {
+              "machine": "CardRedrawMachine",
+              "covered": 2,
+              "declared": 3
+            },
+            {
+              "machine": "DeckLevelMachine",
+              "covered": 6,
+              "declared": 12
+            }
+          ]
+        },
+        {
+          "repeat": 1,
+          "elapsedMs": 14749.159125000002,
+          "deliveries": 374,
+          "forks": 40,
+          "opens": 60,
+          "checkpoints": 30,
+          "assertions": 135,
+          "oracleQueries": 0,
+          "independentDeliveries": 4307,
+          "workerExecutionMs": 26424.847125,
+          "workers": 2,
+          "jobs": 2,
+          "retainedCases": 11,
+          "retainedElapsedMs": 6444.697166999998,
+          "combinedExecutionMs": 21193.856292,
+          "planning": {
+            "elapsedMs": 14.97283299999981,
+            "solver": {
+              "backend": "native",
+              "executable": "/Users/davi/.local/share/mise/installs/github-z3-prover-z3/z3-4.15.4/bin/z3",
+              "version": "4.15.4"
+            },
+            "retention": {
+              "checkpoints": 0,
+              "fuel": 0,
+              "storage": 0
+            },
+            "fuelBudget": 8174,
+            "fuel": 2520,
+            "score": 1176,
+            "snapshots": 30,
+            "workerFuel": [
+              1260,
+              1260
+            ],
+            "selected": [
+              "card-art-refuses-a-missing-word",
+              "card-art-provider-done",
+              "card-art-provider-failed",
+              "card-art-provider-unknown",
+              "redraw-restarts-done-art",
+              "redraw-restarts-failed-art",
+              "redraw-restarts-unknown-art",
+              "complete-levels-redraw-through-the-reader-command",
+              "levels-complete-complete",
+              "levels-complete-partial",
+              "levels-complete-failed",
+              "levels-partial-complete",
+              "levels-partial-partial",
+              "levels-partial-failed",
+              "levels-failed-complete",
+              "levels-failed-partial",
+              "levels-failed-failed",
+              "level2-complete-before-level3-exists",
+              "level2-partial-before-level3-exists",
+              "level2-failed-before-level3-exists",
+              "sequential-levels-complete-complete",
+              "sequential-levels-complete-partial",
+              "sequential-levels-complete-failed",
+              "sequential-levels-partial-complete",
+              "sequential-levels-partial-partial",
+              "sequential-levels-partial-failed",
+              "sequential-levels-failed-complete",
+              "sequential-levels-failed-partial",
+              "sequential-levels-failed-failed",
+              "deck-level-partial-reopens-on-a-real-redraw",
+              "deck-level-failed-reopens-on-a-real-redraw",
+              "generation-claims-both-slots-from-real-deck-facts",
+              "generation-provider-failure-fans-out-a-real-deck",
+              "generation-heavy-provider-failure-fans-out-a-real-deck",
+              "generation-failed-claims-the-next-real-card-run",
+              "generation-done-claims-the-next-real-card-run",
+              "deck-progress-command-00",
+              "deck-progress-command-01",
+              "deck-progress-command-02",
+              "deck-progress-command-03",
+              "deck-progress-command-04",
+              "deck-progress-command-05",
+              "deck-progress-command-06",
+              "deck-progress-command-07",
+              "deck-progress-command-08",
+              "deck-progress-command-09",
+              "deck-progress-command-10",
+              "deck-progress-command-11",
+              "deck-progress-command-12",
+              "deck-progress-command-13",
+              "deck-progress-command-14",
+              "deck-progress-command-15",
+              "deck-progress-command-16",
+              "deck-progress-command-17",
+              "deck-progress-command-18",
+              "deck-progress-command-19",
+              "deck-progress-command-20",
+              "deck-progress-command-21",
+              "deck-progress-command-22",
+              "deck-progress-command-23",
+              "deck-progress-command-24",
+              "deck-progress-command-25",
+              "deck-progress-command-26",
+              "deck-progress-command-27",
+              "deck-progress-command-28",
+              "deck-progress-command-29",
+              "deck-progress-command-30",
+              "deck-progress-command-31",
+              "deck-progress-command-32",
+              "deck-progress-command-33",
+              "deck-progress-command-34",
+              "deck-progress-command-35",
+              "deck-progress-command-36",
+              "deck-progress-command-37",
+              "deck-progress-command-38",
+              "deck-progress-command-39",
+              "deck-progress-command-40",
+              "deck-progress-command-41",
+              "deck-progress-command-42",
+              "deck-progress-command-43",
+              "deck-progress-command-44",
+              "deck-progress-command-45",
+              "deck-progress-command-46",
+              "deck-progress-command-47",
+              "deck-progress-command-48",
+              "deck-progress-command-49",
+              "deck-progress-command-50",
+              "deck-progress-command-51",
+              "deck-progress-command-52",
+              "deck-progress-command-53",
+              "deck-progress-command-54",
+              "deck-progress-command-55",
+              "deck-progress-command-56",
+              "deck-progress-command-57",
+              "deck-progress-command-58",
+              "deck-progress-command-59",
+              "deck-progress-command-60",
+              "deck-progress-command-61",
+              "deck-progress-command-62",
+              "deck-progress-command-63",
+              "deck-progress-command-64",
+              "deck-progress-command-65",
+              "deck-progress-command-66",
+              "business-level3-waits-before-level2-settles",
+              "business-count-closes-facts-before-nested-write",
+              "business-deleted-card-recounts-without-extra-write",
+              "business-advance-waits-for-last-card",
+              "business-advance-claims-on-last-card-once",
+              "business-heavy-slot-copies-deck-facts",
+              "business-heavy-slot-keeps-waiting-deck-out",
+              "business-heavy-slot-claims-waiting-deck-after-receipt",
+              "business-lost-slots-are-restored",
+              "business-redraw-starts-new-level3-run",
+              "business-redraw-replaces-art-and-preserves-on-refusal",
+              "business-first-redraw-settles-and-replaces-art",
+              "business-second-redraw-has-a-new-run",
+              "business-redraw-reopens-after-failure",
+              "business-unsettled-level3-is-not-redraw-terminal",
+              "business-curated-deck-has-no-art",
+              "business-deck-numbers-are-owner-local-and-monotonic",
+              "business-stored-cards-complete-without-browser-wake",
+              "generation-provisions-slots-from-cheap",
+              "generation-provisions-slots-from-heavy",
+              "card-set-provisions-durable-drafting-progress",
+              "raw-translation-start-queues-cheap-generation",
+              "long-heavy-generation-uses-a-bounded-job-key",
+              "translation-first-attempt-commits-one-revision",
+              "translation-failure-captures-the-settlement-revision",
+              "translation-restart-uses-a-new-region",
+              "provider-completes-six-images-with-tier-models-and-blobs",
+              "provider-refusal-is-local-and-capacity-retries-one-card",
+              "provider-runs-heavy-capacity-through-five-attempts",
+              "provider-keeps-two-devices-on-their-own-calls",
+              "provider-first-redraw-replaces-the-served-blob",
+              "provider-second-redraw-changes-blob-and-refusal-retains-it"
+            ],
+            "skipped": [],
+            "operations": {
+              "opens": 60,
+              "deliveries": 374,
+              "checkpoints": 30,
+              "assertions": 135
+            }
+          },
+          "coverage": [
+            {
+              "machine": "DeckProgressMachine",
+              "covered": 89,
+              "declared": 136
+            },
+            {
+              "machine": "GenerationMachine",
+              "covered": 12,
+              "declared": 22
+            },
+            {
+              "machine": "CardArtMachine",
+              "covered": 8,
+              "declared": 10
+            },
+            {
+              "machine": "CardRedrawMachine",
+              "covered": 2,
+              "declared": 3
+            },
+            {
+              "machine": "DeckLevelMachine",
+              "covered": 6,
+              "declared": 12
+            }
+          ]
+        },
+        {
+          "repeat": 2,
+          "elapsedMs": 14195.876000000004,
+          "deliveries": 374,
+          "forks": 40,
+          "opens": 60,
+          "checkpoints": 30,
+          "assertions": 135,
+          "oracleQueries": 0,
+          "independentDeliveries": 4307,
+          "workerExecutionMs": 25390.728499999997,
+          "workers": 2,
+          "jobs": 2,
+          "retainedCases": 11,
+          "retainedElapsedMs": 5887.551540999993,
+          "combinedExecutionMs": 20083.427540999997,
+          "planning": {
+            "elapsedMs": 19.708749999997963,
+            "solver": {
+              "backend": "native",
+              "executable": "/Users/davi/.local/share/mise/installs/github-z3-prover-z3/z3-4.15.4/bin/z3",
+              "version": "4.15.4"
+            },
+            "retention": {
+              "checkpoints": 0,
+              "fuel": 0,
+              "storage": 0
+            },
+            "fuelBudget": 8174,
+            "fuel": 2520,
+            "score": 1176,
+            "snapshots": 30,
+            "workerFuel": [
+              1260,
+              1260
+            ],
+            "selected": [
+              "card-art-refuses-a-missing-word",
+              "card-art-provider-done",
+              "card-art-provider-failed",
+              "card-art-provider-unknown",
+              "redraw-restarts-done-art",
+              "redraw-restarts-failed-art",
+              "redraw-restarts-unknown-art",
+              "complete-levels-redraw-through-the-reader-command",
+              "levels-complete-complete",
+              "levels-complete-partial",
+              "levels-complete-failed",
+              "levels-partial-complete",
+              "levels-partial-partial",
+              "levels-partial-failed",
+              "levels-failed-complete",
+              "levels-failed-partial",
+              "levels-failed-failed",
+              "level2-complete-before-level3-exists",
+              "level2-partial-before-level3-exists",
+              "level2-failed-before-level3-exists",
+              "sequential-levels-complete-complete",
+              "sequential-levels-complete-partial",
+              "sequential-levels-complete-failed",
+              "sequential-levels-partial-complete",
+              "sequential-levels-partial-partial",
+              "sequential-levels-partial-failed",
+              "sequential-levels-failed-complete",
+              "sequential-levels-failed-partial",
+              "sequential-levels-failed-failed",
+              "deck-level-partial-reopens-on-a-real-redraw",
+              "deck-level-failed-reopens-on-a-real-redraw",
+              "generation-claims-both-slots-from-real-deck-facts",
+              "generation-provider-failure-fans-out-a-real-deck",
+              "generation-heavy-provider-failure-fans-out-a-real-deck",
+              "generation-failed-claims-the-next-real-card-run",
+              "generation-done-claims-the-next-real-card-run",
+              "deck-progress-command-00",
+              "deck-progress-command-01",
+              "deck-progress-command-02",
+              "deck-progress-command-03",
+              "deck-progress-command-04",
+              "deck-progress-command-05",
+              "deck-progress-command-06",
+              "deck-progress-command-07",
+              "deck-progress-command-08",
+              "deck-progress-command-09",
+              "deck-progress-command-10",
+              "deck-progress-command-11",
+              "deck-progress-command-12",
+              "deck-progress-command-13",
+              "deck-progress-command-14",
+              "deck-progress-command-15",
+              "deck-progress-command-16",
+              "deck-progress-command-17",
+              "deck-progress-command-18",
+              "deck-progress-command-19",
+              "deck-progress-command-20",
+              "deck-progress-command-21",
+              "deck-progress-command-22",
+              "deck-progress-command-23",
+              "deck-progress-command-24",
+              "deck-progress-command-25",
+              "deck-progress-command-26",
+              "deck-progress-command-27",
+              "deck-progress-command-28",
+              "deck-progress-command-29",
+              "deck-progress-command-30",
+              "deck-progress-command-31",
+              "deck-progress-command-32",
+              "deck-progress-command-33",
+              "deck-progress-command-34",
+              "deck-progress-command-35",
+              "deck-progress-command-36",
+              "deck-progress-command-37",
+              "deck-progress-command-38",
+              "deck-progress-command-39",
+              "deck-progress-command-40",
+              "deck-progress-command-41",
+              "deck-progress-command-42",
+              "deck-progress-command-43",
+              "deck-progress-command-44",
+              "deck-progress-command-45",
+              "deck-progress-command-46",
+              "deck-progress-command-47",
+              "deck-progress-command-48",
+              "deck-progress-command-49",
+              "deck-progress-command-50",
+              "deck-progress-command-51",
+              "deck-progress-command-52",
+              "deck-progress-command-53",
+              "deck-progress-command-54",
+              "deck-progress-command-55",
+              "deck-progress-command-56",
+              "deck-progress-command-57",
+              "deck-progress-command-58",
+              "deck-progress-command-59",
+              "deck-progress-command-60",
+              "deck-progress-command-61",
+              "deck-progress-command-62",
+              "deck-progress-command-63",
+              "deck-progress-command-64",
+              "deck-progress-command-65",
+              "deck-progress-command-66",
+              "business-level3-waits-before-level2-settles",
+              "business-count-closes-facts-before-nested-write",
+              "business-deleted-card-recounts-without-extra-write",
+              "business-advance-waits-for-last-card",
+              "business-advance-claims-on-last-card-once",
+              "business-heavy-slot-copies-deck-facts",
+              "business-heavy-slot-keeps-waiting-deck-out",
+              "business-heavy-slot-claims-waiting-deck-after-receipt",
+              "business-lost-slots-are-restored",
+              "business-redraw-starts-new-level3-run",
+              "business-redraw-replaces-art-and-preserves-on-refusal",
+              "business-first-redraw-settles-and-replaces-art",
+              "business-second-redraw-has-a-new-run",
+              "business-redraw-reopens-after-failure",
+              "business-unsettled-level3-is-not-redraw-terminal",
+              "business-curated-deck-has-no-art",
+              "business-deck-numbers-are-owner-local-and-monotonic",
+              "business-stored-cards-complete-without-browser-wake",
+              "generation-provisions-slots-from-cheap",
+              "generation-provisions-slots-from-heavy",
+              "card-set-provisions-durable-drafting-progress",
+              "raw-translation-start-queues-cheap-generation",
+              "long-heavy-generation-uses-a-bounded-job-key",
+              "translation-first-attempt-commits-one-revision",
+              "translation-failure-captures-the-settlement-revision",
+              "translation-restart-uses-a-new-region",
+              "provider-completes-six-images-with-tier-models-and-blobs",
+              "provider-refusal-is-local-and-capacity-retries-one-card",
+              "provider-runs-heavy-capacity-through-five-attempts",
+              "provider-keeps-two-devices-on-their-own-calls",
+              "provider-first-redraw-replaces-the-served-blob",
+              "provider-second-redraw-changes-blob-and-refusal-retains-it"
+            ],
+            "skipped": [],
+            "operations": {
+              "opens": 60,
+              "deliveries": 374,
+              "checkpoints": 30,
+              "assertions": 135
+            }
+          },
+          "coverage": [
+            {
+              "machine": "DeckProgressMachine",
+              "covered": 89,
+              "declared": 136
+            },
+            {
+              "machine": "GenerationMachine",
+              "covered": 12,
+              "declared": 22
+            },
+            {
+              "machine": "CardArtMachine",
+              "covered": 8,
+              "declared": 10
+            },
+            {
+              "machine": "CardRedrawMachine",
+              "covered": 2,
+              "declared": 3
+            },
+            {
+              "machine": "DeckLevelMachine",
+              "covered": 6,
+              "declared": 12
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "edit": {
+    "preparationMs": 7525.931458,
+    "cases": 135,
+    "oracleCount": 281,
+    "runtime": {
+      "deno": "2.9.7",
+      "v8": "15.0.245.2-rusty",
+      "typescript": "6.0.3"
+    },
+    "platform": {
+      "target": "aarch64-apple-darwin",
+      "arch": "aarch64",
+      "os": "darwin",
+      "vendor": "apple",
+      "standalone": false
+    },
+    "edit": "PERFORM 1 added to the least/most widely observed unique event body",
+    "results": [
+      {
+        "name": "cold",
+        "totalMs": 27164.315083,
+        "code": "f3e478510555ee810cbd33dbac20fc3efd491232e330ec84a3239795729ef10c",
+        "execution": {
+          "elapsedMs": 25281.105417,
+          "deliveries": 374,
+          "forks": 40,
+          "opens": 60,
+          "checkpoints": 165,
+          "assertions": 135,
+          "oracleQueries": 0,
+          "independentDeliveries": 4307
+        },
+        "incremental": {
+          "executor": "native-z3-single-worker",
+          "reused": 0,
+          "rechecked": 0,
+          "rerun": 135,
+          "oracleRestores": 0,
+          "oracleRebases": 0,
+          "fuel": 2655,
+          "fuelBudget": 8309,
+          "oracleFuel": 0,
+          "planningMs": 178.96316599999955,
+          "snapshotCapacity": 512,
+          "solver": {
+            "backend": "native",
+            "executable": "/Users/davi/.local/share/mise/installs/github-z3-prover-z3/z3-4.15.4/bin/z3",
+            "version": "4.15.4"
+          },
+          "definitionInvalidated": [],
+          "dependencyReadersVisited": 0,
+          "changedInputs": 241,
+          "subscriptionUpdates": 135,
+          "retainedSnapshots": 135,
+          "peakRetainedSnapshots": 165,
+          "inventoryValidated": true,
+          "setupMs": 1605.817833,
+          "recheckMs": 0,
+          "totalMs": 27147.237541000002
+        }
+      },
+      {
+        "name": "narrow-observed-edit",
+        "totalMs": 1728.1001250000045,
+        "code": "707ad0ecddbe9e3e4e3a087d3cb8df05baa638abc7cb71a81e96a516f9641200",
+        "execution": {
+          "elapsedMs": 337.27237500000047,
+          "deliveries": 2,
+          "forks": 0,
+          "opens": 1,
+          "checkpoints": 1,
+          "assertions": 1,
+          "oracleQueries": 0,
+          "independentDeliveries": 4307
+        },
+        "incremental": {
+          "executor": "native-z3-single-worker",
+          "reused": 134,
+          "rechecked": 0,
+          "rerun": 1,
+          "oracleRestores": 0,
+          "oracleRebases": 0,
+          "fuel": 24,
+          "fuelBudget": 8309,
+          "oracleFuel": 0,
+          "planningMs": 12.5615420000031,
+          "snapshotCapacity": 512,
+          "solver": {
+            "backend": "native",
+            "executable": "/Users/davi/.local/share/mise/installs/github-z3-prover-z3/z3-4.15.4/bin/z3",
+            "version": "4.15.4"
+          },
+          "definitionInvalidated": [
+            "long-heavy-generation-uses-a-bounded-job-key"
+          ],
+          "dependencyReadersVisited": 1,
+          "changedInputs": 1,
+          "subscriptionUpdates": 1,
+          "retainedSnapshots": 135,
+          "peakRetainedSnapshots": 136,
+          "inventoryValidated": true,
+          "setupMs": 1308.9465830000045,
+          "recheckMs": 0,
+          "totalMs": 1712.200417
+        },
+        "changed": {
+          "key": "[\"GenerationMachine\",\"status\",\"direct\",\"idle\",\"event\",\"direct:illustrating\"]",
+          "readers": 1,
+          "steps": 2
+        },
+        "freshExecution": {
+          "elapsedMs": 24826.303,
+          "deliveries": 372,
+          "forks": 59,
+          "opens": 60,
+          "checkpoints": 33,
+          "assertions": 135,
+          "oracleQueries": 0,
+          "independentDeliveries": 4307
+        },
+        "historiesMatchFresh": true
+      },
+      {
+        "name": "broad-observed-edit",
+        "totalMs": 23731.749375,
+        "code": "d5882b3a7627a9c63d9bcf7b9d42de6474fcf0d50d26e7cb2aaa67cbff01936d",
+        "execution": {
+          "elapsedMs": 22144.61941700001,
+          "deliveries": 351,
+          "forks": 40,
+          "opens": 52,
+          "checkpoints": 155,
+          "assertions": 125,
+          "oracleQueries": 0,
+          "independentDeliveries": 4307
+        },
+        "incremental": {
+          "executor": "native-z3-single-worker",
+          "reused": 10,
+          "rechecked": 0,
+          "rerun": 125,
+          "oracleRestores": 0,
+          "oracleRebases": 0,
+          "fuel": 2442,
+          "fuelBudget": 8309,
+          "oracleFuel": 0,
+          "planningMs": 124.81366600000183,
+          "snapshotCapacity": 512,
+          "solver": {
+            "backend": "native",
+            "executable": "/Users/davi/.local/share/mise/installs/github-z3-prover-z3/z3-4.15.4/bin/z3",
+            "version": "4.15.4"
+          },
+          "definitionInvalidated": [
+            "card-art-refuses-a-missing-word",
+            "card-art-provider-done",
+            "card-art-provider-failed",
+            "card-art-provider-unknown",
+            "redraw-restarts-done-art",
+            "redraw-restarts-failed-art",
+            "redraw-restarts-unknown-art",
+            "complete-levels-redraw-through-the-reader-command",
+            "levels-complete-complete",
+            "levels-complete-partial",
+            "levels-complete-failed",
+            "levels-partial-complete",
+            "levels-partial-partial",
+            "levels-partial-failed",
+            "levels-failed-complete",
+            "levels-failed-partial",
+            "levels-failed-failed",
+            "level2-complete-before-level3-exists",
+            "level2-partial-before-level3-exists",
+            "level2-failed-before-level3-exists",
+            "sequential-levels-complete-complete",
+            "sequential-levels-complete-partial",
+            "sequential-levels-complete-failed",
+            "sequential-levels-partial-complete",
+            "sequential-levels-partial-partial",
+            "sequential-levels-partial-failed",
+            "sequential-levels-failed-complete",
+            "sequential-levels-failed-partial",
+            "sequential-levels-failed-failed",
+            "deck-level-partial-reopens-on-a-real-redraw",
+            "deck-level-failed-reopens-on-a-real-redraw",
+            "generation-claims-both-slots-from-real-deck-facts",
+            "generation-provider-failure-fans-out-a-real-deck",
+            "generation-heavy-provider-failure-fans-out-a-real-deck",
+            "generation-failed-claims-the-next-real-card-run",
+            "generation-done-claims-the-next-real-card-run",
+            "deck-progress-command-00",
+            "deck-progress-command-01",
+            "deck-progress-command-02",
+            "deck-progress-command-03",
+            "deck-progress-command-04",
+            "deck-progress-command-05",
+            "deck-progress-command-06",
+            "deck-progress-command-07",
+            "deck-progress-command-08",
+            "deck-progress-command-09",
+            "deck-progress-command-10",
+            "deck-progress-command-11",
+            "deck-progress-command-12",
+            "deck-progress-command-13",
+            "deck-progress-command-14",
+            "deck-progress-command-15",
+            "deck-progress-command-16",
+            "deck-progress-command-17",
+            "deck-progress-command-18",
+            "deck-progress-command-19",
+            "deck-progress-command-20",
+            "deck-progress-command-21",
+            "deck-progress-command-22",
+            "deck-progress-command-23",
+            "deck-progress-command-24",
+            "deck-progress-command-25",
+            "deck-progress-command-26",
+            "deck-progress-command-27",
+            "deck-progress-command-28",
+            "deck-progress-command-29",
+            "deck-progress-command-30",
+            "deck-progress-command-31",
+            "deck-progress-command-32",
+            "deck-progress-command-33",
+            "deck-progress-command-34",
+            "deck-progress-command-35",
+            "deck-progress-command-36",
+            "deck-progress-command-37",
+            "deck-progress-command-38",
+            "deck-progress-command-39",
+            "deck-progress-command-40",
+            "deck-progress-command-41",
+            "deck-progress-command-42",
+            "deck-progress-command-43",
+            "deck-progress-command-44",
+            "deck-progress-command-45",
+            "deck-progress-command-46",
+            "deck-progress-command-47",
+            "deck-progress-command-48",
+            "deck-progress-command-49",
+            "deck-progress-command-50",
+            "deck-progress-command-51",
+            "deck-progress-command-52",
+            "deck-progress-command-53",
+            "deck-progress-command-54",
+            "deck-progress-command-55",
+            "deck-progress-command-56",
+            "deck-progress-command-57",
+            "deck-progress-command-58",
+            "deck-progress-command-59",
+            "deck-progress-command-60",
+            "deck-progress-command-61",
+            "deck-progress-command-62",
+            "deck-progress-command-63",
+            "deck-progress-command-64",
+            "deck-progress-command-65",
+            "deck-progress-command-66",
+            "business-level3-waits-before-level2-settles",
+            "business-count-closes-facts-before-nested-write",
+            "business-deleted-card-recounts-without-extra-write",
+            "business-advance-waits-for-last-card",
+            "business-advance-claims-on-last-card-once",
+            "business-heavy-slot-copies-deck-facts",
+            "business-heavy-slot-keeps-waiting-deck-out",
+            "business-heavy-slot-claims-waiting-deck-after-receipt",
+            "business-lost-slots-are-restored",
+            "business-redraw-starts-new-level3-run",
+            "business-redraw-replaces-art-and-preserves-on-refusal",
+            "business-first-redraw-settles-and-replaces-art",
+            "business-second-redraw-has-a-new-run",
+            "business-redraw-reopens-after-failure",
+            "business-unsettled-level3-is-not-redraw-terminal",
+            "business-stored-cards-complete-without-browser-wake",
+            "provider-completes-six-images-with-tier-models-and-blobs",
+            "provider-refusal-is-local-and-capacity-retries-one-card",
+            "provider-runs-heavy-capacity-through-five-attempts",
+            "provider-keeps-two-devices-on-their-own-calls",
+            "provider-first-redraw-replaces-the-served-blob",
+            "provider-second-redraw-changes-blob-and-refusal-retains-it"
+          ],
+          "dependencyReadersVisited": 125,
+          "changedInputs": 1,
+          "subscriptionUpdates": 125,
+          "retainedSnapshots": 135,
+          "peakRetainedSnapshots": 290,
+          "inventoryValidated": true,
+          "setupMs": 1365.8661249999932,
+          "recheckMs": 0,
+          "totalMs": 23717.574625
+        },
+        "changed": {
+          "key": "[\"DeckProgressMachine\",\"status\",\"dispatch\",\"drafting\",\"event\",\"facts.progress\"]",
+          "readers": 125,
+          "steps": 4278
+        },
+        "freshExecution": {
+          "elapsedMs": 24541.94025,
+          "deliveries": 372,
+          "forks": 59,
+          "opens": 60,
+          "checkpoints": 33,
+          "assertions": 135,
+          "oracleQueries": 0,
+          "independentDeliveries": 4307
+        },
+        "historiesMatchFresh": true
+      },
+      {
+        "name": "unchanged",
+        "totalMs": 72.25887499999953,
+        "code": "d5882b3a7627a9c63d9bcf7b9d42de6474fcf0d50d26e7cb2aaa67cbff01936d",
+        "execution": {
+          "elapsedMs": 0,
+          "deliveries": 0,
+          "forks": 0,
+          "opens": 0,
+          "checkpoints": 0,
+          "assertions": 0,
+          "oracleQueries": 0,
+          "independentDeliveries": 4307
+        },
+        "incremental": {
+          "executor": "native-z3-single-worker",
+          "reused": 135,
+          "rechecked": 0,
+          "rerun": 0,
+          "oracleRestores": 0,
+          "oracleRebases": 0,
+          "fuel": 0,
+          "fuelBudget": 8309,
+          "oracleFuel": 0,
+          "planningMs": 0.0005830000009154901,
+          "snapshotCapacity": 512,
+          "solver": null,
+          "definitionInvalidated": [],
+          "dependencyReadersVisited": 0,
+          "changedInputs": 0,
+          "subscriptionUpdates": 0,
+          "retainedSnapshots": 135,
+          "peakRetainedSnapshots": 135,
+          "inventoryValidated": true,
+          "setupMs": 0,
+          "recheckMs": 0,
+          "totalMs": 55.09295900000143
+        }
+      }
+    ]
+  },
+  "gates": {
+    "doctor": 0,
+    "generate": 0,
+    "lint": 0,
+    "build": 0,
+    "test": 0,
+    "framework": {
+      "exit": 0,
+      "tests": 42,
+      "steps": 18
+    },
+    "reviewCounterexamples": {
+      "exit": 0,
+      "authoredMutationPairs": 10
+    }
+  },
+  "measurementNotes": [
+    "Three sequential two-worker repetitions for each full workload, no concurrent validation job from this turn.",
+    "Cortex compilation and pristine pool setup are excluded from execution; legacy elapsed includes its pool startup and lazy fixture initialization. This boundary favors the new runner.",
+    "The complete replacement includes 103 generated cases beyond the migrated legacy obligations.",
+    "Incremental edits are selected minimum/maximum reader-fanout event bodies with PERFORM 1 added; these are controlled invalidation probes, not a distribution of real developer edits.",
+    "Incremental measurements cover the Cortex cache only; the eleven opaque tests still run independently."
+  ],
+  "sourceSha256": {
+    "cortex-cases.ts": "d94e8744be12250c6483676340a2f9a859dea65a471ddad3d263abeddc538270",
+    "cortex-generated-oracles.ts": "f549c059852764f82f0470e21d90763a7731c8c5d8cab9501efade59b3a7e4fd",
+    "cortex-business-cases.ts": "5a574ea537490e2916ac0772f265b2cba8e869420f8402dc70fc79b8a2fb5a93",
+    "cortex-business-predicates.ts": "195343eaa2374fbd835ddbf20ddd622a371ee5d3e1f88f7a1852af6af680650d",
+    "cortex-lifecycle-cases.ts": "8cc65ed85d0734c5f818a9131dbc32df312b33ea1a2c951d432d291d60211ce2",
+    "cortex-lifecycle-predicates.ts": "25c3151f60ecbdbbb542ba60391ff7fb9652b1197679435e629fa03c1081cd4c",
+    "cortex-provider.ts": "07905c3e7a8467e2430c9bc92efed33bd7d9b250df278793bf1be18c6cd6714c",
+    "cortex-provider-cases.ts": "803436169486ed0ed8a07317c187b6304acaa8f8b550f435f4704419cdb8fb8e",
+    "cortex-provider-predicates.ts": "369d9d211c9ebfa41f99943e030ea5fa0eac4863dd45fc6a98236daaefdc8042",
+    "cortex-authored-selection.ts": "dd8e9ec9b644631da6af4459ca39082065e45cf130db620855736c21150d720c",
+    "cortex-authored-oracles.ts": "47d0306add5905a0f4c7907bfaffcc05d90437f94d71c2f0dd18f5c1bd080f1f",
+    "cortex-incremental.ts": "2593f3f4b3c7a689009c469a0d47a82ad3b366d1bdb1181a0c38eb6768bad516",
+    "cortex-oracle-inputs.ts": "4d75fc24324e514664deebe86eea48f02c4dfd8ca483faf2f4947ec35d2e21ee"
+  }
+}

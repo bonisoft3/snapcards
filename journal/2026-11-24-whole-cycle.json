@@ -1,0 +1,118 @@
+{
+  "scope": "Prepared full Snapcards cycle; one sequential sample per variant; not medians. No timing correctness gates.",
+  "baselineRevision": "5c50947e10fa18372f7981409e1c8c08995d9cae",
+  "candidateChange": "Only application:false for checkout-ui and commerce plus builder support, on the same main revision. No changed tests or assertions. The broader feature branch is not the measured candidate.",
+  "limitations": [
+    "First baseline host run installed browser dependencies. Both variants had normal build preparation.",
+    "Outside-phase overhead differs; no stable total speedup inference from one pair.",
+    "The broader feature branch predates main production changes and needs reconciliation before equivalent whole-cycle comparison."
+  ],
+  "runs": [
+    {
+      "checkout": "/Users/davi/.codex/worktrees/snapcards-main-baseline",
+      "revision": "5c50947e10fa18372f7981409e1c8c08995d9cae",
+      "runs": [
+        {
+          "command": "./saytw test",
+          "elapsedSeconds": 74.546190417,
+          "exitCode": 0,
+          "log": "/tmp/snapcards-cycle-origin-main-prepared-test.log"
+        },
+        {
+          "command": "./saytw integrate@host",
+          "elapsedSeconds": 270.870959583,
+          "exitCode": 0,
+          "log": "/tmp/snapcards-cycle-origin-main-prepared-integrate-host.log"
+        }
+      ],
+      "totalSeconds": 345.41715,
+      "phases": {
+        "check-commerce": {
+          "startupSeconds": 16.712,
+          "bodySeconds": 2.356,
+          "totalSeconds": 19.411
+        },
+        "check-acceptance": {
+          "startupSeconds": 16.864,
+          "bodySeconds": 129.312,
+          "totalSeconds": 146.533
+        },
+        "check-checkout-ui": {
+          "startupSeconds": 16.854,
+          "bodySeconds": 33.132,
+          "totalSeconds": 50.315
+        },
+        "replay": {
+          "startupSeconds": 2.081,
+          "bodySeconds": 4.924,
+          "totalSeconds": 7.011
+        },
+        "visual": {
+          "startupSeconds": 16.623,
+          "bodySeconds": 16.6,
+          "totalSeconds": 33.576
+        }
+      },
+      "outsideProcessComposePhasesSeconds": 14.024959582999998
+    },
+    {
+      "checkout": "/Users/davi/.codex/worktrees/snapcards-main-baseline",
+      "revision": "5c50947e10fa18372f7981409e1c8c08995d9cae",
+      "runs": [
+        {
+          "command": "./saytw test",
+          "elapsedSeconds": 71.604438667,
+          "exitCode": 0,
+          "log": "/tmp/snapcards-cycle-main-host-pruning-test.log"
+        },
+        {
+          "command": "./saytw integrate@host",
+          "elapsedSeconds": 254.17090316600002,
+          "exitCode": 0,
+          "log": "/tmp/snapcards-cycle-main-host-pruning-integrate-host.log"
+        }
+      ],
+      "totalSeconds": 325.775341833,
+      "phases": {
+        "check-acceptance": {
+          "startupSeconds": 16.648,
+          "bodySeconds": 133.376,
+          "totalSeconds": 150.377
+        },
+        "replay": {
+          "startupSeconds": 2.092,
+          "bodySeconds": 4.289,
+          "totalSeconds": 6.386
+        },
+        "check-checkout-ui": {
+          "startupSeconds": 0.005,
+          "bodySeconds": 30.802,
+          "totalSeconds": 30.812
+        },
+        "check-commerce": {
+          "startupSeconds": 0.005,
+          "bodySeconds": 0.483,
+          "totalSeconds": 0.488
+        },
+        "visual": {
+          "startupSeconds": 16.594,
+          "bodySeconds": 16.575,
+          "totalSeconds": 33.512
+        }
+      },
+      "outsideProcessComposePhasesSeconds": 32.595903166
+    }
+  ],
+  "targetSeconds": 34.542,
+  "gates": {
+    "baselineDoctor": 0,
+    "candidateGenerate": 0,
+    "candidateLint": 0,
+    "candidateBuild": 0,
+    "baselineTest": 0,
+    "baselineIntegrateHost": 0,
+    "candidateTest": 0,
+    "candidateIntegrateHost": 0
+  },
+  "coverage": "Both host runs: acceptance 25/25; checkout 7/7; commerce 18/18; visual 0 critical, 2826 advisory. Replay passed."
+}

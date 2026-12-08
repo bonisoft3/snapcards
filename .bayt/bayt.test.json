@@ -4,8 +4,8 @@
     "preamble": [],
     "preambleCopyContexts": [],
     "from": {
-      "ref": ":build",
-      "name": "snapcards-build"
+      "ref": ":generate",
+      "name": "snapcards-generate"
     },
     "add": [],
     "mounts": [],
@@ -27,7 +27,7 @@
     "globs": [
       "**",
       ".bayt/checks.yaml",
-      ".pronto/facts.json"
+      ".pronto/facts/*.jsonl"
     ],
     "exclude": [
       ".pronto/proto-baseline.json",
@@ -82,7 +82,6 @@
       },
       "upClosure": [
         "./.bayt/compose.test.yaml",
-        "./.bayt/compose.build.yaml",
         "./.bayt/compose.generate.yaml",
         "./.bayt/compose.setup.yaml"
       ]
@@ -113,7 +112,6 @@
       },
       "upClosure": [
         "./.bayt/compose.test.yaml",
-        "./.bayt/compose.build.yaml",
         "./.bayt/compose.generate.yaml",
         "./.bayt/compose.setup.yaml"
       ]
@@ -131,7 +129,7 @@
         "globs": [
           "**",
           ".bayt/checks.yaml",
-          ".pronto/facts.json",
+          ".pronto/facts/*.jsonl",
           "[m]ise.toml",
           "[.]mise.toml",
           "[m]ise.lock",
@@ -152,32 +150,10 @@
       "visibility": "internal",
       "deps": [],
       "transitiveDeps": [
-        "build_srcs",
         "generate_srcs",
         "setup_srcs"
       ],
       "transitiveCrossDeps": [
-        {
-          "project": "snapcards",
-          "name": "build_srcs",
-          "dir": ".",
-          "outs": {
-            "globs": [
-              "**",
-              ".bayt/checks.yaml"
-            ],
-            "exclude": [
-              ".pronto/proto-baseline.json",
-              "mise.host.lock",
-              ".mise.host.toml",
-              ".pronto/live/**",
-              "mise.local.lock",
-              "**/node_modules/**",
-              ".task/**",
-              "tests/**"
-            ]
-          }
-        },
         {
           "project": "snapcards",
           "name": "generate_srcs",
@@ -223,7 +199,6 @@
       },
       "upClosure": [
         "./.bayt/compose.test.yaml",
-        "./.bayt/compose.build.yaml",
         "./.bayt/compose.generate.yaml",
         "./.bayt/compose.setup.yaml"
       ]
@@ -237,33 +212,22 @@
   "visibility": "internal",
   "emitsSrcs": true,
   "deps": [
-    "build"
+    "generate"
   ],
   "sameProjectDeps": [
-    "build"
+    "generate"
   ],
   "transitiveDeps": [
-    "build",
     "generate",
     "setup"
   ],
   "transitiveCrossDeps": [],
   "upClosure": [
     "./.bayt/compose.test.yaml",
-    "./.bayt/compose.build.yaml",
     "./.bayt/compose.generate.yaml",
     "./.bayt/compose.setup.yaml"
   ],
   "chainedDeps": [
-    {
-      "name": "build",
-      "project": "snapcards",
-      "dir": ".",
-      "outs": {
-        "globs": [],
-        "exclude": []
-      }
-    },
     {
       "name": "generate",
       "project": "snapcards",
@@ -289,7 +253,7 @@
         "globs": [
           "**",
           ".bayt/checks.yaml",
-          ".pronto/facts.json"
+          ".pronto/facts/*.jsonl"
         ],
         "exclude": [
           ".pronto/proto-baseline.json",

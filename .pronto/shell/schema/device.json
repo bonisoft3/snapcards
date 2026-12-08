@@ -1,0 +1,34 @@
+{
+  "durability": "device",
+  "fields": [
+    {
+      "enum": [
+        "device"
+      ],
+      "name": "id",
+      "pk": true,
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "regex": "^[0-9a-f]{16}$"
+      },
+      "name": "key",
+      "type": "string",
+      "required": true
+    },
+    {
+      "default": "auto",
+      "defaulted": true,
+      "enum": [
+        "auto",
+        "light",
+        "dark"
+      ],
+      "name": "theme",
+      "type": "string",
+      "required": true
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "durability": "tab",
+  "fields": [
+    {
+      "bounds": {
+        "sizeMin": 1
+      },
+      "name": "id",
+      "pk": true,
+      "type": "string",
+      "required": true
+    },
+    {
+      "default": "idle",
+      "defaulted": true,
+      "enum": [
+        "idle",
+        "armed",
+        "confirmed"
+      ],
+      "name": "state",
+      "type": "string",
+      "required": true
+    }
+  ]
+}

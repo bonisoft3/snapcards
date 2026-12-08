@@ -1,0 +1,294 @@
+{"entity":"AdminMember","name":"id","type":"uuid","cel":null}
+{"entity":"AdminMember","name":"group_id","type":"string","cel":null}
+{"entity":"AdminMember","name":"user_id","type":"uuid","cel":null}
+{"entity":"CardArt","name":"id","type":"string","cel":"this.size() > 0"}
+{"entity":"CardArt","name":"card_id","type":"string","cel":"this.size() > 0"}
+{"entity":"CardArt","name":"set_id","type":"string","cel":"this.size() > 0"}
+{"entity":"CardArt","name":"run","type":"string","cel":"this.size() > 0"}
+{"entity":"CardArt","name":"level","type":"int32","cel":"this in [2, 3]"}
+{"entity":"CardArt","name":"position","type":"int32","cel":"this >= 1"}
+{"entity":"CardArt","name":"subject","type":"string","cel":null}
+{"entity":"CardArt","name":"frame_percent","type":"int32","cel":null}
+{"entity":"CardArt","name":"status","type":"string","cel":"this in ['waiting', 'pending', 'drawn', 'failed', 'unknown']"}
+{"entity":"CardArt","name":"detail","type":"string","cel":"this.size() >= 0"}
+{"entity":"CardArt","name":"description","type":"string","cel":"this.size() >= 0"}
+{"entity":"CardArt","name":"redraws","type":"int32","cel":"this >= 0"}
+{"entity":"DeckLevel","name":"id","type":"string","cel":"this.size() > 0"}
+{"entity":"DeckLevel","name":"set_id","type":"string","cel":"this.size() > 0"}
+{"entity":"DeckLevel","name":"level","type":"int32","cel":"this in [2, 3]"}
+{"entity":"DeckLevel","name":"run","type":"string","cel":"this.size() > 0"}
+{"entity":"DeckLevel","name":"total","type":"int32","cel":"this >= 0"}
+{"entity":"DeckLevel","name":"drawn","type":"int32","cel":"this >= 0"}
+{"entity":"DeckLevel","name":"failed","type":"int32","cel":"this >= 0"}
+{"entity":"DeckLevel","name":"unknown","type":"int32","cel":"this >= 0"}
+{"entity":"DeckLevel","name":"pending","type":"int32","cel":"this >= 0"}
+{"entity":"DeckLevel","name":"status","type":"string","cel":"this in ['running', 'complete', 'partial', 'failed']"}
+{"entity":"DeckProgress","name":"id","type":"string","cel":"this.size() > 0"}
+{"entity":"DeckProgress","name":"run","type":"string","cel":"this.size() > 0"}
+{"entity":"DeckProgress","name":"status","type":"string","cel":"this in ['drafting', 'drawing2', 'drawing23', 'drawn2_complete', 'drawn2_partial', 'drawn2_failed', 'drawing3_complete', 'drawing3_partial', 'drawing3_failed', 'done', 'partial', 'failed']"}
+{"entity":"AppUser","name":"id","type":"uuid","cel":null}
+{"entity":"AppUser","name":"handle","type":"string","cel":"this.size() > 0"}
+{"entity":"AppUser","name":"created_at","type":"timestamp","cel":null}
+{"entity":"CardSet","name":"id","type":"string","cel":"this.size() > 0"}
+{"entity":"CardSet","name":"name","type":"string","cel":"this.size() > 0"}
+{"entity":"CardSet","name":"category","type":"string","cel":"this.size() > 0"}
+{"entity":"CardSet","name":"locale","type":"string","cel":"this.size() > 0"}
+{"entity":"CardSet","name":"region","type":"string","cel":"this.size() > 0"}
+{"entity":"CardSet","name":"count","type":"int32","cel":"this >= 0"}
+{"entity":"CardSet","name":"favorite","type":"string","cel":null}
+{"entity":"CardSet","name":"cover_emoji","type":"string","cel":"this.size() > 0"}
+{"entity":"CardSet","name":"details","type":"string","cel":"this.size() >= 0"}
+{"entity":"CardSet","name":"device","type":"string","cel":"this.size() >= 0"}
+{"entity":"CardSet","name":"owner","type":"uuid","cel":null}
+{"entity":"CardSet","name":"audience_key","type":"string","cel":"this in ['', 'diff_toddler', 'diff_kids', 'diff_teens']"}
+{"entity":"CardSet","name":"audience","type":"string","cel":"this.size() >= 0"}
+{"entity":"CardSet","name":"number","type":"int32","cel":"this >= 0"}
+{"entity":"CardSet","name":"created_at","type":"timestamp","cel":null}
+{"entity":"Flashcard","name":"id","type":"string","cel":"this.size() > 0"}
+{"entity":"Flashcard","name":"set_id","type":"string","cel":"this.size() > 0"}
+{"entity":"Flashcard","name":"front","type":"string","cel":"this.size() > 0"}
+{"entity":"Flashcard","name":"back","type":"string","cel":"this.size() >= 0"}
+{"entity":"Flashcard","name":"hint","type":"string","cel":"this.size() >= 0"}
+{"entity":"Flashcard","name":"difficulty","type":"string","cel":"this in ['easy', 'medium', 'hard']"}
+{"entity":"Flashcard","name":"emoji","type":"string","cel":"this.size() > 0"}
+{"entity":"Flashcard","name":"color","type":"string","cel":"this.size() > 0"}
+{"entity":"Flashcard","name":"description","type":"string","cel":"this.size() >= 0"}
+{"entity":"Flashcard","name":"redraw","type":"string","cel":"this in ['settled', 'drawing']"}
+{"entity":"Flashcard","name":"owner","type":"uuid","cel":null}
+{"entity":"Me","name":"id","type":"uuid","cel":null}
+{"entity":"Favorite","name":"id","type":"uuid","cel":null}
+{"entity":"Favorite","name":"user_id","type":"uuid","cel":null}
+{"entity":"Favorite","name":"deck_id","type":"string","cel":null}
+{"entity":"Favorite","name":"created_at","type":"timestamp","cel":null}
+{"entity":"Favorite","name":"deleted_at","type":"timestamp","cel":null}
+{"entity":"FavoriteCount","name":"id","type":"string","cel":null}
+{"entity":"FavoriteCount","name":"user_id","type":"uuid","cel":null}
+{"entity":"FavoriteCount","name":"deck_id","type":"string","cel":null}
+{"entity":"FavoriteCount","name":"mine_counted","type":"int32","cel":"this >= 0 && this <= 1"}
+{"entity":"FavoriteCount","name":"total_at_read","type":"int32","cel":"this >= 0"}
+{"entity":"FavoriteCount","name":"as_of_txid","type":"int64","cel":null}
+{"entity":"DeckStats","name":"deck_id","type":"string","cel":null}
+{"entity":"DeckStats","name":"favorite_count","type":"int32","cel":"this >= 0"}
+{"entity":"DeckStats","name":"counted_txid","type":"int64","cel":"this >= 0"}
+{"entity":"DeckStats","name":"cover","type":"string","cel":"this.size() >= 0"}
+{"entity":"DeckTranslation","name":"id","type":"string","cel":"this.size() > 0"}
+{"entity":"DeckTranslation","name":"set_id","type":"string","cel":"this.size() > 0"}
+{"entity":"DeckTranslation","name":"lang","type":"string","cel":"this in ['pt', 'es', 'en', 'he', 'zh', 'hi']"}
+{"entity":"DeckTranslation","name":"name","type":"string","cel":"this.size() > 0"}
+{"entity":"DeckTranslation","name":"category","type":"string","cel":"this.size() >= 0"}
+{"entity":"CardTranslation","name":"id","type":"string","cel":"this.size() > 0"}
+{"entity":"CardTranslation","name":"card_id","type":"string","cel":"this.size() > 0"}
+{"entity":"CardTranslation","name":"set_id","type":"string","cel":"this.size() > 0"}
+{"entity":"CardTranslation","name":"lang","type":"string","cel":"this in ['pt', 'es', 'en', 'he', 'zh', 'hi']"}
+{"entity":"CardTranslation","name":"word","type":"string","cel":"this.size() > 0"}
+{"entity":"NextPicture","name":"id","type":"string","cel":"this == 'next'"}
+{"entity":"NextPicture","name":"back","type":"string","cel":"this.size() >= 0"}
+{"entity":"GenerationAsk","name":"id","type":"string","cel":"this.size() > 0"}
+{"entity":"GenerationAsk","name":"set_id","type":"string","cel":"this.size() >= 0"}
+{"entity":"GenerationAsk","name":"run","type":"string","cel":"this.size() >= 0"}
+{"entity":"GenerationAsk","name":"input","type":"string","cel":"this.size() >= 0"}
+{"entity":"GenerationAsk","name":"created_at","type":"timestamp","cel":null}
+{"entity":"CardDelete","name":"id","type":"string","cel":"this.size() > 0"}
+{"entity":"CardDelete","name":"state","type":"string","cel":"this in ['idle', 'armed', 'confirmed']"}
+{"entity":"LocalizedCard","name":"id","type":"string","cel":null}
+{"entity":"LocalizedCard","name":"set_id","type":"string","cel":null}
+{"entity":"LocalizedCard","name":"front","type":"string","cel":null}
+{"entity":"LocalizedCard","name":"original_front","type":"string","cel":null}
+{"entity":"LocalizedCard","name":"emoji","type":"string","cel":null}
+{"entity":"LocalizedDeck","name":"id","type":"string","cel":null}
+{"entity":"LocalizedDeck","name":"name","type":"string","cel":null}
+{"entity":"LocalizedDeck","name":"original_name","type":"string","cel":null}
+{"entity":"LocalizedDeck","name":"category","type":"string","cel":null}
+{"entity":"LocalizedDeck","name":"cover_emoji","type":"string","cel":null}
+{"entity":"LocalizedDeck","name":"count","type":"int32","cel":null}
+{"entity":"LocalizedDeck","name":"locale","type":"string","cel":null}
+{"entity":"LocalizedDeck","name":"region","type":"string","cel":null}
+{"entity":"LocalizedDeck","name":"favorite","type":"string","cel":null}
+{"entity":"LocalizedDeck","name":"owner","type":"string","cel":null}
+{"entity":"LocalizedDeck","name":"number","type":"int32","cel":null}
+{"entity":"LocalizedDeck","name":"created_at","type":"string","cel":null}
+{"entity":"LocalizedDeck","name":"art","type":"string","cel":null}
+{"entity":"LocalizedDeck","name":"art1","type":"string","cel":null}
+{"entity":"LocalizedDeck","name":"art2","type":"string","cel":null}
+{"entity":"LocalizedDeck","name":"art3","type":"string","cel":null}
+{"entity":"LocalizedDeck","name":"art1_count","type":"int32","cel":null}
+{"entity":"LocalizedDeck","name":"art2_count","type":"int32","cel":null}
+{"entity":"LocalizedDeck","name":"art3_count","type":"int32","cel":null}
+{"entity":"PlaySession","name":"id","type":"string","cel":"this == 'session'"}
+{"entity":"PlaySession","name":"set_id","type":"string","cel":"this.size() > 0"}
+{"entity":"PlaySession","name":"card_index","type":"int32","cel":"this >= 0"}
+{"entity":"PlaySession","name":"flipped","type":"string","cel":"this in ['no', 'yes']"}
+{"entity":"PlaySession","name":"mastered","type":"int32","cel":"this >= 0"}
+{"entity":"PlaySession","name":"total","type":"int32","cel":"this >= 0"}
+{"entity":"PlaySession","name":"status","type":"string","cel":"this in ['playing', 'fullscreen', 'completed']"}
+{"entity":"PlaySession","name":"front","type":"string","cel":"this.size() >= 0"}
+{"entity":"PlaySession","name":"back","type":"string","cel":"this.size() >= 0"}
+{"entity":"PlaySession","name":"hint","type":"string","cel":"this.size() >= 0"}
+{"entity":"PlaySession","name":"emoji","type":"string","cel":"this.size() >= 0"}
+{"entity":"PlaySession","name":"card_id","type":"string","cel":"this.size() >= 0"}
+{"entity":"PlaySession","name":"original_front","type":"string","cel":null}
+{"entity":"PlaySession","name":"translation_failed_topic","type":"string","cel":null}
+{"entity":"PlaySession","name":"library_query","type":"string","cel":null}
+{"entity":"PlaySession","name":"library_filter","type":"string","cel":null}
+{"entity":"PlaySession","name":"finished","type":"string","cel":"this in ['', 'yes']"}
+{"entity":"PrintConfig","name":"id","type":"string","cel":"this in ['config', 'press']"}
+{"entity":"PrintConfig","name":"set_id","type":"string","cel":"this.size() > 0"}
+{"entity":"PrintConfig","name":"paper","type":"string","cel":"this in ['a4', 'letter']"}
+{"entity":"PrintConfig","name":"card_size","type":"string","cel":"this in ['standard', 'mini', 'jumbo', 'poster']"}
+{"entity":"PrintConfig","name":"layout","type":"string","cel":"this in ['fold', 'duplex_h', 'duplex_v', '2x2', '3x3']"}
+{"entity":"PrintConfig","name":"cut_lines","type":"string","cel":"this in ['no', 'yes']"}
+{"entity":"PrintConfig","name":"orientation","type":"string","cel":"this in ['portrait', 'landscape']"}
+{"entity":"PrintConfig","name":"vendor","type":"string","cel":"this in ['print_at_home', 'print_shop', 'prodigi']"}
+{"entity":"PrintConfig","name":"stock","type":"string","cel":"this in ['gloss', 'mohawk']"}
+{"entity":"DeliveryDraft","name":"id","type":"string","cel":"this == 'draft'"}
+{"entity":"DeliveryDraft","name":"step","type":"string","cel":"this in ['search', 'details', 'confirming']"}
+{"entity":"DeliveryDraft","name":"text","type":"string","cel":"this.size() <= 2000"}
+{"entity":"DeliveryDraft","name":"search_q","type":"string","cel":"this.size() <= 2000"}
+{"entity":"DeliveryDraft","name":"address_q","type":"string","cel":"this.size() <= 2000"}
+{"entity":"DeliveryDraft","name":"pin_latitude","type":"string","cel":"this.size() <= 32"}
+{"entity":"DeliveryDraft","name":"pin_longitude","type":"string","cel":"this.size() <= 32"}
+{"entity":"DeliveryDraft","name":"pin_source","type":"string","cel":"this in ['', 'gps', 'search', 'map']"}
+{"entity":"DeliveryDraft","name":"pin_q","type":"string","cel":"this.size() <= 64"}
+{"entity":"DeliveryDraft","name":"near","type":"string","cel":"this.size() <= 64"}
+{"entity":"DeliveryDraft","name":"recipient","type":"string","cel":"this.size() <= 200"}
+{"entity":"DeliveryDraft","name":"phone","type":"string","cel":"this.size() <= 40"}
+{"entity":"DeliveryDraft","name":"phone_country","type":"string","cel":"this == '' || this.matches('^[A-Z]{2}$')"}
+{"entity":"DeliveryDraft","name":"email","type":"string","cel":"this.size() <= 254"}
+{"entity":"DeliveryDraft","name":"line1","type":"string","cel":"this.size() <= 200"}
+{"entity":"DeliveryDraft","name":"line2","type":"string","cel":"this.size() <= 200"}
+{"entity":"DeliveryDraft","name":"district","type":"string","cel":"this.size() <= 200"}
+{"entity":"DeliveryDraft","name":"city","type":"string","cel":"this.size() <= 200"}
+{"entity":"DeliveryDraft","name":"region","type":"string","cel":"this.size() <= 200"}
+{"entity":"DeliveryDraft","name":"postal_code","type":"string","cel":"this.size() <= 40"}
+{"entity":"DeliveryDraft","name":"country","type":"string","cel":"this == '' || this.matches('^[A-Z]{2}$')"}
+{"entity":"DeliveryDraft","name":"instructions","type":"string","cel":"this.size() <= 1000"}
+{"entity":"DeliveryDraft","name":"pin_stale","type":"string","cel":"this in ['', 'true', 'false']"}
+{"entity":"DeliveryDraft","name":"line2_stale","type":"string","cel":"this in ['', 'true', 'false']"}
+{"entity":"DeliveryDraft","name":"line2_ghost","type":"string","cel":"this.size() <= 200"}
+{"entity":"DeliveryDraft","name":"search_stale","type":"string","cel":"this in ['', 'true', 'false']"}
+{"entity":"DeliveryDraft","name":"order_id","type":"string","cel":"this.size() <= 64"}
+{"entity":"DeliveryDraft","name":"tax_id","type":"string","cel":"this.size() <= 32"}
+{"entity":"DeliveryChoice","name":"id","type":"string","cel":"this in ['a0', 'a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7']"}
+{"entity":"DeliveryChoice","name":"source","type":"string","cel":"this in ['search', 'pin']"}
+{"entity":"DeliveryChoice","name":"label","type":"string","cel":"this.size() <= 300"}
+{"entity":"PlaceAnswer","name":"id","type":"string","cel":null}
+{"entity":"PlaceAnswer","name":"kind","type":"string","cel":"this in ['search', 'address', 'reverse']"}
+{"entity":"PlaceAnswer","name":"q","type":"string","cel":"this.size() <= 2000"}
+{"entity":"PlaceAnswer","name":"lang","type":"string","cel":"this.size() <= 8"}
+{"entity":"PlaceAnswer","name":"p0","type":"string","cel":"this.size() <= 2000"}
+{"entity":"PlaceAnswer","name":"p1","type":"string","cel":"this.size() <= 2000"}
+{"entity":"PlaceAnswer","name":"p2","type":"string","cel":"this.size() <= 2000"}
+{"entity":"PlaceAnswer","name":"p3","type":"string","cel":"this.size() <= 2000"}
+{"entity":"PlaceAnswer","name":"p4","type":"string","cel":"this.size() <= 2000"}
+{"entity":"PlaceSuggestion","name":"id","type":"string","cel":"this in ['s0', 's1', 's2', 's3', 's4', 'address', 'pin']"}
+{"entity":"PlaceSuggestion","name":"label","type":"string","cel":"this.size() <= 300"}
+{"entity":"PlaceSuggestion","name":"line1","type":"string","cel":"this.size() <= 200"}
+{"entity":"PlaceSuggestion","name":"city","type":"string","cel":"this.size() <= 200"}
+{"entity":"PlaceSuggestion","name":"region","type":"string","cel":"this.size() <= 200"}
+{"entity":"PlaceSuggestion","name":"postal_code","type":"string","cel":"this.size() <= 40"}
+{"entity":"PlaceSuggestion","name":"country","type":"string","cel":"this == '' || this.matches('^[A-Z]{2}$')"}
+{"entity":"PlaceSuggestion","name":"latitude","type":"string","cel":"this.size() <= 32"}
+{"entity":"PlaceSuggestion","name":"longitude","type":"string","cel":"this.size() <= 32"}
+{"entity":"PlaceSuggestion","name":"district","type":"string","cel":"this.size() <= 200"}
+{"entity":"PlaceSuggestion","name":"q","type":"string","cel":"this.size() <= 2000"}
+{"entity":"GenerationForm","name":"id","type":"string","cel":"this == 'draft'"}
+{"entity":"GenerationForm","name":"topic","type":"string","cel":"this.size() >= 0"}
+{"entity":"GenerationForm","name":"category","type":"string","cel":"this.size() >= 0"}
+{"entity":"GenerationForm","name":"locale","type":"string","cel":"this.size() >= 0"}
+{"entity":"GenerationForm","name":"region","type":"string","cel":"this.size() >= 0"}
+{"entity":"GenerationForm","name":"card_count","type":"int32","cel":"this >= 0 && this <= 20"}
+{"entity":"GenerationForm","name":"status","type":"string","cel":"this in ['idle', 'generating', 'done', 'partial', 'failed']"}
+{"entity":"GenerationForm","name":"set_id","type":"string","cel":"this.size() >= 0"}
+{"entity":"GenerationForm","name":"details","type":"string","cel":"this.size() >= 0"}
+{"entity":"GenerationForm","name":"words","type":"string","cel":"this in ['', 'running', 'complete']"}
+{"entity":"GenerationForm","name":"next","type":"int32","cel":"this >= 0 && this <= 3"}
+{"entity":"GenerationForm","name":"audience_key","type":"string","cel":"this in ['', 'diff_toddler', 'diff_kids', 'diff_teens']"}
+{"entity":"GenerationForm","name":"audience","type":"string","cel":"this.size() >= 0"}
+{"entity":"GenerationForm","name":"asked","type":"string","cel":null}
+{"entity":"GenerationForm","name":"ended","type":"string","cel":null}
+{"entity":"GenerationForm","name":"run","type":"string","cel":"this.size() >= 0"}
+{"entity":"Device","name":"id","type":"string","cel":"this == 'device'"}
+{"entity":"Device","name":"key","type":"string","cel":"this.matches('^[0-9a-f]{16}$')"}
+{"entity":"Device","name":"theme","type":"string","cel":"this in ['auto', 'light', 'dark']"}
+{"entity":"GenerationDraft","name":"id","type":"string","cel":"this.matches('^[0-9a-f]{16}:draft-(cheap|heavy)$')"}
+{"entity":"GenerationDraft","name":"topic","type":"string","cel":"this.size() >= 0"}
+{"entity":"GenerationDraft","name":"category","type":"string","cel":"this.size() >= 0"}
+{"entity":"GenerationDraft","name":"locale","type":"string","cel":"this.size() >= 0"}
+{"entity":"GenerationDraft","name":"region","type":"string","cel":"this.size() >= 0"}
+{"entity":"GenerationDraft","name":"card_count","type":"int32","cel":"this >= 0 && this <= 20"}
+{"entity":"GenerationDraft","name":"status","type":"string","cel":"this in ['idle', 'drafting', 'illustrating', 'done', 'failed']"}
+{"entity":"GenerationDraft","name":"set_id","type":"string","cel":"this.size() >= 0"}
+{"entity":"GenerationDraft","name":"details","type":"string","cel":"this.size() >= 0"}
+{"entity":"DeckPressSeat","name":"id","type":"string","cel":"this.size() > 0 && this.size() <= 128"}
+{"entity":"DeckPressSeat","name":"instance_id","type":"uuid","cel":null}
+{"entity":"DeckPressSeat","name":"actor","type":"uuid","cel":null}
+{"entity":"DeckPressSeat","name":"seat","type":"string","cel":"this.size() > 0 && this.size() <= 64"}
+{"entity":"DeckPressSeat","name":"revision","type":"int64","cel":"this >= 0"}
+{"entity":"DeckPressSeat","name":"phase","type":"string","cel":"this in ['active', 'completed']"}
+{"entity":"DeckPressSeat","name":"view","type":"json","cel":"type(this) == map && size(this) == 2 && has(this.flipped) && type(this.flipped) == string && this.flipped in [\"no\", \"yes\"] && has(this.status) && type(this.status) == string && this.status in [\"playing\", \"fullscreen\", \"login\", \"completed\"]"}
+{"entity":"BrowserDraft","name":"id","type":"string","cel":"this.size() > 0 && this.size() <= 128"}
+{"entity":"BrowserDraft","name":"topic","type":"string","cel":"this.size() > 0 && this.size() <= 128"}
+{"entity":"BrowserDraft","name":"locale","type":"string","cel":"this.size() > 0 && this.size() <= 32"}
+{"entity":"BrowserDraft","name":"status","type":"string","cel":"this.size() > 0 && this.size() <= 32"}
+{"entity":"BrowserDraft","name":"w0","type":"string","cel":"this.size() > 0 && this.size() <= 128"}
+{"entity":"BrowserDraft","name":"w1","type":"string","cel":"this.size() > 0 && this.size() <= 128"}
+{"entity":"BrowserDraft","name":"w2","type":"string","cel":"this.size() > 0 && this.size() <= 128"}
+{"entity":"BrowserDraft","name":"w3","type":"string","cel":"this.size() > 0 && this.size() <= 128"}
+{"entity":"BrowserDraft","name":"w4","type":"string","cel":"this.size() > 0 && this.size() <= 128"}
+{"entity":"BrowserDraft","name":"set_id","type":"string","cel":"this.size() <= 128"}
+{"entity":"BrowserDraft","name":"run","type":"string","cel":"this.size() <= 128"}
+{"entity":"Conversion","name":"id","type":"uuid","cel":null}
+{"entity":"Conversion","name":"name","type":"text","cel":null}
+{"entity":"Conversion","name":"key","type":"text","cel":null}
+{"entity":"Conversion","name":"person","type":"text","cel":null}
+{"entity":"Conversion","name":"email","type":"text","cel":null}
+{"entity":"Conversion","name":"amount","type":"int64","cel":null}
+{"entity":"Conversion","name":"currency","type":"text","cel":null}
+{"entity":"Conversion","name":"minor","type":"bool","cel":null}
+{"entity":"Conversion","name":"at","type":"timestamp","cel":null}
+{"entity":"Conversion","name":"google_status","type":"text","cel":null}
+{"entity":"Conversion","name":"meta_status","type":"text","cel":null}
+{"entity":"Conversion","name":"email_google","type":"text","cel":null}
+{"entity":"Conversion","name":"email_meta","type":"text","cel":null}
+{"entity":"PrintOrder","name":"id","type":"uuid","cel":null}
+{"entity":"PrintOrder","name":"owner_id","type":"uuid","cel":null}
+{"entity":"PrintOrder","name":"status","type":"string","cel":null}
+{"entity":"PrintOrder","name":"created_at","type":"timestamp","cel":null}
+{"entity":"PrintOrder","name":"title","type":"string","cel":"this.size() > 0 && this.size() <= 120"}
+{"entity":"PrintOrder","name":"stock","type":"string","cel":"this in ['gloss', 'mohawk']"}
+{"entity":"PrintOrder","name":"cards","type":"int32","cel":"this >= 1 && this <= 100"}
+{"entity":"PrintOrder","name":"country","type":"string","cel":"this in ['BR', 'AR', 'IL', 'US', 'GB', 'CN', 'IN']"}
+{"entity":"PrintOrder","name":"delivery","type":"json","cel":null}
+{"entity":"PrintOrder","name":"artwork","type":"json","cel":null}
+{"entity":"PrintOrder","name":"item","type":"int32","cel":null}
+{"entity":"PrintOrder","name":"shipping","type":"int32","cel":null}
+{"entity":"PrintOrder","name":"total","type":"int32","cel":null}
+{"entity":"PrintOrder","name":"cost","type":"int32","cel":null}
+{"entity":"PrintOrder","name":"currency","type":"string","cel":null}
+{"entity":"PrintOrder","name":"sku","type":"string","cel":null}
+{"entity":"PrintOrder","name":"shipping_method","type":"string","cel":null}
+{"entity":"PrintOrder","name":"session_id","type":"string","cel":null}
+{"entity":"PrintOrder","name":"checkout_url","type":"string","cel":null}
+{"entity":"PrintOrder","name":"checks","type":"int32","cel":null}
+{"entity":"PrintOrder","name":"payment_state","type":"string","cel":null}
+{"entity":"PrintOrder","name":"payment_intent","type":"string","cel":null}
+{"entity":"PrintOrder","name":"customer_email","type":"string","cel":null}
+{"entity":"PrintOrder","name":"paid_at","type":"timestamp","cel":null}
+{"entity":"PrintOrder","name":"vendor_order_id","type":"string","cel":null}
+{"entity":"PrintOrder","name":"vendor_state","type":"string","cel":null}
+{"entity":"PrintOrder","name":"vendor_checks","type":"int32","cel":null}
+{"entity":"PrintOrder","name":"failure","type":"string","cel":null}
+{"entity":"PrintOrder","name":"cost_shipping","type":"int32","cel":null}
+{"entity":"PrintOrder","name":"fx_quote","type":"string","cel":null}
+{"entity":"PrintOrder","name":"fx_rates","type":"json","cel":null}
+{"entity":"PrintOrder","name":"fx_brl","type":"int32","cel":null}
+{"entity":"PrintOrder","name":"opened_at","type":"timestamp","cel":null}
+{"entity":"PrintOrder","name":"print_file","type":"string","cel":null}
+{"entity":"PrintOrder","name":"postal_code","type":"string","cel":"this.size() <= 40"}
+{"entity":"PrintOrder","name":"cover_file","type":"string","cel":null}
+{"entity":"PrintOrder","name":"mail_message_id","type":"string","cel":null}
+{"entity":"PrintOrder","name":"tracking_carrier","type":"string","cel":null}
+{"entity":"PrintOrder","name":"tracking_number","type":"string","cel":null}
+{"entity":"PrintOrder","name":"tracking_url","type":"string","cel":null}
+{"entity":"PrintOrder","name":"shipped_at","type":"timestamp","cel":null}
+{"entity":"PrintOrder","name":"margin","type":"int32","cel":null}

@@ -112,6 +112,18 @@ type Store = {
   http(url: string, init?: RequestInit): Promise<Response>;
   upload(key: string, file: Blob): Promise<Response>;
 };
+export type CheckoutTime = {
+  now(): number;
+  after(ms: number, fire: () => void, label?: { kind: string; [key: string]: unknown }): () => void;
+};
+type Timer = () => void;
+const hostTime: CheckoutTime = {
+  now: () => Date.now(),
+  after: (ms, fire) => {
+    const timer = setTimeout(fire, ms);
+    return () => clearTimeout(timer);
+  },
+};
 let store: Store;
 async function crud(path: string, init: RequestInit = {}) {
   const { http } = store;
@@ -152,13 +164,29 @@ const moved = async (id: string, change: Partial<Row>): Promise<Row> => {
   const [row] = await crud(`print_order?id=eq.${encodeURIComponent(id)}`, { method: "PATCH", body: JSON.stringify(change) });
   return row;
 };
-async function settled(id: string, waiting: string[], signal: AbortSignal): Promise<Row> {
-  const deadline = Date.now() + SETTLE_MS;
+function sleep(time: CheckoutTime, signal: AbortSignal, ms: number, label: { kind: string; [key: string]: unknown }) {
+  return new Promise<void>((resolve) => {
+    let done = false;
+    let cancel: Timer = () => {};
+    const finish = () => {
+      if (done) return;
+      done = true;
+      signal.removeEventListener("abort", finish);
+      cancel();
+      resolve();
+    };
+    cancel = time.after(ms, finish, label);
+    signal.addEventListener("abort", finish, { once: true });
+    if (signal.aborted) finish();
+  });
+}
+async function settled(id: string, waiting: string[], signal: AbortSignal, time: CheckoutTime): Promise<Row> {
+  const deadline = time.now() + SETTLE_MS;
   while (true) {
     const row = await rowOf(id);
     if (!waiting.includes(row.status)) return row;
-    if (Date.now() > deadline) throw new Error(`order still ${row.status}`);
-    await new Promise((resolve) => setTimeout(resolve, 500));
+    if (time.now() > deadline) throw new Error(`order still ${row.status}`);
+    await sleep(time, signal, 500, { kind: "checkout-settle", order: id, status: row.status });
     signal.throwIfAborted();
   }
 }
@@ -435,9 +463,32 @@ function missingFields(delivery: DeliveryAddress): Missing[] {
 }
 export default function mount(
   screen: HTMLElement,
-  { signal, store: given }: { signal: AbortSignal; store: Store },
+  { signal, store: given, time = hostTime }: { signal: AbortSignal; store: Store; time?: CheckoutTime },
 ) {
   store = given;
+  const timers = new Set<Timer>();
+  const after = (ms: number, fire: () => void, label: { kind: string; [key: string]: unknown }): Timer => {
+    let active = true;
+    let cancelHost: Timer = () => {};
+    const cancel: Timer = () => {
+      if (!active) return;
+      active = false;
+      timers.delete(cancel);
+      cancelHost();
+    };
+    cancelHost = time.after(ms, () => {
+      if (!active) return;
+      active = false;
+      timers.delete(cancel);
+      if (!signal.aborted) fire();
+    }, label);
+    if (active) timers.add(cancel);
+    return cancel;
+  };
+  const cancelTimers = () => {
+    for (const cancel of [...timers]) cancel();
+  };
+  signal.addEventListener("abort", cancelTimers, { once: true });
   const panel = screen.querySelector<HTMLDialogElement>(
     "#print-checkout-panel",
   )!;
@@ -509,7 +560,7 @@ export default function mount(
   const section = screen.querySelector<HTMLElement>(".checkout-delivery")!;
   let quote: Quote | null = null;
   let quoteKey: string | null = null;
-  let quoteTimer: ReturnType<typeof setTimeout> | undefined;
+  let quoteTimer: Timer | undefined;
   let quoteAsked: AbortController | null = null;
   let quotePromise: Promise<void> | null = null;
   let quoteProblem: string | null = null;
@@ -536,7 +587,7 @@ export default function mount(
   let pendingMapReload = false;
   let reloadingPin = false;
   let lastGpsSearchedText = "";
-  let typingSearchTimer: ReturnType<typeof setTimeout> | undefined;
+  let typingSearchTimer: Timer | undefined;
   let ghostAddress = "";
   let textEditedByUser = false;
   const paymentEl = screen.querySelector<HTMLElement>("#print-checkout-payment");
@@ -556,9 +607,9 @@ export default function mount(
   let ghostLine2 = "";
   let lastKnownLine1 = line1InputEl?.value.trim() ?? "";
   let lastNonEmptyLine2 = line2Input?.value.trim() ?? "";
-  let searchCooldownTimer: ReturnType<typeof setTimeout> | undefined;
-  let searchTimeoutTimer: ReturnType<typeof setTimeout> | undefined;
-  let searchShakeTimer: ReturnType<typeof setTimeout> | undefined;
+  let searchCooldownTimer: Timer | undefined;
+  let searchTimeoutTimer: Timer | undefined;
+  let searchShakeTimer: Timer | undefined;
   let pendingSearchKind: "search" | "reverse" | null = null;
   let pendingSearchQ = "";
   let pendingSearchFromGps = false;
@@ -574,9 +625,9 @@ export default function mount(
     ) as Record<(typeof PLACE_FIELDS)[number], string>;
   }
   function clearSearchTimers() {
-    clearTimeout(searchCooldownTimer);
-    clearTimeout(searchTimeoutTimer);
-    clearTimeout(searchShakeTimer);
+    searchCooldownTimer?.();
+    searchTimeoutTimer?.();
+    searchShakeTimer?.();
     searchCooldownTimer = undefined;
     searchTimeoutTimer = undefined;
     searchShakeTimer = undefined;
@@ -592,9 +643,9 @@ export default function mount(
     pendingSearchKind = null;
     pendingSearchQ = "";
     searchBtn.dataset.state = state;
-    searchShakeTimer = setTimeout(() => {
+    searchShakeTimer = after(520, () => {
       if (searchBtn.dataset.state === state) delete searchBtn.dataset.state;
-    }, 520);
+    }, { kind: "checkout-search", action: "clear-failure" });
   }
   function startSearchWait(kind: "search" | "reverse", q: string, fromGps: boolean) {
     if (kind !== "reverse" && q.split("\t")[0].trim().length < 3) {
@@ -615,12 +666,12 @@ export default function mount(
     pendingSearchQ = q;
     pendingSearchFromGps = fromGps;
     searchBtn.dataset.state = "loading";
-    searchCooldownTimer = setTimeout(() => {
+    searchCooldownTimer = after(1100, () => {
       if (pendingSearchKind === kind && pendingSearchQ === q) {
         searchBtn.dataset.state = "cooldown";
       }
-    }, 1100);
-    searchTimeoutTimer = setTimeout(() => {
+    }, { kind: "checkout-search", action: "cooldown" });
+    searchTimeoutTimer = after(3500, () => {
       if (pendingSearchKind === kind && pendingSearchQ === q) {
         awaitingGpsFill = false;
         if (fromGps && kind === "search") {
@@ -631,7 +682,7 @@ export default function mount(
           if (fromGps) setStep("details");
         }
       }
-    }, 3500);
+    }, { kind: "checkout-search", action: "timeout" });
   }
   function isConfirming(): boolean {
     return cleanAttr(section.dataset.step) === "confirming";
@@ -845,9 +896,9 @@ export default function mount(
   function flashButton(btn: HTMLElement | null, ms = 260) {
     if (!btn) return;
     btn.dataset.clicking = "true";
-    setTimeout(() => {
+    after(ms, () => {
       delete btn.dataset.clicking;
-    }, ms);
+    }, { kind: "checkout-ui", action: "flash" });
   }
   function applyReverseGeocodeBaseline(p0: string) {
     const place = parsePlaceColumn(p0);
@@ -984,7 +1035,7 @@ export default function mount(
     }
   }
   function submitManualSearch(fromGps = false) {
-    clearTimeout(typingSearchTimer);
+    typingSearchTimer?.();
     typingSearchTimer = undefined;
     setSearchStale(false);
     const trimmed = textInput.value.trim();
@@ -1004,15 +1055,15 @@ export default function mount(
       }
       if (geocoderSearchEl && cleanAttr(geocoderSearchEl.dataset.propQ) === expectedQ) {
         geocoderSearchEl.dataset.propQ = "";
-        setTimeout(() => {
+        after(25, () => {
           if (geocoderSearchEl) geocoderSearchEl.dataset.propQ = expectedQ;
-        }, 25);
+        }, { kind: "checkout-search", action: "restart" });
       }
     }
     startSearchWait("search", expectedQ, fromGps);
   }
   function triggerSearchClick(fromGps = false) {
-    clearTimeout(typingSearchTimer);
+    typingSearchTimer?.();
     typingSearchTimer = undefined;
     setSearchStale(false);
     const trimmed = textInput.value.trim();
@@ -1029,7 +1080,7 @@ export default function mount(
     }
     if (!fromGps) setStep("search");
     submitManualSearch(fromGps);
-    setTimeout(() => {
+    after(0, () => {
       if (!fromGps) setStep("search");
       pointerInLocate = false;
       if (document.activeElement instanceof HTMLIFrameElement) {
@@ -1043,7 +1094,7 @@ export default function mount(
       } finally {
         internalSearchBtnClick = false;
       }
-    }, 0);
+    }, { kind: "checkout-search", action: "focus" });
   }
   function derivedAddressQ(): string {
     const current = deliveryOf(screen);
@@ -1262,19 +1313,19 @@ export default function mount(
         quoteAsked?.abort();
         quoteAsked = null;
         quotePromise = null;
-        clearTimeout(quoteTimer);
+        quoteTimer?.();
         quoteTimer = undefined;
       }
       // A live region rewrites these attributes as it pleases, so a timer already
       // set stands rather than restart with every write.
       if (!complete) {
-        clearTimeout(quoteTimer);
+        quoteTimer?.();
         quoteTimer = undefined;
       } else if (!quote && !quoteProblem && !quoteAsked && quoteTimer === undefined) {
-        quoteTimer = setTimeout(() => {
+        quoteTimer = after(400, () => {
           quoteTimer = undefined;
           askQuote(key, address.country, address.postalCode);
-        }, 400);
+        }, { kind: "checkout-quote", order: key });
       }
     }
     syncDraft();
@@ -1319,7 +1370,7 @@ export default function mount(
           }
           answer = reused.status === "quoted"
             ? reused
-            : await settled(reused.id, ["quoting", "quoting_br", "converting"], asked.signal);
+            : await settled(reused.id, ["quoting", "quoting_br", "converting"], asked.signal, time);
         } else {
           const [row] = await crud("print_order", {
             method: "POST",
@@ -1334,7 +1385,7 @@ export default function mount(
           });
           setOrderId(row.id);
           await moved(row.id, { status: quoteTarget });
-          answer = await settled(row.id, ["quoting", "quoting_br", "converting"], asked.signal);
+          answer = await settled(row.id, ["quoting", "quoting_br", "converting"], asked.signal, time);
         }
         if (key !== quoteKey) return;
         if (answer.status !== "quoted") throw new Error(answer.failure ?? answer.status);
@@ -1831,7 +1882,7 @@ export default function mount(
       return;
     }
     if (!quote || !quotedOrder) {
-      clearTimeout(quoteTimer);
+      quoteTimer?.();
       quoteTimer = undefined;
       const key = quoteKeyOf(current.address);
       if (quoteAsked && quotePromise && quoteKey === key) {
@@ -1876,7 +1927,7 @@ export default function mount(
     uploadedKeys = null;
     setOrderId("");
     await moved(id, { delivery, artwork: keys, status: "opening" } as unknown as Partial<Row>);
-    const row = await settled(id, ["opening"], signal);
+    const row = await settled(id, ["opening"], signal, time);
     if (row.status !== "awaiting_payment" || !row.checkout_url) {
       throw new Error(row.failure ?? row.status);
     }
@@ -1987,7 +2038,8 @@ export default function mount(
     stopReceiptWatch();
     if (mode !== "live" || disposed) return;
     const watch = receiptWatch = new AbortController();
-    const started = Date.now();
+    signal.addEventListener("abort", () => watch.abort(), { once: true });
+    const started = time.now();
     let nudged = false;
     (async () => {
       while (!watch.signal.aborted && !signal.aborted && !disposed && receipt?.id === id) {
@@ -1998,7 +2050,7 @@ export default function mount(
             !nudged &&
             options.nudgeAfterMs !== undefined &&
             row.status === "awaiting_payment" &&
-            Date.now() - started >= options.nudgeAfterMs
+            time.now() - started >= options.nudgeAfterMs
           ) {
             nudged = true;
             try {
@@ -2013,10 +2065,10 @@ export default function mount(
           if (["unpaid", "attention"].includes(row.status)) return;
           if (["placed", "placed_br"].includes(row.status) && !panel.open) return;
           const settled = ["placed", "placed_br"].includes(row.status);
-          await new Promise((resolve) => setTimeout(resolve, settled ? 1200 : 500));
+          await sleep(time, watch.signal, settled ? 1200 : 500, { kind: "checkout-tracking", order: id, status: row.status, vendorState: row.vendor_state ?? null });
         } catch {
           if (watch.signal.aborted || signal.aborted || disposed) return;
-          await new Promise((resolve) => setTimeout(resolve, 1000));
+          await sleep(time, watch.signal, 1000, { kind: "checkout-tracking", order: id, status: "retry" });
         }
       }
     })();
@@ -2150,7 +2202,7 @@ export default function mount(
     if (row.status === "awaiting_payment") {
       row = await moved(receipt.id, { status: "checking", checks: row.checks + 1 });
     }
-    row = await settled(receipt.id, ["checking", "confirming", "placing", "placing_br", "recording", "vendor_checking", "vendor_checking_br", "notifying_shipped", "alerting"], signal);
+    row = await settled(receipt.id, ["checking", "confirming", "placing", "placing_br", "recording", "vendor_checking", "vendor_checking_br", "notifying_shipped", "alerting"], signal, time);
     receipt = receiptOf(row, receipt.review, receipt.delivery);
     renderReceipt();
   }
@@ -2295,7 +2347,7 @@ export default function mount(
     "delivery-postal",
   ]);
   const recentStructuredEdits = new Set<string>();
-  let burstTimer: ReturnType<typeof setTimeout> | undefined;
+  let burstTimer: Timer | undefined;
   const onDeliveryEdit = (event: Event) => {
     if (reloadingPin) return;
     const target = event.target as HTMLElement | null;
@@ -2327,7 +2379,7 @@ export default function mount(
         ghostAddress = trimmed;
       }
       syncGhostPlaceholder();
-      clearTimeout(typingSearchTimer);
+      typingSearchTimer?.();
       typingSearchTimer = undefined;
     }
     if (id === "delivery-country" && countrySelect) {
@@ -2356,8 +2408,8 @@ export default function mount(
     }
     if (DERIVED_IDS.has(id) && id !== "delivery-district") {
       recentStructuredEdits.add(id);
-      clearTimeout(burstTimer);
-      burstTimer = setTimeout(() => recentStructuredEdits.clear(), 150);
+      burstTimer?.();
+      burstTimer = after(150, () => recentStructuredEdits.clear(), { kind: "checkout-address", action: "burst" });
       const current = deliveryOf(screen);
       if (mandatoryAddressComplete(current) && recentStructuredEdits.size >= 2) {
         reloadMapPin();
@@ -2456,9 +2508,9 @@ export default function mount(
           }
           if (geocoderReverseEl && cleanAttr(geocoderReverseEl.dataset.propQ) === pinQ) {
             geocoderReverseEl.dataset.propQ = "";
-            setTimeout(() => {
+            after(25, () => {
               if (geocoderReverseEl) geocoderReverseEl.dataset.propQ = pinQ;
-            }, 25);
+            }, { kind: "checkout-search", action: "restart" });
           }
         }
         startSearchWait("reverse", pinQ, true);
@@ -2954,9 +3006,9 @@ export default function mount(
   locateBox?.addEventListener("mouseleave", () => { pointerInLocate = false; }, { signal });
   const markPointerInSearch = () => {
     pointerInSearch = true;
-    setTimeout(() => {
+    after(0, () => {
       pointerInSearch = false;
-    }, 0);
+    }, { kind: "checkout-search", action: "pointer" });
   };
   searchBox.addEventListener("pointerdown", markPointerInSearch, { signal });
   searchBox.addEventListener("mousedown", markPointerInSearch, { signal });
@@ -2992,7 +3044,7 @@ export default function mount(
       }
     }
     const completed = disambiguatedSearchText(chosen, effectiveLine1, allSuggestions);
-    clearTimeout(typingSearchTimer);
+    typingSearchTimer?.();
     typingSearchTimer = undefined;
     setSearchButtonIdle();
     setSearchStale(false);
@@ -3078,7 +3130,7 @@ export default function mount(
     queueMicrotask(applyDomFields);
   }
   closeSuggestionsLabel?.addEventListener("click", () => {
-    clearTimeout(typingSearchTimer);
+    typingSearchTimer?.();
     typingSearchTimer = undefined;
     const editingItem = suggestions.querySelector<HTMLButtonElement>('[data-editing-number="true"]');
     const numInput = editingItem?.querySelector<HTMLInputElement>(".delivery-suggestion-number-input");
@@ -3107,7 +3159,7 @@ export default function mount(
   textInput.addEventListener("focus", onSearchFocusOrClick, { signal });
   textInput.addEventListener("click", onSearchFocusOrClick, { signal });
   textInput.addEventListener("blur", () => {
-    clearTimeout(typingSearchTimer);
+    typingSearchTimer?.();
     typingSearchTimer = undefined;
   }, { signal });
   textInput.addEventListener("keydown", (event) => {
@@ -3484,9 +3536,7 @@ export default function mount(
     suggestionObserver.disconnect();
     deckCarouselObserver?.disconnect();
     deckCarouselResize?.disconnect();
-    clearTimeout(quoteTimer);
-    clearTimeout(burstTimer);
-    clearTimeout(typingSearchTimer);
+    cancelTimers();
     clearSearchTimers();
     closeCountryMenu();
     closePhoneCountryMenu();

@@ -1,0 +1,51 @@
+{
+  "durability": "live",
+  "fields": [
+    {
+      "bounds": {
+        "sizeMin": 1
+      },
+      "name": "id",
+      "pk": true,
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMin": 1
+      },
+      "name": "card_id",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMin": 1
+      },
+      "name": "set_id",
+      "type": "string",
+      "required": true
+    },
+    {
+      "enum": [
+        "pt",
+        "es",
+        "en",
+        "he",
+        "zh",
+        "hi"
+      ],
+      "name": "lang",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMin": 1
+      },
+      "name": "word",
+      "type": "string",
+      "required": true
+    }
+  ]
+}

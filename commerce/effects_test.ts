@@ -1,3 +1,6 @@
+import { suite } from "../tests/battery.ts";
+const testCase = suite({ id: "commerce-effects", host: "http-simulator", origin: "authored" });
+
 // Each print effect's handler against the simulators' own request handling, as
 // the airlock would call it: a path, a body, and the headers the host adds.
 import { strict as assert } from "node:assert";
@@ -67,7 +70,7 @@ function sinkOf(fetcher: Fetcher, headers: Record<string, string>, key: string, 
 }
 const ID = "11111111-1111-4111-8111-111111111111";
 
-Deno.test("a quote is Prodigi's cheapest total and shipping, in USD alone", async () => {
+testCase("a quote is Prodigi's cheapest total and shipping, in USD alone", async () => {
 	const prodigi = createProdigiSimulator({ apiKey: "k" });
 	const answer = await quote(
 		{ stock: "gloss", cards: 3, country: "BR", currency: "usd" },
@@ -83,13 +86,13 @@ Deno.test("a quote is Prodigi's cheapest total and shipping, in USD alone", asyn
 
 // A handler imports nothing, so its scales are its own; one drifted from
 // Stripe's would charge a hundred times too much or too little.
-Deno.test("the price's scales are money.ts's for every currency an order is charged in", async () => {
+testCase("the price's scales are money.ts's for every currency an order is charged in", async () => {
 	const source = await Deno.readTextFile(new URL("../effects/print-fx.js", import.meta.url));
 	const table = Object.fromEntries([...source.matchAll(/(\w{3}): (\d+)n/g)].map((m) => [m[1], Number(m[2])]));
 	for (const currency of ["brl", "ars", "ils", "usd", "gbp", "cny", "inr"]) assert.equal(table[currency], currencyScale(currency), currency);
 });
 
-Deno.test("a price marks up Prodigi's non-shipping cost at the reference rate in BRL, passes shipping through at cost, and charges elsewhere what Stripe pays out as that BRL", async () => {
+testCase("a price marks up Prodigi's non-shipping cost at the reference rate in BRL, passes shipping through at cost, and charges elsewhere what Stripe pays out as that BRL", async () => {
 	const stripe = createSimulator({ secretKey: "simulator", webhookSecret: "w", webhookUrl: "http://127.0.0.1:1/", checkoutOrigin: "http://checkout" });
 	const sink = (key: string) => sinkOf(stripe.fetch, { Authorization: "Bearer simulator" }, key, "application/x-www-form-urlencoded");
 	// 3 gloss cards to Brazil: Prodigi's $6.92 ($1.62 items + $5.30 shipping).
@@ -121,7 +124,7 @@ Deno.test("a price marks up Prodigi's non-shipping cost at the reference rate in
 	assert.deepEqual(Object.keys(inr.done.rates).sort(), ["inr", "usd"]);
 });
 
-Deno.test("a session is paid only by a read that matches the order, and a webhook names the row", async () => {
+testCase("a session is paid only by a read that matches the order, and a webhook names the row", async () => {
 	const posted: { client_reference_id?: string }[] = [];
 	const hook = Deno.serve({ hostname: "127.0.0.1", port: 0, onListen() {} }, async (req) => {
 		posted.push((await req.json()).data.object);
@@ -206,7 +209,7 @@ function jpeg(width: number, height: number) {
 	return new Uint8Array([0xff, 0xd8, 0xff, 0xc0, 0, 17, 8, height >> 8, height & 255, width >> 8, width & 255, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xff, 0xd9]);
 }
 
-Deno.test("placing is keyed by the ledger, and a callback's read says where it went", async () => {
+testCase("placing is keyed by the ledger, and a callback's read says where it went", async () => {
 	const door = Deno.serve({ hostname: "127.0.0.1", port: 0, onListen() {} }, () => new Response(jpeg(postcard.widthPx, postcard.heightPx), { headers: { "content-type": "image/jpeg" } }));
 	const prodigi = createProdigiSimulator({ apiKey: "k", door: `http://127.0.0.1:${door.addr.port}` });
 	try {
@@ -269,7 +272,7 @@ async function artwork() {
 	return { bytes: canvas, key: `${[...hash].map((b) => b.toString(16).padStart(2, "0")).join("")}.jpg` };
 }
 
-Deno.test("the record reaches Mailpit in Cloudflare's shape, marked as a test, linking and attaching the stored print file, and an alert goes without it", async () => {
+testCase("the record reaches Mailpit in Cloudflare's shape, marked as a test, linking and attaching the stored print file, and an alert goes without it", async () => {
 	const sent: { Subject: string; From: { Email: string }; Text: string; Attachments: { Content: string; Filename: string; ContentType: string }[] }[] = [];
 	const mail = createMailSimulator({
 		mailpit: "http://mailpit",
@@ -400,7 +403,7 @@ Deno.test("the record reaches Mailpit in Cloudflare's shape, marked as a test, l
 	assert.ok(email3.Text.includes(`${ORIGIN}/print?order=${ID}`));
 });
 
-Deno.test("Brazil quotes, builds 2-page cover + >=24-page book PDFs, places idempotently at Cloudprinter, and reads CloudSignal status", async () => {
+testCase("Brazil quotes, builds 2-page cover + >=24-page book PDFs, places idempotently at Cloudprinter, and reads CloudSignal status", async () => {
 	const cpSecrets = { CLOUDPRINTER_API_KEY: "cp_sim" };
 	const files = new Map<string, Uint8Array>();
 	const hooks: { type: string; order: string; order_reference: string }[] = [];

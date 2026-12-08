@@ -1,0 +1,51 @@
+{
+  "durability": "offline",
+  "fields": [
+    {
+      "bounds": {
+        "sizeMin": 1
+      },
+      "name": "id",
+      "pk": true,
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMin": 1
+      },
+      "name": "set_id",
+      "type": "string",
+      "required": true
+    },
+    {
+      "enum": [
+        "pt",
+        "es",
+        "en",
+        "he",
+        "zh",
+        "hi"
+      ],
+      "name": "lang",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMin": 1
+      },
+      "name": "name",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMin": 0
+      },
+      "name": "category",
+      "type": "string",
+      "required": true
+    }
+  ]
+}

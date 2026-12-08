@@ -1,0 +1,1500 @@
+{
+  "version": 1,
+  "host": "pglite-cortex",
+  "code": "7731ed74dfd36a81ff80000d8b5215d2671ccc1f8a35581105c3890beb5b9d14",
+  "rowReports": [
+    {
+      "machine": "DeckProgressMachine",
+      "categories": [
+        {
+          "category": "facts",
+          "declared": 68,
+          "covered": 19
+        },
+        {
+          "category": "invoke",
+          "declared": 0,
+          "covered": 0
+        },
+        {
+          "category": "command",
+          "declared": 68,
+          "covered": 0
+        }
+      ],
+      "declared": [
+        "[\"done\",\"drafting\",0]",
+        "[\"done\",\"drawing3_complete\",0]",
+        "[\"done\",\"facts.progress\",0]",
+        "[\"done\",\"facts.progress\",1]",
+        "[\"done\",\"facts.progress\",2]",
+        "[\"done\",\"partial\",0]",
+        "[\"drafting\",\"done\",0]",
+        "[\"drafting\",\"drafting\",0]",
+        "[\"drafting\",\"drawing2\",0]",
+        "[\"drafting\",\"drawing23\",0]",
+        "[\"drafting\",\"drawing3_complete\",0]",
+        "[\"drafting\",\"drawing3_failed\",0]",
+        "[\"drafting\",\"drawing3_partial\",0]",
+        "[\"drafting\",\"drawn2_complete\",0]",
+        "[\"drafting\",\"drawn2_failed\",0]",
+        "[\"drafting\",\"drawn2_partial\",0]",
+        "[\"drafting\",\"facts.progress\",0]",
+        "[\"drafting\",\"facts.progress\",10]",
+        "[\"drafting\",\"facts.progress\",11]",
+        "[\"drafting\",\"facts.progress\",1]",
+        "[\"drafting\",\"facts.progress\",2]",
+        "[\"drafting\",\"facts.progress\",3]",
+        "[\"drafting\",\"facts.progress\",4]",
+        "[\"drafting\",\"facts.progress\",5]",
+        "[\"drafting\",\"facts.progress\",6]",
+        "[\"drafting\",\"facts.progress\",7]",
+        "[\"drafting\",\"facts.progress\",8]",
+        "[\"drafting\",\"facts.progress\",9]",
+        "[\"drafting\",\"failed\",0]",
+        "[\"drafting\",\"partial\",0]",
+        "[\"drawing2\",\"done\",0]",
+        "[\"drawing2\",\"drafting\",0]",
+        "[\"drawing2\",\"drawing23\",0]",
+        "[\"drawing2\",\"drawing3_complete\",0]",
+        "[\"drawing2\",\"drawing3_failed\",0]",
+        "[\"drawing2\",\"drawing3_partial\",0]",
+        "[\"drawing2\",\"drawn2_complete\",0]",
+        "[\"drawing2\",\"drawn2_failed\",0]",
+        "[\"drawing2\",\"drawn2_partial\",0]",
+        "[\"drawing2\",\"facts.progress\",0]",
+        "[\"drawing2\",\"facts.progress\",10]",
+        "[\"drawing2\",\"facts.progress\",1]",
+        "[\"drawing2\",\"facts.progress\",2]",
+        "[\"drawing2\",\"facts.progress\",3]",
+        "[\"drawing2\",\"facts.progress\",4]",
+        "[\"drawing2\",\"facts.progress\",5]",
+        "[\"drawing2\",\"facts.progress\",6]",
+        "[\"drawing2\",\"facts.progress\",7]",
+        "[\"drawing2\",\"facts.progress\",8]",
+        "[\"drawing2\",\"facts.progress\",9]",
+        "[\"drawing2\",\"failed\",0]",
+        "[\"drawing2\",\"partial\",0]",
+        "[\"drawing23\",\"done\",0]",
+        "[\"drawing23\",\"drafting\",0]",
+        "[\"drawing23\",\"drawing2\",0]",
+        "[\"drawing23\",\"drawing3_complete\",0]",
+        "[\"drawing23\",\"drawing3_failed\",0]",
+        "[\"drawing23\",\"drawing3_partial\",0]",
+        "[\"drawing23\",\"drawn2_complete\",0]",
+        "[\"drawing23\",\"drawn2_failed\",0]",
+        "[\"drawing23\",\"drawn2_partial\",0]",
+        "[\"drawing23\",\"facts.progress\",0]",
+        "[\"drawing23\",\"facts.progress\",10]",
+        "[\"drawing23\",\"facts.progress\",1]",
+        "[\"drawing23\",\"facts.progress\",2]",
+        "[\"drawing23\",\"facts.progress\",3]",
+        "[\"drawing23\",\"facts.progress\",4]",
+        "[\"drawing23\",\"facts.progress\",5]",
+        "[\"drawing23\",\"facts.progress\",6]",
+        "[\"drawing23\",\"facts.progress\",7]",
+        "[\"drawing23\",\"facts.progress\",8]",
+        "[\"drawing23\",\"facts.progress\",9]",
+        "[\"drawing23\",\"failed\",0]",
+        "[\"drawing23\",\"partial\",0]",
+        "[\"drawing3_complete\",\"done\",0]",
+        "[\"drawing3_complete\",\"drafting\",0]",
+        "[\"drawing3_complete\",\"drawn2_complete\",0]",
+        "[\"drawing3_complete\",\"facts.progress\",0]",
+        "[\"drawing3_complete\",\"facts.progress\",1]",
+        "[\"drawing3_complete\",\"facts.progress\",2]",
+        "[\"drawing3_complete\",\"facts.progress\",3]",
+        "[\"drawing3_complete\",\"partial\",0]",
+        "[\"drawing3_failed\",\"drafting\",0]",
+        "[\"drawing3_failed\",\"drawn2_failed\",0]",
+        "[\"drawing3_failed\",\"facts.progress\",0]",
+        "[\"drawing3_failed\",\"facts.progress\",1]",
+        "[\"drawing3_failed\",\"facts.progress\",2]",
+        "[\"drawing3_failed\",\"facts.progress\",3]",
+        "[\"drawing3_failed\",\"failed\",0]",
+        "[\"drawing3_failed\",\"partial\",0]",
+        "[\"drawing3_partial\",\"drafting\",0]",
+        "[\"drawing3_partial\",\"drawn2_partial\",0]",
+        "[\"drawing3_partial\",\"facts.progress\",0]",
+        "[\"drawing3_partial\",\"facts.progress\",1]",
+        "[\"drawing3_partial\",\"facts.progress\",2]",
+        "[\"drawing3_partial\",\"partial\",0]",
+        "[\"drawn2_complete\",\"done\",0]",
+        "[\"drawn2_complete\",\"drafting\",0]",
+        "[\"drawn2_complete\",\"drawing3_complete\",0]",
+        "[\"drawn2_complete\",\"facts.progress\",0]",
+        "[\"drawn2_complete\",\"facts.progress\",1]",
+        "[\"drawn2_complete\",\"facts.progress\",2]",
+        "[\"drawn2_complete\",\"facts.progress\",3]",
+        "[\"drawn2_complete\",\"partial\",0]",
+        "[\"drawn2_failed\",\"drafting\",0]",
+        "[\"drawn2_failed\",\"drawing3_failed\",0]",
+        "[\"drawn2_failed\",\"facts.progress\",0]",
+        "[\"drawn2_failed\",\"facts.progress\",1]",
+        "[\"drawn2_failed\",\"facts.progress\",2]",
+        "[\"drawn2_failed\",\"facts.progress\",3]",
+        "[\"drawn2_failed\",\"failed\",0]",
+        "[\"drawn2_failed\",\"partial\",0]",
+        "[\"drawn2_partial\",\"drafting\",0]",
+        "[\"drawn2_partial\",\"drawing3_partial\",0]",
+        "[\"drawn2_partial\",\"facts.progress\",0]",
+        "[\"drawn2_partial\",\"facts.progress\",1]",
+        "[\"drawn2_partial\",\"facts.progress\",2]",
+        "[\"drawn2_partial\",\"partial\",0]",
+        "[\"failed\",\"drafting\",0]",
+        "[\"failed\",\"drawing3_failed\",0]",
+        "[\"failed\",\"facts.progress\",0]",
+        "[\"failed\",\"facts.progress\",1]",
+        "[\"failed\",\"facts.progress\",2]",
+        "[\"failed\",\"partial\",0]",
+        "[\"partial\",\"done\",0]",
+        "[\"partial\",\"drafting\",0]",
+        "[\"partial\",\"drawing3_complete\",0]",
+        "[\"partial\",\"drawing3_failed\",0]",
+        "[\"partial\",\"drawing3_partial\",0]",
+        "[\"partial\",\"facts.progress\",0]",
+        "[\"partial\",\"facts.progress\",1]",
+        "[\"partial\",\"facts.progress\",2]",
+        "[\"partial\",\"facts.progress\",3]",
+        "[\"partial\",\"facts.progress\",4]",
+        "[\"partial\",\"facts.progress\",5]",
+        "[\"partial\",\"failed\",0]"
+      ],
+      "covered": [
+        "[\"done\",\"facts.progress\",0]",
+        "[\"done\",\"facts.progress\",1]",
+        "[\"drafting\",\"facts.progress\",0]",
+        "[\"drafting\",\"facts.progress\",1]",
+        "[\"drafting\",\"facts.progress\",2]",
+        "[\"drawing2\",\"facts.progress\",2]",
+        "[\"drawing2\",\"facts.progress\",3]",
+        "[\"drawing2\",\"facts.progress\",4]",
+        "[\"drawing23\",\"facts.progress\",5]",
+        "[\"drawing23\",\"facts.progress\",6]",
+        "[\"drawing23\",\"facts.progress\",7]",
+        "[\"drawing3_complete\",\"facts.progress\",1]",
+        "[\"drawing3_complete\",\"facts.progress\",2]",
+        "[\"drawing3_failed\",\"facts.progress\",1]",
+        "[\"drawing3_failed\",\"facts.progress\",2]",
+        "[\"drawing3_partial\",\"facts.progress\",1]",
+        "[\"drawn2_complete\",\"facts.progress\",1]",
+        "[\"drawn2_failed\",\"facts.progress\",1]",
+        "[\"drawn2_partial\",\"facts.progress\",1]"
+      ],
+      "gaps": [
+        {
+          "arrow": "[\"done\",\"drafting\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"done\",\"drawing3_complete\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"done\",\"facts.progress\",2]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"done\",\"partial\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drafting\",\"done\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drafting\",\"drafting\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drafting\",\"drawing2\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drafting\",\"drawing23\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drafting\",\"drawing3_complete\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drafting\",\"drawing3_failed\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drafting\",\"drawing3_partial\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drafting\",\"drawn2_complete\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drafting\",\"drawn2_failed\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drafting\",\"drawn2_partial\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drafting\",\"facts.progress\",10]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drafting\",\"facts.progress\",11]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drafting\",\"facts.progress\",3]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drafting\",\"facts.progress\",4]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drafting\",\"facts.progress\",5]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drafting\",\"facts.progress\",6]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drafting\",\"facts.progress\",7]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drafting\",\"facts.progress\",8]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drafting\",\"facts.progress\",9]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drafting\",\"failed\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drafting\",\"partial\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drawing2\",\"done\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drawing2\",\"drafting\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drawing2\",\"drawing23\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drawing2\",\"drawing3_complete\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drawing2\",\"drawing3_failed\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drawing2\",\"drawing3_partial\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drawing2\",\"drawn2_complete\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drawing2\",\"drawn2_failed\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drawing2\",\"drawn2_partial\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drawing2\",\"facts.progress\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drawing2\",\"facts.progress\",10]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drawing2\",\"facts.progress\",1]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drawing2\",\"facts.progress\",5]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drawing2\",\"facts.progress\",6]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drawing2\",\"facts.progress\",7]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drawing2\",\"facts.progress\",8]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drawing2\",\"facts.progress\",9]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drawing2\",\"failed\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drawing2\",\"partial\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drawing23\",\"done\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drawing23\",\"drafting\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drawing23\",\"drawing2\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drawing23\",\"drawing3_complete\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drawing23\",\"drawing3_failed\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drawing23\",\"drawing3_partial\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drawing23\",\"drawn2_complete\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drawing23\",\"drawn2_failed\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drawing23\",\"drawn2_partial\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drawing23\",\"facts.progress\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drawing23\",\"facts.progress\",10]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drawing23\",\"facts.progress\",1]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drawing23\",\"facts.progress\",2]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drawing23\",\"facts.progress\",3]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drawing23\",\"facts.progress\",4]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drawing23\",\"facts.progress\",8]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drawing23\",\"facts.progress\",9]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drawing23\",\"failed\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drawing23\",\"partial\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drawing3_complete\",\"done\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drawing3_complete\",\"drafting\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drawing3_complete\",\"drawn2_complete\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drawing3_complete\",\"facts.progress\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drawing3_complete\",\"facts.progress\",3]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drawing3_complete\",\"partial\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drawing3_failed\",\"drafting\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drawing3_failed\",\"drawn2_failed\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drawing3_failed\",\"facts.progress\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drawing3_failed\",\"facts.progress\",3]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drawing3_failed\",\"failed\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drawing3_failed\",\"partial\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drawing3_partial\",\"drafting\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drawing3_partial\",\"drawn2_partial\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drawing3_partial\",\"facts.progress\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drawing3_partial\",\"facts.progress\",2]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drawing3_partial\",\"partial\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drawn2_complete\",\"done\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drawn2_complete\",\"drafting\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drawn2_complete\",\"drawing3_complete\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drawn2_complete\",\"facts.progress\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drawn2_complete\",\"facts.progress\",2]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drawn2_complete\",\"facts.progress\",3]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drawn2_complete\",\"partial\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drawn2_failed\",\"drafting\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drawn2_failed\",\"drawing3_failed\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drawn2_failed\",\"facts.progress\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drawn2_failed\",\"facts.progress\",2]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drawn2_failed\",\"facts.progress\",3]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drawn2_failed\",\"failed\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drawn2_failed\",\"partial\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drawn2_partial\",\"drafting\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drawn2_partial\",\"drawing3_partial\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drawn2_partial\",\"facts.progress\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drawn2_partial\",\"facts.progress\",2]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"drawn2_partial\",\"partial\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"failed\",\"drafting\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"failed\",\"drawing3_failed\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"failed\",\"facts.progress\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"failed\",\"facts.progress\",1]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"failed\",\"facts.progress\",2]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"failed\",\"partial\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"partial\",\"done\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"partial\",\"drafting\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"partial\",\"drawing3_complete\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"partial\",\"drawing3_failed\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"partial\",\"drawing3_partial\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"partial\",\"facts.progress\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"partial\",\"facts.progress\",1]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"partial\",\"facts.progress\",2]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"partial\",\"facts.progress\",3]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"partial\",\"facts.progress\",4]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"partial\",\"facts.progress\",5]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"partial\",\"failed\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        }
+      ]
+    },
+    {
+      "machine": "GenerationMachine",
+      "categories": [
+        {
+          "category": "facts",
+          "declared": 6,
+          "covered": 5
+        },
+        {
+          "category": "invoke",
+          "declared": 4,
+          "covered": 4
+        },
+        {
+          "category": "command",
+          "declared": 12,
+          "covered": 0
+        }
+      ],
+      "declared": [
+        "[\"done\",\"facts.text\",0]",
+        "[\"done\",\"facts.text\",1]",
+        "[\"done\",\"fail\",0]",
+        "[\"done\",\"reset\",0]",
+        "[\"done\",\"start_draft\",0]",
+        "[\"done\",\"start_illustrate\",0]",
+        "[\"drafting\",\"invoke:done\",0]",
+        "[\"drafting\",\"invoke:error\",0]",
+        "[\"failed\",\"complete\",0]",
+        "[\"failed\",\"facts.text\",0]",
+        "[\"failed\",\"facts.text\",1]",
+        "[\"failed\",\"reset\",0]",
+        "[\"failed\",\"start_draft\",0]",
+        "[\"failed\",\"start_illustrate\",0]",
+        "[\"idle\",\"facts.text\",0]",
+        "[\"idle\",\"facts.text\",1]",
+        "[\"idle\",\"fail\",0]",
+        "[\"idle\",\"finish_fast\",0]",
+        "[\"idle\",\"start_draft\",0]",
+        "[\"idle\",\"start_illustrate\",0]",
+        "[\"illustrating\",\"invoke:done\",0]",
+        "[\"illustrating\",\"invoke:error\",0]"
+      ],
+      "covered": [
+        "[\"done\",\"facts.text\",0]",
+        "[\"done\",\"facts.text\",1]",
+        "[\"drafting\",\"invoke:done\",0]",
+        "[\"drafting\",\"invoke:error\",0]",
+        "[\"failed\",\"facts.text\",0]",
+        "[\"idle\",\"facts.text\",0]",
+        "[\"idle\",\"facts.text\",1]",
+        "[\"illustrating\",\"invoke:done\",0]",
+        "[\"illustrating\",\"invoke:error\",0]"
+      ],
+      "gaps": [
+        {
+          "arrow": "[\"done\",\"fail\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"done\",\"reset\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"done\",\"start_draft\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"done\",\"start_illustrate\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"failed\",\"complete\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"failed\",\"facts.text\",1]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"failed\",\"reset\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"failed\",\"start_draft\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"failed\",\"start_illustrate\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"idle\",\"fail\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"idle\",\"finish_fast\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"idle\",\"start_draft\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"idle\",\"start_illustrate\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        }
+      ]
+    },
+    {
+      "machine": "CardArtMachine",
+      "categories": [
+        {
+          "category": "facts",
+          "declared": 2,
+          "covered": 2
+        },
+        {
+          "category": "invoke",
+          "declared": 3,
+          "covered": 3
+        },
+        {
+          "category": "command",
+          "declared": 5,
+          "covered": 3
+        }
+      ],
+      "declared": [
+        "[\"drawn\",\"restart\",0]",
+        "[\"failed\",\"restart\",0]",
+        "[\"pending\",\"invoke:done\",0]",
+        "[\"pending\",\"invoke:error\",0]",
+        "[\"pending\",\"invoke:error\",1]",
+        "[\"unknown\",\"restart\",0]",
+        "[\"waiting\",\"facts.art\",0]",
+        "[\"waiting\",\"facts.art\",1]",
+        "[\"waiting\",\"refuse\",0]",
+        "[\"waiting\",\"start\",0]"
+      ],
+      "covered": [
+        "[\"drawn\",\"restart\",0]",
+        "[\"failed\",\"restart\",0]",
+        "[\"pending\",\"invoke:done\",0]",
+        "[\"pending\",\"invoke:error\",0]",
+        "[\"pending\",\"invoke:error\",1]",
+        "[\"unknown\",\"restart\",0]",
+        "[\"waiting\",\"facts.art\",0]",
+        "[\"waiting\",\"facts.art\",1]"
+      ],
+      "gaps": [
+        {
+          "arrow": "[\"waiting\",\"refuse\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"waiting\",\"start\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        }
+      ]
+    },
+    {
+      "machine": "CardRedrawMachine",
+      "categories": [
+        {
+          "category": "facts",
+          "declared": 1,
+          "covered": 1
+        },
+        {
+          "category": "invoke",
+          "declared": 0,
+          "covered": 0
+        },
+        {
+          "category": "command",
+          "declared": 2,
+          "covered": 1
+        }
+      ],
+      "declared": [
+        "[\"drawing\",\"facts.redraw\",0]",
+        "[\"drawing\",\"settle\",0]",
+        "[\"settled\",\"draw\",0]"
+      ],
+      "covered": [
+        "[\"drawing\",\"facts.redraw\",0]",
+        "[\"settled\",\"draw\",0]"
+      ],
+      "gaps": [
+        {
+          "arrow": "[\"drawing\",\"settle\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        }
+      ]
+    },
+    {
+      "machine": "DeckLevelMachine",
+      "categories": [
+        {
+          "category": "facts",
+          "declared": 6,
+          "covered": 6
+        },
+        {
+          "category": "invoke",
+          "declared": 0,
+          "covered": 0
+        },
+        {
+          "category": "command",
+          "declared": 6,
+          "covered": 0
+        }
+      ],
+      "declared": [
+        "[\"complete\",\"facts.level\",0]",
+        "[\"complete\",\"restart\",0]",
+        "[\"failed\",\"facts.level\",0]",
+        "[\"failed\",\"restart\",0]",
+        "[\"partial\",\"facts.level\",0]",
+        "[\"partial\",\"restart\",0]",
+        "[\"running\",\"complete\",0]",
+        "[\"running\",\"facts.level\",0]",
+        "[\"running\",\"facts.level\",1]",
+        "[\"running\",\"facts.level\",2]",
+        "[\"running\",\"fail\",0]",
+        "[\"running\",\"short\",0]"
+      ],
+      "covered": [
+        "[\"complete\",\"facts.level\",0]",
+        "[\"failed\",\"facts.level\",0]",
+        "[\"partial\",\"facts.level\",0]",
+        "[\"running\",\"facts.level\",0]",
+        "[\"running\",\"facts.level\",1]",
+        "[\"running\",\"facts.level\",2]"
+      ],
+      "gaps": [
+        {
+          "arrow": "[\"complete\",\"restart\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"failed\",\"restart\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"partial\",\"restart\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"running\",\"complete\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"running\",\"fail\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        },
+        {
+          "arrow": "[\"running\",\"short\",0]",
+          "reason": "no reachable witness in the finite candidate set"
+        }
+      ]
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "card-art-refuses-a-missing-word",
+      "planningCost": 24,
+      "assertions": 1,
+      "obligations": {
+        "required": [
+          "{\"machine\":\"CardArtMachine\",\"state\":\"waiting\",\"key\":\"facts.art\",\"to\":\"failed\"}"
+        ],
+        "covered": [
+          "{\"machine\":\"CardArtMachine\",\"state\":\"waiting\",\"key\":\"facts.art\",\"to\":\"failed\"}"
+        ],
+        "missing": []
+      }
+    },
+    {
+      "id": "card-art-provider-done",
+      "planningCost": 29,
+      "assertions": 2,
+      "obligations": {
+        "required": [
+          "{\"machine\":\"CardArtMachine\",\"state\":\"pending\",\"key\":\"invoke:done\",\"to\":\"drawn\"}"
+        ],
+        "covered": [
+          "{\"machine\":\"CardArtMachine\",\"state\":\"pending\",\"key\":\"invoke:done\",\"to\":\"drawn\"}"
+        ],
+        "missing": []
+      }
+    },
+    {
+      "id": "card-art-provider-failed",
+      "planningCost": 28,
+      "assertions": 1,
+      "obligations": {
+        "required": [
+          "{\"machine\":\"CardArtMachine\",\"state\":\"pending\",\"key\":\"invoke:error\",\"to\":\"failed\"}"
+        ],
+        "covered": [
+          "{\"machine\":\"CardArtMachine\",\"state\":\"pending\",\"key\":\"invoke:error\",\"to\":\"failed\"}"
+        ],
+        "missing": []
+      }
+    },
+    {
+      "id": "card-art-provider-unknown",
+      "planningCost": 28,
+      "assertions": 1,
+      "obligations": {
+        "required": [
+          "{\"machine\":\"CardArtMachine\",\"state\":\"pending\",\"key\":\"invoke:error\",\"to\":\"unknown\"}"
+        ],
+        "covered": [
+          "{\"machine\":\"CardArtMachine\",\"state\":\"pending\",\"key\":\"invoke:error\",\"to\":\"unknown\"}"
+        ],
+        "missing": []
+      }
+    },
+    {
+      "id": "redraw-restarts-done-art",
+      "planningCost": 34,
+      "assertions": 2,
+      "obligations": {
+        "required": [
+          "{\"machine\":\"CardRedrawMachine\",\"state\":\"drawing\",\"key\":\"facts.redraw\",\"to\":\"settled\"}"
+        ],
+        "covered": [
+          "{\"machine\":\"CardRedrawMachine\",\"state\":\"drawing\",\"key\":\"facts.redraw\",\"to\":\"settled\"}"
+        ],
+        "missing": []
+      }
+    },
+    {
+      "id": "redraw-restarts-failed-art",
+      "planningCost": 34,
+      "assertions": 2,
+      "obligations": {
+        "required": [
+          "{\"machine\":\"CardRedrawMachine\",\"state\":\"drawing\",\"key\":\"facts.redraw\",\"to\":\"settled\"}"
+        ],
+        "covered": [
+          "{\"machine\":\"CardRedrawMachine\",\"state\":\"drawing\",\"key\":\"facts.redraw\",\"to\":\"settled\"}"
+        ],
+        "missing": []
+      }
+    },
+    {
+      "id": "redraw-restarts-unknown-art",
+      "planningCost": 34,
+      "assertions": 2,
+      "obligations": {
+        "required": [
+          "{\"machine\":\"CardRedrawMachine\",\"state\":\"drawing\",\"key\":\"facts.redraw\",\"to\":\"settled\"}"
+        ],
+        "covered": [
+          "{\"machine\":\"CardRedrawMachine\",\"state\":\"drawing\",\"key\":\"facts.redraw\",\"to\":\"settled\"}"
+        ],
+        "missing": []
+      }
+    },
+    {
+      "id": "complete-levels-redraw-through-the-reader-command",
+      "planningCost": 52,
+      "assertions": 3,
+      "obligations": {
+        "required": [
+          "{\"machine\":\"CardRedrawMachine\",\"state\":\"drawing\",\"key\":\"facts.redraw\",\"to\":\"settled\"}",
+          "{\"machine\":\"DeckLevelMachine\",\"state\":\"complete\",\"key\":\"facts.level\",\"to\":\"running\"}",
+          "{\"machine\":\"DeckProgressMachine\",\"state\":\"drawing3_complete\",\"key\":\"facts.progress\",\"to\":\"done\"}"
+        ],
+        "covered": [
+          "{\"machine\":\"CardRedrawMachine\",\"state\":\"drawing\",\"key\":\"facts.redraw\",\"to\":\"settled\"}",
+          "{\"machine\":\"DeckLevelMachine\",\"state\":\"complete\",\"key\":\"facts.level\",\"to\":\"running\"}",
+          "{\"machine\":\"DeckProgressMachine\",\"state\":\"drawing3_complete\",\"key\":\"facts.progress\",\"to\":\"done\"}"
+        ],
+        "missing": []
+      }
+    },
+    {
+      "id": "levels-complete-complete",
+      "planningCost": 44,
+      "assertions": 2,
+      "obligations": {
+        "required": [
+          "{\"machine\":\"DeckLevelMachine\",\"state\":\"running\",\"key\":\"facts.level\",\"to\":\"complete\"}",
+          "{\"machine\":\"DeckProgressMachine\",\"state\":\"drawing3_complete\",\"key\":\"facts.progress\",\"to\":\"done\"}"
+        ],
+        "covered": [
+          "{\"machine\":\"DeckLevelMachine\",\"state\":\"running\",\"key\":\"facts.level\",\"to\":\"complete\"}",
+          "{\"machine\":\"DeckProgressMachine\",\"state\":\"drawing3_complete\",\"key\":\"facts.progress\",\"to\":\"done\"}"
+        ],
+        "missing": []
+      }
+    },
+    {
+      "id": "levels-complete-partial",
+      "planningCost": 44,
+      "assertions": 2,
+      "obligations": {
+        "required": [
+          "{\"machine\":\"DeckLevelMachine\",\"state\":\"running\",\"key\":\"facts.level\",\"to\":\"complete\"}",
+          "{\"machine\":\"DeckProgressMachine\",\"state\":\"drawing3_complete\",\"key\":\"facts.progress\",\"to\":\"partial\"}"
+        ],
+        "covered": [
+          "{\"machine\":\"DeckLevelMachine\",\"state\":\"running\",\"key\":\"facts.level\",\"to\":\"complete\"}",
+          "{\"machine\":\"DeckProgressMachine\",\"state\":\"drawing3_complete\",\"key\":\"facts.progress\",\"to\":\"partial\"}"
+        ],
+        "missing": []
+      }
+    },
+    {
+      "id": "levels-complete-failed",
+      "planningCost": 44,
+      "assertions": 2,
+      "obligations": {
+        "required": [
+          "{\"machine\":\"DeckLevelMachine\",\"state\":\"running\",\"key\":\"facts.level\",\"to\":\"complete\"}",
+          "{\"machine\":\"DeckProgressMachine\",\"state\":\"drawing3_complete\",\"key\":\"facts.progress\",\"to\":\"partial\"}"
+        ],
+        "covered": [
+          "{\"machine\":\"DeckLevelMachine\",\"state\":\"running\",\"key\":\"facts.level\",\"to\":\"complete\"}",
+          "{\"machine\":\"DeckProgressMachine\",\"state\":\"drawing3_complete\",\"key\":\"facts.progress\",\"to\":\"partial\"}"
+        ],
+        "missing": []
+      }
+    },
+    {
+      "id": "levels-partial-complete",
+      "planningCost": 44,
+      "assertions": 2,
+      "obligations": {
+        "required": [
+          "{\"machine\":\"DeckLevelMachine\",\"state\":\"running\",\"key\":\"facts.level\",\"to\":\"partial\"}",
+          "{\"machine\":\"DeckProgressMachine\",\"state\":\"drawing3_partial\",\"key\":\"facts.progress\",\"to\":\"partial\"}"
+        ],
+        "covered": [
+          "{\"machine\":\"DeckLevelMachine\",\"state\":\"running\",\"key\":\"facts.level\",\"to\":\"partial\"}",
+          "{\"machine\":\"DeckProgressMachine\",\"state\":\"drawing3_partial\",\"key\":\"facts.progress\",\"to\":\"partial\"}"
+        ],
+        "missing": []
+      }
+    },
+    {
+      "id": "levels-partial-partial",
+      "planningCost": 44,
+      "assertions": 2,
+      "obligations": {
+        "required": [
+          "{\"machine\":\"DeckLevelMachine\",\"state\":\"running\",\"key\":\"facts.level\",\"to\":\"partial\"}",
+          "{\"machine\":\"DeckProgressMachine\",\"state\":\"drawing3_partial\",\"key\":\"facts.progress\",\"to\":\"partial\"}"
+        ],
+        "covered": [
+          "{\"machine\":\"DeckLevelMachine\",\"state\":\"running\",\"key\":\"facts.level\",\"to\":\"partial\"}",
+          "{\"machine\":\"DeckProgressMachine\",\"state\":\"drawing3_partial\",\"key\":\"facts.progress\",\"to\":\"partial\"}"
+        ],
+        "missing": []
+      }
+    },
+    {
+      "id": "levels-partial-failed",
+      "planningCost": 44,
+      "assertions": 2,
+      "obligations": {
+        "required": [
+          "{\"machine\":\"DeckLevelMachine\",\"state\":\"running\",\"key\":\"facts.level\",\"to\":\"partial\"}",
+          "{\"machine\":\"DeckProgressMachine\",\"state\":\"drawing3_partial\",\"key\":\"facts.progress\",\"to\":\"partial\"}"
+        ],
+        "covered": [
+          "{\"machine\":\"DeckLevelMachine\",\"state\":\"running\",\"key\":\"facts.level\",\"to\":\"partial\"}",
+          "{\"machine\":\"DeckProgressMachine\",\"state\":\"drawing3_partial\",\"key\":\"facts.progress\",\"to\":\"partial\"}"
+        ],
+        "missing": []
+      }
+    },
+    {
+      "id": "levels-failed-complete",
+      "planningCost": 44,
+      "assertions": 2,
+      "obligations": {
+        "required": [
+          "{\"machine\":\"DeckLevelMachine\",\"state\":\"running\",\"key\":\"facts.level\",\"to\":\"failed\"}",
+          "{\"machine\":\"DeckProgressMachine\",\"state\":\"drawing3_failed\",\"key\":\"facts.progress\",\"to\":\"partial\"}"
+        ],
+        "covered": [
+          "{\"machine\":\"DeckLevelMachine\",\"state\":\"running\",\"key\":\"facts.level\",\"to\":\"failed\"}",
+          "{\"machine\":\"DeckProgressMachine\",\"state\":\"drawing3_failed\",\"key\":\"facts.progress\",\"to\":\"partial\"}"
+        ],
+        "missing": []
+      }
+    },
+    {
+      "id": "levels-failed-partial",
+      "planningCost": 44,
+      "assertions": 2,
+      "obligations": {
+        "required": [
+          "{\"machine\":\"DeckLevelMachine\",\"state\":\"running\",\"key\":\"facts.level\",\"to\":\"failed\"}",
+          "{\"machine\":\"DeckProgressMachine\",\"state\":\"drawing3_failed\",\"key\":\"facts.progress\",\"to\":\"partial\"}"
+        ],
+        "covered": [
+          "{\"machine\":\"DeckLevelMachine\",\"state\":\"running\",\"key\":\"facts.level\",\"to\":\"failed\"}",
+          "{\"machine\":\"DeckProgressMachine\",\"state\":\"drawing3_failed\",\"key\":\"facts.progress\",\"to\":\"partial\"}"
+        ],
+        "missing": []
+      }
+    },
+    {
+      "id": "levels-failed-failed",
+      "planningCost": 44,
+      "assertions": 2,
+      "obligations": {
+        "required": [
+          "{\"machine\":\"DeckLevelMachine\",\"state\":\"running\",\"key\":\"facts.level\",\"to\":\"failed\"}",
+          "{\"machine\":\"DeckProgressMachine\",\"state\":\"drawing3_failed\",\"key\":\"facts.progress\",\"to\":\"failed\"}"
+        ],
+        "covered": [
+          "{\"machine\":\"DeckLevelMachine\",\"state\":\"running\",\"key\":\"facts.level\",\"to\":\"failed\"}",
+          "{\"machine\":\"DeckProgressMachine\",\"state\":\"drawing3_failed\",\"key\":\"facts.progress\",\"to\":\"failed\"}"
+        ],
+        "missing": []
+      }
+    },
+    {
+      "id": "level2-complete-before-level3-exists",
+      "planningCost": 35,
+      "assertions": 2,
+      "obligations": {
+        "required": [
+          "{\"machine\":\"DeckProgressMachine\",\"state\":\"drawing2\",\"key\":\"facts.progress\",\"to\":\"drawn2_complete\"}"
+        ],
+        "covered": [
+          "{\"machine\":\"DeckProgressMachine\",\"state\":\"drawing2\",\"key\":\"facts.progress\",\"to\":\"drawn2_complete\"}"
+        ],
+        "missing": []
+      }
+    },
+    {
+      "id": "level2-partial-before-level3-exists",
+      "planningCost": 35,
+      "assertions": 2,
+      "obligations": {
+        "required": [
+          "{\"machine\":\"DeckProgressMachine\",\"state\":\"drawing2\",\"key\":\"facts.progress\",\"to\":\"drawn2_partial\"}"
+        ],
+        "covered": [
+          "{\"machine\":\"DeckProgressMachine\",\"state\":\"drawing2\",\"key\":\"facts.progress\",\"to\":\"drawn2_partial\"}"
+        ],
+        "missing": []
+      }
+    },
+    {
+      "id": "level2-failed-before-level3-exists",
+      "planningCost": 35,
+      "assertions": 2,
+      "obligations": {
+        "required": [
+          "{\"machine\":\"DeckProgressMachine\",\"state\":\"drawing2\",\"key\":\"facts.progress\",\"to\":\"drawn2_failed\"}"
+        ],
+        "covered": [
+          "{\"machine\":\"DeckProgressMachine\",\"state\":\"drawing2\",\"key\":\"facts.progress\",\"to\":\"drawn2_failed\"}"
+        ],
+        "missing": []
+      }
+    },
+    {
+      "id": "sequential-levels-complete-complete",
+      "planningCost": 46,
+      "assertions": 2,
+      "obligations": {
+        "required": [
+          "{\"machine\":\"DeckProgressMachine\",\"state\":\"drawn2_complete\",\"key\":\"facts.progress\",\"to\":\"drawing3_complete\"}",
+          "{\"machine\":\"DeckProgressMachine\",\"state\":\"drawing3_complete\",\"key\":\"facts.progress\",\"to\":\"done\"}"
+        ],
+        "covered": [
+          "{\"machine\":\"DeckProgressMachine\",\"state\":\"drawn2_complete\",\"key\":\"facts.progress\",\"to\":\"drawing3_complete\"}",
+          "{\"machine\":\"DeckProgressMachine\",\"state\":\"drawing3_complete\",\"key\":\"facts.progress\",\"to\":\"done\"}"
+        ],
+        "missing": []
+      }
+    },
+    {
+      "id": "sequential-levels-complete-partial",
+      "planningCost": 46,
+      "assertions": 2,
+      "obligations": {
+        "required": [
+          "{\"machine\":\"DeckProgressMachine\",\"state\":\"drawn2_complete\",\"key\":\"facts.progress\",\"to\":\"drawing3_complete\"}",
+          "{\"machine\":\"DeckProgressMachine\",\"state\":\"drawing3_complete\",\"key\":\"facts.progress\",\"to\":\"partial\"}"
+        ],
+        "covered": [
+          "{\"machine\":\"DeckProgressMachine\",\"state\":\"drawn2_complete\",\"key\":\"facts.progress\",\"to\":\"drawing3_complete\"}",
+          "{\"machine\":\"DeckProgressMachine\",\"state\":\"drawing3_complete\",\"key\":\"facts.progress\",\"to\":\"partial\"}"
+        ],
+        "missing": []
+      }
+    },
+    {
+      "id": "sequential-levels-complete-failed",
+      "planningCost": 46,
+      "assertions": 2,
+      "obligations": {
+        "required": [
+          "{\"machine\":\"DeckProgressMachine\",\"state\":\"drawn2_complete\",\"key\":\"facts.progress\",\"to\":\"drawing3_complete\"}",
+          "{\"machine\":\"DeckProgressMachine\",\"state\":\"drawing3_complete\",\"key\":\"facts.progress\",\"to\":\"partial\"}"
+        ],
+        "covered": [
+          "{\"machine\":\"DeckProgressMachine\",\"state\":\"drawn2_complete\",\"key\":\"facts.progress\",\"to\":\"drawing3_complete\"}",
+          "{\"machine\":\"DeckProgressMachine\",\"state\":\"drawing3_complete\",\"key\":\"facts.progress\",\"to\":\"partial\"}"
+        ],
+        "missing": []
+      }
+    },
+    {
+      "id": "sequential-levels-partial-complete",
+      "planningCost": 46,
+      "assertions": 2,
+      "obligations": {
+        "required": [
+          "{\"machine\":\"DeckProgressMachine\",\"state\":\"drawn2_partial\",\"key\":\"facts.progress\",\"to\":\"drawing3_partial\"}",
+          "{\"machine\":\"DeckProgressMachine\",\"state\":\"drawing3_partial\",\"key\":\"facts.progress\",\"to\":\"partial\"}"
+        ],
+        "covered": [
+          "{\"machine\":\"DeckProgressMachine\",\"state\":\"drawn2_partial\",\"key\":\"facts.progress\",\"to\":\"drawing3_partial\"}",
+          "{\"machine\":\"DeckProgressMachine\",\"state\":\"drawing3_partial\",\"key\":\"facts.progress\",\"to\":\"partial\"}"
+        ],
+        "missing": []
+      }
+    },
+    {
+      "id": "sequential-levels-partial-partial",
+      "planningCost": 46,
+      "assertions": 2,
+      "obligations": {
+        "required": [
+          "{\"machine\":\"DeckProgressMachine\",\"state\":\"drawn2_partial\",\"key\":\"facts.progress\",\"to\":\"drawing3_partial\"}",
+          "{\"machine\":\"DeckProgressMachine\",\"state\":\"drawing3_partial\",\"key\":\"facts.progress\",\"to\":\"partial\"}"
+        ],
+        "covered": [
+          "{\"machine\":\"DeckProgressMachine\",\"state\":\"drawn2_partial\",\"key\":\"facts.progress\",\"to\":\"drawing3_partial\"}",
+          "{\"machine\":\"DeckProgressMachine\",\"state\":\"drawing3_partial\",\"key\":\"facts.progress\",\"to\":\"partial\"}"
+        ],
+        "missing": []
+      }
+    },
+    {
+      "id": "sequential-levels-partial-failed",
+      "planningCost": 46,
+      "assertions": 2,
+      "obligations": {
+        "required": [
+          "{\"machine\":\"DeckProgressMachine\",\"state\":\"drawn2_partial\",\"key\":\"facts.progress\",\"to\":\"drawing3_partial\"}",
+          "{\"machine\":\"DeckProgressMachine\",\"state\":\"drawing3_partial\",\"key\":\"facts.progress\",\"to\":\"partial\"}"
+        ],
+        "covered": [
+          "{\"machine\":\"DeckProgressMachine\",\"state\":\"drawn2_partial\",\"key\":\"facts.progress\",\"to\":\"drawing3_partial\"}",
+          "{\"machine\":\"DeckProgressMachine\",\"state\":\"drawing3_partial\",\"key\":\"facts.progress\",\"to\":\"partial\"}"
+        ],
+        "missing": []
+      }
+    },
+    {
+      "id": "sequential-levels-failed-complete",
+      "planningCost": 46,
+      "assertions": 2,
+      "obligations": {
+        "required": [
+          "{\"machine\":\"DeckProgressMachine\",\"state\":\"drawn2_failed\",\"key\":\"facts.progress\",\"to\":\"drawing3_failed\"}",
+          "{\"machine\":\"DeckProgressMachine\",\"state\":\"drawing3_failed\",\"key\":\"facts.progress\",\"to\":\"partial\"}"
+        ],
+        "covered": [
+          "{\"machine\":\"DeckProgressMachine\",\"state\":\"drawn2_failed\",\"key\":\"facts.progress\",\"to\":\"drawing3_failed\"}",
+          "{\"machine\":\"DeckProgressMachine\",\"state\":\"drawing3_failed\",\"key\":\"facts.progress\",\"to\":\"partial\"}"
+        ],
+        "missing": []
+      }
+    },
+    {
+      "id": "sequential-levels-failed-partial",
+      "planningCost": 46,
+      "assertions": 2,
+      "obligations": {
+        "required": [
+          "{\"machine\":\"DeckProgressMachine\",\"state\":\"drawn2_failed\",\"key\":\"facts.progress\",\"to\":\"drawing3_failed\"}",
+          "{\"machine\":\"DeckProgressMachine\",\"state\":\"drawing3_failed\",\"key\":\"facts.progress\",\"to\":\"partial\"}"
+        ],
+        "covered": [
+          "{\"machine\":\"DeckProgressMachine\",\"state\":\"drawn2_failed\",\"key\":\"facts.progress\",\"to\":\"drawing3_failed\"}",
+          "{\"machine\":\"DeckProgressMachine\",\"state\":\"drawing3_failed\",\"key\":\"facts.progress\",\"to\":\"partial\"}"
+        ],
+        "missing": []
+      }
+    },
+    {
+      "id": "sequential-levels-failed-failed",
+      "planningCost": 46,
+      "assertions": 2,
+      "obligations": {
+        "required": [
+          "{\"machine\":\"DeckProgressMachine\",\"state\":\"drawn2_failed\",\"key\":\"facts.progress\",\"to\":\"drawing3_failed\"}",
+          "{\"machine\":\"DeckProgressMachine\",\"state\":\"drawing3_failed\",\"key\":\"facts.progress\",\"to\":\"failed\"}"
+        ],
+        "covered": [
+          "{\"machine\":\"DeckProgressMachine\",\"state\":\"drawn2_failed\",\"key\":\"facts.progress\",\"to\":\"drawing3_failed\"}",
+          "{\"machine\":\"DeckProgressMachine\",\"state\":\"drawing3_failed\",\"key\":\"facts.progress\",\"to\":\"failed\"}"
+        ],
+        "missing": []
+      }
+    },
+    {
+      "id": "deck-level-partial-reopens-on-a-real-redraw",
+      "planningCost": 41,
+      "assertions": 2,
+      "obligations": {
+        "required": [
+          "{\"machine\":\"DeckLevelMachine\",\"state\":\"partial\",\"key\":\"facts.level\",\"to\":\"running\"}"
+        ],
+        "covered": [
+          "{\"machine\":\"DeckLevelMachine\",\"state\":\"partial\",\"key\":\"facts.level\",\"to\":\"running\"}"
+        ],
+        "missing": []
+      }
+    },
+    {
+      "id": "deck-level-failed-reopens-on-a-real-redraw",
+      "planningCost": 41,
+      "assertions": 2,
+      "obligations": {
+        "required": [
+          "{\"machine\":\"DeckLevelMachine\",\"state\":\"failed\",\"key\":\"facts.level\",\"to\":\"running\"}"
+        ],
+        "covered": [
+          "{\"machine\":\"DeckLevelMachine\",\"state\":\"failed\",\"key\":\"facts.level\",\"to\":\"running\"}"
+        ],
+        "missing": []
+      }
+    },
+    {
+      "id": "generation-claims-both-slots-from-real-deck-facts",
+      "planningCost": 33,
+      "assertions": 2,
+      "obligations": {
+        "required": [
+          "{\"machine\":\"GenerationMachine\",\"state\":\"idle\",\"key\":\"facts.text\",\"to\":\"drafting\"}",
+          "{\"machine\":\"GenerationMachine\",\"state\":\"illustrating\",\"key\":\"invoke:done\",\"to\":\"done\"}"
+        ],
+        "covered": [
+          "{\"machine\":\"GenerationMachine\",\"state\":\"idle\",\"key\":\"facts.text\",\"to\":\"drafting\"}",
+          "{\"machine\":\"GenerationMachine\",\"state\":\"illustrating\",\"key\":\"invoke:done\",\"to\":\"done\"}"
+        ],
+        "missing": []
+      }
+    },
+    {
+      "id": "generation-done-claims-the-next-real-card-run",
+      "planningCost": 57,
+      "assertions": 2,
+      "obligations": {
+        "required": [
+          "{\"machine\":\"GenerationMachine\",\"state\":\"done\",\"key\":\"facts.text\",\"to\":\"drafting\"}",
+          "{\"machine\":\"GenerationMachine\",\"state\":\"drafting\",\"key\":\"invoke:error\",\"to\":\"failed\"}"
+        ],
+        "covered": [
+          "{\"machine\":\"GenerationMachine\",\"state\":\"done\",\"key\":\"facts.text\",\"to\":\"drafting\"}",
+          "{\"machine\":\"GenerationMachine\",\"state\":\"drafting\",\"key\":\"invoke:error\",\"to\":\"failed\"}"
+        ],
+        "missing": []
+      }
+    },
+    {
+      "id": "generation-heavy-provider-failure-fans-out-a-real-deck",
+      "planningCost": 33,
+      "assertions": 2,
+      "obligations": {
+        "required": [
+          "{\"machine\":\"GenerationMachine\",\"state\":\"illustrating\",\"key\":\"invoke:error\",\"to\":\"failed\"}",
+          "{\"machine\":\"CardArtMachine\",\"state\":\"waiting\",\"key\":\"facts.art\",\"to\":\"failed\"}"
+        ],
+        "covered": [
+          "{\"machine\":\"GenerationMachine\",\"state\":\"illustrating\",\"key\":\"invoke:error\",\"to\":\"failed\"}",
+          "{\"machine\":\"CardArtMachine\",\"state\":\"waiting\",\"key\":\"facts.art\",\"to\":\"failed\"}"
+        ],
+        "missing": []
+      }
+    },
+    {
+      "id": "generation-provider-failure-fans-out-a-real-deck",
+      "planningCost": 29,
+      "assertions": 2,
+      "obligations": {
+        "required": [
+          "{\"machine\":\"GenerationMachine\",\"state\":\"drafting\",\"key\":\"invoke:error\",\"to\":\"failed\"}",
+          "{\"machine\":\"CardArtMachine\",\"state\":\"waiting\",\"key\":\"facts.art\",\"to\":\"failed\"}"
+        ],
+        "covered": [
+          "{\"machine\":\"GenerationMachine\",\"state\":\"drafting\",\"key\":\"invoke:error\",\"to\":\"failed\"}",
+          "{\"machine\":\"CardArtMachine\",\"state\":\"waiting\",\"key\":\"facts.art\",\"to\":\"failed\"}"
+        ],
+        "missing": []
+      }
+    },
+    {
+      "id": "generation-failed-claims-the-next-real-card-run",
+      "planningCost": 30,
+      "assertions": 2,
+      "obligations": {
+        "required": [
+          "{\"machine\":\"GenerationMachine\",\"state\":\"failed\",\"key\":\"facts.text\",\"to\":\"drafting\"}"
+        ],
+        "covered": [
+          "{\"machine\":\"GenerationMachine\",\"state\":\"failed\",\"key\":\"facts.text\",\"to\":\"drafting\"}"
+        ],
+        "missing": []
+      }
+    }
+  ],
+  "execution": {
+    "elapsedMs": 21169.674708,
+    "deliveries": 157,
+    "forks": 59,
+    "independentDeliveries": 319
+  },
+  "timings": {
+    "setupMs": 9156.425458,
+    "executionMs": 21169.674708,
+    "totalMs": 30779.892458
+  },
+  "gates": {
+    "doctor": 0,
+    "generate": 0,
+    "lint": 0,
+    "build": 0,
+    "test": 0,
+    "integrate@host": 0,
+    "trace tests": "6 passed",
+    "planner test": "1 passed",
+    "host acceptance": "25 passed",
+    "host checkout": "7 passed",
+    "host commerce": "42 passed",
+    "host delivery-map": "1 passed",
+    "visual": "0 critical; 2826 advisory"
+  }
+}

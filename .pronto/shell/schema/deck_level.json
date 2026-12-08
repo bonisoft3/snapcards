@@ -1,0 +1,93 @@
+{
+  "durability": "live",
+  "fields": [
+    {
+      "bounds": {
+        "sizeMin": 1
+      },
+      "name": "id",
+      "pk": true,
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMin": 1
+      },
+      "name": "set_id",
+      "type": "string",
+      "required": true
+    },
+    {
+      "enum": [
+        "2",
+        "3"
+      ],
+      "name": "level",
+      "type": "int32",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMin": 1
+      },
+      "name": "run",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "intMin": 0
+      },
+      "name": "total",
+      "type": "int32",
+      "required": true
+    },
+    {
+      "bounds": {
+        "intMin": 0
+      },
+      "name": "drawn",
+      "type": "int32",
+      "required": true
+    },
+    {
+      "bounds": {
+        "intMin": 0
+      },
+      "name": "failed",
+      "type": "int32",
+      "required": true
+    },
+    {
+      "bounds": {
+        "intMin": 0
+      },
+      "name": "unknown",
+      "type": "int32",
+      "required": true
+    },
+    {
+      "bounds": {
+        "intMin": 0
+      },
+      "name": "pending",
+      "type": "int32",
+      "required": true
+    },
+    {
+      "defaulted": true,
+      "default": "running",
+      "enum": [
+        "running",
+        "complete",
+        "partial",
+        "failed"
+      ],
+      "machine": true,
+      "name": "status",
+      "type": "string",
+      "required": true
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "durability": "live",
+  "fields": [
+    {
+      "name": "id",
+      "pk": true,
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "user_id",
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "name": "deck_id",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "intMin": 0,
+        "intMax": 1
+      },
+      "name": "mine_counted",
+      "type": "int32",
+      "required": true
+    },
+    {
+      "bounds": {
+        "intMin": 0
+      },
+      "name": "total_at_read",
+      "type": "int32",
+      "required": true
+    },
+    {
+      "name": "as_of_txid",
+      "type": "int64",
+      "required": false
+    }
+  ],
+  "uniques": [
+    {
+      "name": "uq_favorite_count_pair",
+      "cols": [
+        "user_id",
+        "deck_id"
+      ]
+    }
+  ]
+}

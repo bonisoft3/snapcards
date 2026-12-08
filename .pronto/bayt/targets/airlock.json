@@ -1,0 +1,559 @@
+{
+  "name": "airlock",
+  "project": "snapcards",
+  "dir": ".",
+  "srcs": {
+    "globs": [
+      ".pronto/airlock/effects.json",
+      "config.json",
+      "effects/illustrate-card.js",
+      "effects/smollm3-draft.js",
+      "effects/heavy-draft.js",
+      "effects/print-quote.js",
+      "effects/print-quote-br.js",
+      "effects/print-fx.js",
+      "effects/print-session.js",
+      "effects/print-check.js",
+      "effects/print-place.js",
+      "effects/print-place-br.js",
+      "effects/print-status.js",
+      "effects/print-status-br.js",
+      "effects/print-confirm.js",
+      "effects/print-record.js",
+      "effects/print-shipped.js",
+      "effects/print-alert.js",
+      "effects/conversion-google-ads.js",
+      "effects/conversion-meta.js"
+    ],
+    "defaultGlobs": null,
+    "exclude": [],
+    "defaultExclude": null
+  },
+  "outs": {
+    "globs": [],
+    "exclude": []
+  },
+  "state": {
+    "globs": []
+  },
+  "visibility": "internal",
+  "activate": "",
+  "cmd": {
+    "builtin": null
+  },
+  "env": {},
+  "deps": [
+    ":airlock-mesh:outs",
+    ":database:outs",
+    ":migrate:outs",
+    ":timer-check:outs"
+  ],
+  "dockerfile": {
+    "from": {
+      "name": "libraries_mecha-airlock-image"
+    },
+    "workdir": "/app/airlock",
+    "preamble": [],
+    "defaultPreamble": null,
+    "add": [],
+    "mounts": [],
+    "secrets": {},
+    "extra_hosts": [],
+    "epilogue": [],
+    "copy": [
+      {
+        "from": null,
+        "srcs": [
+          ".pronto/airlock/effects.json"
+        ],
+        "dst": "/airlock/effects.json",
+        "link": true,
+        "parents": false,
+        "exclude": []
+      },
+      {
+        "from": null,
+        "srcs": [
+          "config.json"
+        ],
+        "dst": "/airlock/config.json",
+        "link": true,
+        "parents": false,
+        "exclude": []
+      },
+      {
+        "from": null,
+        "srcs": [
+          "effects/illustrate-card.js"
+        ],
+        "dst": "/airlock/effects/illustrate-card.js",
+        "link": true,
+        "parents": false,
+        "exclude": []
+      },
+      {
+        "from": null,
+        "srcs": [
+          "effects/smollm3-draft.js"
+        ],
+        "dst": "/airlock/effects/smollm3-draft.js",
+        "link": true,
+        "parents": false,
+        "exclude": []
+      },
+      {
+        "from": null,
+        "srcs": [
+          "effects/heavy-draft.js"
+        ],
+        "dst": "/airlock/effects/heavy-draft.js",
+        "link": true,
+        "parents": false,
+        "exclude": []
+      },
+      {
+        "from": null,
+        "srcs": [
+          "effects/print-quote.js"
+        ],
+        "dst": "/airlock/effects/print-quote.js",
+        "link": true,
+        "parents": false,
+        "exclude": []
+      },
+      {
+        "from": null,
+        "srcs": [
+          "effects/print-quote-br.js"
+        ],
+        "dst": "/airlock/effects/print-quote-br.js",
+        "link": true,
+        "parents": false,
+        "exclude": []
+      },
+      {
+        "from": null,
+        "srcs": [
+          "effects/print-fx.js"
+        ],
+        "dst": "/airlock/effects/print-fx.js",
+        "link": true,
+        "parents": false,
+        "exclude": []
+      },
+      {
+        "from": null,
+        "srcs": [
+          "effects/print-session.js"
+        ],
+        "dst": "/airlock/effects/print-session.js",
+        "link": true,
+        "parents": false,
+        "exclude": []
+      },
+      {
+        "from": null,
+        "srcs": [
+          "effects/print-check.js"
+        ],
+        "dst": "/airlock/effects/print-check.js",
+        "link": true,
+        "parents": false,
+        "exclude": []
+      },
+      {
+        "from": null,
+        "srcs": [
+          "effects/print-place.js"
+        ],
+        "dst": "/airlock/effects/print-place.js",
+        "link": true,
+        "parents": false,
+        "exclude": []
+      },
+      {
+        "from": null,
+        "srcs": [
+          "effects/print-place-br.js"
+        ],
+        "dst": "/airlock/effects/print-place-br.js",
+        "link": true,
+        "parents": false,
+        "exclude": []
+      },
+      {
+        "from": null,
+        "srcs": [
+          "effects/print-status.js"
+        ],
+        "dst": "/airlock/effects/print-status.js",
+        "link": true,
+        "parents": false,
+        "exclude": []
+      },
+      {
+        "from": null,
+        "srcs": [
+          "effects/print-status-br.js"
+        ],
+        "dst": "/airlock/effects/print-status-br.js",
+        "link": true,
+        "parents": false,
+        "exclude": []
+      },
+      {
+        "from": null,
+        "srcs": [
+          "effects/print-confirm.js"
+        ],
+        "dst": "/airlock/effects/print-confirm.js",
+        "link": true,
+        "parents": false,
+        "exclude": []
+      },
+      {
+        "from": null,
+        "srcs": [
+          "effects/print-record.js"
+        ],
+        "dst": "/airlock/effects/print-record.js",
+        "link": true,
+        "parents": false,
+        "exclude": []
+      },
+      {
+        "from": null,
+        "srcs": [
+          "effects/print-shipped.js"
+        ],
+        "dst": "/airlock/effects/print-shipped.js",
+        "link": true,
+        "parents": false,
+        "exclude": []
+      },
+      {
+        "from": null,
+        "srcs": [
+          "effects/print-alert.js"
+        ],
+        "dst": "/airlock/effects/print-alert.js",
+        "link": true,
+        "parents": false,
+        "exclude": []
+      },
+      {
+        "from": null,
+        "srcs": [
+          "effects/conversion-google-ads.js"
+        ],
+        "dst": "/airlock/effects/conversion-google-ads.js",
+        "link": true,
+        "parents": false,
+        "exclude": []
+      },
+      {
+        "from": null,
+        "srcs": [
+          "effects/conversion-meta.js"
+        ],
+        "dst": "/airlock/effects/conversion-meta.js",
+        "link": true,
+        "parents": false,
+        "exclude": []
+      }
+    ],
+    "defaultCopy": {
+      "portcheck": {
+        "from": {
+          "name": "tarampampam/microcheck:1@sha256:79c187c05bfa67518078bf4db117771942fa8fe107dc79a905861c75ddf28dfa"
+        },
+        "name": "portcheck",
+        "srcs": [
+          "/bin/portcheck"
+        ],
+        "dst": "/usr/local/bin/portcheck",
+        "chmod": "755",
+        "link": true,
+        "parents": false,
+        "exclude": []
+      }
+    },
+    "healthcheck": {
+      "test": [
+        "CMD",
+        "portcheck",
+        "--port",
+        "9997"
+      ],
+      "interval": "5s",
+      "timeout": "5s",
+      "retries": 30,
+      "start_period": "30s"
+    },
+    "expose": [],
+    "entrypoint": null,
+    "incremental": false,
+    "cmd": [
+      "run",
+      "--frozen",
+      "--unstable-worker-options",
+      "--allow-net=database:5432,airlock-mesh:3500,0.0.0.0:9997",
+      "--allow-read",
+      "--allow-env",
+      "--allow-sys",
+      "main.ts"
+    ]
+  },
+  "compose": {
+    "up": false,
+    "manual": false,
+    "build": {
+      "additional_contexts": {
+        "libraries_mecha-airlock-image": "${MONOREPO_COMPOSE_MODE:-docker-image://bonitao/mecha-airlock:0.51.0@sha256:21e413a074f9bf6f05ce9562c54baeda6dfb9d79e1cb853d9f6d45c74574eb5b}${MONOREPO_COMPOSE_MODE:+:libraries_mecha-airlock-image}"
+      },
+      "secrets": [],
+      "args": {}
+    },
+    "environment": {
+      "AIRLOCK_DIR": "/airlock",
+      "GOOGLE_DATA_MANAGER_KEY": "${GOOGLE_DATA_MANAGER_KEY:-{\"type\":\"service_account\",\"private_key_id\":\"0123456789abcdef0123456789abcdef01234567\",\"client_email\":\"simulator@ads.invalid\",\"private_key\":\"-----BEGIN PRIVATE KEY-----\\nMIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQDlG1UTgFJ9ZuzT\\nVD8N5K6ewbr5y5LBmN6RlE64rx6ezmpSaVUeS23ld4EcUlI7RWdM20go82tEgFZN\\nKbNbQVERRg0lgtROxzRnRoINU1ONI/x374ZdcpakRby6ovY88bODCvACKiCbt2jl\\nzN/zHfaSJEhfEowvkoSHWP0Bed6PkQySvkQY5+Rh43qIPYxRUOBvotCul+SSZCv1\\nCpE9ONBSME1F2WS08rEzJ9eMM2kvZvrmbCk12Bskzq5oM1QeJpqVV/tpLkmby/bJ\\nmDbqabdYrSWKZ8RSzqB+3Pe/LhLwb8KS4vYqvSFrSiQm+Hh0J8yqOF5XzhYD6ifB\\nwdPgUWczAgMBAAECggEBAKhl5au212sbOxm+Q7aHjx5b0X4H9u/b2ERzGUXAWiZq\\nHFZE2+6vjLBsnXbev1iXk+03BJwtB3xLRKPk8dMyeE7VCZa3yiu5WjhK6A65X6FP\\ngSP65+1J65YFOEqKu6liEwtP/8fnhR5PuoemhjmhnXoftx5CeM4CyOzfKOBr3n3w\\nwHR/6V0Xklh/fsxuFWkW/D4U1WQZUzwfK4uZn2wz4ZsSlTASaWxSR/NC6MtVbK3d\\n0T483hRbO70PKMfs4stDVIuU+4gIfAGb1wclOXWiBHnQfV0/RDxAMC1H7m7DjRc7\\nK+JHTqn0HJpZLrftddDJfYiu+dVx1zSZifprKVVqe2kCgYEA6pIuvOwATWX0Ipan\\nNNe+y43IU9RbRrDalZQsWez+27aUE1QIH4yiFD2Y37xcUfzZDF6s1i0yJP5dfdk4\\nOHj2vPWtA7Ofv+BfzI3u2bYOQ3g+4IOGptk0ssePFdryR5/mhUWkg6wSQYNV6R4X\\n0bCmmCUMj8xdWM6KplvWcVd2zzUCgYEA+glb/rkLtZ2vVHqmz9b+5cD3sXG0O0Jh\\nLw09XsuE1MOjJ6o2nlLsCWF31uYEGoBhlR7Yh2PbkT/YdGQd4FSX6toJ1ZnutQtC\\n9t/wYeyp1uf3fIw9qw2e/FFIeU5Fmvh8Vz6G/++p2JM3kE8YhIxbBPy+D8rsMcnE\\nuHCJcnbOoccCgYEAue/IRo7YKoHvhF9hCR0fKyEnM3P4Kk/T5I+AnIOk/ap7M9r/\\nWWrTqzGsdWVM1NyVfB2r6VYIEpTirPg7fWA9TUl8rJt8vM7xgSbctwx9v/OX+8Wm\\nPamdAT34aL2WITpZsziiEJGcIvwlZFUrUlcxpxZvH6lCMTv/YaEYmd1X2yUCgYA0\\ngyqzAKIY7pkYIPpPxFOcZT6gIcU8fOB0RU+STSQEm2H0vqbh8YBpJ/NHSt+pwTS9\\nYNEQ/kPq6YHIUA6GQr31MP3HwqCDnW3e84FEz7OL0wQDQGDjP+UYEOorr+imd3GF\\n0TgBIJCHT8PnpvT7QY8MKRixsGiSvFF4ewoi5BjZmQKBgGqz00mMiZ0oZXn3aH3R\\nx92U5deh9exCNmwgRC59s79F7SzMq8L5lp5SLetO8g6u4I3iZxiUcR2zn5ED8Sq0\\n3h/zJ5ykS41UmzB2bJm6fqeYWp3KlsCBe/S2iLAHcT524jRx+SveMezAHy9F/YeS\\nGsva2hreMpiDNpkWD5TLdrGA\\n-----END PRIVATE KEY-----\\n\"}}",
+      "DATABASE_URL": "postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@database:5432/${POSTGRES_DB:-snapcards}",
+      "MESH_URL": "http://airlock-mesh:3500",
+      "ORIGIN": "${ORIGIN:-https://localhost:${CADDY_TLS_HOST_PORT}}",
+      "PRONTO_DEPLOYMENT": "dev",
+      "BLOB_URL": "/img/insecure/plain/s3://mecha-objects/",
+      "PRODIGI_API_KEY": "${PRODIGI_API_KEY:-simulator}",
+      "CLOUDPRINTER_API_KEY": "${CLOUDPRINTER_API_KEY:-simulator}",
+      "STRIPE_SECRET_KEY": "${STRIPE_SECRET_KEY:-simulator}",
+      "STRIPE_PUBLISHABLE_KEY": "${STRIPE_PUBLISHABLE_KEY:-simulator}",
+      "MAIL_ACCOUNT_ID": "${MAIL_ACCOUNT_ID:-simulator}",
+      "MAIL_API_TOKEN": "${MAIL_API_TOKEN:-simulator}",
+      "META_CAPI_TOKEN": "${META_CAPI_TOKEN:-simulator}"
+    },
+    "ports": [],
+    "volumes": [],
+    "depends_on": {
+      "snapcards-airlock-mesh": {
+        "condition": "service_healthy"
+      },
+      "snapcards-database": {
+        "condition": "service_healthy"
+      },
+      "snapcards-migrate": {
+        "condition": "service_completed_successfully"
+      },
+      "snapcards-timer-check": {
+        "condition": "service_completed_successfully"
+      }
+    },
+    "networks": {
+      "airlock": {
+        "aliases": [
+          "airlock"
+        ]
+      },
+      "airlock-wake": {
+        "aliases": [
+          "airlock"
+        ]
+      }
+    },
+    "restart": "on-failure",
+    "healthcheck": {
+      "test": [
+        "CMD",
+        "portcheck",
+        "--port",
+        "9997"
+      ],
+      "interval": "5s",
+      "timeout": "5s",
+      "retries": 30,
+      "start_period": "30s",
+      "start_interval": "500ms"
+    },
+    "develop": {
+      "watch": [
+        {
+          "action": "sync+restart",
+          "path": "../.pronto/airlock/effects.json",
+          "target": "/airlock/effects.json"
+        },
+        {
+          "action": "sync+restart",
+          "path": "../config.json",
+          "target": "/airlock/config.json"
+        },
+        {
+          "action": "sync+restart",
+          "path": "../effects/illustrate-card.js",
+          "target": "/airlock/effects/illustrate-card.js"
+        },
+        {
+          "action": "sync+restart",
+          "path": "../effects/smollm3-draft.js",
+          "target": "/airlock/effects/smollm3-draft.js"
+        },
+        {
+          "action": "sync+restart",
+          "path": "../effects/heavy-draft.js",
+          "target": "/airlock/effects/heavy-draft.js"
+        },
+        {
+          "action": "sync+restart",
+          "path": "../effects/print-quote.js",
+          "target": "/airlock/effects/print-quote.js"
+        },
+        {
+          "action": "sync+restart",
+          "path": "../effects/print-quote-br.js",
+          "target": "/airlock/effects/print-quote-br.js"
+        },
+        {
+          "action": "sync+restart",
+          "path": "../effects/print-fx.js",
+          "target": "/airlock/effects/print-fx.js"
+        },
+        {
+          "action": "sync+restart",
+          "path": "../effects/print-session.js",
+          "target": "/airlock/effects/print-session.js"
+        },
+        {
+          "action": "sync+restart",
+          "path": "../effects/print-check.js",
+          "target": "/airlock/effects/print-check.js"
+        },
+        {
+          "action": "sync+restart",
+          "path": "../effects/print-place.js",
+          "target": "/airlock/effects/print-place.js"
+        },
+        {
+          "action": "sync+restart",
+          "path": "../effects/print-place-br.js",
+          "target": "/airlock/effects/print-place-br.js"
+        },
+        {
+          "action": "sync+restart",
+          "path": "../effects/print-status.js",
+          "target": "/airlock/effects/print-status.js"
+        },
+        {
+          "action": "sync+restart",
+          "path": "../effects/print-status-br.js",
+          "target": "/airlock/effects/print-status-br.js"
+        },
+        {
+          "action": "sync+restart",
+          "path": "../effects/print-confirm.js",
+          "target": "/airlock/effects/print-confirm.js"
+        },
+        {
+          "action": "sync+restart",
+          "path": "../effects/print-record.js",
+          "target": "/airlock/effects/print-record.js"
+        },
+        {
+          "action": "sync+restart",
+          "path": "../effects/print-shipped.js",
+          "target": "/airlock/effects/print-shipped.js"
+        },
+        {
+          "action": "sync+restart",
+          "path": "../effects/print-alert.js",
+          "target": "/airlock/effects/print-alert.js"
+        },
+        {
+          "action": "sync+restart",
+          "path": "../effects/conversion-google-ads.js",
+          "target": "/airlock/effects/conversion-google-ads.js"
+        },
+        {
+          "action": "sync+restart",
+          "path": "../effects/conversion-meta.js",
+          "target": "/airlock/effects/conversion-meta.js"
+        }
+      ]
+    }
+  },
+  "process-compose": {
+    "activate": "mise x --",
+    "availability": {
+      "restart": "on_failure",
+      "backoff_seconds": 1,
+      "max_restarts": 15
+    }
+  },
+  "healthcheck": {
+    "template": "tcp",
+    "port": 9997,
+    "interval": "5s",
+    "start_interval": "500ms",
+    "timeout": "5s",
+    "retries": 30,
+    "start_period": "30s"
+  },
+  "entrypoint": {
+    "name": "entrypoint",
+    "do": "let base = ($env.BAYT_LOCAL_WORK_DIR? | default $nu.temp-dir); let dir = ($base | path join $'airlock-($nu.pid)-(random int 1000..9999)'); mkdir ($dir | path join 'effects'); cp -f '.pronto/airlock/effects.json' ($dir | path join 'effects.json'); cp -f 'config.json' ($dir | path join 'config.json'); cp -f 'effects/illustrate-card.js' ($dir | path join 'effects/illustrate-card.js'); cp -f 'effects/smollm3-draft.js' ($dir | path join 'effects/smollm3-draft.js'); cp -f 'effects/heavy-draft.js' ($dir | path join 'effects/heavy-draft.js'); cp -f 'effects/print-quote.js' ($dir | path join 'effects/print-quote.js'); cp -f 'effects/print-quote-br.js' ($dir | path join 'effects/print-quote-br.js'); cp -f 'effects/print-fx.js' ($dir | path join 'effects/print-fx.js'); cp -f 'effects/print-session.js' ($dir | path join 'effects/print-session.js'); cp -f 'effects/print-check.js' ($dir | path join 'effects/print-check.js'); cp -f 'effects/print-place.js' ($dir | path join 'effects/print-place.js'); cp -f 'effects/print-place-br.js' ($dir | path join 'effects/print-place-br.js'); cp -f 'effects/print-status.js' ($dir | path join 'effects/print-status.js'); cp -f 'effects/print-status-br.js' ($dir | path join 'effects/print-status-br.js'); cp -f 'effects/print-confirm.js' ($dir | path join 'effects/print-confirm.js'); cp -f 'effects/print-record.js' ($dir | path join 'effects/print-record.js'); cp -f 'effects/print-shipped.js' ($dir | path join 'effects/print-shipped.js'); cp -f 'effects/print-alert.js' ($dir | path join 'effects/print-alert.js'); cp -f 'effects/conversion-google-ads.js' ($dir | path join 'effects/conversion-google-ads.js'); cp -f 'effects/conversion-meta.js' ($dir | path join 'effects/conversion-meta.js'); let app = (if (($env.AIRLOCK_APP_DIR? | default '') != '') { $env.AIRLOCK_APP_DIR } else if ('services/airlock/main.ts' | path exists) { 'services/airlock' } else { ((^mise where github:bonisoft3/mecha | str trim) | path join 'services/airlock') }); with-env { AIRLOCK_DIR: $dir } { exec deno run --frozen --unstable-worker-options --allow-net --allow-read --allow-env --allow-sys --config ($app | path join 'deno.json') ($app | path join 'main.ts') }",
+    "priority": 0,
+    "shell": "nu",
+    "stop": false,
+    "srcs": {
+      "globs": [],
+      "defaultGlobs": null,
+      "exclude": [],
+      "defaultExclude": null
+    },
+    "env": {
+      "BLOB_URL": "/img/insecure/plain/s3://mecha-objects/",
+      "DATABASE_URL": [
+        "postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@",
+        {
+          "peer": "database",
+          "port": "pg",
+          "part": "addr",
+          "prefix": "",
+          "suffix": ""
+        },
+        "/${POSTGRES_DB:-snapcards}"
+      ],
+      "MESH_URL": {
+        "peer": "airlock-mesh",
+        "port": "http",
+        "part": "addr",
+        "prefix": "http://",
+        "suffix": ""
+      },
+      "ORIGIN": "${ORIGIN:-https://localhost:${CADDY_TLS_HOST_PORT}}",
+      "PRONTO_DEPLOYMENT": "dev",
+      "PRODIGI_API_KEY": "${PRODIGI_API_KEY:-simulator}",
+      "CLOUDPRINTER_API_KEY": "${CLOUDPRINTER_API_KEY:-simulator}",
+      "STRIPE_SECRET_KEY": "${STRIPE_SECRET_KEY:-simulator}",
+      "STRIPE_PUBLISHABLE_KEY": "${STRIPE_PUBLISHABLE_KEY:-simulator}",
+      "MAIL_ACCOUNT_ID": "${MAIL_ACCOUNT_ID:-simulator}",
+      "MAIL_API_TOKEN": "${MAIL_API_TOKEN:-simulator}",
+      "GOOGLE_DATA_MANAGER_KEY": "${GOOGLE_DATA_MANAGER_KEY:-simulator}",
+      "META_CAPI_TOKEN": "${META_CAPI_TOKEN:-simulator}"
+    },
+    "after": {
+      "airlock-mesh": "healthy",
+      "database": "healthy",
+      "migrate": "completed",
+      "timer-check": "completed"
+    },
+    "host": true
+  },
+  "expose": {
+    "tcp": {
+      "port": 9997,
+      "env": "PORT"
+    }
+  },
+  "cmds": [],
+  "cache": {
+    "full": false,
+    "similar": false
+  }
+}

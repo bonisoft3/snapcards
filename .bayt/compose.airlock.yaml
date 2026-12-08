@@ -6,10 +6,9 @@ services:
         snapcards-airlock-mesh: service:snapcards-airlock-mesh
         snapcards-database: service:snapcards-database
         snapcards-migrate: service:snapcards-migrate
-        snapcards-airlock-upgrade: service:snapcards-airlock-upgrade
         snapcards-timer-check: service:snapcards-timer-check
         libraries_mecha-airlock-image: >-
-          ${MONOREPO_COMPOSE_MODE:-docker-image://bonitao/mecha-airlock:0.47.0@sha256:e53d6e2de706c15ea9c1c5c5cd9bc70b89756c5a3a902519bec837f1005d9232}${MONOREPO_COMPOSE_MODE:+:libraries_mecha-airlock-image}
+          ${MONOREPO_COMPOSE_MODE:-docker-image://bonitao/mecha-airlock:0.51.0@sha256:21e413a074f9bf6f05ce9562c54baeda6dfb9d79e1cb853d9f6d45c74574eb5b}${MONOREPO_COMPOSE_MODE:+:libraries_mecha-airlock-image}
       context: ".."
       dockerfile: .bayt/Dockerfile.airlock
       target: airlock
@@ -29,14 +28,12 @@ services:
         restart: true
       snapcards-migrate:
         condition: service_completed_successfully
-      snapcards-airlock-upgrade:
-        condition: service_completed_successfully
       snapcards-timer-check:
         condition: service_completed_successfully
     develop:
       watch:
       - action: sync+restart
-        path: ../services/airlock/effects.json
+        path: ../.pronto/airlock/effects.json
         target: /airlock/effects.json
       - action: sync+restart
         path: ../config.json
@@ -139,7 +136,6 @@ services:
         snapcards-airlock-mesh_bayt: service:snapcards-airlock-mesh_bayt
         snapcards-database_bayt: service:snapcards-database_bayt
         snapcards-migrate_bayt: service:snapcards-migrate_bayt
-        snapcards-airlock-upgrade_bayt: service:snapcards-airlock-upgrade_bayt
         snapcards-timer-check_bayt: service:snapcards-timer-check_bayt
       context: ".."
       dockerfile: .bayt/Dockerfile.airlock

@@ -1,7 +1,10 @@
+import { suite } from "./battery.ts";
+const testCase = suite({ id: "generation-lifecycle", host: "pglite", origin: "authored", worker: { module: import.meta.url, size: 2 } });
+
 import assert from "node:assert/strict";
 import { cluster } from "./cortex-cluster.ts";
 
-Deno.test("either first draft slot provisions exactly one cheap and heavy slot after insertion", async () => {
+testCase("either first draft slot provisions exactly one cheap and heavy slot after insertion", async () => {
   const db = await cluster();
   try {
     for (const first of ["cheap", "heavy"]) {
@@ -22,7 +25,7 @@ Deno.test("either first draft slot provisions exactly one cheap and heavy slot a
   }
 });
 
-Deno.test("CardSet insertion provisions its initial durable progress without a browser write", async () => {
+testCase("CardSet insertion provisions its initial durable progress without a browser write", async () => {
   const db = await cluster();
   try {
     await db.exec(`INSERT INTO card_set (id, name, category, locale, region, count, cover_emoji, device, audience_key)
@@ -34,7 +37,7 @@ Deno.test("CardSet insertion provisions its initial durable progress without a b
   }
 });
 
-Deno.test("raw translation start reaches the generation actor beside guarded facts.text transitions", async () => {
+testCase("raw translation start reaches the generation actor beside guarded facts.text transitions", async () => {
   const db = await cluster();
   try {
     const id = "0123456789abcdef:draft-cheap";

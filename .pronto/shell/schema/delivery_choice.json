@@ -1,0 +1,38 @@
+{
+  "durability": "tab",
+  "fields": [
+    {
+      "enum": [
+        "a0",
+        "a1",
+        "a2",
+        "a3",
+        "a4",
+        "a5",
+        "a6",
+        "a7"
+      ],
+      "name": "id",
+      "pk": true,
+      "type": "string",
+      "required": true
+    },
+    {
+      "enum": [
+        "search",
+        "pin"
+      ],
+      "name": "source",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMax": 300
+      },
+      "name": "label",
+      "type": "string",
+      "required": true
+    }
+  ]
+}

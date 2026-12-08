@@ -1,0 +1,209 @@
+{
+  "name": "crud",
+  "project": "snapcards",
+  "dir": ".",
+  "srcs": {
+    "globs": [],
+    "defaultGlobs": null,
+    "exclude": [],
+    "defaultExclude": null
+  },
+  "outs": {
+    "globs": [],
+    "exclude": []
+  },
+  "state": {
+    "globs": []
+  },
+  "visibility": "internal",
+  "activate": "",
+  "cmd": {
+    "builtin": null
+  },
+  "env": {},
+  "deps": [
+    ":database:outs",
+    ":migrate:outs",
+    ":timer-check:outs"
+  ],
+  "dockerfile": {
+    "from": {
+      "name": "postgrest/postgrest:v16.4@sha256:d155c6718ed9a9f990d159a2ab7c0a3f16944dbb6d0a0344557421042acfe0df"
+    },
+    "preamble": [],
+    "defaultPreamble": null,
+    "add": [],
+    "mounts": [],
+    "secrets": {},
+    "extra_hosts": [],
+    "epilogue": [],
+    "copy": [],
+    "defaultCopy": {
+      "httpcheck": {
+        "from": {
+          "name": "tarampampam/microcheck:1@sha256:79c187c05bfa67518078bf4db117771942fa8fe107dc79a905861c75ddf28dfa"
+        },
+        "name": "httpcheck",
+        "srcs": [
+          "/bin/httpcheck"
+        ],
+        "dst": "/usr/local/bin/httpcheck",
+        "chmod": "755",
+        "link": true,
+        "parents": false,
+        "exclude": []
+      }
+    },
+    "healthcheck": {
+      "test": [
+        "CMD",
+        "httpcheck",
+        "http://127.0.0.1:3001/ready"
+      ],
+      "interval": "5s",
+      "timeout": "5s",
+      "retries": 30,
+      "start_period": "30s"
+    },
+    "expose": [],
+    "entrypoint": null,
+    "incremental": false,
+    "cmd": null
+  },
+  "compose": {
+    "up": false,
+    "manual": false,
+    "environment": {
+      "PGRST_DB_URI": "postgres://authenticator:${AUTHENTICATOR_PASSWORD:-dev-authenticator-password}@database:5432/${POSTGRES_DB:-snapcards}",
+      "PGRST_DB_SCHEMA": "public",
+      "PGRST_DB_ANON_ROLE": "anon",
+      "PGRST_DB_AGGREGATES_ENABLED": "true",
+      "PGRST_DB_PRE_REQUEST": "public.app_pre_request",
+      "PGRST_APP_SETTINGS_TOKEN_ROLES": "",
+      "PGRST_SERVER_HOST": "*",
+      "PGRST_SERVER_PORT": "3000",
+      "PGRST_ADMIN_SERVER_PORT": "3001",
+      "PGRST_JWT_SECRET": "${PGRST_JWT_SECRET:-mecha-dev-secret-please-override-32ch}"
+    },
+    "ports": [],
+    "volumes": [],
+    "depends_on": {
+      "snapcards-database": {
+        "condition": "service_healthy"
+      },
+      "snapcards-migrate": {
+        "condition": "service_completed_successfully"
+      },
+      "snapcards-timer-check": {
+        "condition": "service_completed_successfully"
+      }
+    },
+    "networks": {
+      "default": {
+        "aliases": [
+          "crud"
+        ]
+      }
+    },
+    "healthcheck": {
+      "test": [
+        "CMD",
+        "httpcheck",
+        "http://127.0.0.1:3001/ready"
+      ],
+      "interval": "5s",
+      "timeout": "5s",
+      "retries": 30,
+      "start_period": "30s",
+      "start_interval": "500ms"
+    }
+  },
+  "process-compose": {
+    "activate": "mise x --"
+  },
+  "healthcheck": {
+    "template": "http",
+    "scheme": "http",
+    "host": "127.0.0.1",
+    "port": 3001,
+    "path": "/ready",
+    "url": "http://127.0.0.1:3001/ready",
+    "authorization": null,
+    "headers": [],
+    "interval": "5s",
+    "start_interval": "500ms",
+    "timeout": "5s",
+    "retries": 30,
+    "start_period": "30s"
+  },
+  "entrypoint": {
+    "name": "entrypoint",
+    "do": "with-env { PGRST_SERVER_HOST: '127.0.0.1' } { exec postgrest }",
+    "priority": 0,
+    "shell": "nu",
+    "stop": false,
+    "srcs": {
+      "globs": [],
+      "defaultGlobs": null,
+      "exclude": [],
+      "defaultExclude": null
+    },
+    "env": {
+      "PGRST_DB_URI": [
+        "postgres://authenticator:${AUTHENTICATOR_PASSWORD:-dev-authenticator-password}@",
+        {
+          "peer": "database",
+          "port": "pg",
+          "part": "addr",
+          "prefix": "",
+          "suffix": ""
+        },
+        "/${POSTGRES_DB:-snapcards}"
+      ],
+      "PGRST_DB_SCHEMA": "public",
+      "PGRST_DB_ANON_ROLE": "anon",
+      "PGRST_DB_AGGREGATES_ENABLED": "true",
+      "PGRST_DB_PRE_REQUEST": "public.app_pre_request",
+      "PGRST_APP_SETTINGS_TOKEN_ROLES": "",
+      "PGRST_JWT_SECRET": "${PGRST_JWT_SECRET:-mecha-dev-secret-please-override-32ch}",
+      "PGRST_SERVER_HOST": "*",
+      "PGRST_SERVER_PORT": {
+        "port": "http",
+        "part": "port",
+        "prefix": "",
+        "suffix": ""
+      },
+      "PGRST_ADMIN_SERVER_PORT": {
+        "port": "admin",
+        "part": "port",
+        "prefix": "",
+        "suffix": ""
+      }
+    },
+    "after": {
+      "database": "healthy",
+      "migrate": "completed",
+      "timer-check": "completed"
+    },
+    "host": true,
+    "dockerfile": {
+      "do": "postgrest",
+      "shell": "exec"
+    }
+  },
+  "expose": {
+    "http": {
+      "port": 3000,
+      "env": "PGRST_SERVER_PORT"
+    },
+    "admin": {
+      "port": 3001,
+      "env": "PGRST_ADMIN_SERVER_PORT"
+    }
+  },
+  "cmds": [],
+  "cache": {
+    "full": false,
+    "similar": false
+  }
+}

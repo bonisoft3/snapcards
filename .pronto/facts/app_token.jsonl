@@ -1,0 +1,13 @@
+{"path":"shell/screens/print.css","token":"--duplex-card-height"}
+{"path":"shell/shared/chrome.css","token":"--font-display"}
+{"path":"shell/shared/chrome.css","token":"--font-serif"}
+{"path":"shell/shared/chrome.css","token":"--font-body"}
+{"path":"shell/shared/chrome.css","token":"--shell-font"}
+{"path":"shell/shared/chrome.css","token":"--shell-heading-font"}
+{"path":"shell/shared/chrome.css","token":"--snapcards-primary"}
+{"path":"shell/shared/chrome.css","token":"--snapcards-secondary"}
+{"path":"shell/shared/chrome.css","token":"--snapcards-accent"}
+{"path":"shell/shared/chrome.css","token":"--snapcards-neutral"}
+{"path":"shell/shared/chrome.css","token":"--snapcards-surface"}
+{"path":"shell/shared/chrome.css","token":"--snapcards-border"}
+{"path":"shell/shared/chrome.css","token":"--snapcards-surface-muted"}

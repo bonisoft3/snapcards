@@ -1,0 +1,129 @@
+{
+  "name": "mailpit",
+  "project": "snapcards",
+  "dir": ".",
+  "srcs": {
+    "globs": [],
+    "defaultGlobs": null,
+    "exclude": [],
+    "defaultExclude": null
+  },
+  "outs": {
+    "globs": [],
+    "exclude": []
+  },
+  "state": {
+    "globs": []
+  },
+  "visibility": "internal",
+  "activate": "",
+  "cmd": {
+    "builtin": null
+  },
+  "env": {},
+  "deps": [],
+  "dockerfile": {
+    "from": {
+      "name": "axllent/mailpit:v1.32.0@sha256:0790692be935ea4420d085694f7985b1f692ca6a8771ab0e0bd8ba75ac180498"
+    },
+    "preamble": [],
+    "defaultPreamble": null,
+    "add": [],
+    "mounts": [],
+    "secrets": {},
+    "extra_hosts": [],
+    "epilogue": [],
+    "copy": [],
+    "defaultCopy": null,
+    "healthcheck": null,
+    "expose": [],
+    "entrypoint": [
+      "/mailpit"
+    ],
+    "incremental": false,
+    "cmd": null
+  },
+  "compose": {
+    "up": false,
+    "manual": false,
+    "environment": {},
+    "ports": [],
+    "volumes": [],
+    "depends_on": {},
+    "networks": {
+      "default": {
+        "aliases": [
+          "mailpit"
+        ]
+      }
+    },
+    "healthcheck": {
+      "test": [
+        "CMD",
+        "/mailpit",
+        "readyz"
+      ],
+      "interval": "2s",
+      "start_interval": "200ms",
+      "start_period": "10s",
+      "retries": 15
+    }
+  },
+  "process-compose": {
+    "activate": "mise x --"
+  },
+  "healthcheck": {
+    "template": "http",
+    "scheme": "http",
+    "host": "127.0.0.1",
+    "port": 8025,
+    "path": "/livez",
+    "url": "http://127.0.0.1:8025/livez",
+    "authorization": null,
+    "headers": [],
+    "interval": "2s",
+    "start_interval": "200ms",
+    "timeout": "5s",
+    "retries": 15,
+    "start_period": "10s"
+  },
+  "entrypoint": {
+    "name": "entrypoint",
+    "do": "exec mailpit --listen $'127.0.0.1:($env.MAILPIT_INBOX_PORT)' --smtp $'127.0.0.1:($env.MAILPIT_SMTP_PORT)'",
+    "priority": 0,
+    "shell": "nu",
+    "stop": false,
+    "srcs": {
+      "globs": [],
+      "defaultGlobs": null,
+      "exclude": [],
+      "defaultExclude": null
+    },
+    "env": {},
+    "after": {},
+    "host": true,
+    "dockerfile": {
+      "do": "/mailpit",
+      "shell": "exec"
+    }
+  },
+  "expose": {
+    "inbox": {
+      "port": 8025,
+      "env": "MAILPIT_INBOX_PORT",
+      "host": 30825,
+      "publish": {
+        "environment": "SNAPCARDS_MAILPIT_HOST_PORT"
+      }
+    },
+    "smtp": {
+      "port": 1025,
+      "env": "MAILPIT_SMTP_PORT"
+    }
+  },
+  "cmds": [],
+  "cache": {
+    "full": false,
+    "similar": false
+  }
+}

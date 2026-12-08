@@ -1,0 +1,139 @@
+{
+  "durability": "device",
+  "fields": [
+    {
+      "enum": [
+        "draft"
+      ],
+      "name": "id",
+      "pk": true,
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMin": 0
+      },
+      "name": "topic",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMin": 0
+      },
+      "name": "category",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMin": 0
+      },
+      "name": "locale",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMin": 0
+      },
+      "name": "region",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "intMin": 0,
+        "intMax": 20
+      },
+      "name": "card_count",
+      "type": "int32",
+      "required": true
+    },
+    {
+      "enum": [
+        "idle",
+        "generating",
+        "done",
+        "partial",
+        "failed"
+      ],
+      "name": "status",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMin": 0
+      },
+      "name": "set_id",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMin": 0
+      },
+      "name": "details",
+      "type": "string",
+      "required": true
+    },
+    {
+      "default": "",
+      "defaulted": true,
+      "enum": [
+        "",
+        "running",
+        "complete"
+      ],
+      "name": "words",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "intMin": 0,
+        "intMax": 3
+      },
+      "default": 0,
+      "defaulted": true,
+      "name": "next",
+      "type": "int32",
+      "required": true
+    },
+    {
+      "default": "diff_kids",
+      "defaulted": true,
+      "enum": [
+        "",
+        "diff_toddler",
+        "diff_kids",
+        "diff_teens"
+      ],
+      "name": "audience_key",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMin": 0
+      },
+      "default": "",
+      "defaulted": true,
+      "name": "audience",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMin": 0
+      },
+      "default": "",
+      "defaulted": true,
+      "name": "run",
+      "type": "string",
+      "required": true
+    }
+  ]
+}

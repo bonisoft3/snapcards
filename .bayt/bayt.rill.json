@@ -88,7 +88,7 @@
       {
         "from": null,
         "srcs": [
-          "rill"
+          ".pronto/rill"
         ],
         "dst": "/rill/",
         "link": true,
@@ -175,7 +175,7 @@
   "activate": "",
   "srcs": {
     "globs": [
-      "rill/**"
+      ".pronto/rill/**"
     ],
     "exclude": []
   },
@@ -222,7 +222,6 @@
       "upClosure": [
         "./.bayt/compose.rill.yaml",
         "./.bayt/compose.lake.yaml",
-        "./.bayt/compose.airlock-upgrade.yaml",
         "./.bayt/compose.database.yaml",
         "./.bayt/compose.migrate.yaml",
         "./.bayt/compose.timer-check.yaml"
@@ -255,7 +254,6 @@
       "upClosure": [
         "./.bayt/compose.rill.yaml",
         "./.bayt/compose.lake.yaml",
-        "./.bayt/compose.airlock-upgrade.yaml",
         "./.bayt/compose.database.yaml",
         "./.bayt/compose.migrate.yaml",
         "./.bayt/compose.timer-check.yaml"
@@ -272,7 +270,7 @@
       },
       "outs": {
         "globs": [
-          "rill/**"
+          ".pronto/rill/**"
         ],
         "exclude": []
       },
@@ -290,7 +288,6 @@
       "upClosure": [
         "./.bayt/compose.rill.yaml",
         "./.bayt/compose.lake.yaml",
-        "./.bayt/compose.airlock-upgrade.yaml",
         "./.bayt/compose.database.yaml",
         "./.bayt/compose.migrate.yaml",
         "./.bayt/compose.timer-check.yaml"
@@ -312,7 +309,6 @@
   "upClosure": [
     "./.bayt/compose.rill.yaml",
     "./.bayt/compose.lake.yaml",
-    "./.bayt/compose.airlock-upgrade.yaml",
     "./.bayt/compose.database.yaml",
     "./.bayt/compose.migrate.yaml",
     "./.bayt/compose.timer-check.yaml"

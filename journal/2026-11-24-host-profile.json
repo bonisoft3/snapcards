@@ -1,0 +1,421 @@
+{
+  "scope": "Snapcards native host integration profiling and readiness optimization; no cases removed",
+  "baselineOriginMainSeconds": 270.870959583,
+  "baselineRevision": "5c50947e10fa18372f7981409e1c8c08995d9cae",
+  "incompleteInitialRun": {
+    "seconds": 160.876228291,
+    "exitCode": 201,
+    "log": "/tmp/snapcards-host-focus-before.log"
+  },
+  "before": {
+    "seconds": 261.007947834,
+    "exitCode": 0,
+    "log": "/tmp/snapcards-host-focus-settled.log",
+    "phases": {
+      "check-commerce": {
+        "startupSeconds": 0.007,
+        "bodySeconds": 4.164,
+        "totalSeconds": 4.172
+      },
+      "check-delivery-map-battery": {
+        "startupSeconds": 0.008,
+        "bodySeconds": 12.624,
+        "totalSeconds": 12.633
+      },
+      "replay": {
+        "startupSeconds": 2.081,
+        "bodySeconds": 4.994,
+        "totalSeconds": 7.084
+      },
+      "check-checkout-ui": {
+        "startupSeconds": 0.008,
+        "bodySeconds": 31.66,
+        "totalSeconds": 31.669
+      },
+      "check-acceptance": {
+        "startupSeconds": 17.055,
+        "bodySeconds": 115.755,
+        "totalSeconds": 133.165
+      },
+      "visual": {
+        "startupSeconds": 17.98,
+        "bodySeconds": 17.756,
+        "totalSeconds": 36.075
+      }
+    },
+    "outsidePhasesSeconds": 36.20994783399999
+  },
+  "after": {
+    "seconds": 215.641512791,
+    "exitCode": 0,
+    "log": "/tmp/snapcards-host-focus-probes.log",
+    "phases": {
+      "check-commerce": {
+        "startupSeconds": 0.006,
+        "bodySeconds": 1.827,
+        "totalSeconds": 1.834
+      },
+      "check-delivery-map-battery": {
+        "startupSeconds": 0.008,
+        "bodySeconds": 12.066,
+        "totalSeconds": 12.075
+      },
+      "replay": {
+        "startupSeconds": 2.091,
+        "bodySeconds": 4.712,
+        "totalSeconds": 6.809
+      },
+      "check-checkout-ui": {
+        "startupSeconds": 0.009,
+        "bodySeconds": 29.482,
+        "totalSeconds": 29.492
+      },
+      "check-acceptance": {
+        "startupSeconds": 9.429,
+        "bodySeconds": 116.498,
+        "totalSeconds": 126.289
+      },
+      "visual": {
+        "startupSeconds": 8.898,
+        "bodySeconds": 16.729,
+        "totalSeconds": 25.967
+      }
+    },
+    "outsidePhasesSeconds": 13.175512790999989
+  },
+  "casesAfter": {
+    "acceptance": {
+      "statuses": {
+        "passed": 25,
+        "failed": 0,
+        "blocked": 0,
+        "skipped": 0
+      },
+      "cases": [
+        {
+          "id": "initial-chrome-waits-for-screen",
+          "seconds": 0.5645054589999999,
+          "status": "passed"
+        },
+        {
+          "id": "strip-one-selection",
+          "seconds": 0.9232055829999998,
+          "status": "passed"
+        },
+        {
+          "id": "responsive-navigation",
+          "seconds": 2.3890988749999997,
+          "status": "passed"
+        },
+        {
+          "id": "library-filters-persist",
+          "seconds": 0.756801125,
+          "status": "passed"
+        },
+        {
+          "id": "language-feedback-styles",
+          "seconds": 0.1688048749999998,
+          "status": "passed"
+        },
+        {
+          "id": "mobile-featured-hero-link",
+          "seconds": 0.608630666,
+          "status": "passed"
+        },
+        {
+          "id": "mobile-header-controls-fit",
+          "seconds": 0.7236106669999999,
+          "status": "passed"
+        },
+        {
+          "id": "deck-entry-history-fallback",
+          "seconds": 0.6031448749999999,
+          "status": "passed"
+        },
+        {
+          "id": "served-title-stays",
+          "seconds": 0.43422870799999963,
+          "status": "passed"
+        },
+        {
+          "id": "reopening-a-deck-asks-little",
+          "seconds": 0.5922546670000002,
+          "status": "passed"
+        },
+        {
+          "id": "card-navigation-address",
+          "seconds": 1.282385166,
+          "status": "passed"
+        },
+        {
+          "id": "browse-collections",
+          "seconds": 3.487409791,
+          "status": "passed"
+        },
+        {
+          "id": "toggle-favorite",
+          "seconds": 1.6035767499999984,
+          "status": "passed"
+        },
+        {
+          "id": "generate-set",
+          "seconds": 12.933726291,
+          "status": "passed"
+        },
+        {
+          "id": "deck-title-and-details",
+          "seconds": 4.848903667000003,
+          "status": "passed"
+        },
+        {
+          "id": "generate-preview-follows-generation",
+          "seconds": 4.480235499999999,
+          "status": "passed"
+        },
+        {
+          "id": "draft-per-device",
+          "seconds": 11.341759833000003,
+          "status": "passed"
+        },
+        {
+          "id": "edit-card-sheet",
+          "seconds": 16.422930583000003,
+          "status": "passed"
+        },
+        {
+          "id": "play-flip-card",
+          "seconds": 2.4654604580000012,
+          "status": "passed"
+        },
+        {
+          "id": "play-complete-and-progress",
+          "seconds": 0.6772420839999977,
+          "status": "passed"
+        },
+        {
+          "id": "print-checkout-demo",
+          "seconds": 7.3910609580000015,
+          "status": "passed"
+        },
+        {
+          "id": "print-delivery",
+          "seconds": 17.200864917,
+          "status": "passed"
+        },
+        {
+          "id": "print-shop",
+          "seconds": 1.6682272080000111,
+          "status": "passed"
+        },
+        {
+          "id": "print-vendor",
+          "seconds": 21.608938666999993,
+          "status": "passed"
+        },
+        {
+          "id": "print-studio-layout",
+          "seconds": 0.8104232090000005,
+          "status": "passed"
+        }
+      ]
+    },
+    "checkout-ui": {
+      "statuses": {
+        "passed": 7,
+        "failed": 0,
+        "blocked": 0,
+        "skipped": 0
+      },
+      "cases": [
+        {
+          "id": "snapcards/checkout-ui:Print%20checkout%20freezes%20one%203708%C3%971263%20file%20per%20card%2C%20in%20every%20script%2C%20and%20simulates%20without%20live%20calls",
+          "seconds": 14.9405345,
+          "status": "passed"
+        },
+        {
+          "id": "snapcards/checkout-ui:Stripe%20charge%20units%20preserve%20zero-decimal%20currencies%20and%20ISK%20compatibility",
+          "seconds": 0.03542045900000085,
+          "status": "passed"
+        },
+        {
+          "id": "snapcards/checkout-ui:an%20order%20runs%20on%20its%20row%3A%20the%20price%20is%20quoted%20once%20a%20country%20is%20known%2C%20a%20cancelled%20session%20resumes%2C%20an%20expired%20one%20starts%20anew",
+          "seconds": 7.114056708,
+          "status": "passed"
+        },
+        {
+          "id": "snapcards/checkout-ui:a%20changed%20deck%20or%20stock%20is%20a%20new%20order%20with%20its%20own%20price",
+          "seconds": 2.5128141250000007,
+          "status": "passed"
+        },
+        {
+          "id": "snapcards/checkout-ui:the%20phone%20picker%20owns%20the%20calling%20code%3B%20the%20box%20keeps%20the%20national%20number%20however%20it%20arrives",
+          "seconds": 0.765203125,
+          "status": "passed"
+        },
+        {
+          "id": "snapcards/checkout-ui:Print%20shop%20opens%20one%20print%20dialog%20for%20one%20A6%20face%20per%20page%2C%20and%20never%20a%20partial%20deck",
+          "seconds": 0.5645340419999993,
+          "status": "passed"
+        },
+        {
+          "id": "snapcards/checkout-ui:Order%20tracking%20page%20loads%20across%20devices%20from%20print_order_tracking%20and%20updates%20reactively%20through%20shipment%20and%20delivery",
+          "seconds": 2.843806582999998,
+          "status": "passed"
+        }
+      ]
+    },
+    "commerce-simulator": {
+      "statuses": {
+        "passed": 11,
+        "failed": 0,
+        "blocked": 0,
+        "skipped": 0
+      },
+      "cases": [
+        {
+          "id": "snapcards/commerce-simulator:the%20app's%20provider%20creates%20and%20reads%20a%20session%20the%20service%20would%20accept",
+          "seconds": 0.021661582999999995,
+          "status": "passed"
+        },
+        {
+          "id": "snapcards/commerce-simulator:pix%20is%20refused%20outside%20brl",
+          "seconds": 0.003002082999999999,
+          "status": "passed"
+        },
+        {
+          "id": "snapcards/commerce-simulator:a%20Pix%20completes%20the%20session%20unpaid%20from%20the%20page%2C%20and%20its%20payment%20says%20whether%20the%20bank%20settled%20it",
+          "seconds": 0.007980707999999993,
+          "status": "passed"
+        },
+        {
+          "id": "snapcards/commerce-simulator:Stripe%20refuses%20a%20session%20expiring%20within%2030%20minutes%2C%20which%20the%20order's%20guard%20stays%20clear%20of",
+          "seconds": 0.002675209000000024,
+          "status": "passed"
+        },
+        {
+          "id": "snapcards/commerce-simulator:an%20idempotency%20key%20replays%20its%20first%20answer%20and%20refuses%20other%20parameters",
+          "seconds": 0.003809082999999987,
+          "status": "passed"
+        },
+        {
+          "id": "snapcards/commerce-simulator:only%20the%20account's%20key%20is%20accepted%2C%20and%20unmodelled%20parameters%20are%20refused",
+          "seconds": 0.002512541999999996,
+          "status": "passed"
+        },
+        {
+          "id": "snapcards/commerce-simulator:paying%20completes%20the%20session%2C%20redirects%2C%20and%20sends%20a%20completed%20event%20Stripe's%20verifier%20accepts",
+          "seconds": 0.004040958000000017,
+          "status": "passed"
+        },
+        {
+          "id": "snapcards/commerce-simulator:a%20declined%20card%20leaves%20the%20session%20open%20and%20unpaid%20with%20no%20event",
+          "seconds": 0.0024402919999999993,
+          "status": "passed"
+        },
+        {
+          "id": "snapcards/commerce-simulator:expiry%20by%20the%20API%2C%20the%20page%20or%20the%20clock%20sends%20one%20expired%20event%3B%20an%20expired%20session%20cannot%20expire%20again",
+          "seconds": 0.005882958000000002,
+          "status": "passed"
+        },
+        {
+          "id": "snapcards/commerce-simulator:an%20asynchronous%20payment%20completes%20unpaid%2C%20then%20succeeds%20or%20fails%20by%20event",
+          "seconds": 0.004716791999999998,
+          "status": "passed"
+        },
+        {
+          "id": "snapcards/commerce-simulator:held%20events%20wait%20for%20release%3B%20a%20resend%20repeats%20the%20same%20event%20with%20a%20fresh%20signature",
+          "seconds": 0.003202750000000009,
+          "status": "passed"
+        }
+      ]
+    },
+    "commerce-effects": {
+      "statuses": {
+        "passed": 7,
+        "failed": 0,
+        "blocked": 0,
+        "skipped": 0
+      },
+      "cases": [
+        {
+          "id": "snapcards/commerce-effects:a%20quote%20is%20Prodigi's%20cheapest%20total%20and%20shipping%2C%20in%20USD%20alone",
+          "seconds": 0.004754541000000004,
+          "status": "passed"
+        },
+        {
+          "id": "snapcards/commerce-effects:the%20price's%20scales%20are%20money.ts's%20for%20every%20currency%20an%20order%20is%20charged%20in",
+          "seconds": 0.010313166999999993,
+          "status": "passed"
+        },
+        {
+          "id": "snapcards/commerce-effects:a%20price%20marks%20up%20Prodigi's%20non-shipping%20cost%20at%20the%20reference%20rate%20in%20BRL%2C%20passes%20shipping%20through%20at%20cost%2C%20and%20charges%20elsewhere%20what%20Stripe%20pays%20out%20as%20that%20BRL",
+          "seconds": 0.002440958000000009,
+          "status": "passed"
+        },
+        {
+          "id": "snapcards/commerce-effects:a%20session%20is%20paid%20only%20by%20a%20read%20that%20matches%20the%20order%2C%20and%20a%20webhook%20names%20the%20row",
+          "seconds": 0.020798958,
+          "status": "passed"
+        },
+        {
+          "id": "snapcards/commerce-effects:placing%20is%20keyed%20by%20the%20ledger%2C%20and%20a%20callback's%20read%20says%20where%20it%20went",
+          "seconds": 0.006580584000000002,
+          "status": "passed"
+        },
+        {
+          "id": "snapcards/commerce-effects:the%20record%20reaches%20Mailpit%20in%20Cloudflare's%20shape%2C%20marked%20as%20a%20test%2C%20linking%20and%20attaching%20the%20stored%20print%20file%2C%20and%20an%20alert%20goes%20without%20it",
+          "seconds": 0.0015638750000000242,
+          "status": "passed"
+        },
+        {
+          "id": "snapcards/commerce-effects:Brazil%20quotes%2C%20builds%202-page%20cover%20%2B%20%3E%3D20-page%20book%20PDFs%2C%20places%20idempotently%20at%20Cloudprinter%2C%20and%20reads%20CloudSignal%20status",
+          "seconds": 0.01625329099999999,
+          "status": "passed"
+        }
+      ]
+    },
+    "unit-delivery-map": {
+      "statuses": {
+        "passed": 1,
+        "failed": 0,
+        "blocked": 0,
+        "skipped": 0
+      },
+      "cases": [
+        {
+          "id": "snapcards/unit-delivery-map:delivery-map%20realm%20unit%20speaks%20the%20seat's%20wire",
+          "seconds": 11.699597167,
+          "status": "passed"
+        }
+      ]
+    }
+  },
+  "limitations": [
+    "One sample per condition; timings are advisory, not correctness gates.",
+    "The 261.008-second run includes regeneration after the CPF synchronization edit; the 215.642-second run follows generate/lint/build/test. The total difference is not attributable entirely to readiness polling.",
+    "Original origin/main baseline uses a newer production revision than this feature branch.",
+    "The initial 160.876-second failure stops before checkout/map/visual and is not a complete timing.",
+    "Browser cases remain opaque, sequential, cost 1 each, without Z3 prefix sharing."
+  ],
+  "changes": [
+    "Wait for rendered US country state before independently checking CPF invisibility.",
+    "Native integration overlays bounded readiness probes with period 1s and failure_threshold multiplied by original period; all other probe fields are retained. No cases or assertions removed."
+  ],
+  "gates": {
+    "doctor": 0,
+    "generate": 0,
+    "lint": 0,
+    "build": 0,
+    "test": 0,
+    "mergedProcessComposeDryRun": 0,
+    "integrateHost": 0,
+    "visualCritical": 0,
+    "visualAdvisory": 2826
+  },
+  "reviews": {
+    "route": "Pronto QA and engineer review, Terra medium",
+    "cpfSynchronization": "No finding; input-state wait preserves falsifiability.",
+    "readinessOverlay": "No findings.",
+    "futurePruningConstraint": "Do not remove successful generation/next-run browser obligations solely because provider invoke arrows are covered in Cortex; the current fast portfolio omits explicit positive slot-claim and next-run cases."
+  }
+}

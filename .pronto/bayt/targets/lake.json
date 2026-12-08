@@ -1,0 +1,197 @@
+{
+  "name": "lake",
+  "project": "snapcards",
+  "dir": ".",
+  "srcs": {
+    "globs": [],
+    "defaultGlobs": null,
+    "exclude": [],
+    "defaultExclude": null
+  },
+  "outs": {
+    "globs": [],
+    "exclude": []
+  },
+  "state": {
+    "globs": []
+  },
+  "visibility": "internal",
+  "activate": "",
+  "cmd": {
+    "builtin": null
+  },
+  "env": {},
+  "deps": [
+    ":database:outs",
+    ":migrate:outs",
+    ":timer-check:outs"
+  ],
+  "dockerfile": {
+    "from": {
+      "name": "libraries_mecha-lake-image"
+    },
+    "preamble": [],
+    "defaultPreamble": null,
+    "add": [],
+    "mounts": [],
+    "secrets": {},
+    "extra_hosts": [],
+    "epilogue": [],
+    "copy": [],
+    "defaultCopy": {
+      "httpcheck": {
+        "from": {
+          "name": "tarampampam/microcheck:1@sha256:79c187c05bfa67518078bf4db117771942fa8fe107dc79a905861c75ddf28dfa"
+        },
+        "name": "httpcheck",
+        "srcs": [
+          "/bin/httpcheck"
+        ],
+        "dst": "/usr/local/bin/httpcheck",
+        "chmod": "755",
+        "link": true,
+        "parents": false,
+        "exclude": []
+      }
+    },
+    "healthcheck": {
+      "test": [
+        "CMD",
+        "httpcheck",
+        "http://127.0.0.1:8700/health"
+      ],
+      "interval": "10s",
+      "timeout": "30s",
+      "retries": 30,
+      "start_period": "120s"
+    },
+    "expose": [],
+    "entrypoint": null,
+    "incremental": false,
+    "cmd": null
+  },
+  "compose": {
+    "up": false,
+    "manual": false,
+    "build": {
+      "additional_contexts": {
+        "libraries_mecha-lake-image": "${MONOREPO_COMPOSE_MODE:-docker-image://unpublished.invalid/mecha-publishes-no-lake-image-yet}${MONOREPO_COMPOSE_MODE:+:libraries_mecha-lake-image}"
+      },
+      "secrets": [],
+      "args": {}
+    },
+    "environment": {
+      "LAKE_CATALOG": "postgresql://lake@database:5432/lake",
+      "PGPASSWORD": "${LAKE_PASSWORD:-dev-lake-password}",
+      "LAKE_DATA": "/lake/data",
+      "LAKE_MAINTAIN_EVERY": "300",
+      "LAKE_RETAIN_SNAPSHOTS": "86400"
+    },
+    "ports": [],
+    "volumes": [
+      "/lake/data",
+      "/app/extensions"
+    ],
+    "depends_on": {
+      "snapcards-database": {
+        "condition": "service_healthy"
+      },
+      "snapcards-migrate": {
+        "condition": "service_completed_successfully"
+      },
+      "snapcards-timer-check": {
+        "condition": "service_completed_successfully"
+      }
+    },
+    "networks": {
+      "default": {
+        "aliases": [
+          "lake"
+        ]
+      }
+    },
+    "restart": "on-failure",
+    "healthcheck": {
+      "test": [
+        "CMD",
+        "httpcheck",
+        "http://127.0.0.1:8700/health"
+      ],
+      "interval": "10s",
+      "timeout": "30s",
+      "retries": 30,
+      "start_period": "120s",
+      "start_interval": "1s"
+    }
+  },
+  "process-compose": {
+    "activate": "mise x --",
+    "availability": {
+      "restart": "on_failure",
+      "backoff_seconds": 1,
+      "max_restarts": 15
+    }
+  },
+  "healthcheck": {
+    "template": "http",
+    "scheme": "http",
+    "host": "127.0.0.1",
+    "port": 8700,
+    "path": "/health",
+    "url": "http://127.0.0.1:8700/health",
+    "authorization": null,
+    "headers": [],
+    "interval": "10s",
+    "retries": 30,
+    "start_interval": "1s",
+    "timeout": "30s",
+    "start_period": "120s"
+  },
+  "entrypoint": {
+    "name": "entrypoint",
+    "do": "let base = ($env.BAYT_LOCAL_WORK_DIR? | default $nu.temp-dir); let app = (if (($env.LAKE_APP_DIR? | default '') != '') { $env.LAKE_APP_DIR } else if ('services/lake/main.ts' | path exists) { 'services/lake' } else { ((^mise where github:bonisoft3/mecha | str trim) | path join 'services/lake') }); let ext = ($base | path join 'lake-extensions'); if (not ($ext | path join '.installed-v1.5.6' | path exists)) { mkdir $ext; with-env { DUCKDB_EXTENSIONS_DIR: $ext } { ^deno run --allow-ffi --allow-read --allow-write --allow-net --allow-env --allow-sys=homedir --config ($app | path join 'deno.json') ($app | path join 'install.ts') }; '' | save -f ($ext | path join '.installed-v1.5.6') }; let data = ($base | path join 'lake-data'); mkdir $data; with-env { DUCKDB_EXTENSIONS_DIR: $ext, LAKE_DATA: $data } { exec deno run --allow-ffi --allow-read --allow-write --allow-net --allow-env --allow-sys --config ($app | path join 'deno.json') ($app | path join 'main.ts') }",
+    "priority": 0,
+    "shell": "nu",
+    "stop": false,
+    "srcs": {
+      "globs": [],
+      "defaultGlobs": null,
+      "exclude": [],
+      "defaultExclude": null
+    },
+    "env": {
+      "LAKE_CATALOG": [
+        "postgresql://lake@",
+        {
+          "peer": "database",
+          "port": "pg",
+          "part": "addr",
+          "prefix": "",
+          "suffix": ""
+        },
+        "/lake"
+      ],
+      "PGPASSWORD": "${LAKE_PASSWORD:-dev-lake-password}",
+      "LAKE_DATA": "/lake/data",
+      "LAKE_MAINTAIN_EVERY": "300",
+      "LAKE_RETAIN_SNAPSHOTS": "86400"
+    },
+    "after": {
+      "database": "healthy",
+      "migrate": "completed",
+      "timer-check": "completed"
+    },
+    "host": true,
+    "dockerfile": null
+  },
+  "expose": {
+    "http": {
+      "port": 8700
+    }
+  },
+  "cmds": [],
+  "cache": {
+    "full": false,
+    "similar": false
+  }
+}

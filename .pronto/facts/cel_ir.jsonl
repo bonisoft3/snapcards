@@ -1,0 +1,62 @@
+{"cel":"this == '' || this.matches('^[A-Z]{2}$')"}
+{"cel":"this == 'device'"}
+{"cel":"this == 'draft'"}
+{"cel":"this == 'next'"}
+{"cel":"this == 'session'"}
+{"cel":"this >= 0"}
+{"cel":"this >= 0 && this <= 1"}
+{"cel":"this >= 0 && this <= 20"}
+{"cel":"this >= 0 && this <= 3"}
+{"cel":"this >= 1"}
+{"cel":"this >= 1 && this <= 100"}
+{"cel":"this in ['', 'diff_toddler', 'diff_kids', 'diff_teens']"}
+{"cel":"this in ['', 'gps', 'search', 'map']"}
+{"cel":"this in ['', 'running', 'complete']"}
+{"cel":"this in ['', 'true', 'false']"}
+{"cel":"this in ['', 'yes']"}
+{"cel":"this in ['BR', 'AR', 'IL', 'US', 'GB', 'CN', 'IN']"}
+{"cel":"this in ['a0', 'a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7']"}
+{"cel":"this in ['a4', 'letter']"}
+{"cel":"this in ['active', 'completed']"}
+{"cel":"this in ['auto', 'light', 'dark']"}
+{"cel":"this in ['config', 'press']"}
+{"cel":"this in ['drafting', 'drawing2', 'drawing23', 'drawn2_complete', 'drawn2_partial', 'drawn2_failed', 'drawing3_complete', 'drawing3_partial', 'drawing3_failed', 'done', 'partial', 'failed']"}
+{"cel":"this in ['easy', 'medium', 'hard']"}
+{"cel":"this in ['fold', 'duplex_h', 'duplex_v', '2x2', '3x3']"}
+{"cel":"this in ['gloss', 'mohawk']"}
+{"cel":"this in ['idle', 'armed', 'confirmed']"}
+{"cel":"this in ['idle', 'drafting', 'illustrating', 'done', 'failed']"}
+{"cel":"this in ['idle', 'generating', 'done', 'partial', 'failed']"}
+{"cel":"this in ['no', 'yes']"}
+{"cel":"this in ['playing', 'fullscreen', 'completed']"}
+{"cel":"this in ['portrait', 'landscape']"}
+{"cel":"this in ['print_at_home', 'print_shop', 'prodigi']"}
+{"cel":"this in ['pt', 'es', 'en', 'he', 'zh', 'hi']"}
+{"cel":"this in ['running', 'complete', 'partial', 'failed']"}
+{"cel":"this in ['s0', 's1', 's2', 's3', 's4', 'address', 'pin']"}
+{"cel":"this in ['search', 'address', 'reverse']"}
+{"cel":"this in ['search', 'details', 'confirming']"}
+{"cel":"this in ['search', 'pin']"}
+{"cel":"this in ['settled', 'drawing']"}
+{"cel":"this in ['standard', 'mini', 'jumbo', 'poster']"}
+{"cel":"this in ['waiting', 'pending', 'drawn', 'failed', 'unknown']"}
+{"cel":"this in [2, 3]"}
+{"cel":"this.matches('^[0-9a-f]{16}$')"}
+{"cel":"this.matches('^[0-9a-f]{16}:draft-(cheap|heavy)$')"}
+{"cel":"this.size() <= 1000"}
+{"cel":"this.size() <= 128"}
+{"cel":"this.size() <= 200"}
+{"cel":"this.size() <= 2000"}
+{"cel":"this.size() <= 254"}
+{"cel":"this.size() <= 300"}
+{"cel":"this.size() <= 32"}
+{"cel":"this.size() <= 40"}
+{"cel":"this.size() <= 64"}
+{"cel":"this.size() <= 8"}
+{"cel":"this.size() > 0"}
+{"cel":"this.size() > 0 && this.size() <= 120"}
+{"cel":"this.size() > 0 && this.size() <= 128"}
+{"cel":"this.size() > 0 && this.size() <= 32"}
+{"cel":"this.size() > 0 && this.size() <= 64"}
+{"cel":"this.size() >= 0"}
+{"cel":"type(this) == map && size(this) == 2 && has(this.flipped) && type(this.flipped) == string && this.flipped in [\"no\", \"yes\"] && has(this.status) && type(this.status) == string && this.status in [\"playing\", \"fullscreen\", \"login\", \"completed\"]"}

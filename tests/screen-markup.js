@@ -1,6 +1,7 @@
 import { attrMap, resolveMachineMarkup } from "@bonisoft3/omnishell/interpreter/lint.ts";
+import { loadShell } from "@bonisoft3/omnishell/load-shell.ts";
 
-const config = JSON.parse(await Deno.readTextFile(new URL("../shell/shell.json", import.meta.url)));
+const config = await loadShell(new URL("../", import.meta.url), { inlineSeed: false });
 
 export async function screenMarkup(screen) {
   const route = config.routes.find(route => route.screen === screen);

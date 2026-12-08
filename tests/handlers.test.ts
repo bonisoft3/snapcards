@@ -1,7 +1,11 @@
+import { suite } from "./battery.ts";
+const testCase = suite({ id: "handlers", host: "reducer", origin: "authored" });
+
 import { deepStrictEqual } from "node:assert/strict";
 import { machineAttribute, screenMarkup } from "./screen-markup.js";
 // Unit tests for Snapcards Jessie handlers (Cortex local-handler folds over deck_press)
 import { Statechart } from "@bonisoft3/omnishell/interpreter/statechart.js";
+import { loadShell } from "@bonisoft3/omnishell/load-shell.ts";
 
 // The assertions below state a leaf's world and its event side by side; the
 // leaf itself takes them as XState's one argument.
@@ -84,7 +88,7 @@ const assertEquals = (actual: unknown, expected: unknown) => {
   }
 };
 
-Deno.test("study synchronization cannot overwrite a library search", async () => {
+testCase("study synchronization cannot overwrite a library search", async () => {
   const select = await load("play_select");
   const deck = { id: "deck-1", count: 1, locale: "en" };
   const cards = [{ id: "a", set_id: deck.id, front: "Sun", emoji: "☀️", hint: "" }];
@@ -100,7 +104,7 @@ Deno.test("study synchronization cannot overwrite a library search", async () =>
   }
 });
 
-Deno.test("deck entry replaces its address with the first ordered card only on the client", async () => {
+testCase("deck entry replaces its address with the first ordered card only on the client", async () => {
   const select = await load("play_select");
   const deck = { id: "deck-1", count: 2, locale: "en" };
   const cards = [{ id: "a", set_id: deck.id, front: "Pikachu", emoji: "✨", hint: "" }, { id: "b", set_id: deck.id, front: "Charmander", emoji: "✨", hint: "" }];
@@ -119,7 +123,7 @@ Deno.test("deck entry replaces its address with the first ordered card only on t
   assertEquals(select({ ...state, rows: { ...state.rows, route_cards: [] } } as any, { type: "mutation", from: "deck-entry" }), { updates: [] });
 });
 
-Deno.test("generation retains ownership of earlier decks beyond five", async () => {
+testCase("generation retains ownership of earlier decks beyond five", async () => {
   const createSet = chained(composed((0, eval)(await Deno.readTextFile(new URL("../machines/create_set.js", import.meta.url)))));
   const previous = ["a", "b", "c", "d", "e"];
   const draft = { id: "draft", topic: "Topic F", category: "Fauna", locale: "pt-BR", region: "Brasil", card_count: 1, status: "generating" };
@@ -131,7 +135,7 @@ Deno.test("generation retains ownership of earlier decks beyond five", async () 
   assertEquals(String(lease?.row?.set_id).split("|").slice(1), previous);
 });
 
-Deno.test("translation settlement waits for its cards and preserves failed request topics", async () => {
+testCase("translation settlement waits for its cards and preserves failed request topics", async () => {
   const createSet = chained(composed((0, eval)(await Deno.readTextFile(new URL("../machines/create_set.js", import.meta.url)))));
   const topic = 'set-x :: [TRANSLATE:pt] :: {"name":"Animals","category":"Fauna","cards":["Cat"]}';
   const draft = { id: "draft", topic: "Instrumentos Musicais", status: "idle", locale: "pt", region: "Brasil", category: "Música", card_count: 5 };
@@ -144,7 +148,7 @@ Deno.test("translation settlement waits for its cards and preserves failed reque
   assertEquals(failed.updates, []);
 });
 
-Deno.test("translation settlement observes every cache patch before releasing the draft", async () => {
+testCase("translation settlement observes every cache patch before releasing the draft", async () => {
   const create = chained(composed((0, eval)(await Deno.readTextFile(new URL("../machines/create_set.js", import.meta.url)))));
   const select = bothSeats(composed((0, eval)(await Deno.readTextFile(new URL("../machines/play_select.js", import.meta.url)))));
   const deck = { id: "set-x", name: "Animals", category: "Fauna", locale: "en", count: 2 };
@@ -201,7 +205,7 @@ Deno.test("translation settlement observes every cache patch before releasing th
   assertEquals(refreshed.region, "xlat-pt :: tx-9007199254741001");
 });
 
-Deno.test("late Spanish translation caches without replacing the active English card", async () => {
+testCase("late Spanish translation caches without replacing the active English card", async () => {
   const create = chained(composed((0, eval)(await Deno.readTextFile(new URL("../machines/create_set.js", import.meta.url)))));
   const deck = { id: "set-x", name: "Animals", category: "Nature", locale: "en", count: 1 };
   const card = { id: "c1", set_id: deck.id, front: "Capybara", back: "image.png", hint: "run-1", txid: "99" };
@@ -214,10 +218,10 @@ Deno.test("late Spanish translation caches without replacing the active English 
 });
 
 // One whole read anywhere put every card in the app, from every deck, in each page's document and each browser.
-Deno.test("cards are read a deck at a time on every screen", async () => {
-  const facts = JSON.parse(await Deno.readTextFile(new URL("../.pronto/facts.json", import.meta.url)));
+testCase("cards are read a deck at a time on every screen", async () => {
+  const readModeLines = (await Deno.readTextFile(new URL("../.pronto/facts/read_mode.jsonl", import.meta.url))).split("\n").filter(Boolean).map((l) => JSON.parse(l) as { table: string; mode: string });
   for (const table of ["flashcard", "card_translation"]) {
-    assertEquals(facts.read_mode.find((r: { table: string }) => r.table === table).mode, "lazy");
+    assertEquals(readModeLines.find((r) => r.table === table)?.mode, "lazy");
   }
   for (const screen of ["card", "cards", "deck", "explore", "generate", "print"]) {
     const html = await screenMarkup(screen);
@@ -229,9 +233,9 @@ Deno.test("cards are read a deck at a time on every screen", async () => {
   }
 });
 
-Deno.test("a card screen names no deck's card before it knows its own", async () => {
+testCase("a card screen names no deck's card before it knows its own", async () => {
   // The seed and the default row pointed at the seed deck's capybara, which showed on every deck while a served page was adopted.
-  const { seed } = JSON.parse(await Deno.readTextFile(new URL("../shell/shell.json", import.meta.url)));
+  const { seed } = await loadShell(new URL("../", import.meta.url), { inlineSeed: true }) as { seed: Record<string, Array<{ card_id: string; front: string; original_front: string; emoji: string }>> };
   const seeded = seed.play_session[0];
   assertEquals([seeded.card_id, seeded.front, seeded.original_front, seeded.emoji], ["", "", "", ""]);
   const html = await screenMarkup("card");
@@ -239,7 +243,7 @@ Deno.test("a card screen names no deck's card before it knows its own", async ()
   assertEquals([row.set_id, row.card_id, row.front, row.emoji], ["{param.deck}", "", "", ""]);
 });
 
-Deno.test("a finished translation is written behind the screen", async () => {
+testCase("a finished translation is written behind the screen", async () => {
   // A word is a write, and a job that finished as a deck opened kept it hidden for up to eleven seconds.
   const raw = positional((0, eval)(await Deno.readTextFile(new URL("../shell/handlers/create_set.js", import.meta.url))));
   const form = { id: "draft", status: "idle" };
@@ -251,12 +255,12 @@ Deno.test("a finished translation is written behind the screen", async () => {
   assertEquals(step.then.type, "settle-translation");
   assertEquals(step.then.delay, 1);
   assertEquals(raw({ items: [form], rows }, step.then).updates.some((u: Update) => u.entity === "card_translation"), true);
-  const routes = JSON.parse(await Deno.readTextFile(new URL("../shell/shell.json", import.meta.url))).routes;
+  const routes = (await loadShell(new URL("../", import.meta.url), { inlineSeed: false }) as { routes: Array<{ screen: string; keep?: number }> }).routes;
   // A screen that only redirects, kept, shows its loading line when it is returned to.
-  assertEquals(routes.find((r: { screen: string }) => r.screen === "deck").keep, 0);
+  assertEquals(routes.find((r: { screen: string }) => r.screen === "deck")?.keep, 0);
 });
 
-Deno.test("a translation is asked for behind the screen, from a seat of its own", async () => {
+testCase("a translation is asked for behind the screen, from a seat of its own", async () => {
   const select = composed((0, eval)(await Deno.readTextFile(new URL("../machines/play_select.js", import.meta.url))));
   const deck = { id: "set-fr", name: "Animaux", category: "Nature", locale: "fr", count: 1 };
   const card = { id: "c1", set_id: deck.id, front: "Chat", hint: "", emoji: "🐈" };
@@ -287,7 +291,7 @@ Deno.test("a translation is asked for behind the screen, from a seat of its own"
   }
 });
 
-Deno.test("mixed original metadata requires an explicit translation even for the declared locale", async () => {
+testCase("mixed original metadata requires an explicit translation even for the declared locale", async () => {
   const select = bothSeats(composed((0, eval)(await Deno.readTextFile(new URL("../machines/play_select.js", import.meta.url)))));
   const deck = { id: "set-x", name: "North Pole Animals", category: "Ciência Natural", locale: "he", count: 1 };
   const card = { id: "c1", set_id: deck.id, front: "beluga whale", hint: "" };
@@ -298,7 +302,7 @@ Deno.test("mixed original metadata requires an explicit translation even for the
   assertEquals(request.row.topic.includes("[TRANSLATE:he]"), true);
 });
 
-Deno.test("an observed failure survives another deck job until this view is revisited", async () => {
+testCase("an observed failure survives another deck job until this view is revisited", async () => {
   const select = bothSeats(composed((0, eval)(await Deno.readTextFile(new URL("../machines/play_select.js", import.meta.url)))));
   const deck = { id: "set-a", name: "Animals", category: "Nature", locale: "en", count: 1 };
   const card = { id: "c1", set_id: deck.id, front: "Cat", hint: "", emoji: "🐈" };
@@ -322,7 +326,7 @@ Deno.test("an observed failure survives another deck job until this view is revi
   assertEquals(fold(session, otherFailed).updates.find((u: Update) => u.entity === "generation_draft")?.row?.locale, "he");
 });
 
-Deno.test("a deck with a non-UI source language can request a UI translation", async () => {
+testCase("a deck with a non-UI source language can request a UI translation", async () => {
   const select = bothSeats(composed((0, eval)(await Deno.readTextFile(new URL("../machines/play_select.js", import.meta.url)))));
   const deck = { id: "set-fr", name: "Animaux", category: "Nature", locale: "fr", count: 1 };
   const card = { id: "c1", set_id: deck.id, front: "Chat", hint: "", emoji: "🐈" };
@@ -332,7 +336,7 @@ Deno.test("a deck with a non-UI source language can request a UI translation", a
   assertEquals(result.updates.find((u: Update) => u.entity === "generation_draft")?.row?.locale, "en");
 });
 
-Deno.test("a freed translation queue wakes the active card route", async () => {
+testCase("a freed translation queue wakes the active card route", async () => {
   const select = bothSeats(composed((0, eval)(await Deno.readTextFile(new URL("../machines/play_select.js", import.meta.url)))));
   const html = await screenMarkup("card");
   assertEquals(html.includes('data-live="generation_draft" data-filter="id=eq.{device.key}:draft-cheap" data-reads="play_session,card_set,localized_card,device,me,deck_translation" data-read-draft_cheap="generation_draft?id=eq.{device.key}:draft-cheap" data-read-draft_heavy="generation_draft?id=eq.{device.key}:draft-heavy" data-read-flashcard="flashcard?set_id=eq.{param.deck}" data-read-card_translation="card_translation?set_id=eq.{param.deck}" data-read-route_deck='), true);
@@ -345,7 +349,7 @@ Deno.test("a freed translation queue wakes the active card route", async () => {
   assertEquals(result.updates.find((u: Update) => u.entity === "generation_draft")?.row?.locale, "he");
 });
 
-Deno.test("translated direct card aliases retain card identity across locales", async () => {
+testCase("translated direct card aliases retain card identity across locales", async () => {
   const select = bothSeats(composed((0, eval)(await Deno.readTextFile(new URL("../machines/play_select.js", import.meta.url)))));
   const deck = { id: "set-x", name: "Animals", category: "Nature", locale: "pt", count: 2 };
   const cards = [
@@ -369,7 +373,7 @@ Deno.test("translated direct card aliases retain card identity across locales", 
   }
 });
 
-Deno.test("direct card routes resolve exact original words after translation metadata is cached", async () => {
+testCase("direct card routes resolve exact original words after translation metadata is cached", async () => {
   const select = bothSeats(composed((0, eval)(await Deno.readTextFile(new URL("../machines/play_select.js", import.meta.url)))));
   const deck = { id: "bones", name: "Bones", count: 3 };
   const cards = [
@@ -397,7 +401,7 @@ Deno.test("direct card routes resolve exact original words after translation met
   assertEquals(route("rib cage", { ...state.rows, route_cards: [] }), []);
 });
 
-Deno.test("play_select activates session with chosen deck", async () => {
+testCase("play_select activates session with chosen deck", async () => {
   const playSelect = await load("play_select");
   const items = [
     { id: "69618be6-9206-f9c7-59eb-b5e4b072cf3d", count: 5 },
@@ -433,7 +437,7 @@ Deno.test("play_select activates session with chosen deck", async () => {
   ]);
 });
 
-Deno.test("play_next and play_prev traverse cards in deck", async () => {
+testCase("play_next and play_prev traverse cards in deck", async () => {
   const playNext = await load("play_next");
   const playPrev = await load("play_prev");
   const rows = {
@@ -462,7 +466,7 @@ Deno.test("play_next and play_prev traverse cards in deck", async () => {
   assertEquals(resComplete.updates, [{ op: "patch", id: "session", row: { finished: "yes" } }]);
 });
 
-Deno.test("card navigation follows the rail order and names each moved card", async () => {
+testCase("card navigation follows the rail order and names each moved card", async () => {
   const next = await load("play_next");
   const prev = await load("play_prev");
   const deck = "2de92aa5-10ce-1167-feb2-40cf161917f2";
@@ -481,7 +485,7 @@ Deno.test("card navigation follows the rail order and names each moved card", as
   assertEquals(back.then, { type: "intent:navigate", with: { route: "card", params: { deck, card: "Pikachu" } } });
 });
 
-Deno.test("play_master records mastery and advances card", async () => {
+testCase("play_master records mastery and advances card", async () => {
   const playMaster = await load("play_master");
   const rows = {
     flashcard: [
@@ -497,7 +501,7 @@ Deno.test("play_master records mastery and advances card", async () => {
   assertEquals(res.updates[0]?.row?.front, "giant river otter");
 });
 
-Deno.test("play_restart resets session state", async () => {
+testCase("play_restart resets session state", async () => {
   const playRestart = await load("play_restart");
   const rows = {
     flashcard: [
@@ -525,7 +529,7 @@ Deno.test("play_restart resets session state", async () => {
   ]);
 });
 
-Deno.test("create_set kills table-based preview in idle and dispatches parallel Airlock models on #btn-create", async () => {
+testCase("create_set kills table-based preview in idle and dispatches parallel Airlock models on #btn-create", async () => {
   const createSet = await load("create_set");
   const draftState = {
     items: [
@@ -626,7 +630,7 @@ Deno.test("create_set kills table-based preview in idle and dispatches parallel 
   ]);
 });
 
-Deno.test("play_select selects non-Latin (Hebrew and Chinese) cards without empty-slug collision", async () => {
+testCase("play_select selects non-Latin (Hebrew and Chinese) cards without empty-slug collision", async () => {
   const playSelect = await load("play_select");
   const heDeck = [
     { id: "card-he-capybara", set_id: "set-animals-he", front: "קפיבארה", back: "", hint: "", emoji: "🦫" },
@@ -657,7 +661,7 @@ Deno.test("play_select selects non-Latin (Hebrew and Chinese) cards without empt
   assertEquals(resZh.updates[0]?.row?.front, "美洲豹");
 });
 
-Deno.test("play_restart preserves route hint so deep-linked /explore/:deck/:card does not snap back", async () => {
+testCase("play_restart preserves route hint so deep-linked /explore/:deck/:card does not snap back", async () => {
   const playRestart = await load("play_restart");
   const routeCards = [
     { id: "c1", set_id: "deck-1", front: "capybara", back: "", hint: "", emoji: "🦫" },
@@ -675,9 +679,8 @@ Deno.test("play_restart preserves route hint so deep-linked /explore/:deck/:card
   assertEquals(res.updates[0]?.row?.hint, "deck-1:puma");
 });
 
-Deno.test("shell configuration declares all 4 primary routes with valid assets", async () => {
-  const shellRaw = await Deno.readTextFile(new URL("../shell/shell.json", import.meta.url));
-  const shell = JSON.parse(shellRaw);
+testCase("shell configuration declares all 4 primary routes with valid assets", async () => {
+  const shell = await loadShell(new URL("../", import.meta.url), { inlineSeed: false }) as { routes: Array<{ path: string }> };
   // The library's route takes its shelf as an optional segment: /, /mine, /gallery.
   const expectedRoutes = ["/:shelf?", "/generate", "/explore", "/print"];
   const registered = shell.routes.map((r: { path: string }) => r.path);
@@ -688,7 +691,7 @@ Deno.test("shell configuration declares all 4 primary routes with valid assets",
   }
 });
 
-Deno.test("all message expressions in screen templates resolve in pt, es, en, he, zh, and hi catalogues", async () => {
+testCase("all message expressions in screen templates resolve in pt, es, en, he, zh, and hi catalogues", async () => {
   const locales = ["pt", "es", "en", "he", "zh", "hi"] as const;
   const catalogues: Record<string, Record<string, string>> = {};
   for (const loc of locales) {
@@ -717,7 +720,7 @@ Deno.test("all message expressions in screen templates resolve in pt, es, en, he
   }
 });
 
-Deno.test("printable cards in print.css and generate.css enforce ink-saving white backgrounds even in dark mode", async () => {
+testCase("printable cards in print.css and generate.css enforce ink-saving white backgrounds even in dark mode", async () => {
   const printCss = await Deno.readTextFile(new URL("../shell/screens/print.css", import.meta.url));
   if (printCss.includes("background-color: var(--surface) !important;")) {
     throw new Error("print.css must not use var(--surface) on printable card illustrations (turns black in dark mode)");
@@ -727,7 +730,7 @@ Deno.test("printable cards in print.css and generate.css enforce ink-saving whit
   }
 });
 
-Deno.test("every seeded CardSet in seed.cue has seeded flashcards with embedded WebP illustrations and single centralized cover CSS", async () => {
+testCase("every seeded CardSet in seed.cue has seeded flashcards with embedded WebP illustrations and single centralized cover CSS", async () => {
   const cue = await Deno.readTextFile(new URL("../seed.cue", import.meta.url));
   const cardsCss = await Deno.readTextFile(new URL("../shell/screens/cards.css", import.meta.url));
 
@@ -761,8 +764,8 @@ Deno.test("every seeded CardSet in seed.cue has seeded flashcards with embedded 
 // The chrome lived in a copy per screen, so a screen without one (the About page) drew a bare
 // nav in the browser's colours; every screen now wears the one shared sheet.
 // The sheet once hid the nav's passkey and provider ways because a modal of the app's own drew them.
-Deno.test("every screen wears the shared chrome, which leaves the nav's ways in visible", async () => {
-  const shell = JSON.parse(await Deno.readTextFile(new URL("../shell/shell.json", import.meta.url)));
+testCase("every screen wears the shared chrome, which leaves the nav's ways in visible", async () => {
+  const shell = await loadShell(new URL("../", import.meta.url), { inlineSeed: false }) as { routes: Array<{ files: { shared: string[] } }> };
   for (const route of shell.routes) assertEquals(route.files.shared.includes("shell/shared/chrome.css"), true);
   const css = await Deno.readTextFile(new URL("../shell/shared/chrome.css", import.meta.url));
   for (const rule of css.matchAll(/([^{}]+)\{([^}]*)\}/g)) {
@@ -772,7 +775,7 @@ Deno.test("every screen wears the shared chrome, which leaves the nav's ways in 
   }
 });
 
-Deno.test("play_select resolves a direct card route after its deck rows arrive", async () => {
+testCase("play_select resolves a direct card route after its deck rows arrive", async () => {
   const playSelect = await load("play_select");
   const session = [{ id: "session", set_id: "69618be6-9206-f9c7-59eb-b5e4b072cf3d", card_index: 6, total: 20, front: "capybara", hint: "69618be6-9206-f9c7-59eb-b5e4b072cf3d" }];
   const routeDeck = [{ id: "69618be6-9206-f9c7-59eb-b5e4b072cf3d", name: "South American Giants", count: 20 }];
@@ -838,7 +841,7 @@ Deno.test("play_select resolves a direct card route after its deck rows arrive",
   });
 });
 
-Deno.test("print_select resolves set_id from play_session slot when event.id is absent", async () => {
+testCase("print_select resolves set_id from play_session slot when event.id is absent", async () => {
   const printSelect = await load("print_select");
   const sessionSlot = [{ id: "session", set_id: "69618be6-9206-f9c7-59eb-b5e4b072cf3d", front: "puma" }];
   const res = printSelect({ items: sessionSlot }, { type: "click", from: "btn-header-print" });
@@ -847,7 +850,7 @@ Deno.test("print_select resolves set_id from play_session slot when event.id is 
   ]);
 });
 
-Deno.test("printing a collection does not cancel another generation", async () => {
+testCase("printing a collection does not cancel another generation", async () => {
   const printSelect = await load("print_select");
   const draft = { id: "draft", topic: "Animals", status: "generating" };
   const result = printSelect({ items: [{ id: "set-fruits" }], rows: { deck_level: [], ...slotted([draft])} } as any, { type: "click", id: "set-fruits" });
@@ -855,7 +858,7 @@ Deno.test("printing a collection does not cancel another generation", async () =
   assertEquals(draft.status, "generating");
 });
 
-Deno.test("flashcard faces are image-only front and word-only back with clean seed metadata", async () => {
+testCase("flashcard faces are image-only front and word-only back with clean seed metadata", async () => {
   for (const s of ["explore", "card"]) {
     const html = await screenMarkup(s);
     if (html.includes("front-word-label") || html.includes("back-emoji-seal") || html.includes("card-back-desc-card")) {
@@ -878,25 +881,27 @@ Deno.test("flashcard faces are image-only front and word-only back with clean se
   }
 });
 
-Deno.test("airlock effects manifest runs the two deck texts on GenerationMachine and each card's art on CardArtMachine", async () => {
-  const manifest = JSON.parse(await Deno.readTextFile(new URL("../services/airlock/effects.json", import.meta.url)));
+testCase("airlock effects manifest runs the two deck texts on GenerationMachine and each card's art on CardArtMachine", async () => {
+  const manifest = JSON.parse(await Deno.readTextFile(new URL("../.pronto/airlock/effects.json", import.meta.url)));
   assertEquals(manifest.effects["smollm3-draft"]?.state, "drafting");
   assertEquals(manifest.effects["smollm3-draft"]?.handler, "effects/smollm3-draft.js");
   assertEquals(manifest.effects["heavy-draft"]?.state, "illustrating");
   assertEquals(manifest.effects["heavy-draft"]?.handler, "effects/heavy-draft.js");
   assertEquals([manifest.effects["illustrate-card"]?.table, manifest.effects["illustrate-card"]?.state, manifest.effects["illustrate-card"]?.attempts], ["card_art", "pending", 5]);
 
-  const sql = await Deno.readTextFile(new URL("../services/database/migrations/010_machines.sql", import.meta.url));
+  const sql = await Deno.readTextFile(new URL("../migrations/baseline/010_machines.sql", import.meta.url));
   assertEquals(sql.includes("PERFORM snapcards_fan_out_art(NEW.set_id, NEW.region, 2, outcome)"), true);
   assertEquals(sql.includes("PERFORM snapcards_fan_out_art(NEW.set_id, NEW.region, 3, outcome)"), true);
 });
 
-Deno.test("shell manifest and screens contain no pdf-press references, the ai-browser worker unit on generate and only the delivery and payment units on print", async () => {
-  const shellJson = await Deno.readTextFile(new URL("../shell/shell.json", import.meta.url));
-  if (shellJson.includes("pdf-press")) {
-    throw new Error("shell/shell.json still contains pdf-press references");
+testCase("shell manifest and screens contain no pdf-press references, the ai-browser worker unit on generate and only the delivery and payment units on print", async () => {
+  const parsedShell = await loadShell(new URL("../", import.meta.url), { inlineSeed: false }) as {
+    units?: Record<string, { isolation?: string; subdomain?: string; grants?: string[] }>;
+    ai?: { text?: string[]; image?: string[] };
+  };
+  if (JSON.stringify(parsedShell).includes("pdf-press")) {
+    throw new Error("shell config still contains pdf-press references");
   }
-  const parsedShell = JSON.parse(shellJson);
   assertEquals(parsedShell.units?.["ai-browser"]?.isolation, "agent");
   assertEquals(parsedShell.units?.["print-payment"]?.subdomain, "payments");
   assertEquals(parsedShell.units?.["print-payment"]?.grants, ["payment"]);
@@ -914,7 +919,7 @@ Deno.test("shell manifest and screens contain no pdf-press references, the ai-br
   }
 });
 
-Deno.test("generate screen scopes collection history and progress to owned, active decks", async () => {
+testCase("generate screen scopes collection history and progress to owned, active decks", async () => {
   const generateHtml = await screenMarkup("generate");
   const generateCss = await Deno.readTextFile(new URL("../shell/screens/generate.css", import.meta.url));
 
@@ -938,7 +943,7 @@ Deno.test("generate screen scopes collection history and progress to owned, acti
 // each of them a deck and a paid generation.
 // The chart took the click and the fold hears the chart's write: a fold hearing the click too
 // could read the chart's "generating" first and take a first Create for a second.
-Deno.test("only an unanswered Create mints a deck, and only its seat answers", async () => {
+testCase("only an unanswered Create mints a deck, and only its seat answers", async () => {
   const handler = positional((0, eval)(await Deno.readTextFile(new URL("../shell/handlers/create_set.js", import.meta.url))));
   const reply = (draft: object, sets: object[], event: object = ASK, generation_ask: object[] = [{ id: "ask" }]) => handler({
     items: [{ id: "draft", topic: "animais", category: "Fauna", locale: "pt-BR", region: "Brasil", card_count: 5, details: "", audience_key: "diff_kids", ...draft }],
@@ -957,7 +962,7 @@ Deno.test("only an unanswered Create mints a deck, and only its seat answers", a
 
 // Every wake with no device minted one, which wrote its slots: the renderer refuses any remote
 // write, so turning on server rendering answered 500 on every page.
-Deno.test("a server render's wake writes nothing", async () => {
+testCase("a server render's wake writes nothing", async () => {
   const handler = positional((0, eval)(await Deno.readTextFile(new URL("../shell/handlers/create_set.js", import.meta.url))));
   const rows = { deck_level: [], device: [], generation_form: [], card_set: [], flashcard: [], ...slotted([])};
   assertEquals(handler({ ssr: true, rows }, { type: "mutation", from: "generated-drafts-sync" }), { updates: [] });
@@ -966,7 +971,7 @@ Deno.test("a server render's wake writes nothing", async () => {
 
 // A release that replaced the database left every returning browser its device key and no slots,
 // so decks stayed untranslated with no sign anything had been asked for.
-Deno.test("a device whose slots the database lost gets them back idle, on a wake", async () => {
+testCase("a device whose slots the database lost gets them back idle, on a wake", async () => {
   const handler = chained(positional((0, eval)(await Deno.readTextFile(new URL("../shell/handlers/create_set.js", import.meta.url)))));
   const wake = (generation_draft: unknown[]) => handler({ rows: { deck_level: [], device: [DEVICE], generation_form: [], card_set: [], flashcard: [], ...slotted(generation_draft) } }, { type: "mutation", from: "generated-drafts-sync" });
   const idle = (id: string) => ({ op: "put", entity: "generation_draft", id, row: { id }, absent: { topic: "", category: "", locale: "", region: "", card_count: 0, status: "idle", set_id: "", details: "" } });
@@ -977,7 +982,7 @@ Deno.test("a device whose slots the database lost gets them back idle, on a wake
   assertEquals(wake([{ id: CHEAP, status: "drafting" }]).updates.some((u: Update) => u.entity === "generation_draft" && u.op === "put"), false);
 });
 
-Deno.test("each Create is a deck of its own minted id, whatever its title, and touches no curated deck", async () => {
+testCase("each Create is a deck of its own minted id, whatever its title, and touches no curated deck", async () => {
   const handler = positional((0, eval)(await Deno.readTextFile(new URL("../shell/handlers/create_set.js", import.meta.url))));
   const OTHER = "00000005-0000-4006-8000-000700000008";
   const click = (uuid: string) => chained(handler, uuid)(
@@ -1003,7 +1008,7 @@ Deno.test("each Create is a deck of its own minted id, whatever its title, and t
   assertEquals(ids, [DECK, OTHER]);
 });
 
-Deno.test("play_next and play_master use actual flashcard deck length and cap mastered at total", async () => {
+testCase("play_next and play_master use actual flashcard deck length and cap mastered at total", async () => {
   const playNext = await load("play_next");
   const playMaster = await load("play_master");
   const flashcards = [
@@ -1032,7 +1037,7 @@ Deno.test("play_next and play_master use actual flashcard deck length and cap ma
   assertEquals(masterRes.updates[0]?.row?.emoji, "2️⃣");
 });
 
-Deno.test("create_set starts a new deck on a fresh run", async () => {
+testCase("create_set starts a new deck on a fresh run", async () => {
   const createSet = await load("create_set");
 
   // Starting a second job while run-2 is queued in flashcard.hint allocates run-3 instead of colliding on run-2
@@ -1056,7 +1061,7 @@ Deno.test("create_set starts a new deck on a fresh run", async () => {
   assertEquals(cCardPut?.row?.hint, "run-3");
 });
 
-Deno.test("smollm3-draft rejects malformed JSON or insufficient card counts and print.css binds duplex 2-col and @page rules", async () => {
+testCase("smollm3-draft rejects malformed JSON or insufficient card counts and print.css binds duplex 2-col and @page rules", async () => {
   const { issue } = await import("../effects/smollm3-draft.js");
   const badJsonRes = await issue(
     { topic: "astronomia", locale: "pt-BR", card_count: 5 },
@@ -1108,7 +1113,7 @@ Deno.test("smollm3-draft rejects malformed JSON or insufficient card counts and 
   assertEquals(capturedPrompt.includes("Cultural region: Nordeste."), true);
 });
 
-Deno.test("create_set fills placeholder cards from the browser tier, ignores its late answer after a server text, and regenerates a failed draft", async () => {
+testCase("create_set fills placeholder cards from the browser tier, ignores its late answer after a server text, and regenerates a failed draft", async () => {
   const createSet = await load("create_set");
 
   const placeholderCards = [1, 2, 3, 4, 5].map((i) => ({
@@ -1212,7 +1217,7 @@ Deno.test("create_set fills placeholder cards from the browser tier, ignores its
 });
 
 // A picture inline in its row went to every reader's sync and every rendered document.
-Deno.test("every seeded Flashcard names an object the seed holds, by its hash, and sidebar status avoids Convidado · Offline jargon", async () => {
+testCase("every seeded Flashcard names an object the seed holds, by its hash, and sidebar status avoids Convidado · Offline jargon", async () => {
   const cue = await Deno.readTextFile("seed.cue");
   const chromeCss = await Deno.readTextFile("shell/shared/chrome.css");
 
@@ -1228,7 +1233,7 @@ Deno.test("every seeded Flashcard names an object the seed holds, by its hash, a
   assertEquals(chromeCss.includes('content: "Not signed in"'), false);
 });
 
-Deno.test("play_select preserves non-UI learning languages and fullscreen navigation", async () => {
+testCase("play_select preserves non-UI learning languages and fullscreen navigation", async () => {
   const playSelect = await load("play_select");
   const playNext = await load("play_next");
 
@@ -1288,7 +1293,7 @@ Deno.test("play_select preserves non-UI learning languages and fullscreen naviga
   assertEquals(nextInFs.updates[0]?.row?.card_index, 1);
 });
 
-Deno.test("create_set deletes a user-created deck with its cards", async () => {
+testCase("create_set deletes a user-created deck with its cards", async () => {
   const createSet = await load("create_set");
 
   // 1. Delete user-created deck
@@ -1328,7 +1333,7 @@ Deno.test("create_set deletes a user-created deck with its cards", async () => {
   assertEquals(draftAfterDel, undefined);
 });
 
-Deno.test("UGC titles, categories and words use AI once and retain originals across language switches", async () => {
+testCase("UGC titles, categories and words use AI once and retain originals across language switches", async () => {
   const select: Handler = bothSeats(positional((0, eval)(await Deno.readTextFile(new URL("../shell/handlers/play_select.js", import.meta.url)))));
   const create = await load("create_set");
   const { issue } = await import("../effects/smollm3-draft.js");
@@ -1367,7 +1372,7 @@ Deno.test("UGC titles, categories and words use AI once and retain originals acr
   assertEquals(translatedDeck.locale, "pt-BR");
 });
 
-Deno.test("shell/index.html and shell/favicon.svg provide a crisp Snapcards SVG favicon", async () => {
+testCase("shell/index.html and shell/favicon.svg provide a crisp Snapcards SVG favicon", async () => {
   const indexHtml = await Deno.readTextFile(new URL("../shell/index.html", import.meta.url));
   const faviconSvg = await Deno.readTextFile(new URL("../shell/favicon.svg", import.meta.url));
   assertEquals(indexHtml.includes('<link rel="icon" type="image/svg+xml" href="./favicon.svg">'), true);
@@ -1381,7 +1386,7 @@ Deno.test("shell/index.html and shell/favicon.svg provide a crisp Snapcards SVG 
 
 
 
-Deno.test("generation deletion targets the clicked deck without mutating an in-flight effect", async () => {
+testCase("generation deletion targets the clicked deck without mutating an in-flight effect", async () => {
   const createSet = await load("create_set");
   const state = { rows: { deck_level: [],
     generation_form: [{ id: "draft", topic: "Cats", status: "generating", set_id: "set-cats" }],
@@ -1405,7 +1410,7 @@ Deno.test("generation deletion targets the clicked deck without mutating an in-f
 
 // Ownership was a tab-only list of the decks this tab generated, so a reload or a new tab
 // made every deck someone else's: it is now the deck's owner against the reader's own `me`.
-Deno.test("every ownership probe names the deck's owner against me", async () => {
+testCase("every ownership probe names the deck's owner against me", async () => {
   for (const [screen, n] of [["generate", 2], ["explore", 1], ["card", 1], ["cards", 1]] as const) {
     const html = await screenMarkup(screen);
     assertEquals(html.includes("id=eq.press"), false);
@@ -1415,7 +1420,7 @@ Deno.test("every ownership probe names the deck's owner against me", async () =>
   }
 });
 
-Deno.test("shared generating status cannot display progress in a tab without its own active job", async () => {
+testCase("shared generating status cannot display progress in a tab without its own active job", async () => {
   const css = await Deno.readTextFile(new URL("../shell/screens/generate.css", import.meta.url));
   // But for this device's own form generating, which is this reader's deck before its rows prove it.
   assertEquals(css.includes('.generator-shell:not(:has(.studio-container[data-status="generating"])) .generated-deck-banner:not(:has(.owned-generation))'), true);
@@ -1429,7 +1434,7 @@ Deno.test("shared generating status cannot display progress in a tab without its
   assertEquals(html.includes('gen-job-badge-ready'), true);
 });
 
-Deno.test("the owner's /generate preview keeps every deck card's art selectable, not just the first", async () => {
+testCase("the owner's /generate preview keeps every deck card's art selectable, not just the first", async () => {
   // Regression: generate.css once copied explore/card.css's single-card idiom
   // (".card-illustration .card-illustration-img:not(:first-of-type) { display:
   // none !important }") onto #preview-front-box, whose .card-illustration lists
@@ -1443,7 +1448,7 @@ Deno.test("the owner's /generate preview keeps every deck card's art selectable,
   assertEquals(css.includes('.preview-card-container:has(.preview-selection [data-index="2"]) :is(#preview-status-pill, .preview-card-illustration, #preview-specimen-name) > *:not(:nth-child(3)) { display: none; }'), true);
 });
 
-Deno.test("collection positions do not depend on asynchronously translated deck names", async () => {
+testCase("collection positions do not depend on asynchronously translated deck names", async () => {
   for (const [screen, className] of [["cards", "deck-grid"], ["print", "deck-picker-carousel"]]) {
     const html = await screenMarkup(screen);
     const collection = html.match(new RegExp(`<div class="${className}"[^>]+>`))?.[0];
@@ -1451,7 +1456,7 @@ Deno.test("collection positions do not depend on asynchronously translated deck 
   }
 });
 
-Deno.test("translation sync preserves Previous selection when its old label no longer matches", async () => {
+testCase("translation sync preserves Previous selection when its old label no longer matches", async () => {
   const select = await load("play_select");
   const deck = { id: "set-orchestra", count: 3, locale: "pt-BR" };
   const cards = [0, 1, 2].map((i) => ({ id: `card-${i}`, set_id: deck.id, front: `original-${i}`, hint: "", emoji: "🎵" }));
@@ -1467,7 +1472,7 @@ Deno.test("translation sync preserves Previous selection when its old label no l
   }
 });
 
-Deno.test("late translation preserves completion until restart or selecting another deck", async () => {
+testCase("late translation preserves completion until restart or selecting another deck", async () => {
   const select = await load("play_select");
   const next = await load("play_next");
   const restart = await load("play_restart");
@@ -1512,15 +1517,18 @@ const confirmed = (state: ReturnType<typeof deckOfFour>, cardId: string) => {
 };
 const fold = { type: "mutation", from: "card-delete-sync" };
 
-Deno.test("deleting one card of an owned deck drops the card and its count, and the session keeps its place", async () => {
+testCase("deleting one card of an owned deck drops the card and its count, and the session keeps its place", async () => {
   const createSet = await load("create_set");
   const before = createSet(confirmed(deckOfFour(), "card-frutas-1") as any, fold as any).updates;
   assertEquals(before.map((u: Update) => [u.op, u.entity, u.id]), [
-    ["delete", "card_delete", "card-frutas-1"], ["patch", "card_set", "set-frutas"], ["patch", "print_config", "press"], ["delete", "flashcard", "card-frutas-1"], ["patch", "play_session", "session"],
+    ["patch", "card_set", "set-frutas"], ["delete", "card_delete", "card-frutas-1"], ["delete", "flashcard", "card-frutas-1"], ["patch", "play_session", "session"],
   ]);
-  assertEquals(before[1].row, { count: 3 });
+  assertEquals(before[0].row, { count: 3 });
+  const reloaded = deckOfFour();
+  delete reloaded.rows.print_config;
+  assertEquals(createSet(confirmed(reloaded, "card-frutas-1") as any, fold as any).updates, before);
   // The card shown was third of four and is second of three: the same card, one position earlier.
-  const shifted = before[4].row!;
+  const shifted = before[3].row!;
   assertEquals([shifted.card_index, shifted.total, shifted.front, shifted.card_id], [1, 3, "Fruta 3", "card-frutas-3"]);
   // Deleting the card shown shows the next one at its position; deleting the last position shows the new last.
   const shown = createSet(confirmed(deckOfFour(), "card-frutas-3") as any, fold as any).updates.find((u: Update) => u.entity === "play_session")!.row!;
@@ -1532,7 +1540,7 @@ Deno.test("deleting one card of an owned deck drops the card and its count, and 
 });
 
 // A refused intent that stayed confirmed left the button red and inert.
-Deno.test("a card is deleted only from a deck the reader owns, and never the deck's last card; a refused intent returns the button", async () => {
+testCase("a card is deleted only from a deck the reader owns, and never the deck's last card; a refused intent returns the button", async () => {
   const createSet = await load("create_set");
   const dropped = (id: string) => [{ op: "delete", entity: "card_delete", id }];
   assertEquals(createSet(confirmed(deckOfFour(), "capybara") as any, fold as any).updates, dropped("capybara"));
@@ -1549,7 +1557,7 @@ Deno.test("a card is deleted only from a deck the reader owns, and never the dec
 });
 
 // The job badge read "ready" while a level was still running: it now reads deck_level alone.
-Deno.test("the job badge and the explore indicator read deck_level, and the delete control is in-page", async () => {
+testCase("the job badge and the explore indicator read deck_level, and the delete control is in-page", async () => {
   const html = await screenMarkup("generate");
   const css = await Deno.readTextFile(new URL("../shell/screens/generate.css", import.meta.url));
   assertEquals(/data-art\d?=/.test(html) || css.includes("data-art"), false);
@@ -1574,7 +1582,7 @@ Deno.test("the job badge and the explore indicator read deck_level, and the dele
 
 // The delete box once asked its question in a native details disclosure; two taps on one
 // styled button replace it, and the revert is the chart's own clock.
-Deno.test("a card's delete button arms on one tap, confirms on the next and reverts after four seconds", async () => {
+testCase("a card's delete button arms on one tap, confirms on the next and reverts after four seconds", async () => {
   for (const screen of ["explore", "card"]) {
     const page = await screenMarkup(screen);
     const chart = machineAttribute(page.match(/data-live="card_delete" data-filter="id=eq.\{id\}"[^>]*data-machine='([^']+)'/)![1]);
@@ -1594,7 +1602,7 @@ Deno.test("a card's delete button arms on one tap, confirms on the next and reve
 
 // The preview bound play_session, which create_set would not move during a generation, so it
 // went on showing a deck explored before.
-Deno.test("the generate preview binds the draft's deck, and the form names a title and details apart", async () => {
+testCase("the generate preview binds the draft's deck, and the form names a title and details apart", async () => {
   const html = await screenMarkup("generate");
   assertEquals(html.includes('<aside class="generator-preview-panel" data-live="generation_form" data-filter="id=eq.draft"'), true);
   assertEquals(html.includes('data-live="play_session" data-filter="id=eq.session&amp;set_id=eq.{set_id}"'), true);
@@ -1620,8 +1628,11 @@ Deno.test("the generate preview binds the draft's deck, and the form names a tit
 // The form was one public row every visitor shared: a fresh browser showed another reader's
 // title and details, and a concurrent writer reverted a reader's card count. Then it was the
 // tab's, and a reload mid-generation forgot the deck the server went on drawing.
-Deno.test("the form lives in this browser's generation_form; only the device's own text slots reach the server", async () => {
-  const shell = JSON.parse(await Deno.readTextFile(new URL("../shell/shell.json", import.meta.url)));
+testCase("the form lives in this browser's generation_form; only the device's own text slots reach the server", async () => {
+  const shell = await loadShell(new URL("../", import.meta.url), { inlineSeed: false }) as {
+    schema: Record<string, { durability: string }>;
+    access: Record<string, unknown>;
+  };
   assertEquals([shell.schema.generation_form.durability, shell.schema.device.durability], ["device", "device"]);
   assertEquals(Object.hasOwn(shell.access, "generation_form") || Object.hasOwn(shell.access, "device"), false);
   const createSet = await load("create_set");
@@ -1641,7 +1652,7 @@ Deno.test("the form lives in this browser's generation_form; only the device's o
   assertEquals(updates.find((u: Update) => u.entity === "card_set")?.row?.device, KEY);
 });
 
-Deno.test("create_set mints the device's key from two draws, with its two idle slots, once", async () => {
+testCase("create_set mints the device's key from two draws, with its two idle slots, once", async () => {
   const createSet = await load("create_set");
   const form = { id: "draft", topic: "Moedas", category: "", locale: "pt-BR", region: "Brasil", card_count: 5, status: "idle" };
   const bare = { items: [form], rows: { deck_level: [], generation_form: [form], device: [], ...slotted([]), flashcard: [], card_set: [] } };
@@ -1690,7 +1701,7 @@ Deno.test("create_set mints the device's key from two draws, with its two idle s
   assertEquals(createSet({ ...bare, rows: { ...bare.rows, device: [DEVICE] } } as any, { type: "mint-device", seed: 7, with: { draws: [8] } } as any).updates, []);
 });
 
-Deno.test("a tab translates and settles only on its own device's cheap slot", async () => {
+testCase("a tab translates and settles only on its own device's cheap slot", async () => {
   const select = bothSeats(composed((0, eval)(await Deno.readTextFile(new URL("../machines/play_select.js", import.meta.url)))));
   const create = await load("create_set");
   const deck = { id: "set-fr", name: "Animaux", category: "Nature", locale: "fr", count: 1 };
@@ -1713,7 +1724,7 @@ Deno.test("a tab translates and settles only on its own device's cheap slot", as
 
 // Cortex owns the correlated progress connection; the materializer cannot race it by
 // inferring a second lifecycle from whichever rows happened to wake the fold.
-Deno.test("the materializer leaves backend progress to the invoked source", async () => {
+testCase("the materializer leaves backend progress to the invoked source", async () => {
   const createSet = await load("create_set");
   const form = { id: "draft", topic: "Frutas", status: "generating", set_id: "deck", run: "run-2", words: "running", next: 2 };
   const rows = { generation_form: [form], device: [DEVICE], ...slotted([{ id: CHEAP, status: "idle" }]), flashcard: [], card_set: [], deck_level: [], deck_progress: [{ id: "deck", run: "run-2", status: "done" }] };
@@ -1735,7 +1746,7 @@ Deno.test("the materializer leaves backend progress to the invoked source", asyn
 
 // Level 1 read as finished before generation started: CSS inferred it from a level-2 row, and
 // levels 2 and 3 had no bar until their art was enqueued.
-Deno.test("every level's bar exists from submit: level 1 is the form's words, levels 2 and 3 deck_level's", async () => {
+testCase("every level's bar exists from submit: level 1 is the form's words, levels 2 and 3 deck_level's", async () => {
   const html = await screenMarkup("generate");
   assertEquals(html.includes('<span class="ai-tier-step" data-state="{words}"></span>'), true);
   for (const n of [2, 3]) assertEquals(html.includes(`<span class="ai-tier-step" data-live="deck_level" data-filter="id=eq.{set_id}:${n}"><template data-item><span class="ai-tier-fill" data-state="{status}"`), true);
@@ -1749,7 +1760,7 @@ Deno.test("every level's bar exists from submit: level 1 is the form's words, le
 
 // data-attr-* is no terminal attribute: it rendered as itself, so these labels reached no reader,
 // and the leaks behind them went unseen. A stylesheet's words reach only the languages it spells.
-Deno.test("screens bind real attributes, and a stylesheet's words reach every language", async () => {
+testCase("screens bind real attributes, and a stylesheet's words reach every language", async () => {
   const messages = JSON.parse(await Deno.readTextFile(new URL("../messages/en.json", import.meta.url)));
   for (const screen of ["card", "cards", "explore", "generate", "print"]) {
     const html = await screenMarkup(screen);
@@ -1761,7 +1772,7 @@ Deno.test("screens bind real attributes, and a stylesheet's words reach every la
 });
 
 // A quick pick wrote the same Portuguese title for every reader, whatever language they read in.
-Deno.test("a quick pick and a Tab's default are in the reader's language", async () => {
+testCase("a quick pick and a Tab's default are in the reader's language", async () => {
   const createSet = await load("create_set");
   const form = { id: "draft", topic: "", category: "", locale: "", region: "", card_count: 5, status: "idle" };
   const read = (locale: string, event: object) => createSet({ items: [form], locale, rows: { deck_level: [], device: [DEVICE], generation_form: [form] } } as any, event as any).updates[0]?.row;
@@ -1776,7 +1787,7 @@ Deno.test("a quick pick and a Tab's default are in the reader's language", async
 
 // A Tab that filled a field used to stay on it; now it moves on, so going back with Shift+Tab
 // would fill every empty field it passed.
-Deno.test("Tab completes a field going forward only, the audience among them", async () => {
+testCase("Tab completes a field going forward only, the audience among them", async () => {
   const createSet = await load("create_set");
   const form = { id: "draft", topic: "Bichos", category: "", locale: "pt-BR", region: "Brasil", card_count: 5, status: "idle", audience_key: "", audience: "" };
   const tab = (from: string, shiftKey: boolean) => createSet({ items: [form], rows: { deck_level: [], device: [DEVICE], generation_form: [form] } } as any, { type: "keydown", key: "Tab", modified: shiftKey, from, value: "" } as any).updates;
@@ -1786,7 +1797,7 @@ Deno.test("Tab completes a field going forward only, the audience among them", a
 });
 
 // Next waited on the next card's picture, 650 ms and more, where one already fetched showed in 95.
-Deno.test("a move names the next card's picture, for the screen to fetch ahead of the click", async () => {
+testCase("a move names the next card's picture, for the screen to fetch ahead of the click", async () => {
   const next = await load("play_next");
   const cards = ["a", "b", "c"].map((id) => ({ id, set_id: "d", front: id, back: `/img/${id}`, emoji: "x", hint: "" }));
   const session = { id: "session", set_id: "d", card_index: 0, total: 3, status: "playing" };
@@ -1799,7 +1810,7 @@ Deno.test("a move names the next card's picture, for the screen to fetch ahead o
 
 // The form's chart idled it on every edit, and a form idled mid-generation never settled and hid
 // its preview. A new topic does let the running deck go: the form then describes another one.
-Deno.test("the form's chart: an edit waits for a running deck and sends an ended form back to idle", async () => {
+testCase("the form's chart: an edit waits for a running deck and sends an ended form back to idle", async () => {
   const html = await screenMarkup("generate");
   const chart = machineAttribute(/class="generator-form-panel[^>]*data-machine='([^']*)'/.exec(html)![1]);
   const arrows = (key: string) => [chart.on[key]].flat();
@@ -1823,7 +1834,7 @@ Deno.test("the form's chart: an edit waits for a running deck and sends an ended
 });
 
 // A modified Tab is a reader leaving backwards or switching away, and a "done" form went idle for it.
-Deno.test("a chart's guards read the event as the control holds it", async () => {
+testCase("a chart's guards read the event as the control holds it", async () => {
   const guard = async (name: string) => positional((0, eval)(await Deno.readTextFile(new URL(`../shell/handlers/${name}.js`, import.meta.url))));
   const tabFill = await guard("tab-fill");
   const params = { key: "Tab", value: "" };
@@ -1847,7 +1858,7 @@ Deno.test("a chart's guards read the event as the control holds it", async () =>
   assertEquals(countStep({ items: [] }, {}, { delta: 1 }), 6);
 });
 
-Deno.test("browser replies retain accepted deck and run identity even when the topic repeats", async () => {
+testCase("browser replies retain accepted deck and run identity even when the topic repeats", async () => {
   const source = await Deno.readTextFile(new URL("../shell/units/ai-browser/unit.js", import.meta.url));
   let receive: (event: unknown) => void;
   const messages: any[] = [];
@@ -1862,8 +1873,12 @@ Deno.test("browser replies retain accepted deck and run identity even when the t
 // Sign-in is the nav's alone: a modal copied into every screen drifted from the terminal's, so a
 // screen offers only a guest's passkey, beside what it would keep. chrome_signout must never be
 // mistranslated as "Sign in" / "Entrar".
-Deno.test("no screen draws its own sign-in, every screen offers ⋯ for the routes a phone's bar leaves out, and generate offers a guest a passkey for its collections", async () => {
-  const shell = JSON.parse(await Deno.readTextFile(new URL("../shell/shell.json", import.meta.url)));
+testCase("no screen draws its own sign-in, every screen offers ⋯ for the routes a phone's bar leaves out, and generate offers a guest a passkey for its collections", async () => {
+  const shell = await loadShell(new URL("../", import.meta.url), { inlineSeed: false }) as {
+    auth?: { providers?: string[] };
+    hostDom?: Record<string, { src?: string }>;
+    cortex?: unknown;
+  };
   assertEquals(shell.auth?.providers, ["google", "email"]);
   assertEquals(shell.hostDom?.["window-print"]?.src, "shell/hatches/window-print.js");
   for (const screen of ["cards", "generate", "explore", "card", "print", "about", "kids", "teachers", "printed"]) {
@@ -1919,7 +1934,7 @@ Deno.test("no screen draws its own sign-in, every screen offers ⋯ for the rout
   }
 });
 
-Deno.test("create_set stamps me.id as owner on newly created card_set and flashcard rows for offline ownership", async () => {
+testCase("create_set stamps me.id as owner on newly created card_set and flashcard rows for offline ownership", async () => {
   const createSet = await load("create_set");
   const ownerId = "019a0000-0000-7000-8000-000000000042";
   const draft = { id: "draft", topic: "Capivaras", category: "Fauna", locale: "pt-BR", region: "Brasil", card_count: 2, status: "generating", set_id: "" };

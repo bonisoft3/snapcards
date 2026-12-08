@@ -7,6 +7,7 @@ The library's shelf is its address: `/`, `/mine` and `/gallery` are the cards ro
 Search ads land on `/kids`, `/teachers` and `/printed` (and their `/<locale>/` twins): prerendered like About, off the strip, in the sitemap, styled by `shell/shared/landing.css`. The printed page's countries are `_printCountries` in `program_commerce.cue`; the two must name the same set.
 
 - [[../brief|Product brief]] and [[../acceptance|acceptance]] define the learning and print-order experience.
+- [[machine-testing|Machine testing]] describes the generated, authored, Cortex, browser, and native-service test contracts.
 - [[../commerce/README|Print commerce]] describes the trusted Stripe/Cloudflare adapter, private order/PDF persistence, configuration and recovery.
 - [[../../../plugins/omnishell/docs/native-hosts|Omnishell native hosts]] and [[archive/2026-11-18-divkit-native-port|DivKit native port]] cover the Android (`Div2View` + QuickJS) and iOS (`DivView` + `JSContext`) packaging (`./saytw build@android`, `./saytw build@ios`), SQLite offline UGC, Keychain/Keystore refreshable auth + PKCE OIDC + account deletion, Ed25519-verified SWR updates, and the two `div-custom` blocks (`flip_card_3d`, `print_realm`).
 - [[../../../plugins/pronto/docs/decisions/2026-10-28-integrations|Integration design]] explains the shared-host direction and Snapcards' explicit interim edge hatch.
@@ -38,13 +39,20 @@ details and custom audience (and a redraw's description). The prompt is
 icon for early childhood, a picture-book illustration for children, a photograph for youth and
 adults, the reader's own range as `Target age range: …`) and a white-background line. No
 description a model wrote reaches the image model: the text levels once wrote one, and the
-picture followed it to a coin that never existed. Level 3 draws on Gemini 3.1 Flash Lite Image
-from the words as written, since Gemini reads the reader's language; Phoenix drew a paca as an
-alpaca and a giant anteater as a mongoose whatever the prompt said. Level 2 draws on Workers
-AI's free allocation, whose model reads English alone: the cheap text tier translates the
+picture followed it to a coin that never existed. Level 3 defaults to Gemini 3.1 Flash Lite Image in production. Gemini takes
+the words as written; Phoenix drew a paca as an
+alpaca and a giant anteater as a mongoose whatever the prompt said. Level 2 and the Cloudflare level 3 preset draw on Workers
+AI, whose default image model reads English alone: the cheap text tier translates the
 words, and the subject keeps the reader's word beside its translation (`Cashew apple (Caju)`),
 since a translator once turned a paca into an agouti
 ([[archive/2026-10-31-image-prompt|the trials]]).
+
+In Admin, choose the `google` or `cloudflare` variant of `illustrationModel` for level 3.
+To try another compatible image model, edit that variant's `model` field and save.
+The next draw or retry uses the selection. Restore the release value to undo the
+edit. The sandbox defaults to Cloudflare; Google requires the deployment's Gemini
+API key. The local preset uses the stack's image service.
+See [[../../../plugins/pronto/docs/feature-flags#Operator overrides]].
 
 `illustrate-card` retries Workers AI's `3040` capacity refusal, a 429, any other 5xx and a call
 that never answered, up to the declaration's five attempts with the airlock's backoff. Any other

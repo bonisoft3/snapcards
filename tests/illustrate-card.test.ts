@@ -1,5 +1,8 @@
+import { suite } from "./battery.ts";
+const testCase = suite({ id: "illustrate-card", host: "reducer", origin: "authored" });
+
 import assert from "node:assert/strict";
-import { issue } from "../effects/illustrate-card.js";
+import { issue as illustrate } from "../effects/illustrate-card.js";
 
 type Answer = { status: number; body: unknown } | "throw";
 type Call = { path: string; body: Record<string, unknown> };
@@ -17,6 +20,8 @@ const sink = (...answers: Answer[]) => {
     },
   };
 };
+const issue = (input: Record<string, unknown>, target: ReturnType<typeof sink>) =>
+  illustrate(input, target, {}, { illustrationModel: { provider: "google", model: "gemini-test-image" } });
 const card = (level: number, extra: Record<string, unknown> = {}) => ({
   level, position: 3, redraws: 0, description: "", word: "Caju", title: "Frutas do Brasil", details: "só frutas nativas",
   audience_key: "diff_kids", audience: "", ...extra,
@@ -37,7 +42,7 @@ const workersAi = (error: string) => ({ status: 503, body: { error, provider: "c
 // the reader's word rides beside its translation, since one translator turned a paca
 // into an agouti. Gemini at level 3 reads the reader's language and drew the paca, the
 // giant anteater and the coins right from the words as written.
-Deno.test("illustrate-card draws the card's word in its deck's context, from the reader's words alone", async () => {
+testCase("illustrate-card draws the card's word in its deck's context, from the reader's words alone", async () => {
   const cheap = sink(caju, png);
   const two = await issue(card(2), cheap);
   assert.ok("done" in two);
@@ -62,7 +67,7 @@ Deno.test("illustrate-card draws the card's word in its deck's context, from the
   assert.ok("failed" in await issue(card(3), sink({ status: 200, body: { data: [{ b64_json: "R0lGODlh" }] } })));
 });
 
-Deno.test("each audience preset asks for its own style, a reader's own range is said as theirs, and none asks for none", async () => {
+testCase("each audience preset asks for its own style, a reader's own range is said as theirs, and none asks for none", async () => {
   const styleOf = async (extra: Record<string, unknown>) => {
     const s = sink(png);
     await issue(card(3, extra), s);
@@ -98,7 +103,7 @@ Deno.test("level 3 asks in words for no text and no diagram, level 2 only in its
 
 // A deck's calls at once meet Workers AI's 3040 capacity refusal; it passes, so the
 // airlock retries this card alone with its backoff.
-Deno.test("illustrate-card asks for a retry on capacity, rate limits, other server faults and lost calls", async () => {
+testCase("illustrate-card asks for a retry on capacity, rate limits, other server faults and lost calls", async () => {
   for (const error of ["3040: Capacity temporarily exceeded, please try again.", "AiError: 3040: Capacity temporarily exceeded, please try again."]) {
     assert.deepEqual(await issue(card(3), sink(workersAi(error))), { retry: `3040 ${error}` });
   }
@@ -111,7 +116,7 @@ Deno.test("illustrate-card asks for a retry on capacity, rate limits, other serv
 // tsbifrost reports 8007 (NSFW, false positives on ordinary fruit among them) as a 503;
 // retried, it re-ran the same refusal through every attempt. It is the provider's
 // verdict on the prompt, so the card fails with it.
-Deno.test("illustrate-card fails a card on a coded refusal, a 4xx or an answer with no image", async () => {
+testCase("illustrate-card fails a card on a coded refusal, a 4xx or an answer with no image", async () => {
   const nsfw = workersAi("8007: Input prompt contains NSFW content.");
   assert.deepEqual(await issue(card(3), sink(nsfw)), { failed: { status: 503, code: "8007", detail: nsfw.body } });
   assert.deepEqual(await issue(card(2), sink(caju, { status: 400, body: { error: "bad prompt" } })), {
@@ -124,7 +129,7 @@ Deno.test("illustrate-card fails a card on a coded refusal, a 4xx or an answer w
 
 // A reader's redraw carries their description in the deck's language; it describes the
 // subject, as written at level 3 and translated with the rest at level 2.
-Deno.test("a redraw draws the word with the reader's description at a new seed", async () => {
+testCase("a redraw draws the word with the reader's description at a new seed", async () => {
   const three = sink(png);
   const outcome = await issue(card(3, { description: "Um caju maduro no galho", redraws: 2 }), three);
   assert.deepEqual(outcome, { done: { image: { $blob: { base64: "iVBORw0KGgoAAA", type: "image/png" } } } });
@@ -136,7 +141,7 @@ Deno.test("a redraw draws the word with the reader's description at a new seed",
   assert.ok(String(two.calls[1].body.prompt).startsWith("Subject: a single Cashew apple (Caju): a ripe cashew on a branch. Context:"));
 });
 
-Deno.test("the translation retries what passes and what came back unusable, and fails what the provider refused", async () => {
+testCase("the translation retries what passes and what came back unusable, and fails what the provider refused", async () => {
   const translation = async (answer: Answer) => {
     const s = sink(answer, png);
     return { outcome: await issue(card(2), s), paths: s.calls.map((c) => c.path) };
@@ -148,9 +153,31 @@ Deno.test("the translation retries what passes and what came back unusable, and 
   assert.ok("retry" in (await translation(english({ title: "Fruits of Brazil" } as never))).outcome);
 });
 
-Deno.test("illustrate-card refuses a row with no redraw count, which seeds every drawing, and fails a card gone since", async () => {
+testCase("illustrate-card refuses a row with no redraw count, which seeds every drawing, and fails a card gone since", async () => {
   await assert.rejects(() => issue({ ...card(3), redraws: undefined } as never, sink(caju, png)), TypeError);
   const gone = sink(caju, png);
   assert.ok("failed" in await issue(card(3, { word: null }), gone));
   assert.equal(gone.calls.length, 0);
+});
+
+Deno.test("a level 3 redraw sends the selected provider and edited model ID", async () => {
+  const target = sink(caju, png);
+  await illustrate(card(3), target, {}, { illustrationModel: { provider: "cloudflare", model: " @cf/new-image\n" } });
+  assert.deepEqual(target.calls.map(c => [c.body.tier, c.body.route, c.body.model]), [
+    ["cheap", undefined, undefined], ["heavy", "cloudflare", "@cf/new-image"],
+  ]);
+});
+
+Deno.test("an invalid model selection fails the draw before it calls a provider", async () => {
+  const target = sink();
+  assert.deepEqual(await illustrate(card(3), target, {}, { illustrationModel: { provider: "google", model: "" } }), {
+    failed: { status: 422, detail: "illustrationModel needs a provider and model ID" },
+  });
+  assert.equal(target.calls.length, 0);
+});
+
+Deno.test("the local preset requires the local diffusion provider", async () => {
+  const target = sink(png);
+  await illustrate(card(3), target, {}, { illustrationModel: { provider: "sdcpp", model: "auto" } });
+  assert.deepEqual([target.calls[0].body.provider, target.calls[0].body.model], ["sdcpp", "auto"]);
 });

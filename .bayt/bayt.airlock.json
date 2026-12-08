@@ -5,7 +5,7 @@
     "manual": false,
     "build": {
       "additional_contexts": {
-        "libraries_mecha-airlock-image": "${MONOREPO_COMPOSE_MODE:-docker-image://bonitao/mecha-airlock:0.47.0@sha256:e53d6e2de706c15ea9c1c5c5cd9bc70b89756c5a3a902519bec837f1005d9232}${MONOREPO_COMPOSE_MODE:+:libraries_mecha-airlock-image}"
+        "libraries_mecha-airlock-image": "${MONOREPO_COMPOSE_MODE:-docker-image://bonitao/mecha-airlock:0.51.0@sha256:21e413a074f9bf6f05ce9562c54baeda6dfb9d79e1cb853d9f6d45c74574eb5b}${MONOREPO_COMPOSE_MODE:+:libraries_mecha-airlock-image}"
       },
       "secrets": [],
       "args": {}
@@ -36,9 +36,6 @@
         "condition": "service_healthy"
       },
       "snapcards-migrate": {
-        "condition": "service_completed_successfully"
-      },
-      "snapcards-airlock-upgrade": {
         "condition": "service_completed_successfully"
       },
       "snapcards-timer-check": {
@@ -75,7 +72,7 @@
       "watch": [
         {
           "action": "sync+restart",
-          "path": "../services/airlock/effects.json",
+          "path": "../.pronto/airlock/effects.json",
           "target": "/airlock/effects.json"
         },
         {
@@ -205,7 +202,7 @@
       {
         "from": null,
         "srcs": [
-          "services/airlock/effects.json"
+          ".pronto/airlock/effects.json"
         ],
         "dst": "/airlock/effects.json",
         "link": true,
@@ -430,7 +427,7 @@
     ]
   },
   "entrypoint": {
-    "do": "let base = ($env.BAYT_LOCAL_WORK_DIR? | default $nu.temp-dir); let dir = ($base | path join $'airlock-($nu.pid)-(random int 1000..9999)'); mkdir ($dir | path join 'effects'); cp -f 'services/airlock/effects.json' ($dir | path join 'effects.json'); cp -f 'config.json' ($dir | path join 'config.json'); cp -f 'effects/illustrate-card.js' ($dir | path join 'effects/illustrate-card.js'); cp -f 'effects/smollm3-draft.js' ($dir | path join 'effects/smollm3-draft.js'); cp -f 'effects/heavy-draft.js' ($dir | path join 'effects/heavy-draft.js'); cp -f 'effects/print-quote.js' ($dir | path join 'effects/print-quote.js'); cp -f 'effects/print-quote-br.js' ($dir | path join 'effects/print-quote-br.js'); cp -f 'effects/print-fx.js' ($dir | path join 'effects/print-fx.js'); cp -f 'effects/print-session.js' ($dir | path join 'effects/print-session.js'); cp -f 'effects/print-check.js' ($dir | path join 'effects/print-check.js'); cp -f 'effects/print-place.js' ($dir | path join 'effects/print-place.js'); cp -f 'effects/print-place-br.js' ($dir | path join 'effects/print-place-br.js'); cp -f 'effects/print-status.js' ($dir | path join 'effects/print-status.js'); cp -f 'effects/print-status-br.js' ($dir | path join 'effects/print-status-br.js'); cp -f 'effects/print-confirm.js' ($dir | path join 'effects/print-confirm.js'); cp -f 'effects/print-record.js' ($dir | path join 'effects/print-record.js'); cp -f 'effects/print-shipped.js' ($dir | path join 'effects/print-shipped.js'); cp -f 'effects/print-alert.js' ($dir | path join 'effects/print-alert.js'); cp -f 'effects/conversion-google-ads.js' ($dir | path join 'effects/conversion-google-ads.js'); cp -f 'effects/conversion-meta.js' ($dir | path join 'effects/conversion-meta.js'); let app = (if (($env.AIRLOCK_APP_DIR? | default '') != '') { $env.AIRLOCK_APP_DIR } else if ('services/airlock/main.ts' | path exists) { 'services/airlock' } else { ((^mise where github:bonisoft3/mecha | str trim) | path join 'services/airlock') }); with-env { AIRLOCK_DIR: $dir } { exec deno run --frozen --unstable-worker-options --allow-net --allow-read --allow-env --allow-sys --config ($app | path join 'deno.json') ($app | path join 'main.ts') }",
+    "do": "let base = ($env.BAYT_LOCAL_WORK_DIR? | default $nu.temp-dir); let dir = ($base | path join $'airlock-($nu.pid)-(random int 1000..9999)'); mkdir ($dir | path join 'effects'); cp -f '.pronto/airlock/effects.json' ($dir | path join 'effects.json'); cp -f 'config.json' ($dir | path join 'config.json'); cp -f 'effects/illustrate-card.js' ($dir | path join 'effects/illustrate-card.js'); cp -f 'effects/smollm3-draft.js' ($dir | path join 'effects/smollm3-draft.js'); cp -f 'effects/heavy-draft.js' ($dir | path join 'effects/heavy-draft.js'); cp -f 'effects/print-quote.js' ($dir | path join 'effects/print-quote.js'); cp -f 'effects/print-quote-br.js' ($dir | path join 'effects/print-quote-br.js'); cp -f 'effects/print-fx.js' ($dir | path join 'effects/print-fx.js'); cp -f 'effects/print-session.js' ($dir | path join 'effects/print-session.js'); cp -f 'effects/print-check.js' ($dir | path join 'effects/print-check.js'); cp -f 'effects/print-place.js' ($dir | path join 'effects/print-place.js'); cp -f 'effects/print-place-br.js' ($dir | path join 'effects/print-place-br.js'); cp -f 'effects/print-status.js' ($dir | path join 'effects/print-status.js'); cp -f 'effects/print-status-br.js' ($dir | path join 'effects/print-status-br.js'); cp -f 'effects/print-confirm.js' ($dir | path join 'effects/print-confirm.js'); cp -f 'effects/print-record.js' ($dir | path join 'effects/print-record.js'); cp -f 'effects/print-shipped.js' ($dir | path join 'effects/print-shipped.js'); cp -f 'effects/print-alert.js' ($dir | path join 'effects/print-alert.js'); cp -f 'effects/conversion-google-ads.js' ($dir | path join 'effects/conversion-google-ads.js'); cp -f 'effects/conversion-meta.js' ($dir | path join 'effects/conversion-meta.js'); let app = (if (($env.AIRLOCK_APP_DIR? | default '') != '') { $env.AIRLOCK_APP_DIR } else if ('services/airlock/main.ts' | path exists) { 'services/airlock' } else { ((^mise where github:bonisoft3/mecha | str trim) | path join 'services/airlock') }); with-env { AIRLOCK_DIR: $dir } { exec deno run --frozen --unstable-worker-options --allow-net --allow-read --allow-env --allow-sys --config ($app | path join 'deno.json') ($app | path join 'main.ts') }",
     "shell": "nu",
     "env": {
       "BLOB_URL": "/img/insecure/plain/s3://mecha-objects/",
@@ -467,7 +464,6 @@
       "airlock-mesh": "healthy",
       "database": "healthy",
       "migrate": "completed",
-      "airlock-upgrade": "completed",
       "timer-check": "completed"
     },
     "host": true
@@ -501,7 +497,7 @@
   "activate": "",
   "srcs": {
     "globs": [
-      "services/airlock/effects.json",
+      ".pronto/airlock/effects.json",
       "config.json",
       "effects/illustrate-card.js",
       "effects/smollm3-draft.js",
@@ -569,7 +565,6 @@
         "./.bayt/compose.airlock-mesh.yaml",
         "./.bayt/compose.database.yaml",
         "./.bayt/compose.migrate.yaml",
-        "./.bayt/compose.airlock-upgrade.yaml",
         "./.bayt/compose.timer-check.yaml",
         "./.bayt/compose.ads-simulator.yaml",
         "./.bayt/compose.checkout-simulator.yaml",
@@ -609,7 +604,6 @@
         "./.bayt/compose.airlock-mesh.yaml",
         "./.bayt/compose.database.yaml",
         "./.bayt/compose.migrate.yaml",
-        "./.bayt/compose.airlock-upgrade.yaml",
         "./.bayt/compose.timer-check.yaml",
         "./.bayt/compose.ads-simulator.yaml",
         "./.bayt/compose.checkout-simulator.yaml",
@@ -631,7 +625,7 @@
       },
       "outs": {
         "globs": [
-          "services/airlock/effects.json",
+          ".pronto/airlock/effects.json",
           "config.json",
           "effects/illustrate-card.js",
           "effects/smollm3-draft.js",
@@ -670,7 +664,6 @@
         "./.bayt/compose.airlock-mesh.yaml",
         "./.bayt/compose.database.yaml",
         "./.bayt/compose.migrate.yaml",
-        "./.bayt/compose.airlock-upgrade.yaml",
         "./.bayt/compose.timer-check.yaml",
         "./.bayt/compose.ads-simulator.yaml",
         "./.bayt/compose.checkout-simulator.yaml",
@@ -688,21 +681,18 @@
     "airlock-mesh_outs",
     "database_outs",
     "migrate_outs",
-    "airlock-upgrade_outs",
     "timer-check_outs"
   ],
   "sameProjectDeps": [
     "airlock-mesh_outs",
     "database_outs",
     "migrate_outs",
-    "airlock-upgrade_outs",
     "timer-check_outs"
   ],
   "transitiveDeps": [
     "airlock-mesh_outs",
     "database_outs",
     "migrate_outs",
-    "airlock-upgrade_outs",
     "timer-check_outs"
   ],
   "transitiveCrossDeps": [],
@@ -711,7 +701,6 @@
     "./.bayt/compose.airlock-mesh.yaml",
     "./.bayt/compose.database.yaml",
     "./.bayt/compose.migrate.yaml",
-    "./.bayt/compose.airlock-upgrade.yaml",
     "./.bayt/compose.timer-check.yaml",
     "./.bayt/compose.ads-simulator.yaml",
     "./.bayt/compose.checkout-simulator.yaml",
@@ -742,15 +731,6 @@
     },
     {
       "name": "migrate_outs",
-      "project": "snapcards",
-      "dir": ".",
-      "outs": {
-        "globs": [],
-        "exclude": []
-      }
-    },
-    {
-      "name": "airlock-upgrade_outs",
       "project": "snapcards",
       "dir": ".",
       "outs": {

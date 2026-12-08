@@ -1,0 +1,27 @@
+{
+  "hatches": [
+    "window-print"
+  ],
+  "path": "/about",
+  "prerender": true,
+  "screen": "about",
+  "nav": {
+    "key": "nav_about",
+    "label": "About"
+  },
+  "files": {
+    "adapters": [],
+    "handlers": [],
+    "shared": [
+      "shell/shared/chrome-ready.css",
+      "shell/shared/chrome.css",
+      "shell/shared/nav.css"
+    ],
+    "html": "shell/screens/about.html",
+    "css": "shell/screens/about.css"
+  },
+  "ssr": "ssg",
+  "states": [
+    "reading"
+  ]
+}

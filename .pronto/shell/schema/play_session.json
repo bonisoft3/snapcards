@@ -1,0 +1,132 @@
+{
+  "durability": "tab",
+  "fields": [
+    {
+      "enum": [
+        "session"
+      ],
+      "name": "id",
+      "pk": true,
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMin": 1
+      },
+      "name": "set_id",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "intMin": 0
+      },
+      "name": "card_index",
+      "type": "int32",
+      "required": true
+    },
+    {
+      "enum": [
+        "no",
+        "yes"
+      ],
+      "name": "flipped",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "intMin": 0
+      },
+      "name": "mastered",
+      "type": "int32",
+      "required": true
+    },
+    {
+      "bounds": {
+        "intMin": 0
+      },
+      "name": "total",
+      "type": "int32",
+      "required": true
+    },
+    {
+      "enum": [
+        "playing",
+        "fullscreen",
+        "completed"
+      ],
+      "name": "status",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMin": 0
+      },
+      "name": "front",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMin": 0
+      },
+      "name": "back",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMin": 0
+      },
+      "name": "hint",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMin": 0
+      },
+      "name": "emoji",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMin": 0
+      },
+      "name": "card_id",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "original_front",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "translation_failed_topic",
+      "type": "string",
+      "required": true
+    },
+    {
+      "defaulted": true,
+      "name": "library_query",
+      "type": "string",
+      "required": true
+    },
+    {
+      "default": "",
+      "defaulted": true,
+      "enum": [
+        "",
+        "yes"
+      ],
+      "name": "finished",
+      "type": "string",
+      "required": true
+    }
+  ]
+}

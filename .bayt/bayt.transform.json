@@ -31,22 +31,22 @@
       "watch": [
         {
           "action": "sync+restart",
-          "path": "../docker/snapcards-favorite-recount.yaml",
+          "path": "../.pronto/docker/snapcards-favorite-recount.yaml",
           "target": "/pipelines/snapcards-favorite-recount.yaml"
         },
         {
           "action": "sync+restart",
-          "path": "../docker/snapcards-deck-cover.yaml",
+          "path": "../.pronto/docker/snapcards-deck-cover.yaml",
           "target": "/pipelines/snapcards-deck-cover.yaml"
         },
         {
           "action": "sync+restart",
-          "path": "../docker/snapcards-favorite-count.yaml",
+          "path": "../.pronto/docker/snapcards-favorite-count.yaml",
           "target": "/pipelines/snapcards-favorite-count.yaml"
         },
         {
           "action": "sync+restart",
-          "path": "../docker/snapcards-deck-level.yaml",
+          "path": "../.pronto/docker/snapcards-deck-level.yaml",
           "target": "/pipelines/snapcards-deck-level.yaml"
         }
       ]
@@ -66,7 +66,7 @@
       {
         "from": null,
         "srcs": [
-          "docker/snapcards-favorite-recount.yaml"
+          ".pronto/docker/snapcards-favorite-recount.yaml"
         ],
         "dst": "/pipelines/snapcards-favorite-recount.yaml",
         "link": true,
@@ -76,7 +76,7 @@
       {
         "from": null,
         "srcs": [
-          "docker/snapcards-deck-cover.yaml"
+          ".pronto/docker/snapcards-deck-cover.yaml"
         ],
         "dst": "/pipelines/snapcards-deck-cover.yaml",
         "link": true,
@@ -86,7 +86,7 @@
       {
         "from": null,
         "srcs": [
-          "docker/snapcards-favorite-count.yaml"
+          ".pronto/docker/snapcards-favorite-count.yaml"
         ],
         "dst": "/pipelines/snapcards-favorite-count.yaml",
         "link": true,
@@ -96,7 +96,7 @@
       {
         "from": null,
         "srcs": [
-          "docker/snapcards-deck-level.yaml"
+          ".pronto/docker/snapcards-deck-level.yaml"
         ],
         "dst": "/pipelines/snapcards-deck-level.yaml",
         "link": true,
@@ -125,7 +125,7 @@
     ]
   },
   "entrypoint": {
-    "do": "let mecha = (if ('services/transform/cdc-trace.yaml' | path exists) { $env.PWD } else { (^mise where github:bonisoft3/mecha | str trim) }); let tdir = (if (($env.MECHA_TRANSFORM_DIR? | default '') != '') { $env.MECHA_TRANSFORM_DIR } else { ($mecha | path join 'services/transform') }); let cdir = (if (($env.COMPUTE_APP_DIR? | default '') != '') { $env.COMPUTE_APP_DIR } else { ($mecha | path join 'services/compute') }); exec redpanda-connect streams --set ('http.enabled=' + ((($env.CDC_REPLAY_PORT? | default '') != '') | into string)) --set ('http.address=127.0.0.1:' + ($env.CDC_REPLAY_PORT? | default '0')) --no-api -r ($tdir | path join 'cdc-trace.yaml') ($tdir | path join 'durable-retry.yaml') 'docker/snapcards-favorite-recount.yaml' 'docker/snapcards-deck-cover.yaml' 'docker/snapcards-favorite-count.yaml' 'docker/snapcards-deck-level.yaml'",
+    "do": "let mecha = (if ('services/transform/cdc-trace.yaml' | path exists) { $env.PWD } else { (^mise where github:bonisoft3/mecha | str trim) }); let tdir = (if (($env.MECHA_TRANSFORM_DIR? | default '') != '') { $env.MECHA_TRANSFORM_DIR } else { ($mecha | path join 'services/transform') }); let cdir = (if (($env.COMPUTE_APP_DIR? | default '') != '') { $env.COMPUTE_APP_DIR } else { ($mecha | path join 'services/compute') }); exec redpanda-connect streams --set ('http.enabled=' + ((($env.CDC_REPLAY_PORT? | default '') != '') | into string)) --set ('http.address=127.0.0.1:' + ($env.CDC_REPLAY_PORT? | default '0')) --no-api -r ($tdir | path join 'cdc-trace.yaml') ($tdir | path join 'durable-retry.yaml') '.pronto/docker/snapcards-favorite-recount.yaml' '.pronto/docker/snapcards-deck-cover.yaml' '.pronto/docker/snapcards-favorite-count.yaml' '.pronto/docker/snapcards-deck-level.yaml'",
     "shell": "nu",
     "env": {
       "CRUD_URL": {
@@ -135,6 +135,7 @@
         "prefix": "http://",
         "suffix": ""
       },
+      "CDC_GROUPS": "[\"snapcards-deck-cover\",\"snapcards-deck-level\",\"snapcards-favorite-count\",\"snapcards-favorite-recount\"]",
       "REDIS_URL": {
         "peer": "redis",
         "port": "redis",
@@ -142,7 +143,6 @@
         "prefix": "redis://",
         "suffix": ""
       },
-      "CDC_GROUPS": "[\"snapcards-deck-cover\",\"snapcards-deck-level\",\"snapcards-favorite-count\",\"snapcards-favorite-recount\"]",
       "SERVICE_JWT": "${SERVICE_JWT:-eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJtZWNoYTpzdGFjayIsInJvbGUiOiJzZXJ2aWNlIiwic3ViIjoiMDAwMDAwMDAtMDAwMC0wMDAwLTAwMDAtMDAwMDAwMDAwMDAwIiwiZXhwIjoxOTg4MTUwNDAwfQ.K4ZX9EDs-BwPIh3r_ZOKmO9XfrQrEx18rwlw3siXcxs}"
     },
     "after": {
@@ -165,10 +165,10 @@
   "activate": "",
   "srcs": {
     "globs": [
-      "docker/snapcards-favorite-recount.yaml",
-      "docker/snapcards-deck-cover.yaml",
-      "docker/snapcards-favorite-count.yaml",
-      "docker/snapcards-deck-level.yaml"
+      ".pronto/docker/snapcards-favorite-recount.yaml",
+      ".pronto/docker/snapcards-deck-cover.yaml",
+      ".pronto/docker/snapcards-favorite-count.yaml",
+      ".pronto/docker/snapcards-deck-level.yaml"
     ],
     "exclude": []
   },
@@ -216,7 +216,6 @@
         "./.bayt/compose.transform.yaml",
         "./.bayt/compose.redis.yaml",
         "./.bayt/compose.crud.yaml",
-        "./.bayt/compose.airlock-upgrade.yaml",
         "./.bayt/compose.database.yaml",
         "./.bayt/compose.migrate.yaml",
         "./.bayt/compose.timer-check.yaml"
@@ -250,7 +249,6 @@
         "./.bayt/compose.transform.yaml",
         "./.bayt/compose.redis.yaml",
         "./.bayt/compose.crud.yaml",
-        "./.bayt/compose.airlock-upgrade.yaml",
         "./.bayt/compose.database.yaml",
         "./.bayt/compose.migrate.yaml",
         "./.bayt/compose.timer-check.yaml"
@@ -267,10 +265,10 @@
       },
       "outs": {
         "globs": [
-          "docker/snapcards-favorite-recount.yaml",
-          "docker/snapcards-deck-cover.yaml",
-          "docker/snapcards-favorite-count.yaml",
-          "docker/snapcards-deck-level.yaml"
+          ".pronto/docker/snapcards-favorite-recount.yaml",
+          ".pronto/docker/snapcards-deck-cover.yaml",
+          ".pronto/docker/snapcards-favorite-count.yaml",
+          ".pronto/docker/snapcards-deck-level.yaml"
         ],
         "exclude": []
       },
@@ -289,7 +287,6 @@
         "./.bayt/compose.transform.yaml",
         "./.bayt/compose.redis.yaml",
         "./.bayt/compose.crud.yaml",
-        "./.bayt/compose.airlock-upgrade.yaml",
         "./.bayt/compose.database.yaml",
         "./.bayt/compose.migrate.yaml",
         "./.bayt/compose.timer-check.yaml"
@@ -315,7 +312,6 @@
     "./.bayt/compose.transform.yaml",
     "./.bayt/compose.redis.yaml",
     "./.bayt/compose.crud.yaml",
-    "./.bayt/compose.airlock-upgrade.yaml",
     "./.bayt/compose.database.yaml",
     "./.bayt/compose.migrate.yaml",
     "./.bayt/compose.timer-check.yaml"

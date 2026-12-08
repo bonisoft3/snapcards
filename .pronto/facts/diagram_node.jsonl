@@ -1,0 +1,35 @@
+{"diagram":1,"id":"CardSet","label":"CardSet (offline)","shape":"square","name":"CardSet","kind":"offline"}
+{"diagram":1,"id":"localize","label":"localize-content handlers","shape":"square","name":null,"kind":null}
+{"diagram":1,"id":"Flashcard","label":"Flashcard (live)","shape":"square","name":"Flashcard","kind":"live"}
+{"diagram":1,"id":"LocalizedDeck","label":"LocalizedDeck (tab)","shape":"square","name":"LocalizedDeck","kind":"tab"}
+{"diagram":1,"id":"LocalizedCard","label":"LocalizedCard (tab)","shape":"square","name":"LocalizedCard","kind":"tab"}
+{"diagram":1,"id":"deck_press","label":"deck_press (mecha machine)","shape":"square","name":"deck_press","kind":"mecha machine"}
+{"diagram":1,"id":"DeckPressSeat","label":"DeckPressSeat (live)","shape":"square","name":"DeckPressSeat","kind":"live"}
+{"diagram":1,"id":"PlaySession","label":"PlaySession (tab)","shape":"square","name":"PlaySession","kind":"tab"}
+{"diagram":1,"id":"PrintConfig","label":"PrintConfig (tab)","shape":"square","name":"PrintConfig","kind":"tab"}
+{"diagram":1,"id":"ai_browser","label":"ai-browser (agent unit)","shape":"square","name":"ai-browser","kind":"agent unit"}
+{"diagram":1,"id":"BrowserDraft","label":"BrowserDraft (tab)","shape":"square","name":"BrowserDraft","kind":"tab"}
+{"diagram":1,"id":"generate","label":"generate (/generate)","shape":"square","name":null,"kind":null}
+{"diagram":1,"id":"GenerationDraft","label":"GenerationDraft (live)","shape":"square","name":"GenerationDraft","kind":"live"}
+{"diagram":1,"id":"GenerationMachine","label":"GenerationMachine (external)","shape":"square","name":"GenerationMachine","kind":"external"}
+{"diagram":1,"id":"smollm3","label":"smollm3-draft (ai text cheap)","shape":"square","name":"smollm3-draft","kind":"ai text cheap"}
+{"diagram":1,"id":"heavy","label":"heavy-draft (ai text heavy)","shape":"square","name":"heavy-draft","kind":"ai text heavy"}
+{"diagram":1,"id":"CardArt","label":"CardArt (live)","shape":"square","name":"CardArt","kind":"live"}
+{"diagram":1,"id":"CardArtMachine","label":"CardArtMachine (external)","shape":"square","name":"CardArtMachine","kind":"external"}
+{"diagram":1,"id":"illustrate","label":"illustrate-card (ai image)","shape":"square","name":"illustrate-card","kind":"ai image"}
+{"diagram":1,"id":"deck_level","label":"deck-level drain","shape":"square","name":null,"kind":null}
+{"diagram":1,"id":"DeckLevel","label":"DeckLevel (live)","shape":"square","name":"DeckLevel","kind":"live"}
+{"diagram":1,"id":"DeckLevelMachine","label":"DeckLevelMachine (replicated)","shape":"square","name":"DeckLevelMachine","kind":"replicated"}
+{"diagram":1,"id":"Device","label":"Device (device)","shape":"square","name":"Device","kind":"device"}
+{"diagram":1,"id":"GenerationForm","label":"GenerationForm (device)","shape":"square","name":"GenerationForm","kind":"device"}
+{"diagram":1,"id":"cards","label":"cards (/)","shape":"square","name":null,"kind":null}
+{"diagram":1,"id":"explore","label":"explore (/explore, /explore/:deck, /explore/:deck/:card)","shape":"square","name":null,"kind":null}
+{"diagram":1,"id":"print","label":"print (/print)","shape":"square","name":null,"kind":null}
+{"diagram":1,"id":"DeckTranslation","label":"DeckTranslation (offline)","shape":"square","name":"DeckTranslation","kind":"offline"}
+{"diagram":1,"id":"CardTranslation","label":"CardTranslation (live)","shape":"square","name":"CardTranslation","kind":"live"}
+{"diagram":1,"id":"Favorite","label":"Favorite (offline)","shape":"square","name":"Favorite","kind":"offline"}
+{"diagram":1,"id":"deck_favorites","label":"deck-favorites drain","shape":"square","name":null,"kind":null}
+{"diagram":1,"id":"DeckStats","label":"DeckStats (live)","shape":"square","name":"DeckStats","kind":"live"}
+{"diagram":1,"id":"FavoriteCount","label":"FavoriteCount (live)","shape":"square","name":"FavoriteCount","kind":"live"}
+{"diagram":1,"id":"deck_covers","label":"deck-covers drain","shape":"square","name":null,"kind":null}
+{"diagram":1,"id":"Me","label":"Me (live)","shape":"square","name":"Me","kind":"live"}

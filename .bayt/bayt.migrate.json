@@ -5,12 +5,13 @@
     "manual": false,
     "build": {
       "additional_contexts": {
-        "libraries_mecha-database-image": "${MONOREPO_COMPOSE_MODE:-docker-image://bonitao/mecha-database:0.47.0@sha256:b3f42791f415a83142f226212c2e60da826601a392b59b79a826e7437f1b20df}${MONOREPO_COMPOSE_MODE:+:libraries_mecha-database-image}"
+        "libraries_mecha-database-image": "${MONOREPO_COMPOSE_MODE:-docker-image://bonitao/mecha-database:0.51.0@sha256:d07c2397d48d828f73f19688ed73f7b52e08c240959e18b8733686e6f2315cd2}${MONOREPO_COMPOSE_MODE:+:libraries_mecha-database-image}"
       },
       "secrets": [],
       "args": {}
     },
     "environment": {
+      "PRONTO_DEPLOYMENT": "dev",
       "DATABASE_URL": "postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@database:5432/${POSTGRES_DB:-snapcards}?sslmode=disable",
       "LAKE_PASSWORD": "${LAKE_PASSWORD:-dev-lake-password}",
       "LAKE_READER_PASSWORD": "${LAKE_READER_PASSWORD:-dev-lake-reader-password}"
@@ -20,9 +21,6 @@
     "depends_on": {
       "snapcards-database": {
         "condition": "service_healthy"
-      },
-      "snapcards-airlock-upgrade": {
-        "condition": "service_completed_successfully"
       }
     },
     "networks": {
@@ -51,7 +49,7 @@
       {
         "from": null,
         "srcs": [
-          "services/database/pgroll/20261028_deck_press_actor_locks.json"
+          ".pronto/database/pgroll/20261028_deck_press_actor_locks.json"
         ],
         "dst": "/pgroll/20261028_deck_press_actor_locks.json",
         "link": true,
@@ -61,7 +59,7 @@
       {
         "from": null,
         "srcs": [
-          "services/database/pgroll/20261105_mecha_engines.json"
+          ".pronto/database/pgroll/20261105_mecha_engines.json"
         ],
         "dst": "/pgroll/20261105_mecha_engines.json",
         "link": true,
@@ -71,7 +69,7 @@
       {
         "from": null,
         "srcs": [
-          "services/database/pgroll/20261113_rule_argument_engines.json"
+          ".pronto/database/pgroll/20261113_rule_argument_engines.json"
         ],
         "dst": "/pgroll/20261113_rule_argument_engines.json",
         "link": true,
@@ -81,7 +79,7 @@
       {
         "from": null,
         "srcs": [
-          "services/database/pgroll/20261120_transition_engines.json"
+          ".pronto/database/pgroll/20261120_transition_engines.json"
         ],
         "dst": "/pgroll/20261120_transition_engines.json",
         "link": true,
@@ -91,7 +89,7 @@
       {
         "from": null,
         "srcs": [
-          "services/database/pgroll/20261121_after_engines.json"
+          ".pronto/database/pgroll/20261121_after_engines.json"
         ],
         "dst": "/pgroll/20261121_after_engines.json",
         "link": true,
@@ -101,27 +99,7 @@
       {
         "from": null,
         "srcs": [
-          "services/database/pgroll/20261130_ses_engines.json"
-        ],
-        "dst": "/pgroll/20261130_ses_engines.json",
-        "link": true,
-        "parents": false,
-        "exclude": []
-      },
-      {
-        "from": null,
-        "srcs": [
-          "services/database/pgroll/20261205_cached_engines.json"
-        ],
-        "dst": "/pgroll/20261205_cached_engines.json",
-        "link": true,
-        "parents": false,
-        "exclude": []
-      },
-      {
-        "from": null,
-        "srcs": [
-          "services/database/pgroll/20261129_strict_engines.json"
+          ".pronto/database/pgroll/20261129_strict_engines.json"
         ],
         "dst": "/pgroll/20261129_strict_engines.json",
         "link": true,
@@ -131,7 +109,27 @@
       {
         "from": null,
         "srcs": [
-          "services/database/pgroll/20261105_cortex_generation.json"
+          ".pronto/database/pgroll/20261130_ses_engines.json"
+        ],
+        "dst": "/pgroll/20261130_ses_engines.json",
+        "link": true,
+        "parents": false,
+        "exclude": []
+      },
+      {
+        "from": null,
+        "srcs": [
+          ".pronto/database/pgroll/20261205_cached_engines.json"
+        ],
+        "dst": "/pgroll/20261205_cached_engines.json",
+        "link": true,
+        "parents": false,
+        "exclude": []
+      },
+      {
+        "from": null,
+        "srcs": [
+          ".pronto/database/pgroll/20261105_cortex_generation.json"
         ],
         "dst": "/pgroll/20261105_cortex_generation.json",
         "link": true,
@@ -141,7 +139,7 @@
       {
         "from": null,
         "srcs": [
-          "services/database/pgroll/20261113_origin_reducers.json"
+          ".pronto/database/pgroll/20261113_origin_reducers.json"
         ],
         "dst": "/pgroll/20261113_origin_reducers.json",
         "link": true,
@@ -151,7 +149,7 @@
       {
         "from": null,
         "srcs": [
-          "services/database/pgroll/20261113_trigger_origin_reducers.json"
+          ".pronto/database/pgroll/20261113_trigger_origin_reducers.json"
         ],
         "dst": "/pgroll/20261113_trigger_origin_reducers.json",
         "link": true,
@@ -161,7 +159,7 @@
       {
         "from": null,
         "srcs": [
-          "services/database/pgroll/20261121_seed_restore_machines.json"
+          ".pronto/database/pgroll/20261121_seed_restore_machines.json"
         ],
         "dst": "/pgroll/20261121_seed_restore_machines.json",
         "link": true,
@@ -171,7 +169,7 @@
       {
         "from": null,
         "srcs": [
-          "services/database/pgroll/20261103_deck_takes_its_cards.json"
+          ".pronto/database/pgroll/20261103_deck_takes_its_cards.json"
         ],
         "dst": "/pgroll/20261103_deck_takes_its_cards.json",
         "link": true,
@@ -181,7 +179,7 @@
       {
         "from": null,
         "srcs": [
-          "services/database/pgroll/20261103_orphan_cards_gone.json"
+          ".pronto/database/pgroll/20261103_orphan_cards_gone.json"
         ],
         "dst": "/pgroll/20261103_orphan_cards_gone.json",
         "link": true,
@@ -191,7 +189,7 @@
       {
         "from": null,
         "srcs": [
-          "services/database/pgroll/20261103_deck_takes_its_translations.json"
+          ".pronto/database/pgroll/20261103_deck_takes_its_translations.json"
         ],
         "dst": "/pgroll/20261103_deck_takes_its_translations.json",
         "link": true,
@@ -201,7 +199,7 @@
       {
         "from": null,
         "srcs": [
-          "services/database/pgroll/20261028_bounded_effect_jobs.json"
+          ".pronto/database/pgroll/20261028_bounded_effect_jobs.json"
         ],
         "dst": "/pgroll/20261028_bounded_effect_jobs.json",
         "link": true,
@@ -211,7 +209,7 @@
       {
         "from": null,
         "srcs": [
-          "services/database/pgroll/20261108_deck_cover.json"
+          ".pronto/database/pgroll/20261108_deck_cover.json"
         ],
         "dst": "/pgroll/20261108_deck_cover.json",
         "link": true,
@@ -221,7 +219,7 @@
       {
         "from": null,
         "srcs": [
-          "services/database/pgroll/20261114_card_count_bound.json"
+          ".pronto/database/pgroll/20261114_card_count_bound.json"
         ],
         "dst": "/pgroll/20261114_card_count_bound.json",
         "link": true,
@@ -231,7 +229,7 @@
       {
         "from": null,
         "srcs": [
-          "services/database/pgroll/20261125_translation_lang_hi.json"
+          ".pronto/database/pgroll/20261125_translation_lang_hi.json"
         ],
         "dst": "/pgroll/20261125_translation_lang_hi.json",
         "link": true,
@@ -241,7 +239,7 @@
       {
         "from": null,
         "srcs": [
-          "services/database/pgroll/20261129_deck_created_at.json"
+          ".pronto/database/pgroll/20261129_deck_created_at.json"
         ],
         "dst": "/pgroll/20261129_deck_created_at.json",
         "link": true,
@@ -251,7 +249,7 @@
       {
         "from": null,
         "srcs": [
-          "services/database/pgroll/20261201_portable_json_aggregates.json"
+          ".pronto/database/pgroll/20261201_portable_json_aggregates.json"
         ],
         "dst": "/pgroll/20261201_portable_json_aggregates.json",
         "link": true,
@@ -261,7 +259,7 @@
       {
         "from": null,
         "srcs": [
-          "services/database/pgroll/20261127_conversion.json"
+          ".pronto/database/pgroll/20261127_conversion.json"
         ],
         "dst": "/pgroll/20261127_conversion.json",
         "link": true,
@@ -271,7 +269,7 @@
       {
         "from": null,
         "srcs": [
-          "services/database/pgroll/20261201_pronto_admin_member.json"
+          ".pronto/database/pgroll/20261201_pronto_admin_member.json"
         ],
         "dst": "/pgroll/20261201_pronto_admin_member.json",
         "link": true,
@@ -281,7 +279,7 @@
       {
         "from": null,
         "srcs": [
-          "services/database/pgroll/20261202_anon_public_select.json"
+          ".pronto/database/pgroll/20261202_anon_public_select.json"
         ],
         "dst": "/pgroll/20261202_anon_public_select.json",
         "link": true,
@@ -291,7 +289,7 @@
       {
         "from": null,
         "srcs": [
-          "services/database/pgroll/20261106_print_order.json"
+          ".pronto/database/pgroll/20261106_print_order.json"
         ],
         "dst": "/pgroll/20261106_print_order.json",
         "link": true,
@@ -301,7 +299,7 @@
       {
         "from": null,
         "srcs": [
-          "services/database/pgroll/20261106_print_order_guards.json"
+          ".pronto/database/pgroll/20261106_print_order_guards.json"
         ],
         "dst": "/pgroll/20261106_print_order_guards.json",
         "link": true,
@@ -311,7 +309,7 @@
       {
         "from": null,
         "srcs": [
-          "services/database/pgroll/20261106_print_order_payments.json"
+          ".pronto/database/pgroll/20261106_print_order_payments.json"
         ],
         "dst": "/pgroll/20261106_print_order_payments.json",
         "link": true,
@@ -321,7 +319,7 @@
       {
         "from": null,
         "srcs": [
-          "services/database/pgroll/20261107_print_order_file.json"
+          ".pronto/database/pgroll/20261107_print_order_file.json"
         ],
         "dst": "/pgroll/20261107_print_order_file.json",
         "link": true,
@@ -331,7 +329,7 @@
       {
         "from": null,
         "srcs": [
-          "services/database/pgroll/20261113_bounded_job_keys.json"
+          ".pronto/database/pgroll/20261113_bounded_job_keys.json"
         ],
         "dst": "/pgroll/20261113_bounded_job_keys.json",
         "link": true,
@@ -341,7 +339,7 @@
       {
         "from": null,
         "srcs": [
-          "services/database/pgroll/20261113_job_key_once.json"
+          ".pronto/database/pgroll/20261113_job_key_once.json"
         ],
         "dst": "/pgroll/20261113_job_key_once.json",
         "link": true,
@@ -351,7 +349,7 @@
       {
         "from": null,
         "srcs": [
-          "services/database/pgroll/20261115_session_mode.json"
+          ".pronto/database/pgroll/20261115_session_mode.json"
         ],
         "dst": "/pgroll/20261115_session_mode.json",
         "link": true,
@@ -361,7 +359,7 @@
       {
         "from": null,
         "srcs": [
-          "services/database/pgroll/20261118_br_spiral_flip_deck.json"
+          ".pronto/database/pgroll/20261118_br_spiral_flip_deck.json"
         ],
         "dst": "/pgroll/20261118_br_spiral_flip_deck.json",
         "link": true,
@@ -371,7 +369,7 @@
       {
         "from": null,
         "srcs": [
-          "services/database/pgroll/20261119_order_confirmation_thread.json"
+          ".pronto/database/pgroll/20261119_order_confirmation_thread.json"
         ],
         "dst": "/pgroll/20261119_order_confirmation_thread.json",
         "link": true,
@@ -381,7 +379,7 @@
       {
         "from": null,
         "srcs": [
-          "services/database/pgroll/20261119_order_tracking_and_ship_mail.json"
+          ".pronto/database/pgroll/20261119_order_tracking_and_ship_mail.json"
         ],
         "dst": "/pgroll/20261119_order_tracking_and_ship_mail.json",
         "link": true,
@@ -391,7 +389,7 @@
       {
         "from": null,
         "srcs": [
-          "services/database/pgroll/20261121_machine_clock.json"
+          ".pronto/database/pgroll/20261121_machine_clock.json"
         ],
         "dst": "/pgroll/20261121_machine_clock.json",
         "link": true,
@@ -401,7 +399,7 @@
       {
         "from": null,
         "srcs": [
-          "services/database/pgroll/20261123_br_textbook_min_pages.json"
+          ".pronto/database/pgroll/20261123_br_textbook_min_pages.json"
         ],
         "dst": "/pgroll/20261123_br_textbook_min_pages.json",
         "link": true,
@@ -411,7 +409,7 @@
       {
         "from": null,
         "srcs": [
-          "services/database/pgroll/20261125_print_country_in.json"
+          ".pronto/database/pgroll/20261125_print_country_in.json"
         ],
         "dst": "/pgroll/20261125_print_country_in.json",
         "link": true,
@@ -421,7 +419,7 @@
       {
         "from": null,
         "srcs": [
-          "services/database/pgroll/20261127_conversion_reducers.json"
+          ".pronto/database/pgroll/20261127_conversion_reducers.json"
         ],
         "dst": "/pgroll/20261127_conversion_reducers.json",
         "link": true,
@@ -431,7 +429,7 @@
       {
         "from": null,
         "srcs": [
-          "services/database/pgroll/20261203_conversion_google_login.json"
+          ".pronto/database/pgroll/20261203_conversion_google_login.json"
         ],
         "dst": "/pgroll/20261203_conversion_google_login.json",
         "link": true,
@@ -441,7 +439,7 @@
       {
         "from": null,
         "srcs": [
-          "services/database/pgroll/20261102_pictures_are_objects.json"
+          ".pronto/database/pgroll/20261102_pictures_are_objects.json"
         ],
         "dst": "/pgroll/20261102_pictures_are_objects.json",
         "link": true,
@@ -451,9 +449,59 @@
       {
         "from": null,
         "srcs": [
-          "services/database/pgroll/20261115_pictures_same_origin.json"
+          ".pronto/database/pgroll/20261115_pictures_same_origin.json"
         ],
         "dst": "/pgroll/20261115_pictures_same_origin.json",
+        "link": true,
+        "parents": false,
+        "exclude": []
+      },
+      {
+        "from": null,
+        "srcs": [
+          ".pronto/flags-release"
+        ],
+        "dst": "/pgroll/flags.release",
+        "link": true,
+        "parents": false,
+        "exclude": []
+      },
+      {
+        "from": null,
+        "srcs": [
+          "config.json"
+        ],
+        "dst": "/pgroll/flags.config",
+        "link": true,
+        "parents": false,
+        "exclude": []
+      },
+      {
+        "from": null,
+        "srcs": [
+          "flags.flagd.json"
+        ],
+        "dst": "/pgroll/flags.document",
+        "link": true,
+        "parents": false,
+        "exclude": []
+      },
+      {
+        "from": null,
+        "srcs": [
+          ".pronto/flags.schema.sql"
+        ],
+        "dst": "/pgroll/flags.schema",
+        "link": true,
+        "parents": false,
+        "exclude": []
+      },
+      {
+        "from": null,
+        "srcs": [
+          ".pronto/database/pgroll/engines.sql"
+        ],
+        "dst": "/pgroll/engines.sql",
         "link": true,
         "parents": false,
         "exclude": []
@@ -463,6 +511,7 @@
       "/migrate.sh"
     ],
     "epilogue": [
+      "COPY <<'RECONCILE' /pgroll/flags.sql\n\\ir flags.schema\n\\getenv deployment PRONTO_DEPLOYMENT\nCREATE TEMP TABLE flag_input (line_number bigint GENERATED ALWAYS AS IDENTITY, line text) ON COMMIT DROP;\n\\copy flag_input(line) FROM 'flags.config' WITH (FORMAT csv, QUOTE E'\\x01', DELIMITER E'\\x02')\nCREATE TEMP TABLE flag_defaults ON COMMIT DROP AS\n  SELECT (string_agg(line, E'\\n' ORDER BY line_number)::jsonb)->'deployments'->:'deployment'->'flags' AS defaults\n  FROM flag_input;\nTRUNCATE flag_input;\n\\copy flag_input(line) FROM 'flags.document' WITH (FORMAT csv, QUOTE E'\\x01', DELIMITER E'\\x02')\nCREATE TEMP TABLE flag_document ON COMMIT DROP AS\n  SELECT string_agg(line, E'\\n' ORDER BY line_number)::jsonb AS document FROM flag_input;\nTRUNCATE flag_input;\n\\copy flag_input(line) FROM 'flags.release'\nSELECT pronto_flags.seed(line, document, defaults) FROM flag_input, flag_document, flag_defaults;\n\nRECONCILE",
       "COPY <<'RECONCILE' /pgroll/databases.sql\n\\getenv lake_password LAKE_PASSWORD\n\\if :{?lake_password}\nSELECT :'lake_password' = '' AS lake_password_empty \\gset\n\\else\n\\set lake_password_empty true\n\\endif\n\\if :lake_password_empty\nDO $$ BEGIN RAISE EXCEPTION 'LAKE_PASSWORD is required: the password of the lake role, which the lake writer logs in as'; END $$;\n\\endif\nSELECT 'CREATE ROLE lake LOGIN' WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'lake')\n\\gexec\nALTER ROLE lake PASSWORD :'lake_password';\nSELECT 'CREATE DATABASE lake OWNER lake' WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'lake')\n\\gexec\nALTER DATABASE lake OWNER TO lake;\nSELECT 'CREATE ROLE lake_reader LOGIN' WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'lake_reader')\n\\gexec\n\\getenv lake_reader_password LAKE_READER_PASSWORD\n\\if :{?lake_reader_password}\nSELECT :'lake_reader_password' = '' AS lake_reader_password_empty \\gset\n\\if :lake_reader_password_empty\nDO $$ BEGIN RAISE EXCEPTION 'LAKE_READER_PASSWORD, where set, is the password of lake_reader, which Rill logs in as: it cannot be empty'; END $$;\n\\endif\nALTER ROLE lake_reader PASSWORD :'lake_reader_password';\n\\else\nALTER ROLE lake_reader PASSWORD NULL;\n\\endif\nGRANT CONNECT ON DATABASE lake TO lake_reader;\n\\connect lake\nSET lock_timeout = '5s';\nSET statement_timeout = '60s';\nGRANT USAGE ON SCHEMA public TO lake_reader;\nGRANT SELECT ON ALL TABLES IN SCHEMA public TO lake_reader;\nALTER DEFAULT PRIVILEGES FOR ROLE lake IN SCHEMA public GRANT SELECT ON TABLES TO lake_reader;\nRECONCILE",
       "COPY <<'RECONCILE' /pgroll/field_behavior.sql\nDO $$\nDECLARE\n  t text;\nBEGIN\n  FOREACH t IN ARRAY ARRAY['pronto_admin_member', 'card_art', 'deck_level', 'deck_progress', 'app_user', 'card_set', 'flashcard', 'me', 'favorite', 'favorite_count', 'deck_stats', 'deck_translation', 'card_translation', 'generation_draft', 'deck_press_seat', 'conversion', 'print_order']::text[] LOOP\n    IF EXISTS (SELECT FROM pg_trigger WHERE tgrelid = to_regclass(format('public.%I', t)) AND tgname = '0_' || t || '_field_behavior') THEN\n      EXECUTE format('DROP TRIGGER %I ON public.%I', '0_' || t || '_field_behavior', t);\n    END IF;\n    EXECUTE format('DROP FUNCTION IF EXISTS public.%I()', 'trg_' || t || '_field_behavior');\n  END LOOP;\nEND $$;\nRECONCILE",
       "COPY <<'RECONCILE' /pgroll/telemetry.sql\nCREATE TABLE IF NOT EXISTS public.pronto_consent (\n  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),\n  owner text NOT NULL,\n  advertising text NOT NULL CHECK (advertising IN ('granted', 'denied')),\n  version text NOT NULL,\n  source text NOT NULL CHECK (source IN ('bar', 'gpc', 'none', 'renewal')),\n  at timestamptz NOT NULL DEFAULT now(),\n  user_agent text,\n  page text,\n  chosen_at timestamptz NOT NULL DEFAULT now()\n);\nDO $shape$\nBEGIN\n  IF NOT EXISTS (SELECT 1 FROM pg_attribute WHERE attrelid = 'public.pronto_consent'::regclass AND attname = 'chosen_at' AND attnotnull) THEN\n    ALTER TABLE public.pronto_consent\n      ADD COLUMN IF NOT EXISTS user_agent text,\n      ADD COLUMN IF NOT EXISTS page text,\n      ADD COLUMN IF NOT EXISTS chosen_at timestamptz;\n    UPDATE public.pronto_consent SET chosen_at = at WHERE chosen_at IS NULL;\n    ALTER TABLE public.pronto_consent ALTER COLUMN chosen_at SET DEFAULT now(), ALTER COLUMN chosen_at SET NOT NULL;\n  END IF;\n  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = 'public.pronto_consent'::regclass AND conname = 'pronto_consent_source_check' AND pg_get_constraintdef(oid) LIKE '%''renewal''%') THEN\n    ALTER TABLE public.pronto_consent\n      DROP CONSTRAINT IF EXISTS pronto_consent_source_check,\n      ADD CONSTRAINT pronto_consent_source_check CHECK (source IN ('bar', 'gpc', 'none', 'renewal'));\n  END IF;\nEND $shape$;\nCREATE INDEX IF NOT EXISTS pronto_consent_owner ON public.pronto_consent (owner, at);\nCREATE TABLE IF NOT EXISTS public.pronto_attribution (\n  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),\n  owner text NOT NULL,\n  network text NOT NULL CHECK (network IN ('google', 'meta')),\n  click_id text NOT NULL,\n  kind text NOT NULL CHECK (kind IN ('gclid', 'gbraid', 'wbraid', 'fbclid')),\n  landing text NOT NULL,\n  clicked_at timestamptz NOT NULL,\n  UNIQUE (owner, kind, click_id)\n);\nALTER TABLE public.pronto_consent ENABLE ROW LEVEL SECURITY;\nALTER TABLE public.pronto_attribution ENABLE ROW LEVEL SECURITY;\nDO $revoke$\nDECLARE g record;\nBEGIN\n  FOR g IN\n    SELECT DISTINCT c.oid::regclass AS name, a.grantee\n      FROM pg_class c, aclexplode(c.relacl) a\n      WHERE c.oid IN ('public.pronto_consent'::regclass, 'public.pronto_attribution'::regclass) AND a.grantee <> c.relowner\n  LOOP\n    EXECUTE format('REVOKE ALL ON %s FROM %s', g.name,\n      CASE WHEN g.grantee = 0 THEN 'PUBLIC' ELSE quote_ident(pg_get_userbyid(g.grantee)) END);\n  END LOOP;\nEND $revoke$;\nINSERT INTO mecha.rls_exempt VALUES\n  ('public.pronto_consent', 'consent evidence written only by record_consent as its owner; no other role holds a grant'),\n  ('public.pronto_attribution', 'ad clicks written only by record_attribution as its owner; no other role holds a grant')\nON CONFLICT (table_name) DO UPDATE SET reason = EXCLUDED.reason;\nDROP FUNCTION IF EXISTS public.record_consent(text, text, text);\nDROP FUNCTION IF EXISTS public.record_consent(text, text, text, text, text);\nCREATE OR REPLACE FUNCTION public.record_consent(advertising text, version text, source text, user_agent text DEFAULT NULL, page text DEFAULT NULL, chosen_at timestamptz DEFAULT NULL) RETURNS void\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, pg_catalog AS $$\nDECLARE\n  who text := nullif(current_setting('request.jwt.claims', true), '')::json ->> 'sub';\nBEGIN\n  IF who IS NULL OR who = '' THEN RAISE EXCEPTION 'consent needs a session' USING ERRCODE = 'PT401'; END IF;\n  IF version IS NULL OR char_length(version) NOT BETWEEN 1 AND 64 THEN\n    RAISE EXCEPTION 'consent value out of bounds' USING ERRCODE = 'PT400';\n  END IF;\n  PERFORM pg_advisory_xact_lock(hashtext('public.pronto_consent'), hashtext(who));\n  IF source = 'bar' AND EXISTS (SELECT 1 FROM (SELECT * FROM public.pronto_consent c WHERE c.owner = who ORDER BY c.at DESC LIMIT 1) l\n      WHERE l.source = 'bar' AND l.advertising = record_consent.advertising\n        AND l.version = record_consent.version AND l.chosen_at = record_consent.chosen_at) THEN\n    RETURN;\n  END IF;\n  IF (SELECT count(*) FROM public.pronto_consent c WHERE c.owner = who AND c.at > now() - interval '1 day') >= 100\n    AND NOT (advertising = 'denied'\n      AND (SELECT c.advertising FROM public.pronto_consent c WHERE c.owner = who ORDER BY c.at DESC LIMIT 1) = 'granted') THEN\n    RAISE EXCEPTION 'too many recent choices' USING ERRCODE = 'PT429';\n  END IF;\n  INSERT INTO public.pronto_consent (owner, at, advertising, version, source, user_agent, page, chosen_at)\n  VALUES (who, clock_timestamp(), advertising, version, source,\n    CASE WHEN char_length(user_agent) <= 1024 THEN user_agent END,\n    CASE WHEN char_length(page) <= 2048 THEN page END,\n    coalesce(chosen_at, now()));\nEND $$;\nCREATE OR REPLACE FUNCTION public.record_attribution(kind text, click_id text, landing text, clicked_at timestamptz) RETURNS void\nLANGUAGE plpgsql\nSECURITY DEFINER\nSET search_path = public, pg_catalog AS $$\nDECLARE\n  who text := nullif(current_setting('request.jwt.claims', true), '')::json ->> 'sub';\nBEGIN\n  IF who IS NULL OR who = '' THEN RAISE EXCEPTION 'attribution needs a session' USING ERRCODE = 'PT401'; END IF;\n  IF click_id IS NULL OR char_length(click_id) NOT BETWEEN 1 AND 512 OR landing IS NULL OR char_length(landing) NOT BETWEEN 1 AND 2048 OR clicked_at IS NULL THEN\n    RAISE EXCEPTION 'click value out of bounds' USING ERRCODE = 'PT400';\n  END IF;\n  PERFORM pg_advisory_xact_lock(hashtext('public.pronto_consent'), hashtext(who));\n  IF coalesce((SELECT c.advertising FROM public.pronto_consent c WHERE c.owner = who ORDER BY c.at DESC LIMIT 1), 'denied') <> 'granted' THEN\n    RAISE EXCEPTION 'advertising is not granted' USING ERRCODE = 'PT403';\n  END IF;\n  IF EXISTS (SELECT 1 FROM public.pronto_attribution a WHERE a.owner = who AND a.kind = record_attribution.kind AND a.click_id = record_attribution.click_id) THEN\n    RETURN;\n  END IF;\n  IF (SELECT count(*) FROM public.pronto_attribution a WHERE a.owner = who) >= 1000 THEN\n    RAISE EXCEPTION 'too many clicks' USING ERRCODE = 'PT429';\n  END IF;\n  INSERT INTO public.pronto_attribution (owner, network, click_id, kind, landing, clicked_at)\n  VALUES (who, CASE WHEN kind = 'fbclid' THEN 'meta' ELSE 'google' END, click_id, kind, landing, least(clicked_at, now()))\n  ON CONFLICT DO NOTHING;\nEND $$;\nREVOKE ALL ON FUNCTION public.record_consent(text, text, text, text, text, timestamptz), public.record_attribution(text, text, text, timestamptz) FROM PUBLIC;\nDO $grant$\nDECLARE r name;\nBEGIN\n  FOR r IN SELECT rolname FROM pg_roles WHERE rolname IN ('anon', 'app_user') LOOP\n    EXECUTE format('GRANT EXECUTE ON FUNCTION public.record_consent(text, text, text, text, text, timestamptz), public.record_attribution(text, text, text, timestamptz) TO %I', r);\n  END LOOP;\nEND $grant$;\nRECONCILE",
@@ -488,11 +537,11 @@
         "/${POSTGRES_DB:-snapcards}?sslmode=disable"
       ],
       "LAKE_PASSWORD": "${LAKE_PASSWORD:-dev-lake-password}",
-      "LAKE_READER_PASSWORD": "${LAKE_READER_PASSWORD:-dev-lake-reader-password}"
+      "LAKE_READER_PASSWORD": "${LAKE_READER_PASSWORD:-dev-lake-reader-password}",
+      "PRONTO_DEPLOYMENT": "dev"
     },
     "after": {
-      "database": "healthy",
-      "airlock-upgrade": "completed"
+      "database": "healthy"
     },
     "host": true
   },
@@ -505,47 +554,52 @@
   "activate": "",
   "srcs": {
     "globs": [
-      "services/database/pgroll/20261028_deck_press_actor_locks.json",
-      "services/database/pgroll/20261105_mecha_engines.json",
-      "services/database/pgroll/20261113_rule_argument_engines.json",
-      "services/database/pgroll/20261120_transition_engines.json",
-      "services/database/pgroll/20261121_after_engines.json",
-      "services/database/pgroll/20261130_ses_engines.json",
-      "services/database/pgroll/20261205_cached_engines.json",
-      "services/database/pgroll/20261129_strict_engines.json",
-      "services/database/pgroll/20261105_cortex_generation.json",
-      "services/database/pgroll/20261113_origin_reducers.json",
-      "services/database/pgroll/20261113_trigger_origin_reducers.json",
-      "services/database/pgroll/20261121_seed_restore_machines.json",
-      "services/database/pgroll/20261103_deck_takes_its_cards.json",
-      "services/database/pgroll/20261103_orphan_cards_gone.json",
-      "services/database/pgroll/20261103_deck_takes_its_translations.json",
-      "services/database/pgroll/20261028_bounded_effect_jobs.json",
-      "services/database/pgroll/20261108_deck_cover.json",
-      "services/database/pgroll/20261114_card_count_bound.json",
-      "services/database/pgroll/20261125_translation_lang_hi.json",
-      "services/database/pgroll/20261129_deck_created_at.json",
-      "services/database/pgroll/20261201_portable_json_aggregates.json",
-      "services/database/pgroll/20261127_conversion.json",
-      "services/database/pgroll/20261201_pronto_admin_member.json",
-      "services/database/pgroll/20261202_anon_public_select.json",
-      "services/database/pgroll/20261106_print_order.json",
-      "services/database/pgroll/20261106_print_order_guards.json",
-      "services/database/pgroll/20261106_print_order_payments.json",
-      "services/database/pgroll/20261107_print_order_file.json",
-      "services/database/pgroll/20261113_bounded_job_keys.json",
-      "services/database/pgroll/20261113_job_key_once.json",
-      "services/database/pgroll/20261115_session_mode.json",
-      "services/database/pgroll/20261118_br_spiral_flip_deck.json",
-      "services/database/pgroll/20261119_order_confirmation_thread.json",
-      "services/database/pgroll/20261119_order_tracking_and_ship_mail.json",
-      "services/database/pgroll/20261121_machine_clock.json",
-      "services/database/pgroll/20261123_br_textbook_min_pages.json",
-      "services/database/pgroll/20261125_print_country_in.json",
-      "services/database/pgroll/20261127_conversion_reducers.json",
-      "services/database/pgroll/20261203_conversion_google_login.json",
-      "services/database/pgroll/20261102_pictures_are_objects.json",
-      "services/database/pgroll/20261115_pictures_same_origin.json"
+      ".pronto/database/pgroll/20261028_deck_press_actor_locks.json",
+      ".pronto/database/pgroll/20261105_mecha_engines.json",
+      ".pronto/database/pgroll/20261113_rule_argument_engines.json",
+      ".pronto/database/pgroll/20261120_transition_engines.json",
+      ".pronto/database/pgroll/20261121_after_engines.json",
+      ".pronto/database/pgroll/20261129_strict_engines.json",
+      ".pronto/database/pgroll/20261130_ses_engines.json",
+      ".pronto/database/pgroll/20261205_cached_engines.json",
+      ".pronto/database/pgroll/20261105_cortex_generation.json",
+      ".pronto/database/pgroll/20261113_origin_reducers.json",
+      ".pronto/database/pgroll/20261113_trigger_origin_reducers.json",
+      ".pronto/database/pgroll/20261121_seed_restore_machines.json",
+      ".pronto/database/pgroll/20261103_deck_takes_its_cards.json",
+      ".pronto/database/pgroll/20261103_orphan_cards_gone.json",
+      ".pronto/database/pgroll/20261103_deck_takes_its_translations.json",
+      ".pronto/database/pgroll/20261028_bounded_effect_jobs.json",
+      ".pronto/database/pgroll/20261108_deck_cover.json",
+      ".pronto/database/pgroll/20261114_card_count_bound.json",
+      ".pronto/database/pgroll/20261125_translation_lang_hi.json",
+      ".pronto/database/pgroll/20261129_deck_created_at.json",
+      ".pronto/database/pgroll/20261201_portable_json_aggregates.json",
+      ".pronto/database/pgroll/20261127_conversion.json",
+      ".pronto/database/pgroll/20261201_pronto_admin_member.json",
+      ".pronto/database/pgroll/20261202_anon_public_select.json",
+      ".pronto/database/pgroll/20261106_print_order.json",
+      ".pronto/database/pgroll/20261106_print_order_guards.json",
+      ".pronto/database/pgroll/20261106_print_order_payments.json",
+      ".pronto/database/pgroll/20261107_print_order_file.json",
+      ".pronto/database/pgroll/20261113_bounded_job_keys.json",
+      ".pronto/database/pgroll/20261113_job_key_once.json",
+      ".pronto/database/pgroll/20261115_session_mode.json",
+      ".pronto/database/pgroll/20261118_br_spiral_flip_deck.json",
+      ".pronto/database/pgroll/20261119_order_confirmation_thread.json",
+      ".pronto/database/pgroll/20261119_order_tracking_and_ship_mail.json",
+      ".pronto/database/pgroll/20261121_machine_clock.json",
+      ".pronto/database/pgroll/20261123_br_textbook_min_pages.json",
+      ".pronto/database/pgroll/20261125_print_country_in.json",
+      ".pronto/database/pgroll/20261127_conversion_reducers.json",
+      ".pronto/database/pgroll/20261203_conversion_google_login.json",
+      ".pronto/database/pgroll/20261102_pictures_are_objects.json",
+      ".pronto/database/pgroll/20261115_pictures_same_origin.json",
+      ".pronto/flags-release",
+      "config.json",
+      "flags.flagd.json",
+      ".pronto/flags.schema.sql",
+      ".pronto/database/pgroll/engines.sql"
     ],
     "exclude": []
   },
@@ -591,8 +645,7 @@
       },
       "upClosure": [
         "./.bayt/compose.migrate.yaml",
-        "./.bayt/compose.database.yaml",
-        "./.bayt/compose.airlock-upgrade.yaml"
+        "./.bayt/compose.database.yaml"
       ]
     },
     "outs": {
@@ -621,8 +674,7 @@
       },
       "upClosure": [
         "./.bayt/compose.migrate.yaml",
-        "./.bayt/compose.database.yaml",
-        "./.bayt/compose.airlock-upgrade.yaml"
+        "./.bayt/compose.database.yaml"
       ]
     },
     "srcs": {
@@ -636,47 +688,52 @@
       },
       "outs": {
         "globs": [
-          "services/database/pgroll/20261028_deck_press_actor_locks.json",
-          "services/database/pgroll/20261105_mecha_engines.json",
-          "services/database/pgroll/20261113_rule_argument_engines.json",
-          "services/database/pgroll/20261120_transition_engines.json",
-          "services/database/pgroll/20261121_after_engines.json",
-          "services/database/pgroll/20261130_ses_engines.json",
-          "services/database/pgroll/20261205_cached_engines.json",
-          "services/database/pgroll/20261129_strict_engines.json",
-          "services/database/pgroll/20261105_cortex_generation.json",
-          "services/database/pgroll/20261113_origin_reducers.json",
-          "services/database/pgroll/20261113_trigger_origin_reducers.json",
-          "services/database/pgroll/20261121_seed_restore_machines.json",
-          "services/database/pgroll/20261103_deck_takes_its_cards.json",
-          "services/database/pgroll/20261103_orphan_cards_gone.json",
-          "services/database/pgroll/20261103_deck_takes_its_translations.json",
-          "services/database/pgroll/20261028_bounded_effect_jobs.json",
-          "services/database/pgroll/20261108_deck_cover.json",
-          "services/database/pgroll/20261114_card_count_bound.json",
-          "services/database/pgroll/20261125_translation_lang_hi.json",
-          "services/database/pgroll/20261129_deck_created_at.json",
-          "services/database/pgroll/20261201_portable_json_aggregates.json",
-          "services/database/pgroll/20261127_conversion.json",
-          "services/database/pgroll/20261201_pronto_admin_member.json",
-          "services/database/pgroll/20261202_anon_public_select.json",
-          "services/database/pgroll/20261106_print_order.json",
-          "services/database/pgroll/20261106_print_order_guards.json",
-          "services/database/pgroll/20261106_print_order_payments.json",
-          "services/database/pgroll/20261107_print_order_file.json",
-          "services/database/pgroll/20261113_bounded_job_keys.json",
-          "services/database/pgroll/20261113_job_key_once.json",
-          "services/database/pgroll/20261115_session_mode.json",
-          "services/database/pgroll/20261118_br_spiral_flip_deck.json",
-          "services/database/pgroll/20261119_order_confirmation_thread.json",
-          "services/database/pgroll/20261119_order_tracking_and_ship_mail.json",
-          "services/database/pgroll/20261121_machine_clock.json",
-          "services/database/pgroll/20261123_br_textbook_min_pages.json",
-          "services/database/pgroll/20261125_print_country_in.json",
-          "services/database/pgroll/20261127_conversion_reducers.json",
-          "services/database/pgroll/20261203_conversion_google_login.json",
-          "services/database/pgroll/20261102_pictures_are_objects.json",
-          "services/database/pgroll/20261115_pictures_same_origin.json"
+          ".pronto/database/pgroll/20261028_deck_press_actor_locks.json",
+          ".pronto/database/pgroll/20261105_mecha_engines.json",
+          ".pronto/database/pgroll/20261113_rule_argument_engines.json",
+          ".pronto/database/pgroll/20261120_transition_engines.json",
+          ".pronto/database/pgroll/20261121_after_engines.json",
+          ".pronto/database/pgroll/20261129_strict_engines.json",
+          ".pronto/database/pgroll/20261130_ses_engines.json",
+          ".pronto/database/pgroll/20261205_cached_engines.json",
+          ".pronto/database/pgroll/20261105_cortex_generation.json",
+          ".pronto/database/pgroll/20261113_origin_reducers.json",
+          ".pronto/database/pgroll/20261113_trigger_origin_reducers.json",
+          ".pronto/database/pgroll/20261121_seed_restore_machines.json",
+          ".pronto/database/pgroll/20261103_deck_takes_its_cards.json",
+          ".pronto/database/pgroll/20261103_orphan_cards_gone.json",
+          ".pronto/database/pgroll/20261103_deck_takes_its_translations.json",
+          ".pronto/database/pgroll/20261028_bounded_effect_jobs.json",
+          ".pronto/database/pgroll/20261108_deck_cover.json",
+          ".pronto/database/pgroll/20261114_card_count_bound.json",
+          ".pronto/database/pgroll/20261125_translation_lang_hi.json",
+          ".pronto/database/pgroll/20261129_deck_created_at.json",
+          ".pronto/database/pgroll/20261201_portable_json_aggregates.json",
+          ".pronto/database/pgroll/20261127_conversion.json",
+          ".pronto/database/pgroll/20261201_pronto_admin_member.json",
+          ".pronto/database/pgroll/20261202_anon_public_select.json",
+          ".pronto/database/pgroll/20261106_print_order.json",
+          ".pronto/database/pgroll/20261106_print_order_guards.json",
+          ".pronto/database/pgroll/20261106_print_order_payments.json",
+          ".pronto/database/pgroll/20261107_print_order_file.json",
+          ".pronto/database/pgroll/20261113_bounded_job_keys.json",
+          ".pronto/database/pgroll/20261113_job_key_once.json",
+          ".pronto/database/pgroll/20261115_session_mode.json",
+          ".pronto/database/pgroll/20261118_br_spiral_flip_deck.json",
+          ".pronto/database/pgroll/20261119_order_confirmation_thread.json",
+          ".pronto/database/pgroll/20261119_order_tracking_and_ship_mail.json",
+          ".pronto/database/pgroll/20261121_machine_clock.json",
+          ".pronto/database/pgroll/20261123_br_textbook_min_pages.json",
+          ".pronto/database/pgroll/20261125_print_country_in.json",
+          ".pronto/database/pgroll/20261127_conversion_reducers.json",
+          ".pronto/database/pgroll/20261203_conversion_google_login.json",
+          ".pronto/database/pgroll/20261102_pictures_are_objects.json",
+          ".pronto/database/pgroll/20261115_pictures_same_origin.json",
+          ".pronto/flags-release",
+          "config.json",
+          "flags.flagd.json",
+          ".pronto/flags.schema.sql",
+          ".pronto/database/pgroll/engines.sql"
         ],
         "exclude": []
       },
@@ -693,43 +750,29 @@
       },
       "upClosure": [
         "./.bayt/compose.migrate.yaml",
-        "./.bayt/compose.database.yaml",
-        "./.bayt/compose.airlock-upgrade.yaml"
+        "./.bayt/compose.database.yaml"
       ]
     }
   },
   "visibility": "internal",
   "emitsSrcs": true,
   "deps": [
-    "database_outs",
-    "airlock-upgrade_outs"
+    "database_outs"
   ],
   "sameProjectDeps": [
-    "database_outs",
-    "airlock-upgrade_outs"
+    "database_outs"
   ],
   "transitiveDeps": [
-    "database_outs",
-    "airlock-upgrade_outs"
+    "database_outs"
   ],
   "transitiveCrossDeps": [],
   "upClosure": [
     "./.bayt/compose.migrate.yaml",
-    "./.bayt/compose.database.yaml",
-    "./.bayt/compose.airlock-upgrade.yaml"
+    "./.bayt/compose.database.yaml"
   ],
   "chainedDeps": [
     {
       "name": "database_outs",
-      "project": "snapcards",
-      "dir": ".",
-      "outs": {
-        "globs": [],
-        "exclude": []
-      }
-    },
-    {
-      "name": "airlock-upgrade_outs",
       "project": "snapcards",
       "dir": ".",
       "outs": {

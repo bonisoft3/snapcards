@@ -1,0 +1,98 @@
+{
+  "durability": "live",
+  "fields": [
+    {
+      "bounds": {
+        "sizeMin": 1
+      },
+      "name": "id",
+      "pk": true,
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMin": 1
+      },
+      "name": "card_id",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMin": 1
+      },
+      "name": "set_id",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMin": 1
+      },
+      "name": "run",
+      "type": "string",
+      "required": true
+    },
+    {
+      "enum": [
+        "2",
+        "3"
+      ],
+      "name": "level",
+      "type": "int32",
+      "required": true
+    },
+    {
+      "bounds": {
+        "intMin": 1
+      },
+      "name": "position",
+      "type": "int32",
+      "required": true
+    },
+    {
+      "defaulted": true,
+      "default": "waiting",
+      "enum": [
+        "waiting",
+        "pending",
+        "drawn",
+        "failed",
+        "unknown"
+      ],
+      "machine": true,
+      "name": "status",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMin": 0
+      },
+      "name": "detail",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMin": 0
+      },
+      "default": "",
+      "defaulted": true,
+      "name": "description",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "intMin": 0
+      },
+      "default": 0,
+      "defaulted": true,
+      "name": "redraws",
+      "type": "int32",
+      "required": true
+    }
+  ]
+}

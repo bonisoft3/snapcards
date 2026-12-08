@@ -1,3 +1,6 @@
+import { suite } from "./battery.ts";
+const testCase = suite({ id: "localize_content", host: "reducer", origin: "authored" });
+
 import assert from "node:assert/strict";
 
 // The assertions below state a leaf's world and its event side by side; the
@@ -40,7 +43,7 @@ const apply = (rows: ReturnType<typeof fixture>, updates: Record<string, any>[])
   return result;
 };
 
-Deno.test("two readers derive independent labels without rewriting shared content or images", () => {
+testCase("two readers derive independent labels without rewriting shared content or images", () => {
   const rows = fixture();
   const before = structuredClone(rows);
   const english = apply(rows, localize({ rows, locale: "en-US" }).updates);
@@ -56,7 +59,7 @@ Deno.test("two readers derive independent labels without rewriting shared conten
   assert.ok(english.localized_card.every(row => !Object.hasOwn(row, "back") && !Object.hasOwn(row, "hint") && !Object.hasOwn(row, "txid")));
 });
 
-Deno.test("a screen's cards are the only ones it touches, and a screen with none needs none", () => {
+testCase("a screen's cards are the only ones it touches, and a screen with none needs none", () => {
   const rows = fixture();
   const other = { id: "elsewhere", set_id: "another-deck", front: "Otter", original_front: "Otter", emoji: "🦦" };
   // Every card the app has was rewritten on every wake of every screen, for a screen showing one deck.
@@ -68,7 +71,7 @@ Deno.test("a screen's cards are the only ones it touches, and a screen with none
   assert.ok(decks.length > 0 && decks.every((u: Record<string, unknown>) => u.entity === "localized_deck"));
 });
 
-Deno.test("an absent locale cache displays immutable originals even when shared labels were translated", () => {
+testCase("an absent locale cache displays immutable originals even when shared labels were translated", () => {
   const rows = apply(fixture(), localize({ rows: fixture(), locale: "es" }).updates);
   const portuguese = apply(rows, localize({ rows, locale: "pt-BR" }).updates);
   assert.equal(portuguese.localized_card[0].front, "Polar bear");
@@ -76,7 +79,7 @@ Deno.test("an absent locale cache displays immutable originals even when shared 
   assert.equal(portuguese.localized_deck[0].category, "Ciência Natural");
 });
 
-Deno.test("SSR derives the same Hebrew cache as the hydrated tab", () => {
+testCase("SSR derives the same Hebrew cache as the hydrated tab", () => {
   const rows = fixture();
   const rendered = localize({ rows, locale: "he", ssr: true });
   assert.deepEqual(rendered, localize({ rows, locale: "he", ssr: false }));
@@ -86,7 +89,7 @@ Deno.test("SSR derives the same Hebrew cache as the hydrated tab", () => {
   assert.equal(hebrew.localized_card[0].front, "דוב קוטב");
 });
 
-Deno.test("settled projections are silent and delete only rows absent from their source", () => {
+testCase("settled projections are silent and delete only rows absent from their source", () => {
   let rows = fixture();
   rows = apply(rows, localize({ rows, locale: "en" }).updates);
   assert.deepEqual(localize({ rows, locale: "en" }).updates, []);
@@ -99,7 +102,7 @@ Deno.test("settled projections are silent and delete only rows absent from their
   ]);
 });
 
-Deno.test("uncached UGC and empty translated categories remain exact scalar content", () => {
+testCase("uncached UGC and empty translated categories remain exact scalar content", () => {
   const rows = fixture();
   const content = "50%_.* Café: North";
   rows.flashcard[0].front = content;
@@ -111,13 +114,13 @@ Deno.test("uncached UGC and empty translated categories remain exact scalar cont
   assert.equal(projected.localized_deck[0].category, "");
 });
 
-Deno.test("missing declared reads fail instead of deleting a partial view", () => {
+testCase("missing declared reads fail instead of deleting a partial view", () => {
   assert.throws(() => localize({ rows: { card_set: [] }, locale: "en" }), /requires deck_translation/);
   assert.throws(() => localize({ rows: { card_set: [], deck_translation: [], localized_deck: [], localized_card: [] }, locale: "en" }), /requires flashcard/);
   assert.throws(() => localize({ rows: fixture() }), /requires a locale/);
 });
 
-Deno.test("each localized deck carries its owner for the reader's ownership probe", () => {
+testCase("each localized deck carries its owner for the reader's ownership probe", () => {
   const rows = fixture();
   assert.equal(apply(rows, localize({ rows, locale: "pt" }).updates).localized_deck[0].owner, "u1");
   rows.card_set[0] = { ...rows.card_set[0], owner: null as unknown as string };

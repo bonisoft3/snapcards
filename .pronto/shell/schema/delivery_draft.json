@@ -1,0 +1,235 @@
+{
+  "durability": "device",
+  "fields": [
+    {
+      "enum": [
+        "draft"
+      ],
+      "name": "id",
+      "pk": true,
+      "type": "string",
+      "required": true
+    },
+    {
+      "enum": [
+        "search",
+        "details",
+        "confirming"
+      ],
+      "name": "step",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMax": 2000
+      },
+      "name": "text",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMax": 2000
+      },
+      "name": "search_q",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMax": 2000
+      },
+      "name": "address_q",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMax": 32
+      },
+      "name": "pin_latitude",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMax": 32
+      },
+      "name": "pin_longitude",
+      "type": "string",
+      "required": true
+    },
+    {
+      "enum": [
+        "",
+        "gps",
+        "search",
+        "map"
+      ],
+      "name": "pin_source",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMax": 64
+      },
+      "name": "pin_q",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMax": 64
+      },
+      "name": "near",
+      "type": "string",
+      "required": false
+    },
+    {
+      "bounds": {
+        "sizeMax": 200
+      },
+      "name": "recipient",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMax": 40
+      },
+      "name": "phone",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "phone_country",
+      "type": "string",
+      "required": false
+    },
+    {
+      "bounds": {
+        "sizeMax": 254
+      },
+      "name": "email",
+      "type": "string",
+      "required": false
+    },
+    {
+      "bounds": {
+        "sizeMax": 200
+      },
+      "name": "line1",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMax": 200
+      },
+      "name": "line2",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMax": 200
+      },
+      "name": "district",
+      "type": "string",
+      "required": false
+    },
+    {
+      "bounds": {
+        "sizeMax": 200
+      },
+      "name": "city",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMax": 200
+      },
+      "name": "region",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMax": 40
+      },
+      "name": "postal_code",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "country",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMax": 1000
+      },
+      "name": "instructions",
+      "type": "string",
+      "required": true
+    },
+    {
+      "enum": [
+        "",
+        "true",
+        "false"
+      ],
+      "name": "pin_stale",
+      "type": "string",
+      "required": false
+    },
+    {
+      "enum": [
+        "",
+        "true",
+        "false"
+      ],
+      "name": "line2_stale",
+      "type": "string",
+      "required": false
+    },
+    {
+      "bounds": {
+        "sizeMax": 200
+      },
+      "name": "line2_ghost",
+      "type": "string",
+      "required": false
+    },
+    {
+      "enum": [
+        "",
+        "true",
+        "false"
+      ],
+      "name": "search_stale",
+      "type": "string",
+      "required": false
+    },
+    {
+      "bounds": {
+        "sizeMax": 64
+      },
+      "name": "order_id",
+      "type": "string",
+      "required": false
+    },
+    {
+      "bounds": {
+        "sizeMax": 32
+      },
+      "name": "tax_id",
+      "type": "string",
+      "required": false
+    }
+  ]
+}

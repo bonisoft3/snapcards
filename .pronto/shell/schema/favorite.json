@@ -1,0 +1,46 @@
+{
+  "durability": "offline",
+  "fields": [
+    {
+      "defaulted": true,
+      "name": "id",
+      "pk": true,
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "defaulted": true,
+      "name": "user_id",
+      "ref": "app_user",
+      "subject": true,
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "name": "deck_id",
+      "ref": "card_set",
+      "type": "string",
+      "required": true
+    },
+    {
+      "defaulted": true,
+      "name": "created_at",
+      "type": "timestamp",
+      "required": true
+    },
+    {
+      "name": "deleted_at",
+      "type": "timestamp",
+      "required": false
+    }
+  ],
+  "uniques": [
+    {
+      "name": "uq_favorite_pair",
+      "cols": [
+        "user_id",
+        "deck_id"
+      ]
+    }
+  ]
+}

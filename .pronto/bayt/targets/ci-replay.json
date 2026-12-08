@@ -1,0 +1,173 @@
+{
+  "name": "ci-replay",
+  "project": "snapcards",
+  "dir": ".",
+  "activate": "",
+  "cmd": {
+    "builtin": {
+      "name": "builtin",
+      "priority": 0,
+      "shell": "sh",
+      "do": "PC_DISABLE_TUI=true process-compose --no-server -f .bayt/process-compose.yaml run replay",
+      "stop": false,
+      "srcs": {
+        "globs": [],
+        "defaultGlobs": null,
+        "exclude": [],
+        "defaultExclude": null
+      }
+    }
+  },
+  "deps": [
+    ":setup",
+    ":database",
+    ":migrate"
+  ],
+  "dockerfile": {
+    "from": {
+      "ref": ":database",
+      "name": "snapcards-database"
+    },
+    "add": [
+      {
+        "platforms": {
+          "amd64": {
+            "url": "https://github.com/F1bonacc1/process-compose/releases/download/v1.124.0/process-compose_linux_amd64.tar.gz",
+            "checksum": "sha256:487ce011d5324b4578d3ec1860aaa1dd3a95bd4b2b433e03791f73a23d215fd3"
+          },
+          "arm64": {
+            "url": "https://github.com/F1bonacc1/process-compose/releases/download/v1.124.0/process-compose_linux_arm64.tar.gz",
+            "checksum": "sha256:98e02400a05d1da74a6506a4ffb2682b1205b18f02ecfbfdea1005f9389fc52d"
+          }
+        },
+        "dest": "/usr/local/bin/process-compose",
+        "unpack": true
+      }
+    ],
+    "copy": [
+      {
+        "from": {
+          "ref": ":setup",
+          "name": "snapcards-setup"
+        },
+        "srcs": [
+          "/root/.local"
+        ],
+        "dst": "/root/.local",
+        "link": true,
+        "parents": false,
+        "exclude": []
+      },
+      {
+        "from": {
+          "ref": ":setup",
+          "name": "snapcards-setup"
+        },
+        "srcs": [
+          "/monorep[o]"
+        ],
+        "dst": "/monorepo/",
+        "link": true,
+        "parents": false,
+        "exclude": []
+      },
+      {
+        "from": {
+          "ref": ":migrate",
+          "name": "snapcards-migrate"
+        },
+        "srcs": [
+          "/pgroll"
+        ],
+        "dst": "/pgroll",
+        "link": true,
+        "parents": false,
+        "exclude": []
+      }
+    ],
+    "defaultPreamble": null,
+    "epilogue": [],
+    "extra_hosts": [],
+    "mounts": [],
+    "preamble": [
+      "ENV PATH=/root/.local/bin:/root/.local/share/mise/shims:/root/.local/share/lazybox/bin:$PATH",
+      "ENV MISE_TRUSTED_CONFIG_PATHS=/monorepo",
+      "ENV CADDY_TLS_HOST_PORT=8443",
+      "RUN printf '#!/bin/sh\\nexit 0\\n' > /usr/local/bin/task && chmod 755 /usr/local/bin/task"
+    ],
+    "secrets": {},
+    "defaultCopy": null,
+    "healthcheck": null,
+    "expose": [],
+    "entrypoint": null,
+    "incremental": false,
+    "cmd": null
+  },
+  "env": {},
+  "outs": {
+    "globs": [],
+    "exclude": []
+  },
+  "srcs": {
+    "globs": [
+      ".bayt/process-compose.yaml",
+      ".pronto/cluster.json",
+      "tests/[r]eplay.json",
+      "tests/[r]eplay/**",
+      ".pronto/database/migrations/000_extensions.sql",
+      ".pronto/database/migrations/001_roles.sql",
+      ".pronto/database/migrations/002_grants.sql",
+      ".pronto/database/migrations/007_txid.sql",
+      ".pronto/database/migrations/009_flags.sql",
+      ".pronto/database/migrations/803_blob_claims.sql",
+      ".pronto/database/migrations/804_telemetry.sql",
+      ".pronto/database/migrations/805_type_aggregates.sql",
+      "migrations/baseline/003_rls.sql",
+      "migrations/baseline/004_types.sql",
+      "migrations/baseline/005_create_tables.sql",
+      "migrations/baseline/006_policies.sql",
+      "migrations/baseline/008_publication.sql",
+      "migrations/baseline/010_machines.sql",
+      "migrations/baseline/802_signals.sql",
+      "migrations/baseline/016_mecha_actors.sql",
+      "migrations/baseline/017_card_art_fan_out.sql",
+      "migrations/baseline/018_deck_level.sql",
+      "migrations/baseline/019_deck_advance.sql",
+      "services/database/sql/020_owner_writes.sql",
+      "services/database/sql/021_me_provision.sql",
+      "services/database/sql/022_deck_favorites.sql",
+      "services/database/sql/023_deck_number.sql",
+      ".pronto/database/migrations/900_seed.sql"
+    ],
+    "defaultGlobs": null,
+    "exclude": [],
+    "defaultExclude": null
+  },
+  "state": {
+    "globs": []
+  },
+  "taskfile": {
+    "run": "once",
+    "incremental": false,
+    "preconditions": []
+  },
+  "visibility": "internal",
+  "cmds": [
+    {
+      "name": "builtin",
+      "shell": "sh",
+      "do": "PC_DISABLE_TUI=true process-compose --no-server -f .bayt/process-compose.yaml run replay",
+      "stop": false,
+      "srcs": {
+        "globs": [],
+        "defaultGlobs": null,
+        "exclude": [],
+        "defaultExclude": null
+      }
+    }
+  ],
+  "cache": {
+    "full": false,
+    "similar": false
+  }
+}

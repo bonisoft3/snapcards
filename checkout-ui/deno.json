@@ -3,7 +3,8 @@
 		"@pdfme/pdf-lib": "npm:@pdfme/pdf-lib@6.2.8",
 		"esbuild": "npm:esbuild@0.25.12",
 		"libphonenumber-js": "npm:libphonenumber-js@1.11.18",
-		"playwright": "npm:playwright@1.65.1"
+		"playwright": "npm:playwright@1.65.1",
+		"libphonenumber-js/min/metadata": "npm:libphonenumber-js@1.11.18/min/metadata"
 	},
 	"compilerOptions": {
 		"lib": [

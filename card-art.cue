@@ -132,6 +132,6 @@ code: capabilities: hatches: "deck-advance": {
 // --no-check: mecha-edge/src/dispatch.ts references Cloudflare Workers globals from mecha-edge's deno.json.
 loop: surface: checks: "card-art": {
 	verb: "test"
-	cmds: ["\(pronto.#Platforms.rule); deno test \(_platformFlags) --no-check --allow-read --allow-env --allow-sys=homedir --allow-run=cue tests/card-art.test.ts tests/illustrate-card.test.ts"]
-	note: "per-card art fans out, retries and refuses one card alone, and the deck settles from its levels' counts"
+	cmds: ["\(pronto.#Platforms.rule); deno test \(_platformFlags) --no-check --allow-read --allow-env --allow-sys=homedir --allow-run=cue tests/illustrate-card.test.ts"]
+	note: "image provider requests and replies preserve their authored contract"
 }

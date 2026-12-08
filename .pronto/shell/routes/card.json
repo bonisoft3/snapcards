@@ -1,0 +1,40 @@
+{
+  "hatches": [
+    "window-print",
+    "library-return"
+  ],
+  "path": "/explore/:deck/:card",
+  "screen": "card",
+  "nav": {
+    "label": "Explore Card",
+    "strip": false
+  },
+  "files": {
+    "adapters": [],
+    "handlers": [
+      "shell/handlers/create_set.js",
+      "shell/handlers/localize_content.js",
+      "shell/handlers/play_master.js",
+      "shell/handlers/play_next.js",
+      "shell/handlers/play_prev.js",
+      "shell/handlers/play_restart.js",
+      "shell/handlers/play_select.js",
+      "shell/handlers/print_select.js",
+      "shell/handlers/row-is.js"
+    ],
+    "shared": [
+      "shell/shared/chrome-ready.css",
+      "shell/shared/chrome.css",
+      "shell/shared/nav.css",
+      "shell/shared/translation-feedback.css",
+      "shell/shared/card-art.css"
+    ],
+    "html": "screens/card.html",
+    "css": "shell/screens/card.css"
+  },
+  "ssr": "ssr",
+  "states": [
+    "playing",
+    "completed"
+  ]
+}

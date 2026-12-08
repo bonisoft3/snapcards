@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Snapcards payment fault validation</title>
+<style>body{max-width:1000px;margin:40px auto;padding:0 20px;font:17px/1.6 system-ui;color:#181d25;background:#faf8f5}table{border-collapse:collapse;width:100%}td,th{padding:8px;border-bottom:1px solid #ddd;text-align:left}pre{white-space:pre-wrap}</style>
+<h1>Snapcards payment fault validation</h1>
+<p>2026-11-23. Internal test infrastructure; no visual behavior or design oracle changed.</p>
+<p>Fourteen generated schedules ran through both the direct provider and real loopback HTTP adapters. Their canonical observations and compiled-machine histories matched. The battery exercises the existing print-session and print-check handlers with a separate provider model, request/response/webhook delivery machines, and safety, ambiguous-commit and reconciliation monitors.</p>
+<p>Signed webhook requests queue before receiver verification. Delivery choices govern actual receiver invocation. Provider inspection cannot disclose a lost checkout ID to the test client: payment and reads reject until a checkout retry delivers that ID.</p>
+<pre>doctor: exit 0
+generate: exit 0
+lint: exit 0
+build: exit 0
+test: exit 0
+integrate@host: exit 0
+Focused validation: 4 suites, 24 cases, no failures (2 seconds reported by Deno)
+Host acceptance: 25 journeys passed
+Host checkout: 7 cases passed
+Host commerce: 42 cases passed
+Delivery map: passed
+Visual: no critical findings; 2,826 advisory findings</pre>
+<p>The generated payment cases took 630.093 ms in the final host run. Each row includes both adapters; timings are advisory and exclude process startup. Planning costs are declared policy charges, not calibrated milliseconds.</p>
+<table><thead><tr><th>Schedule</th><th>Planning cost</th><th>Case execution ms</th><th>Result</th></tr></thead><tbody>
+<tr><td>paid-read</td><td>140</td><td>158.69</td><td>passed</td></tr>
+<tr><td>checkout-request-lost</td><td>152</td><td>60.85</td><td>passed</td></tr>
+<tr><td>checkout-reply-lost</td><td>176</td><td>49.24</td><td>passed</td></tr>
+<tr><td>checkout-request-duplicated</td><td>198</td><td>44.89</td><td>passed</td></tr>
+<tr><td>payment-request-lost</td><td>152</td><td>29.95</td><td>passed</td></tr>
+<tr><td>payment-reply-lost</td><td>176</td><td>27.81</td><td>passed</td></tr>
+<tr><td>payment-request-duplicated</td><td>198</td><td>30.80</td><td>passed</td></tr>
+<tr><td>read-request-lost</td><td>188</td><td>31.37</td><td>passed</td></tr>
+<tr><td>read-reply-lost</td><td>212</td><td>32.96</td><td>passed</td></tr>
+<tr><td>read-request-duplicated</td><td>234</td><td>34.27</td><td>passed</td></tr>
+<tr><td>webhook-pass</td><td>178</td><td>32.51</td><td>passed</td></tr>
+<tr><td>webhook-drop</td><td>148</td><td>25.40</td><td>passed</td></tr>
+<tr><td>webhook-duplicate</td><td>208</td><td>36.51</td><td>passed</td></tr>
+<tr><td>webhook-hold</td><td>186</td><td>34.86</td><td>passed</td></tr>
+</tbody></table>
+<p>Recorded histories replay through the common replay checker with compiled-code identity validation. A source mutant of print-check's paid branch failed reconciliation. Shrinking retained create, pay, heal and recovery-read operations while removing an unnecessary retry and irrelevant delivery fault. Negative oracle probes also reject changed payment identities, missing receipts and payment claimed before provider commitment.</p>
+<p>The simplify pass reused Stripe's existing signature verifier, shared composition setup between execution and replay, and removed duplicate inspection logic. Engineer review found provider/client ID leakage after a lost response and unbounded compile caches; both have regressions, and both caches now retain at most 32 compiled entries without invalidating live sessions. QA review strengthened webhook injection, source mutation and recorded replay. Both final reviews reported no findings. Implementation used Terra/high; engineer and QA reviews used Terra/medium through the Pronto turn skill. No schema/topology changes required an architect seat.</p>
+<p>This validates the effect boundary and a test webhook receiver, not the deployed receiver, database effect queue, external bank ledger or additional print-order/Cortex arrows. The runner still executes the entire finite set; Z3 selection and network snapshot reuse are not integrated. Existing tests remain in place. The host acceptance run exercised the unchanged UI, including print checkout; no new visual playtest or screenshot is claimed.</p>
+<p><a href="2026-11-23-payment-faults.json">Measured results and retained counterexample</a> · <a href="../journal.html#turn-2026-11-23-payment-faults">Project journal</a></p>
+</html>

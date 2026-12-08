@@ -1,0 +1,129 @@
+{
+  "durability": "offline",
+  "fields": [
+    {
+      "bounds": {
+        "sizeMin": 1
+      },
+      "name": "id",
+      "pk": true,
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMin": 1
+      },
+      "name": "name",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMin": 1
+      },
+      "name": "category",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMin": 1
+      },
+      "name": "locale",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMin": 1
+      },
+      "name": "region",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "intMin": 0
+      },
+      "name": "count",
+      "type": "int32",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMin": 1
+      },
+      "name": "cover_emoji",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMin": 0
+      },
+      "default": "",
+      "defaulted": true,
+      "name": "details",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMin": 0
+      },
+      "default": "",
+      "defaulted": true,
+      "name": "device",
+      "type": "string",
+      "required": true
+    },
+    {
+      "defaulted": true,
+      "name": "owner",
+      "ref": "app_user",
+      "subject": true,
+      "type": "uuid",
+      "required": false
+    },
+    {
+      "default": "",
+      "defaulted": true,
+      "enum": [
+        "",
+        "diff_toddler",
+        "diff_kids",
+        "diff_teens"
+      ],
+      "name": "audience_key",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMin": 0
+      },
+      "default": "",
+      "defaulted": true,
+      "name": "audience",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "intMin": 0
+      },
+      "default": 0,
+      "defaulted": true,
+      "name": "number",
+      "type": "int32",
+      "required": true
+    },
+    {
+      "defaulted": true,
+      "name": "created_at",
+      "type": "timestamp",
+      "required": true
+    }
+  ]
+}

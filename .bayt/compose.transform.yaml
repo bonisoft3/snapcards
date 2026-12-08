@@ -25,16 +25,16 @@ services:
     develop:
       watch:
       - action: sync+restart
-        path: ../docker/snapcards-favorite-recount.yaml
+        path: ../.pronto/docker/snapcards-favorite-recount.yaml
         target: /pipelines/snapcards-favorite-recount.yaml
       - action: sync+restart
-        path: ../docker/snapcards-deck-cover.yaml
+        path: ../.pronto/docker/snapcards-deck-cover.yaml
         target: /pipelines/snapcards-deck-cover.yaml
       - action: sync+restart
-        path: ../docker/snapcards-favorite-count.yaml
+        path: ../.pronto/docker/snapcards-favorite-count.yaml
         target: /pipelines/snapcards-favorite-count.yaml
       - action: sync+restart
-        path: ../docker/snapcards-deck-level.yaml
+        path: ../.pronto/docker/snapcards-deck-level.yaml
         target: /pipelines/snapcards-deck-level.yaml
     environment:
       CRUD_URL: http://crud:3000

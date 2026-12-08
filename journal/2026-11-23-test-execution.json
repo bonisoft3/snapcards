@@ -1,0 +1,2196 @@
+{
+  "scope": "103 application Cortex cases plus retained 28 authored PGlite cases; framework experiments measured separately",
+  "authored": {
+    "serial": {
+      "workers": 0,
+      "elapsedMs": 18877.826915999998,
+      "cases": 28,
+      "suites": [
+        {
+          "name": "actor-migration",
+          "elapsedMs": 1071.391458,
+          "statuses": {
+            "passed": 2,
+            "failed": 0,
+            "blocked": 0,
+            "skipped": 0
+          }
+        },
+        {
+          "name": "card-art",
+          "elapsedMs": 8390.266625,
+          "statuses": {
+            "passed": 14,
+            "failed": 0,
+            "blocked": 0,
+            "skipped": 0
+          }
+        },
+        {
+          "name": "cortex-upgrade",
+          "elapsedMs": 2550.8342090000006,
+          "statuses": {
+            "passed": 4,
+            "failed": 0,
+            "blocked": 0,
+            "skipped": 0
+          }
+        },
+        {
+          "name": "effect-queue",
+          "elapsedMs": 1381.5427920000002,
+          "statuses": {
+            "passed": 2,
+            "failed": 0,
+            "blocked": 0,
+            "skipped": 0
+          }
+        },
+        {
+          "name": "generation-lifecycle",
+          "elapsedMs": 984.6126249999998,
+          "statuses": {
+            "passed": 3,
+            "failed": 0,
+            "blocked": 0,
+            "skipped": 0
+          }
+        },
+        {
+          "name": "print-order-migration",
+          "elapsedMs": 2842.545083000001,
+          "statuses": {
+            "passed": 2,
+            "failed": 0,
+            "blocked": 0,
+            "skipped": 0
+          }
+        },
+        {
+          "name": "pictures-same-origin-migration",
+          "elapsedMs": 1345.5420830000003,
+          "statuses": {
+            "passed": 1,
+            "failed": 0,
+            "blocked": 0,
+            "skipped": 0
+          }
+        }
+      ]
+    },
+    "managed": {
+      "workers": 2,
+      "preparationMs": 314.29729199999997,
+      "elapsedMs": 12003.686584,
+      "cases": 28,
+      "suites": [
+        {
+          "name": "actor-migration",
+          "statuses": {
+            "passed": 2,
+            "failed": 0,
+            "blocked": 0,
+            "skipped": 0
+          }
+        },
+        {
+          "name": "card-art",
+          "statuses": {
+            "passed": 14,
+            "failed": 0,
+            "blocked": 0,
+            "skipped": 0
+          }
+        },
+        {
+          "name": "cortex-upgrade",
+          "statuses": {
+            "passed": 4,
+            "failed": 0,
+            "blocked": 0,
+            "skipped": 0
+          }
+        },
+        {
+          "name": "effect-queue",
+          "statuses": {
+            "passed": 2,
+            "failed": 0,
+            "blocked": 0,
+            "skipped": 0
+          }
+        },
+        {
+          "name": "generation-lifecycle",
+          "statuses": {
+            "passed": 3,
+            "failed": 0,
+            "blocked": 0,
+            "skipped": 0
+          }
+        },
+        {
+          "name": "print-order-migration",
+          "statuses": {
+            "passed": 2,
+            "failed": 0,
+            "blocked": 0,
+            "skipped": 0
+          }
+        },
+        {
+          "name": "pictures-same-origin-migration",
+          "statuses": {
+            "passed": 1,
+            "failed": 0,
+            "blocked": 0,
+            "skipped": 0
+          }
+        }
+      ]
+    }
+  },
+  "planner": {
+    "scope": "Planning only, one observation per configuration, copied without rounding from this session tool outputs. WASM initialization excluded; native version check and subprocess startup included. No SQL fixture or execution included.",
+    "runtime": "Deno 2.9.7, macOS arm64",
+    "input": "/tmp/snapcards-execution-input.json",
+    "measurements": [
+      {
+        "backend": "wasm",
+        "version": "5.4.1",
+        "mode": "required36",
+        "elapsedMs": 383.69791699999996,
+        "status": "sat",
+        "cases": 36,
+        "snapshots": 24,
+        "fuel": 1233,
+        "score": 260,
+        "workerFuel": [
+          616,
+          617
+        ],
+        "operations": {
+          "opens": 35,
+          "deliveries": 157,
+          "checkpoints": 24,
+          "assertions": 36
+        }
+      },
+      {
+        "backend": "wasm",
+        "version": "5.4.1",
+        "mode": "optional100",
+        "elapsedMs": 1637.7095419999998,
+        "status": "sat",
+        "cases": 3,
+        "snapshots": 1,
+        "fuel": 92,
+        "score": 51,
+        "workerFuel": [
+          92,
+          0
+        ],
+        "operations": {
+          "opens": 2,
+          "deliveries": 15,
+          "checkpoints": 1,
+          "assertions": 3
+        }
+      },
+      {
+        "backend": "native",
+        "version": "5.3.3",
+        "mode": "required36",
+        "elapsedMs": 128.62975,
+        "status": "sat",
+        "cases": 36,
+        "snapshots": 24,
+        "fuel": 1233,
+        "score": 260,
+        "workerFuel": [
+          616,
+          617
+        ],
+        "operations": {
+          "opens": 35,
+          "deliveries": 157,
+          "checkpoints": 24,
+          "assertions": 36
+        }
+      },
+      {
+        "backend": "native",
+        "version": "5.3.3",
+        "mode": "optional100",
+        "elapsedMs": 565.5138750000001,
+        "status": "sat",
+        "cases": 3,
+        "snapshots": 1,
+        "fuel": 92,
+        "score": 51,
+        "workerFuel": [
+          92,
+          0
+        ],
+        "operations": {
+          "opens": 2,
+          "deliveries": 15,
+          "checkpoints": 1,
+          "assertions": 3
+        }
+      },
+      {
+        "backend": "native",
+        "version": "4.15.4",
+        "mode": "required36",
+        "elapsedMs": 71.67983400000001,
+        "status": "sat",
+        "cases": 36,
+        "snapshots": 24,
+        "fuel": 1233,
+        "score": 260,
+        "workerFuel": [
+          616,
+          617
+        ],
+        "operations": {
+          "opens": 35,
+          "deliveries": 157,
+          "checkpoints": 24,
+          "assertions": 36
+        }
+      },
+      {
+        "backend": "native",
+        "version": "4.15.4",
+        "mode": "optional100",
+        "elapsedMs": 767.505834,
+        "status": "sat",
+        "cases": 3,
+        "snapshots": 1,
+        "fuel": 92,
+        "score": 51,
+        "workerFuel": [
+          92,
+          0
+        ],
+        "operations": {
+          "opens": 2,
+          "deliveries": 15,
+          "checkpoints": 1,
+          "assertions": 3
+        }
+      }
+    ],
+    "optional200": {
+      "nativeVersions": [
+        "5.3.3",
+        "4.15.4"
+      ],
+      "status": "profiling interrupted after more than 120 seconds without a result; no runtime timeout or fallback added"
+    }
+  },
+  "fullCatalog": {
+    "preparationMs": 7982.662958,
+    "code": "376137ff4565b7f589701da6e26034493d1d878f1775870f21574f4c84082ea8",
+    "runtime": {
+      "deno": "2.9.7",
+      "v8": "15.0.245.2-rusty",
+      "typescript": "6.0.3"
+    },
+    "platform": {
+      "target": "aarch64-apple-darwin",
+      "arch": "aarch64",
+      "os": "darwin",
+      "vendor": "apple",
+      "standalone": false
+    },
+    "cases": 103,
+    "covered": 111,
+    "results": [
+      {
+        "mode": "serial",
+        "setupMs": 1707.3232500000004,
+        "elapsedMs": 14661.976375000002,
+        "deliveries": 262,
+        "forks": 35,
+        "opens": 36,
+        "checkpoints": 25,
+        "assertions": 103,
+        "oracleQueries": 204,
+        "independentDeliveries": 4092
+      },
+      {
+        "mode": "pool",
+        "iteration": 0,
+        "setupMs": 1626.9466659999998,
+        "planning": {
+          "elapsedMs": 126.71912500000326,
+          "solver": {
+            "backend": "native",
+            "executable": "/Users/davi/.local/share/mise/installs/github-z3-prover-z3/z3-4.15.4/bin/z3",
+            "version": "4.15.4"
+          },
+          "retention": {
+            "checkpoints": 0,
+            "fuel": 0,
+            "storage": 0
+          },
+          "fuelBudget": 6816,
+          "fuel": 1559,
+          "score": 863,
+          "snapshots": 24,
+          "workerFuel": [
+            1559
+          ],
+          "selected": [
+            "card-art-refuses-a-missing-word",
+            "card-art-provider-done",
+            "card-art-provider-failed",
+            "card-art-provider-unknown",
+            "redraw-restarts-done-art",
+            "redraw-restarts-failed-art",
+            "redraw-restarts-unknown-art",
+            "complete-levels-redraw-through-the-reader-command",
+            "levels-complete-complete",
+            "levels-complete-partial",
+            "levels-complete-failed",
+            "levels-partial-complete",
+            "levels-partial-partial",
+            "levels-partial-failed",
+            "levels-failed-complete",
+            "levels-failed-partial",
+            "levels-failed-failed",
+            "level2-complete-before-level3-exists",
+            "level2-partial-before-level3-exists",
+            "level2-failed-before-level3-exists",
+            "sequential-levels-complete-complete",
+            "sequential-levels-complete-partial",
+            "sequential-levels-complete-failed",
+            "sequential-levels-partial-complete",
+            "sequential-levels-partial-partial",
+            "sequential-levels-partial-failed",
+            "sequential-levels-failed-complete",
+            "sequential-levels-failed-partial",
+            "sequential-levels-failed-failed",
+            "deck-level-partial-reopens-on-a-real-redraw",
+            "deck-level-failed-reopens-on-a-real-redraw",
+            "generation-claims-both-slots-from-real-deck-facts",
+            "generation-provider-failure-fans-out-a-real-deck",
+            "generation-heavy-provider-failure-fans-out-a-real-deck",
+            "generation-failed-claims-the-next-real-card-run",
+            "generation-done-claims-the-next-real-card-run",
+            "deck-progress-command-00",
+            "deck-progress-command-01",
+            "deck-progress-command-02",
+            "deck-progress-command-03",
+            "deck-progress-command-04",
+            "deck-progress-command-05",
+            "deck-progress-command-06",
+            "deck-progress-command-07",
+            "deck-progress-command-08",
+            "deck-progress-command-09",
+            "deck-progress-command-10",
+            "deck-progress-command-11",
+            "deck-progress-command-12",
+            "deck-progress-command-13",
+            "deck-progress-command-14",
+            "deck-progress-command-15",
+            "deck-progress-command-16",
+            "deck-progress-command-17",
+            "deck-progress-command-18",
+            "deck-progress-command-19",
+            "deck-progress-command-20",
+            "deck-progress-command-21",
+            "deck-progress-command-22",
+            "deck-progress-command-23",
+            "deck-progress-command-24",
+            "deck-progress-command-25",
+            "deck-progress-command-26",
+            "deck-progress-command-27",
+            "deck-progress-command-28",
+            "deck-progress-command-29",
+            "deck-progress-command-30",
+            "deck-progress-command-31",
+            "deck-progress-command-32",
+            "deck-progress-command-33",
+            "deck-progress-command-34",
+            "deck-progress-command-35",
+            "deck-progress-command-36",
+            "deck-progress-command-37",
+            "deck-progress-command-38",
+            "deck-progress-command-39",
+            "deck-progress-command-40",
+            "deck-progress-command-41",
+            "deck-progress-command-42",
+            "deck-progress-command-43",
+            "deck-progress-command-44",
+            "deck-progress-command-45",
+            "deck-progress-command-46",
+            "deck-progress-command-47",
+            "deck-progress-command-48",
+            "deck-progress-command-49",
+            "deck-progress-command-50",
+            "deck-progress-command-51",
+            "deck-progress-command-52",
+            "deck-progress-command-53",
+            "deck-progress-command-54",
+            "deck-progress-command-55",
+            "deck-progress-command-56",
+            "deck-progress-command-57",
+            "deck-progress-command-58",
+            "deck-progress-command-59",
+            "deck-progress-command-60",
+            "deck-progress-command-61",
+            "deck-progress-command-62",
+            "deck-progress-command-63",
+            "deck-progress-command-64",
+            "deck-progress-command-65",
+            "deck-progress-command-66"
+          ],
+          "skipped": [],
+          "operations": {
+            "opens": 36,
+            "deliveries": 262,
+            "checkpoints": 24,
+            "assertions": 103
+          }
+        },
+        "elapsedMs": 14764.357209000002,
+        "deliveries": 262,
+        "forks": 27,
+        "opens": 36,
+        "checkpoints": 24,
+        "assertions": 103,
+        "oracleQueries": 204,
+        "independentDeliveries": 4092,
+        "workerExecutionMs": 14734.569042,
+        "workers": 1,
+        "jobs": 1
+      },
+      {
+        "mode": "pool",
+        "iteration": 1,
+        "setupMs": 1626.9466659999998,
+        "planning": {
+          "elapsedMs": 3.6628750000018044,
+          "solver": {
+            "backend": "native",
+            "executable": "/Users/davi/.local/share/mise/installs/github-z3-prover-z3/z3-4.15.4/bin/z3",
+            "version": "4.15.4"
+          },
+          "retention": {
+            "checkpoints": 0,
+            "fuel": 0,
+            "storage": 0
+          },
+          "fuelBudget": 6816,
+          "fuel": 1559,
+          "score": 863,
+          "snapshots": 24,
+          "workerFuel": [
+            1559
+          ],
+          "selected": [
+            "card-art-refuses-a-missing-word",
+            "card-art-provider-done",
+            "card-art-provider-failed",
+            "card-art-provider-unknown",
+            "redraw-restarts-done-art",
+            "redraw-restarts-failed-art",
+            "redraw-restarts-unknown-art",
+            "complete-levels-redraw-through-the-reader-command",
+            "levels-complete-complete",
+            "levels-complete-partial",
+            "levels-complete-failed",
+            "levels-partial-complete",
+            "levels-partial-partial",
+            "levels-partial-failed",
+            "levels-failed-complete",
+            "levels-failed-partial",
+            "levels-failed-failed",
+            "level2-complete-before-level3-exists",
+            "level2-partial-before-level3-exists",
+            "level2-failed-before-level3-exists",
+            "sequential-levels-complete-complete",
+            "sequential-levels-complete-partial",
+            "sequential-levels-complete-failed",
+            "sequential-levels-partial-complete",
+            "sequential-levels-partial-partial",
+            "sequential-levels-partial-failed",
+            "sequential-levels-failed-complete",
+            "sequential-levels-failed-partial",
+            "sequential-levels-failed-failed",
+            "deck-level-partial-reopens-on-a-real-redraw",
+            "deck-level-failed-reopens-on-a-real-redraw",
+            "generation-claims-both-slots-from-real-deck-facts",
+            "generation-provider-failure-fans-out-a-real-deck",
+            "generation-heavy-provider-failure-fans-out-a-real-deck",
+            "generation-failed-claims-the-next-real-card-run",
+            "generation-done-claims-the-next-real-card-run",
+            "deck-progress-command-00",
+            "deck-progress-command-01",
+            "deck-progress-command-02",
+            "deck-progress-command-03",
+            "deck-progress-command-04",
+            "deck-progress-command-05",
+            "deck-progress-command-06",
+            "deck-progress-command-07",
+            "deck-progress-command-08",
+            "deck-progress-command-09",
+            "deck-progress-command-10",
+            "deck-progress-command-11",
+            "deck-progress-command-12",
+            "deck-progress-command-13",
+            "deck-progress-command-14",
+            "deck-progress-command-15",
+            "deck-progress-command-16",
+            "deck-progress-command-17",
+            "deck-progress-command-18",
+            "deck-progress-command-19",
+            "deck-progress-command-20",
+            "deck-progress-command-21",
+            "deck-progress-command-22",
+            "deck-progress-command-23",
+            "deck-progress-command-24",
+            "deck-progress-command-25",
+            "deck-progress-command-26",
+            "deck-progress-command-27",
+            "deck-progress-command-28",
+            "deck-progress-command-29",
+            "deck-progress-command-30",
+            "deck-progress-command-31",
+            "deck-progress-command-32",
+            "deck-progress-command-33",
+            "deck-progress-command-34",
+            "deck-progress-command-35",
+            "deck-progress-command-36",
+            "deck-progress-command-37",
+            "deck-progress-command-38",
+            "deck-progress-command-39",
+            "deck-progress-command-40",
+            "deck-progress-command-41",
+            "deck-progress-command-42",
+            "deck-progress-command-43",
+            "deck-progress-command-44",
+            "deck-progress-command-45",
+            "deck-progress-command-46",
+            "deck-progress-command-47",
+            "deck-progress-command-48",
+            "deck-progress-command-49",
+            "deck-progress-command-50",
+            "deck-progress-command-51",
+            "deck-progress-command-52",
+            "deck-progress-command-53",
+            "deck-progress-command-54",
+            "deck-progress-command-55",
+            "deck-progress-command-56",
+            "deck-progress-command-57",
+            "deck-progress-command-58",
+            "deck-progress-command-59",
+            "deck-progress-command-60",
+            "deck-progress-command-61",
+            "deck-progress-command-62",
+            "deck-progress-command-63",
+            "deck-progress-command-64",
+            "deck-progress-command-65",
+            "deck-progress-command-66"
+          ],
+          "skipped": [],
+          "operations": {
+            "opens": 36,
+            "deliveries": 262,
+            "checkpoints": 24,
+            "assertions": 103
+          }
+        },
+        "elapsedMs": 14521.682375000004,
+        "deliveries": 262,
+        "forks": 27,
+        "opens": 36,
+        "checkpoints": 24,
+        "assertions": 103,
+        "oracleQueries": 204,
+        "independentDeliveries": 4092,
+        "workerExecutionMs": 14490.646250000002,
+        "workers": 1,
+        "jobs": 1
+      },
+      {
+        "mode": "pool",
+        "iteration": 0,
+        "setupMs": 1627.8640000000014,
+        "planning": {
+          "elapsedMs": 138.95895799999562,
+          "solver": {
+            "backend": "native",
+            "executable": "/Users/davi/.local/share/mise/installs/github-z3-prover-z3/z3-4.15.4/bin/z3",
+            "version": "4.15.4"
+          },
+          "retention": {
+            "checkpoints": 0,
+            "fuel": 0,
+            "storage": 0
+          },
+          "fuelBudget": 6816,
+          "fuel": 1559,
+          "score": 863,
+          "snapshots": 24,
+          "workerFuel": [
+            780,
+            779
+          ],
+          "selected": [
+            "card-art-refuses-a-missing-word",
+            "card-art-provider-done",
+            "card-art-provider-failed",
+            "card-art-provider-unknown",
+            "redraw-restarts-done-art",
+            "redraw-restarts-failed-art",
+            "redraw-restarts-unknown-art",
+            "complete-levels-redraw-through-the-reader-command",
+            "levels-complete-complete",
+            "levels-complete-partial",
+            "levels-complete-failed",
+            "levels-partial-complete",
+            "levels-partial-partial",
+            "levels-partial-failed",
+            "levels-failed-complete",
+            "levels-failed-partial",
+            "levels-failed-failed",
+            "level2-complete-before-level3-exists",
+            "level2-partial-before-level3-exists",
+            "level2-failed-before-level3-exists",
+            "sequential-levels-complete-complete",
+            "sequential-levels-complete-partial",
+            "sequential-levels-complete-failed",
+            "sequential-levels-partial-complete",
+            "sequential-levels-partial-partial",
+            "sequential-levels-partial-failed",
+            "sequential-levels-failed-complete",
+            "sequential-levels-failed-partial",
+            "sequential-levels-failed-failed",
+            "deck-level-partial-reopens-on-a-real-redraw",
+            "deck-level-failed-reopens-on-a-real-redraw",
+            "generation-claims-both-slots-from-real-deck-facts",
+            "generation-provider-failure-fans-out-a-real-deck",
+            "generation-heavy-provider-failure-fans-out-a-real-deck",
+            "generation-failed-claims-the-next-real-card-run",
+            "generation-done-claims-the-next-real-card-run",
+            "deck-progress-command-00",
+            "deck-progress-command-01",
+            "deck-progress-command-02",
+            "deck-progress-command-03",
+            "deck-progress-command-04",
+            "deck-progress-command-05",
+            "deck-progress-command-06",
+            "deck-progress-command-07",
+            "deck-progress-command-08",
+            "deck-progress-command-09",
+            "deck-progress-command-10",
+            "deck-progress-command-11",
+            "deck-progress-command-12",
+            "deck-progress-command-13",
+            "deck-progress-command-14",
+            "deck-progress-command-15",
+            "deck-progress-command-16",
+            "deck-progress-command-17",
+            "deck-progress-command-18",
+            "deck-progress-command-19",
+            "deck-progress-command-20",
+            "deck-progress-command-21",
+            "deck-progress-command-22",
+            "deck-progress-command-23",
+            "deck-progress-command-24",
+            "deck-progress-command-25",
+            "deck-progress-command-26",
+            "deck-progress-command-27",
+            "deck-progress-command-28",
+            "deck-progress-command-29",
+            "deck-progress-command-30",
+            "deck-progress-command-31",
+            "deck-progress-command-32",
+            "deck-progress-command-33",
+            "deck-progress-command-34",
+            "deck-progress-command-35",
+            "deck-progress-command-36",
+            "deck-progress-command-37",
+            "deck-progress-command-38",
+            "deck-progress-command-39",
+            "deck-progress-command-40",
+            "deck-progress-command-41",
+            "deck-progress-command-42",
+            "deck-progress-command-43",
+            "deck-progress-command-44",
+            "deck-progress-command-45",
+            "deck-progress-command-46",
+            "deck-progress-command-47",
+            "deck-progress-command-48",
+            "deck-progress-command-49",
+            "deck-progress-command-50",
+            "deck-progress-command-51",
+            "deck-progress-command-52",
+            "deck-progress-command-53",
+            "deck-progress-command-54",
+            "deck-progress-command-55",
+            "deck-progress-command-56",
+            "deck-progress-command-57",
+            "deck-progress-command-58",
+            "deck-progress-command-59",
+            "deck-progress-command-60",
+            "deck-progress-command-61",
+            "deck-progress-command-62",
+            "deck-progress-command-63",
+            "deck-progress-command-64",
+            "deck-progress-command-65",
+            "deck-progress-command-66"
+          ],
+          "skipped": [],
+          "operations": {
+            "opens": 36,
+            "deliveries": 262,
+            "checkpoints": 24,
+            "assertions": 103
+          }
+        },
+        "elapsedMs": 9025.306125000003,
+        "deliveries": 262,
+        "forks": 27,
+        "opens": 36,
+        "checkpoints": 24,
+        "assertions": 103,
+        "oracleQueries": 204,
+        "independentDeliveries": 4092,
+        "workerExecutionMs": 14742.363333,
+        "workers": 2,
+        "jobs": 2
+      },
+      {
+        "mode": "pool",
+        "iteration": 1,
+        "setupMs": 1627.8640000000014,
+        "planning": {
+          "elapsedMs": 3.8771659999911208,
+          "solver": {
+            "backend": "native",
+            "executable": "/Users/davi/.local/share/mise/installs/github-z3-prover-z3/z3-4.15.4/bin/z3",
+            "version": "4.15.4"
+          },
+          "retention": {
+            "checkpoints": 0,
+            "fuel": 0,
+            "storage": 0
+          },
+          "fuelBudget": 6816,
+          "fuel": 1559,
+          "score": 863,
+          "snapshots": 24,
+          "workerFuel": [
+            780,
+            779
+          ],
+          "selected": [
+            "card-art-refuses-a-missing-word",
+            "card-art-provider-done",
+            "card-art-provider-failed",
+            "card-art-provider-unknown",
+            "redraw-restarts-done-art",
+            "redraw-restarts-failed-art",
+            "redraw-restarts-unknown-art",
+            "complete-levels-redraw-through-the-reader-command",
+            "levels-complete-complete",
+            "levels-complete-partial",
+            "levels-complete-failed",
+            "levels-partial-complete",
+            "levels-partial-partial",
+            "levels-partial-failed",
+            "levels-failed-complete",
+            "levels-failed-partial",
+            "levels-failed-failed",
+            "level2-complete-before-level3-exists",
+            "level2-partial-before-level3-exists",
+            "level2-failed-before-level3-exists",
+            "sequential-levels-complete-complete",
+            "sequential-levels-complete-partial",
+            "sequential-levels-complete-failed",
+            "sequential-levels-partial-complete",
+            "sequential-levels-partial-partial",
+            "sequential-levels-partial-failed",
+            "sequential-levels-failed-complete",
+            "sequential-levels-failed-partial",
+            "sequential-levels-failed-failed",
+            "deck-level-partial-reopens-on-a-real-redraw",
+            "deck-level-failed-reopens-on-a-real-redraw",
+            "generation-claims-both-slots-from-real-deck-facts",
+            "generation-provider-failure-fans-out-a-real-deck",
+            "generation-heavy-provider-failure-fans-out-a-real-deck",
+            "generation-failed-claims-the-next-real-card-run",
+            "generation-done-claims-the-next-real-card-run",
+            "deck-progress-command-00",
+            "deck-progress-command-01",
+            "deck-progress-command-02",
+            "deck-progress-command-03",
+            "deck-progress-command-04",
+            "deck-progress-command-05",
+            "deck-progress-command-06",
+            "deck-progress-command-07",
+            "deck-progress-command-08",
+            "deck-progress-command-09",
+            "deck-progress-command-10",
+            "deck-progress-command-11",
+            "deck-progress-command-12",
+            "deck-progress-command-13",
+            "deck-progress-command-14",
+            "deck-progress-command-15",
+            "deck-progress-command-16",
+            "deck-progress-command-17",
+            "deck-progress-command-18",
+            "deck-progress-command-19",
+            "deck-progress-command-20",
+            "deck-progress-command-21",
+            "deck-progress-command-22",
+            "deck-progress-command-23",
+            "deck-progress-command-24",
+            "deck-progress-command-25",
+            "deck-progress-command-26",
+            "deck-progress-command-27",
+            "deck-progress-command-28",
+            "deck-progress-command-29",
+            "deck-progress-command-30",
+            "deck-progress-command-31",
+            "deck-progress-command-32",
+            "deck-progress-command-33",
+            "deck-progress-command-34",
+            "deck-progress-command-35",
+            "deck-progress-command-36",
+            "deck-progress-command-37",
+            "deck-progress-command-38",
+            "deck-progress-command-39",
+            "deck-progress-command-40",
+            "deck-progress-command-41",
+            "deck-progress-command-42",
+            "deck-progress-command-43",
+            "deck-progress-command-44",
+            "deck-progress-command-45",
+            "deck-progress-command-46",
+            "deck-progress-command-47",
+            "deck-progress-command-48",
+            "deck-progress-command-49",
+            "deck-progress-command-50",
+            "deck-progress-command-51",
+            "deck-progress-command-52",
+            "deck-progress-command-53",
+            "deck-progress-command-54",
+            "deck-progress-command-55",
+            "deck-progress-command-56",
+            "deck-progress-command-57",
+            "deck-progress-command-58",
+            "deck-progress-command-59",
+            "deck-progress-command-60",
+            "deck-progress-command-61",
+            "deck-progress-command-62",
+            "deck-progress-command-63",
+            "deck-progress-command-64",
+            "deck-progress-command-65",
+            "deck-progress-command-66"
+          ],
+          "skipped": [],
+          "operations": {
+            "opens": 36,
+            "deliveries": 262,
+            "checkpoints": 24,
+            "assertions": 103
+          }
+        },
+        "elapsedMs": 9407.464584000001,
+        "deliveries": 262,
+        "forks": 27,
+        "opens": 36,
+        "checkpoints": 24,
+        "assertions": 103,
+        "oracleQueries": 204,
+        "independentDeliveries": 4092,
+        "workerExecutionMs": 15472.979667000001,
+        "workers": 2,
+        "jobs": 2
+      },
+      {
+        "mode": "pool",
+        "iteration": 0,
+        "setupMs": 1895.2051250000077,
+        "planning": {
+          "elapsedMs": 196.52537499999744,
+          "solver": {
+            "backend": "native",
+            "executable": "/Users/davi/.local/share/mise/installs/github-z3-prover-z3/z3-4.15.4/bin/z3",
+            "version": "4.15.4"
+          },
+          "retention": {
+            "checkpoints": 0,
+            "fuel": 0,
+            "storage": 0
+          },
+          "fuelBudget": 6816,
+          "fuel": 1559,
+          "score": 863,
+          "snapshots": 24,
+          "workerFuel": [
+            371,
+            409,
+            371,
+            408
+          ],
+          "selected": [
+            "card-art-refuses-a-missing-word",
+            "card-art-provider-done",
+            "card-art-provider-failed",
+            "card-art-provider-unknown",
+            "redraw-restarts-done-art",
+            "redraw-restarts-failed-art",
+            "redraw-restarts-unknown-art",
+            "complete-levels-redraw-through-the-reader-command",
+            "levels-complete-complete",
+            "levels-complete-partial",
+            "levels-complete-failed",
+            "levels-partial-complete",
+            "levels-partial-partial",
+            "levels-partial-failed",
+            "levels-failed-complete",
+            "levels-failed-partial",
+            "levels-failed-failed",
+            "level2-complete-before-level3-exists",
+            "level2-partial-before-level3-exists",
+            "level2-failed-before-level3-exists",
+            "sequential-levels-complete-complete",
+            "sequential-levels-complete-partial",
+            "sequential-levels-complete-failed",
+            "sequential-levels-partial-complete",
+            "sequential-levels-partial-partial",
+            "sequential-levels-partial-failed",
+            "sequential-levels-failed-complete",
+            "sequential-levels-failed-partial",
+            "sequential-levels-failed-failed",
+            "deck-level-partial-reopens-on-a-real-redraw",
+            "deck-level-failed-reopens-on-a-real-redraw",
+            "generation-claims-both-slots-from-real-deck-facts",
+            "generation-provider-failure-fans-out-a-real-deck",
+            "generation-heavy-provider-failure-fans-out-a-real-deck",
+            "generation-failed-claims-the-next-real-card-run",
+            "generation-done-claims-the-next-real-card-run",
+            "deck-progress-command-00",
+            "deck-progress-command-01",
+            "deck-progress-command-02",
+            "deck-progress-command-03",
+            "deck-progress-command-04",
+            "deck-progress-command-05",
+            "deck-progress-command-06",
+            "deck-progress-command-07",
+            "deck-progress-command-08",
+            "deck-progress-command-09",
+            "deck-progress-command-10",
+            "deck-progress-command-11",
+            "deck-progress-command-12",
+            "deck-progress-command-13",
+            "deck-progress-command-14",
+            "deck-progress-command-15",
+            "deck-progress-command-16",
+            "deck-progress-command-17",
+            "deck-progress-command-18",
+            "deck-progress-command-19",
+            "deck-progress-command-20",
+            "deck-progress-command-21",
+            "deck-progress-command-22",
+            "deck-progress-command-23",
+            "deck-progress-command-24",
+            "deck-progress-command-25",
+            "deck-progress-command-26",
+            "deck-progress-command-27",
+            "deck-progress-command-28",
+            "deck-progress-command-29",
+            "deck-progress-command-30",
+            "deck-progress-command-31",
+            "deck-progress-command-32",
+            "deck-progress-command-33",
+            "deck-progress-command-34",
+            "deck-progress-command-35",
+            "deck-progress-command-36",
+            "deck-progress-command-37",
+            "deck-progress-command-38",
+            "deck-progress-command-39",
+            "deck-progress-command-40",
+            "deck-progress-command-41",
+            "deck-progress-command-42",
+            "deck-progress-command-43",
+            "deck-progress-command-44",
+            "deck-progress-command-45",
+            "deck-progress-command-46",
+            "deck-progress-command-47",
+            "deck-progress-command-48",
+            "deck-progress-command-49",
+            "deck-progress-command-50",
+            "deck-progress-command-51",
+            "deck-progress-command-52",
+            "deck-progress-command-53",
+            "deck-progress-command-54",
+            "deck-progress-command-55",
+            "deck-progress-command-56",
+            "deck-progress-command-57",
+            "deck-progress-command-58",
+            "deck-progress-command-59",
+            "deck-progress-command-60",
+            "deck-progress-command-61",
+            "deck-progress-command-62",
+            "deck-progress-command-63",
+            "deck-progress-command-64",
+            "deck-progress-command-65",
+            "deck-progress-command-66"
+          ],
+          "skipped": [],
+          "operations": {
+            "opens": 36,
+            "deliveries": 262,
+            "checkpoints": 24,
+            "assertions": 103
+          }
+        },
+        "elapsedMs": 5257.725791999997,
+        "deliveries": 262,
+        "forks": 27,
+        "opens": 36,
+        "checkpoints": 24,
+        "assertions": 103,
+        "oracleQueries": 204,
+        "independentDeliveries": 4092,
+        "workerExecutionMs": 16560.107665,
+        "workers": 4,
+        "jobs": 4
+      },
+      {
+        "mode": "pool",
+        "iteration": 1,
+        "setupMs": 1895.2051250000077,
+        "planning": {
+          "elapsedMs": 4.134707999997772,
+          "solver": {
+            "backend": "native",
+            "executable": "/Users/davi/.local/share/mise/installs/github-z3-prover-z3/z3-4.15.4/bin/z3",
+            "version": "4.15.4"
+          },
+          "retention": {
+            "checkpoints": 0,
+            "fuel": 0,
+            "storage": 0
+          },
+          "fuelBudget": 6816,
+          "fuel": 1559,
+          "score": 863,
+          "snapshots": 24,
+          "workerFuel": [
+            371,
+            409,
+            371,
+            408
+          ],
+          "selected": [
+            "card-art-refuses-a-missing-word",
+            "card-art-provider-done",
+            "card-art-provider-failed",
+            "card-art-provider-unknown",
+            "redraw-restarts-done-art",
+            "redraw-restarts-failed-art",
+            "redraw-restarts-unknown-art",
+            "complete-levels-redraw-through-the-reader-command",
+            "levels-complete-complete",
+            "levels-complete-partial",
+            "levels-complete-failed",
+            "levels-partial-complete",
+            "levels-partial-partial",
+            "levels-partial-failed",
+            "levels-failed-complete",
+            "levels-failed-partial",
+            "levels-failed-failed",
+            "level2-complete-before-level3-exists",
+            "level2-partial-before-level3-exists",
+            "level2-failed-before-level3-exists",
+            "sequential-levels-complete-complete",
+            "sequential-levels-complete-partial",
+            "sequential-levels-complete-failed",
+            "sequential-levels-partial-complete",
+            "sequential-levels-partial-partial",
+            "sequential-levels-partial-failed",
+            "sequential-levels-failed-complete",
+            "sequential-levels-failed-partial",
+            "sequential-levels-failed-failed",
+            "deck-level-partial-reopens-on-a-real-redraw",
+            "deck-level-failed-reopens-on-a-real-redraw",
+            "generation-claims-both-slots-from-real-deck-facts",
+            "generation-provider-failure-fans-out-a-real-deck",
+            "generation-heavy-provider-failure-fans-out-a-real-deck",
+            "generation-failed-claims-the-next-real-card-run",
+            "generation-done-claims-the-next-real-card-run",
+            "deck-progress-command-00",
+            "deck-progress-command-01",
+            "deck-progress-command-02",
+            "deck-progress-command-03",
+            "deck-progress-command-04",
+            "deck-progress-command-05",
+            "deck-progress-command-06",
+            "deck-progress-command-07",
+            "deck-progress-command-08",
+            "deck-progress-command-09",
+            "deck-progress-command-10",
+            "deck-progress-command-11",
+            "deck-progress-command-12",
+            "deck-progress-command-13",
+            "deck-progress-command-14",
+            "deck-progress-command-15",
+            "deck-progress-command-16",
+            "deck-progress-command-17",
+            "deck-progress-command-18",
+            "deck-progress-command-19",
+            "deck-progress-command-20",
+            "deck-progress-command-21",
+            "deck-progress-command-22",
+            "deck-progress-command-23",
+            "deck-progress-command-24",
+            "deck-progress-command-25",
+            "deck-progress-command-26",
+            "deck-progress-command-27",
+            "deck-progress-command-28",
+            "deck-progress-command-29",
+            "deck-progress-command-30",
+            "deck-progress-command-31",
+            "deck-progress-command-32",
+            "deck-progress-command-33",
+            "deck-progress-command-34",
+            "deck-progress-command-35",
+            "deck-progress-command-36",
+            "deck-progress-command-37",
+            "deck-progress-command-38",
+            "deck-progress-command-39",
+            "deck-progress-command-40",
+            "deck-progress-command-41",
+            "deck-progress-command-42",
+            "deck-progress-command-43",
+            "deck-progress-command-44",
+            "deck-progress-command-45",
+            "deck-progress-command-46",
+            "deck-progress-command-47",
+            "deck-progress-command-48",
+            "deck-progress-command-49",
+            "deck-progress-command-50",
+            "deck-progress-command-51",
+            "deck-progress-command-52",
+            "deck-progress-command-53",
+            "deck-progress-command-54",
+            "deck-progress-command-55",
+            "deck-progress-command-56",
+            "deck-progress-command-57",
+            "deck-progress-command-58",
+            "deck-progress-command-59",
+            "deck-progress-command-60",
+            "deck-progress-command-61",
+            "deck-progress-command-62",
+            "deck-progress-command-63",
+            "deck-progress-command-64",
+            "deck-progress-command-65",
+            "deck-progress-command-66"
+          ],
+          "skipped": [],
+          "operations": {
+            "opens": 36,
+            "deliveries": 262,
+            "checkpoints": 24,
+            "assertions": 103
+          }
+        },
+        "elapsedMs": 4992.85491699999,
+        "deliveries": 262,
+        "forks": 27,
+        "opens": 36,
+        "checkpoints": 24,
+        "assertions": 103,
+        "oracleQueries": 204,
+        "independentDeliveries": 4092,
+        "workerExecutionMs": 15633.196792000002,
+        "workers": 4,
+        "jobs": 4
+      }
+    ]
+  },
+  "fullIncremental": {
+    "runtime": {
+      "deno": "2.9.7",
+      "v8": "15.0.245.2-rusty",
+      "typescript": "6.0.3"
+    },
+    "results": [
+      {
+        "name": "cold",
+        "cases": 103,
+        "covered": 111,
+        "execution": {
+          "elapsedMs": 14282.140083,
+          "deliveries": 262,
+          "forks": 27,
+          "opens": 36,
+          "checkpoints": 127,
+          "assertions": 103,
+          "oracleQueries": 204,
+          "independentDeliveries": 4092
+        },
+        "incremental": {
+          "executor": "native-z3-single-worker",
+          "reused": 0,
+          "rechecked": 0,
+          "rerun": 103,
+          "oracleRestores": 0,
+          "oracleRebases": 0,
+          "fuel": 1662,
+          "fuelBudget": 6919,
+          "oracleFuel": 0,
+          "planningMs": 92.51441700000032,
+          "snapshotCapacity": 256,
+          "solver": {
+            "backend": "native",
+            "executable": "/Users/davi/.local/share/mise/installs/github-z3-prover-z3/z3-4.15.4/bin/z3",
+            "version": "4.15.4"
+          },
+          "definitionInvalidated": [],
+          "dependencyReadersVisited": 0,
+          "changedInputs": 241,
+          "subscriptionUpdates": 103,
+          "retainedSnapshots": 103,
+          "peakRetainedSnapshots": 127,
+          "inventoryValidated": true,
+          "setupMs": 1709.4340000000002,
+          "recheckMs": 0,
+          "totalMs": 16146.793625000002
+        }
+      },
+      {
+        "name": "unchanged",
+        "cases": 103,
+        "covered": 111,
+        "execution": {
+          "elapsedMs": 0,
+          "deliveries": 0,
+          "forks": 0,
+          "opens": 0,
+          "checkpoints": 0,
+          "assertions": 0,
+          "oracleQueries": 0,
+          "independentDeliveries": 4092
+        },
+        "incremental": {
+          "executor": "native-z3-single-worker",
+          "reused": 103,
+          "rechecked": 0,
+          "rerun": 0,
+          "oracleRestores": 0,
+          "oracleRebases": 0,
+          "fuel": 0,
+          "fuelBudget": 6919,
+          "oracleFuel": 0,
+          "planningMs": 0.0026249999973515514,
+          "snapshotCapacity": 256,
+          "solver": null,
+          "definitionInvalidated": [],
+          "dependencyReadersVisited": 0,
+          "changedInputs": 0,
+          "subscriptionUpdates": 0,
+          "retainedSnapshots": 103,
+          "peakRetainedSnapshots": 103,
+          "inventoryValidated": true,
+          "setupMs": 0,
+          "recheckMs": 0,
+          "totalMs": 38.53533400000015
+        }
+      },
+      {
+        "name": "one-oracle-edit",
+        "cases": 103,
+        "covered": 111,
+        "execution": {
+          "elapsedMs": 328.67845800000214,
+          "deliveries": 0,
+          "forks": 1,
+          "opens": 1,
+          "checkpoints": 0,
+          "assertions": 1,
+          "oracleQueries": 2,
+          "independentDeliveries": 4092
+        },
+        "incremental": {
+          "executor": "native-z3-single-worker",
+          "reused": 102,
+          "rechecked": 1,
+          "rerun": 0,
+          "oracleRestores": 1,
+          "oracleRebases": 0,
+          "fuel": 23,
+          "fuelBudget": 6920,
+          "oracleFuel": 23,
+          "planningMs": 0.0011659999981930014,
+          "snapshotCapacity": 256,
+          "solver": null,
+          "definitionInvalidated": [],
+          "dependencyReadersVisited": 0,
+          "changedInputs": 0,
+          "subscriptionUpdates": 1,
+          "retainedSnapshots": 103,
+          "peakRetainedSnapshots": 103,
+          "inventoryValidated": true,
+          "setupMs": 0,
+          "recheckMs": 328.67845800000214,
+          "totalMs": 367.24895900000047
+        }
+      }
+    ]
+  },
+  "incrementalRevisions": [
+    {
+      "label": "initial",
+      "incremental": {
+        "executor": "native-z3-single-worker",
+        "reused": 0,
+        "rechecked": 0,
+        "rerun": 2,
+        "oracleRestores": 0,
+        "oracleRebases": 0,
+        "fuel": 60,
+        "fuelBudget": 60,
+        "oracleFuel": 0,
+        "planningMs": 23.140167000000474,
+        "snapshotCapacity": 128,
+        "solver": {
+          "backend": "native",
+          "executable": "/Users/davi/.local/share/mise/installs/github-z3-prover-z3/z3-4.15.4/bin/z3",
+          "version": "4.15.4"
+        },
+        "definitionInvalidated": [],
+        "dependencyReadersVisited": 0,
+        "changedInputs": 241,
+        "subscriptionUpdates": 2,
+        "retainedSnapshots": 2,
+        "peakRetainedSnapshots": 2,
+        "inventoryValidated": true,
+        "setupMs": 1632.3309170000011,
+        "recheckMs": 0,
+        "totalMs": 2402.913708000001,
+        "validity": [
+          {
+            "id": "card-art-refuses-a-missing-word",
+            "kind": "executed",
+            "executionCode": "376137ff4565b7f589701da6e26034493d1d878f1775870f21574f4c84082ea8",
+            "validatedCode": "376137ff4565b7f589701da6e26034493d1d878f1775870f21574f4c84082ea8",
+            "compatibility": "f62daa213d6c7ac78e5d0b3fafb4e8fdf800034112deef3fd236f74a3664735d",
+            "readKeys": [
+              "[\"CardArtMachine\",\"status\",\"dispatch\",\"failed\",\"event\",\"probe\"]",
+              "[\"CardArtMachine\",\"status\",\"dispatch\",\"waiting\",\"event\",\"facts.art\"]",
+              "[\"DeckProgressMachine\",\"status\",\"dispatch\",\"drafting\",\"event\",\"facts.progress\"]"
+            ]
+          },
+          {
+            "id": "card-art-provider-done",
+            "kind": "executed",
+            "executionCode": "376137ff4565b7f589701da6e26034493d1d878f1775870f21574f4c84082ea8",
+            "validatedCode": "376137ff4565b7f589701da6e26034493d1d878f1775870f21574f4c84082ea8",
+            "compatibility": "f62daa213d6c7ac78e5d0b3fafb4e8fdf800034112deef3fd236f74a3664735d",
+            "readKeys": [
+              "[\"CardArtMachine\",\"status\",\"direct\",\"pending\",\"delivery\"]",
+              "[\"CardArtMachine\",\"status\",\"direct\",\"pending\",\"event\",\"outcome:done:drawn\"]",
+              "[\"CardArtMachine\",\"status\",\"dispatch\",\"waiting\",\"event\",\"facts.art\"]",
+              "[\"DeckProgressMachine\",\"status\",\"dispatch\",\"drafting\",\"event\",\"facts.progress\"]"
+            ]
+          }
+        ]
+      },
+      "execution": {
+        "elapsedMs": 738.2390420000011,
+        "deliveries": 8,
+        "forks": 0,
+        "opens": 2,
+        "checkpoints": 2,
+        "assertions": 2,
+        "oracleQueries": 5,
+        "independentDeliveries": 8
+      },
+      "freshExecution": {
+        "elapsedMs": 757.3767920000009,
+        "deliveries": 8,
+        "forks": 1,
+        "opens": 2,
+        "checkpoints": 1,
+        "assertions": 2,
+        "oracleQueries": 5,
+        "independentDeliveries": 8
+      }
+    },
+    {
+      "label": "oracle only",
+      "incremental": {
+        "executor": "native-z3-single-worker",
+        "reused": 1,
+        "rechecked": 1,
+        "rerun": 0,
+        "oracleRestores": 1,
+        "oracleRebases": 0,
+        "fuel": 24,
+        "fuelBudget": 61,
+        "oracleFuel": 24,
+        "planningMs": 0.0006250000005820766,
+        "snapshotCapacity": 128,
+        "solver": null,
+        "definitionInvalidated": [],
+        "dependencyReadersVisited": 0,
+        "changedInputs": 0,
+        "subscriptionUpdates": 1,
+        "retainedSnapshots": 2,
+        "peakRetainedSnapshots": 2,
+        "inventoryValidated": true,
+        "setupMs": 0,
+        "recheckMs": 319.71341700000085,
+        "totalMs": 328.27570899999955,
+        "validity": [
+          {
+            "id": "card-art-refuses-a-missing-word",
+            "kind": "oracle-rechecked",
+            "executionCode": "376137ff4565b7f589701da6e26034493d1d878f1775870f21574f4c84082ea8",
+            "validatedCode": "376137ff4565b7f589701da6e26034493d1d878f1775870f21574f4c84082ea8",
+            "compatibility": "f62daa213d6c7ac78e5d0b3fafb4e8fdf800034112deef3fd236f74a3664735d",
+            "readKeys": [
+              "[\"CardArtMachine\",\"status\",\"dispatch\",\"failed\",\"event\",\"probe\"]",
+              "[\"CardArtMachine\",\"status\",\"dispatch\",\"waiting\",\"event\",\"facts.art\"]",
+              "[\"DeckProgressMachine\",\"status\",\"dispatch\",\"drafting\",\"event\",\"facts.progress\"]"
+            ]
+          },
+          {
+            "id": "card-art-provider-done",
+            "kind": "reused",
+            "executionCode": "376137ff4565b7f589701da6e26034493d1d878f1775870f21574f4c84082ea8",
+            "validatedCode": "376137ff4565b7f589701da6e26034493d1d878f1775870f21574f4c84082ea8",
+            "compatibility": "f62daa213d6c7ac78e5d0b3fafb4e8fdf800034112deef3fd236f74a3664735d",
+            "readKeys": [
+              "[\"CardArtMachine\",\"status\",\"direct\",\"pending\",\"delivery\"]",
+              "[\"CardArtMachine\",\"status\",\"direct\",\"pending\",\"event\",\"outcome:done:drawn\"]",
+              "[\"CardArtMachine\",\"status\",\"dispatch\",\"waiting\",\"event\",\"facts.art\"]",
+              "[\"DeckProgressMachine\",\"status\",\"dispatch\",\"drafting\",\"event\",\"facts.progress\"]"
+            ]
+          }
+        ]
+      },
+      "execution": {
+        "elapsedMs": 319.71341700000085,
+        "deliveries": 0,
+        "forks": 1,
+        "opens": 1,
+        "checkpoints": 0,
+        "assertions": 1,
+        "oracleQueries": 3,
+        "independentDeliveries": 8
+      },
+      "freshExecution": {
+        "elapsedMs": 734.4389580000006,
+        "deliveries": 8,
+        "forks": 1,
+        "opens": 2,
+        "checkpoints": 1,
+        "assertions": 2,
+        "oracleQueries": 6,
+        "independentDeliveries": 8
+      }
+    },
+    {
+      "label": "explicit case input",
+      "incremental": {
+        "executor": "native-z3-single-worker",
+        "reused": 1,
+        "rechecked": 0,
+        "rerun": 1,
+        "oracleRestores": 0,
+        "oracleRebases": 0,
+        "fuel": 30,
+        "fuelBudget": 62,
+        "oracleFuel": 0,
+        "planningMs": 10.9655840000014,
+        "snapshotCapacity": 128,
+        "solver": {
+          "backend": "native",
+          "executable": "/Users/davi/.local/share/mise/installs/github-z3-prover-z3/z3-4.15.4/bin/z3",
+          "version": "4.15.4"
+        },
+        "definitionInvalidated": [],
+        "dependencyReadersVisited": 0,
+        "changedInputs": 0,
+        "subscriptionUpdates": 1,
+        "retainedSnapshots": 2,
+        "peakRetainedSnapshots": 3,
+        "inventoryValidated": true,
+        "setupMs": 1282.4182920000003,
+        "recheckMs": 0,
+        "totalMs": 1656.5651660000021,
+        "validity": [
+          {
+            "id": "card-art-refuses-a-missing-word",
+            "kind": "executed",
+            "executionCode": "376137ff4565b7f589701da6e26034493d1d878f1775870f21574f4c84082ea8",
+            "validatedCode": "376137ff4565b7f589701da6e26034493d1d878f1775870f21574f4c84082ea8",
+            "compatibility": "f62daa213d6c7ac78e5d0b3fafb4e8fdf800034112deef3fd236f74a3664735d",
+            "readKeys": [
+              "[\"CardArtMachine\",\"status\",\"dispatch\",\"failed\",\"event\",\"probe\"]",
+              "[\"CardArtMachine\",\"status\",\"dispatch\",\"waiting\",\"event\",\"facts.art\"]",
+              "[\"DeckProgressMachine\",\"status\",\"dispatch\",\"drafting\",\"event\",\"facts.progress\"]"
+            ]
+          },
+          {
+            "id": "card-art-provider-done",
+            "kind": "reused",
+            "executionCode": "376137ff4565b7f589701da6e26034493d1d878f1775870f21574f4c84082ea8",
+            "validatedCode": "376137ff4565b7f589701da6e26034493d1d878f1775870f21574f4c84082ea8",
+            "compatibility": "f62daa213d6c7ac78e5d0b3fafb4e8fdf800034112deef3fd236f74a3664735d",
+            "readKeys": [
+              "[\"CardArtMachine\",\"status\",\"direct\",\"pending\",\"delivery\"]",
+              "[\"CardArtMachine\",\"status\",\"direct\",\"pending\",\"event\",\"outcome:done:drawn\"]",
+              "[\"CardArtMachine\",\"status\",\"dispatch\",\"waiting\",\"event\",\"facts.art\"]",
+              "[\"DeckProgressMachine\",\"status\",\"dispatch\",\"drafting\",\"event\",\"facts.progress\"]"
+            ]
+          }
+        ]
+      },
+      "execution": {
+        "elapsedMs": 354.8201670000017,
+        "deliveries": 5,
+        "forks": 0,
+        "opens": 1,
+        "checkpoints": 1,
+        "assertions": 1,
+        "oracleQueries": 3,
+        "independentDeliveries": 9
+      },
+      "freshExecution": {
+        "elapsedMs": 754.7048750000031,
+        "deliveries": 9,
+        "forks": 1,
+        "opens": 2,
+        "checkpoints": 1,
+        "assertions": 2,
+        "oracleQueries": 6,
+        "independentDeliveries": 9
+      }
+    },
+    {
+      "label": "unobserved event action",
+      "incremental": {
+        "executor": "native-z3-single-worker",
+        "reused": 0,
+        "rechecked": 2,
+        "rerun": 0,
+        "oracleRestores": 2,
+        "oracleRebases": 2,
+        "fuel": 48,
+        "fuelBudget": 62,
+        "oracleFuel": 48,
+        "planningMs": 0.0003329999999550637,
+        "snapshotCapacity": 128,
+        "solver": null,
+        "definitionInvalidated": [],
+        "dependencyReadersVisited": 0,
+        "changedInputs": 1,
+        "subscriptionUpdates": 2,
+        "retainedSnapshots": 2,
+        "peakRetainedSnapshots": 2,
+        "inventoryValidated": true,
+        "setupMs": 0,
+        "recheckMs": 665.8765829999975,
+        "totalMs": 674.1371249999975,
+        "validity": [
+          {
+            "id": "card-art-refuses-a-missing-word",
+            "kind": "oracle-rechecked",
+            "executionCode": "376137ff4565b7f589701da6e26034493d1d878f1775870f21574f4c84082ea8",
+            "validatedCode": "b867a5f723dc1ecab6cd5904d96cacacab8fc3502ef43d3de1ef12c21f698e0e",
+            "compatibility": "f62daa213d6c7ac78e5d0b3fafb4e8fdf800034112deef3fd236f74a3664735d",
+            "readKeys": [
+              "[\"CardArtMachine\",\"status\",\"dispatch\",\"failed\",\"event\",\"probe\"]",
+              "[\"CardArtMachine\",\"status\",\"dispatch\",\"waiting\",\"event\",\"facts.art\"]",
+              "[\"DeckProgressMachine\",\"status\",\"dispatch\",\"drafting\",\"event\",\"facts.progress\"]"
+            ]
+          },
+          {
+            "id": "card-art-provider-done",
+            "kind": "oracle-rechecked",
+            "executionCode": "376137ff4565b7f589701da6e26034493d1d878f1775870f21574f4c84082ea8",
+            "validatedCode": "b867a5f723dc1ecab6cd5904d96cacacab8fc3502ef43d3de1ef12c21f698e0e",
+            "compatibility": "f62daa213d6c7ac78e5d0b3fafb4e8fdf800034112deef3fd236f74a3664735d",
+            "readKeys": [
+              "[\"CardArtMachine\",\"status\",\"direct\",\"pending\",\"delivery\"]",
+              "[\"CardArtMachine\",\"status\",\"direct\",\"pending\",\"event\",\"outcome:done:drawn\"]",
+              "[\"CardArtMachine\",\"status\",\"dispatch\",\"waiting\",\"event\",\"facts.art\"]",
+              "[\"DeckProgressMachine\",\"status\",\"dispatch\",\"drafting\",\"event\",\"facts.progress\"]"
+            ]
+          }
+        ]
+      },
+      "execution": {
+        "elapsedMs": 665.8765829999975,
+        "deliveries": 0,
+        "forks": 2,
+        "opens": 2,
+        "checkpoints": 0,
+        "assertions": 2,
+        "oracleQueries": 6,
+        "independentDeliveries": 9
+      },
+      "freshExecution": {
+        "elapsedMs": 721.088667,
+        "deliveries": 9,
+        "forks": 1,
+        "opens": 2,
+        "checkpoints": 1,
+        "assertions": 2,
+        "oracleQueries": 6,
+        "independentDeliveries": 9
+      }
+    },
+    {
+      "label": "new oracle after code changed",
+      "incremental": {
+        "executor": "native-z3-single-worker",
+        "reused": 1,
+        "rechecked": 1,
+        "rerun": 0,
+        "oracleRestores": 1,
+        "oracleRebases": 1,
+        "fuel": 24,
+        "fuelBudget": 62,
+        "oracleFuel": 24,
+        "planningMs": 0.0002500000009604264,
+        "snapshotCapacity": 128,
+        "solver": null,
+        "definitionInvalidated": [],
+        "dependencyReadersVisited": 0,
+        "changedInputs": 0,
+        "subscriptionUpdates": 1,
+        "retainedSnapshots": 2,
+        "peakRetainedSnapshots": 2,
+        "inventoryValidated": true,
+        "setupMs": 0,
+        "recheckMs": 333.84679099999994,
+        "totalMs": 342.18183299999873,
+        "validity": [
+          {
+            "id": "card-art-refuses-a-missing-word",
+            "kind": "oracle-rechecked",
+            "executionCode": "376137ff4565b7f589701da6e26034493d1d878f1775870f21574f4c84082ea8",
+            "validatedCode": "b867a5f723dc1ecab6cd5904d96cacacab8fc3502ef43d3de1ef12c21f698e0e",
+            "compatibility": "f62daa213d6c7ac78e5d0b3fafb4e8fdf800034112deef3fd236f74a3664735d",
+            "readKeys": [
+              "[\"CardArtMachine\",\"status\",\"dispatch\",\"failed\",\"event\",\"probe\"]",
+              "[\"CardArtMachine\",\"status\",\"dispatch\",\"waiting\",\"event\",\"facts.art\"]",
+              "[\"DeckProgressMachine\",\"status\",\"dispatch\",\"drafting\",\"event\",\"facts.progress\"]"
+            ]
+          },
+          {
+            "id": "card-art-provider-done",
+            "kind": "reused",
+            "executionCode": "376137ff4565b7f589701da6e26034493d1d878f1775870f21574f4c84082ea8",
+            "validatedCode": "b867a5f723dc1ecab6cd5904d96cacacab8fc3502ef43d3de1ef12c21f698e0e",
+            "compatibility": "f62daa213d6c7ac78e5d0b3fafb4e8fdf800034112deef3fd236f74a3664735d",
+            "readKeys": [
+              "[\"CardArtMachine\",\"status\",\"direct\",\"pending\",\"delivery\"]",
+              "[\"CardArtMachine\",\"status\",\"direct\",\"pending\",\"event\",\"outcome:done:drawn\"]",
+              "[\"CardArtMachine\",\"status\",\"dispatch\",\"waiting\",\"event\",\"facts.art\"]",
+              "[\"DeckProgressMachine\",\"status\",\"dispatch\",\"drafting\",\"event\",\"facts.progress\"]"
+            ]
+          }
+        ]
+      },
+      "execution": {
+        "elapsedMs": 333.84679099999994,
+        "deliveries": 0,
+        "forks": 1,
+        "opens": 1,
+        "checkpoints": 0,
+        "assertions": 1,
+        "oracleQueries": 3,
+        "independentDeliveries": 9
+      },
+      "freshExecution": {
+        "elapsedMs": 730.9731250000004,
+        "deliveries": 9,
+        "forks": 1,
+        "opens": 2,
+        "checkpoints": 1,
+        "assertions": 2,
+        "oracleQueries": 6,
+        "independentDeliveries": 9
+      }
+    },
+    {
+      "label": "observed action",
+      "incremental": {
+        "executor": "native-z3-single-worker",
+        "reused": 0,
+        "rechecked": 1,
+        "rerun": 1,
+        "oracleRestores": 1,
+        "oracleRebases": 1,
+        "fuel": 56,
+        "fuelBudget": 62,
+        "oracleFuel": 24,
+        "planningMs": 13.230332999999519,
+        "snapshotCapacity": 128,
+        "solver": {
+          "backend": "native",
+          "executable": "/Users/davi/.local/share/mise/installs/github-z3-prover-z3/z3-4.15.4/bin/z3",
+          "version": "4.15.4"
+        },
+        "definitionInvalidated": [
+          "card-art-provider-done"
+        ],
+        "dependencyReadersVisited": 1,
+        "changedInputs": 1,
+        "subscriptionUpdates": 2,
+        "retainedSnapshots": 2,
+        "peakRetainedSnapshots": 3,
+        "inventoryValidated": true,
+        "setupMs": 1310.3807909999996,
+        "recheckMs": 328.1114579999994,
+        "totalMs": 2026.7350000000006,
+        "validity": [
+          {
+            "id": "card-art-refuses-a-missing-word",
+            "kind": "oracle-rechecked",
+            "executionCode": "376137ff4565b7f589701da6e26034493d1d878f1775870f21574f4c84082ea8",
+            "validatedCode": "aaabef7d8da26025ee9e4f0df30f53bde0f6a820c7d2036ad11702ff143eaddd",
+            "compatibility": "f62daa213d6c7ac78e5d0b3fafb4e8fdf800034112deef3fd236f74a3664735d",
+            "readKeys": [
+              "[\"CardArtMachine\",\"status\",\"dispatch\",\"failed\",\"event\",\"probe\"]",
+              "[\"CardArtMachine\",\"status\",\"dispatch\",\"waiting\",\"event\",\"facts.art\"]",
+              "[\"DeckProgressMachine\",\"status\",\"dispatch\",\"drafting\",\"event\",\"facts.progress\"]"
+            ]
+          },
+          {
+            "id": "card-art-provider-done",
+            "kind": "executed",
+            "executionCode": "aaabef7d8da26025ee9e4f0df30f53bde0f6a820c7d2036ad11702ff143eaddd",
+            "validatedCode": "aaabef7d8da26025ee9e4f0df30f53bde0f6a820c7d2036ad11702ff143eaddd",
+            "compatibility": "f62daa213d6c7ac78e5d0b3fafb4e8fdf800034112deef3fd236f74a3664735d",
+            "readKeys": [
+              "[\"CardArtMachine\",\"status\",\"direct\",\"pending\",\"delivery\"]",
+              "[\"CardArtMachine\",\"status\",\"direct\",\"pending\",\"event\",\"outcome:done:drawn\"]",
+              "[\"CardArtMachine\",\"status\",\"dispatch\",\"waiting\",\"event\",\"facts.art\"]",
+              "[\"DeckProgressMachine\",\"status\",\"dispatch\",\"drafting\",\"event\",\"facts.progress\"]"
+            ]
+          }
+        ]
+      },
+      "execution": {
+        "elapsedMs": 695.0347079999992,
+        "deliveries": 4,
+        "forks": 1,
+        "opens": 2,
+        "checkpoints": 1,
+        "assertions": 2,
+        "oracleQueries": 6,
+        "independentDeliveries": 9
+      },
+      "freshExecution": {
+        "elapsedMs": 773.6961669999982,
+        "deliveries": 9,
+        "forks": 1,
+        "opens": 2,
+        "checkpoints": 1,
+        "assertions": 2,
+        "oracleQueries": 6,
+        "independentDeliveries": 9
+      }
+    },
+    {
+      "label": "observed guard",
+      "incremental": {
+        "executor": "native-z3-single-worker",
+        "reused": 0,
+        "rechecked": 0,
+        "rerun": 2,
+        "oracleRestores": 0,
+        "oracleRebases": 0,
+        "fuel": 62,
+        "fuelBudget": 62,
+        "oracleFuel": 0,
+        "planningMs": 16.79424999999901,
+        "snapshotCapacity": 128,
+        "solver": {
+          "backend": "native",
+          "executable": "/Users/davi/.local/share/mise/installs/github-z3-prover-z3/z3-4.15.4/bin/z3",
+          "version": "4.15.4"
+        },
+        "definitionInvalidated": [
+          "card-art-refuses-a-missing-word",
+          "card-art-provider-done"
+        ],
+        "dependencyReadersVisited": 2,
+        "changedInputs": 1,
+        "subscriptionUpdates": 2,
+        "retainedSnapshots": 2,
+        "peakRetainedSnapshots": 4,
+        "inventoryValidated": true,
+        "setupMs": 1288.672125000001,
+        "recheckMs": 0,
+        "totalMs": 2033.1180420000019,
+        "validity": [
+          {
+            "id": "card-art-refuses-a-missing-word",
+            "kind": "executed",
+            "executionCode": "e8959f9437d98423ec1c39f590c8aee4846225512366f3b2db24b46e3887c2f5",
+            "validatedCode": "e8959f9437d98423ec1c39f590c8aee4846225512366f3b2db24b46e3887c2f5",
+            "compatibility": "f62daa213d6c7ac78e5d0b3fafb4e8fdf800034112deef3fd236f74a3664735d",
+            "readKeys": [
+              "[\"CardArtMachine\",\"status\",\"dispatch\",\"failed\",\"event\",\"probe\"]",
+              "[\"CardArtMachine\",\"status\",\"dispatch\",\"waiting\",\"event\",\"facts.art\"]",
+              "[\"DeckProgressMachine\",\"status\",\"dispatch\",\"drafting\",\"event\",\"facts.progress\"]"
+            ]
+          },
+          {
+            "id": "card-art-provider-done",
+            "kind": "executed",
+            "executionCode": "e8959f9437d98423ec1c39f590c8aee4846225512366f3b2db24b46e3887c2f5",
+            "validatedCode": "e8959f9437d98423ec1c39f590c8aee4846225512366f3b2db24b46e3887c2f5",
+            "compatibility": "f62daa213d6c7ac78e5d0b3fafb4e8fdf800034112deef3fd236f74a3664735d",
+            "readKeys": [
+              "[\"CardArtMachine\",\"status\",\"direct\",\"pending\",\"delivery\"]",
+              "[\"CardArtMachine\",\"status\",\"direct\",\"pending\",\"event\",\"outcome:done:drawn\"]",
+              "[\"CardArtMachine\",\"status\",\"dispatch\",\"waiting\",\"event\",\"facts.art\"]",
+              "[\"DeckProgressMachine\",\"status\",\"dispatch\",\"drafting\",\"event\",\"facts.progress\"]"
+            ]
+          }
+        ]
+      },
+      "execution": {
+        "elapsedMs": 718.4887909999998,
+        "deliveries": 9,
+        "forks": 0,
+        "opens": 2,
+        "checkpoints": 2,
+        "assertions": 2,
+        "oracleQueries": 6,
+        "independentDeliveries": 9
+      },
+      "freshExecution": {
+        "elapsedMs": 725.7188750000023,
+        "deliveries": 9,
+        "forks": 1,
+        "opens": 2,
+        "checkpoints": 1,
+        "assertions": 2,
+        "oracleQueries": 6,
+        "independentDeliveries": 9
+      }
+    },
+    {
+      "label": "formerly absent handler",
+      "incremental": {
+        "executor": "native-z3-single-worker",
+        "reused": 0,
+        "rechecked": 1,
+        "rerun": 1,
+        "oracleRestores": 1,
+        "oracleRebases": 1,
+        "fuel": 54,
+        "fuelBudget": 62,
+        "oracleFuel": 24,
+        "planningMs": 13.784625000000233,
+        "snapshotCapacity": 128,
+        "solver": {
+          "backend": "native",
+          "executable": "/Users/davi/.local/share/mise/installs/github-z3-prover-z3/z3-4.15.4/bin/z3",
+          "version": "4.15.4"
+        },
+        "definitionInvalidated": [
+          "card-art-refuses-a-missing-word"
+        ],
+        "dependencyReadersVisited": 1,
+        "changedInputs": 1,
+        "subscriptionUpdates": 2,
+        "retainedSnapshots": 2,
+        "peakRetainedSnapshots": 3,
+        "inventoryValidated": true,
+        "setupMs": 1267.3574590000026,
+        "recheckMs": 345.49933299999975,
+        "totalMs": 1999.8519579999993,
+        "validity": [
+          {
+            "id": "card-art-refuses-a-missing-word",
+            "kind": "executed",
+            "executionCode": "9000dee82b29ef0f0d6b7b945fca4325b89a60bc2734511fc2c31f551c12ac80",
+            "validatedCode": "9000dee82b29ef0f0d6b7b945fca4325b89a60bc2734511fc2c31f551c12ac80",
+            "compatibility": "f62daa213d6c7ac78e5d0b3fafb4e8fdf800034112deef3fd236f74a3664735d",
+            "readKeys": [
+              "[\"CardArtMachine\",\"status\",\"dispatch\",\"failed\",\"event\",\"probe\"]",
+              "[\"CardArtMachine\",\"status\",\"dispatch\",\"waiting\",\"event\",\"facts.art\"]",
+              "[\"DeckProgressMachine\",\"status\",\"dispatch\",\"drafting\",\"event\",\"facts.progress\"]"
+            ]
+          },
+          {
+            "id": "card-art-provider-done",
+            "kind": "oracle-rechecked",
+            "executionCode": "e8959f9437d98423ec1c39f590c8aee4846225512366f3b2db24b46e3887c2f5",
+            "validatedCode": "9000dee82b29ef0f0d6b7b945fca4325b89a60bc2734511fc2c31f551c12ac80",
+            "compatibility": "f62daa213d6c7ac78e5d0b3fafb4e8fdf800034112deef3fd236f74a3664735d",
+            "readKeys": [
+              "[\"CardArtMachine\",\"status\",\"direct\",\"pending\",\"delivery\"]",
+              "[\"CardArtMachine\",\"status\",\"direct\",\"pending\",\"event\",\"outcome:done:drawn\"]",
+              "[\"CardArtMachine\",\"status\",\"dispatch\",\"waiting\",\"event\",\"facts.art\"]",
+              "[\"DeckProgressMachine\",\"status\",\"dispatch\",\"drafting\",\"event\",\"facts.progress\"]"
+            ]
+          }
+        ]
+      },
+      "execution": {
+        "elapsedMs": 709.7277909999975,
+        "deliveries": 5,
+        "forks": 1,
+        "opens": 2,
+        "checkpoints": 1,
+        "assertions": 2,
+        "oracleQueries": 6,
+        "independentDeliveries": 9
+      },
+      "freshExecution": {
+        "elapsedMs": 730.8783750000002,
+        "deliveries": 9,
+        "forks": 1,
+        "opens": 2,
+        "checkpoints": 1,
+        "assertions": 2,
+        "oracleQueries": 6,
+        "independentDeliveries": 9
+      }
+    },
+    {
+      "label": "opaque runtime",
+      "incremental": {
+        "executor": "native-z3-single-worker",
+        "reused": 0,
+        "rechecked": 0,
+        "rerun": 2,
+        "oracleRestores": 0,
+        "oracleRebases": 0,
+        "fuel": 62,
+        "fuelBudget": 62,
+        "oracleFuel": 0,
+        "planningMs": 0.13279099999635946,
+        "snapshotCapacity": 128,
+        "solver": {
+          "backend": "native",
+          "executable": "/Users/davi/.local/share/mise/installs/github-z3-prover-z3/z3-4.15.4/bin/z3",
+          "version": "4.15.4"
+        },
+        "definitionInvalidated": [],
+        "dependencyReadersVisited": 0,
+        "changedInputs": 0,
+        "subscriptionUpdates": 2,
+        "retainedSnapshots": 2,
+        "peakRetainedSnapshots": 4,
+        "inventoryValidated": true,
+        "setupMs": 1332.0867910000015,
+        "recheckMs": 0,
+        "totalMs": 2066.2549999999974,
+        "validity": [
+          {
+            "id": "card-art-refuses-a-missing-word",
+            "kind": "executed",
+            "executionCode": "9000dee82b29ef0f0d6b7b945fca4325b89a60bc2734511fc2c31f551c12ac80",
+            "validatedCode": "9000dee82b29ef0f0d6b7b945fca4325b89a60bc2734511fc2c31f551c12ac80",
+            "compatibility": "9cf5dad6b3669af2490163fa643564253478e72f46c8144d329088ef5c305289",
+            "readKeys": [
+              "[\"CardArtMachine\",\"status\",\"dispatch\",\"failed\",\"event\",\"probe\"]",
+              "[\"CardArtMachine\",\"status\",\"dispatch\",\"waiting\",\"event\",\"facts.art\"]",
+              "[\"DeckProgressMachine\",\"status\",\"dispatch\",\"drafting\",\"event\",\"facts.progress\"]"
+            ]
+          },
+          {
+            "id": "card-art-provider-done",
+            "kind": "executed",
+            "executionCode": "9000dee82b29ef0f0d6b7b945fca4325b89a60bc2734511fc2c31f551c12ac80",
+            "validatedCode": "9000dee82b29ef0f0d6b7b945fca4325b89a60bc2734511fc2c31f551c12ac80",
+            "compatibility": "9cf5dad6b3669af2490163fa643564253478e72f46c8144d329088ef5c305289",
+            "readKeys": [
+              "[\"CardArtMachine\",\"status\",\"direct\",\"pending\",\"delivery\"]",
+              "[\"CardArtMachine\",\"status\",\"direct\",\"pending\",\"event\",\"outcome:done:drawn\"]",
+              "[\"CardArtMachine\",\"status\",\"dispatch\",\"waiting\",\"event\",\"facts.art\"]",
+              "[\"DeckProgressMachine\",\"status\",\"dispatch\",\"drafting\",\"event\",\"facts.progress\"]"
+            ]
+          }
+        ]
+      },
+      "execution": {
+        "elapsedMs": 726.0532079999975,
+        "deliveries": 9,
+        "forks": 0,
+        "opens": 2,
+        "checkpoints": 2,
+        "assertions": 2,
+        "oracleQueries": 6,
+        "independentDeliveries": 9
+      },
+      "freshExecution": {
+        "elapsedMs": 727.1643750000003,
+        "deliveries": 9,
+        "forks": 1,
+        "opens": 2,
+        "checkpoints": 1,
+        "assertions": 2,
+        "oracleQueries": 6,
+        "independentDeliveries": 9
+      }
+    },
+    {
+      "label": "schema",
+      "incremental": {
+        "executor": "native-z3-single-worker",
+        "reused": 0,
+        "rechecked": 0,
+        "rerun": 2,
+        "oracleRestores": 0,
+        "oracleRebases": 0,
+        "fuel": 62,
+        "fuelBudget": 62,
+        "oracleFuel": 0,
+        "planningMs": 0.11416599999938626,
+        "snapshotCapacity": 128,
+        "solver": {
+          "backend": "native",
+          "executable": "/Users/davi/.local/share/mise/installs/github-z3-prover-z3/z3-4.15.4/bin/z3",
+          "version": "4.15.4"
+        },
+        "definitionInvalidated": [],
+        "dependencyReadersVisited": 0,
+        "changedInputs": 0,
+        "subscriptionUpdates": 2,
+        "retainedSnapshots": 2,
+        "peakRetainedSnapshots": 4,
+        "inventoryValidated": true,
+        "setupMs": 1313.0792080000028,
+        "recheckMs": 0,
+        "totalMs": 2061.376458999999,
+        "validity": [
+          {
+            "id": "card-art-refuses-a-missing-word",
+            "kind": "executed",
+            "executionCode": "1fcf32dd7c375f7f12bf086c352fdc8a6da83c772ee7a82711dc2a3a43a35304",
+            "validatedCode": "1fcf32dd7c375f7f12bf086c352fdc8a6da83c772ee7a82711dc2a3a43a35304",
+            "compatibility": "04ef312698f98040f8e10b53c8e57816a8e45a9d90177eb92a48caa582b325d4",
+            "readKeys": [
+              "[\"CardArtMachine\",\"status\",\"dispatch\",\"failed\",\"event\",\"probe\"]",
+              "[\"CardArtMachine\",\"status\",\"dispatch\",\"waiting\",\"event\",\"facts.art\"]",
+              "[\"DeckProgressMachine\",\"status\",\"dispatch\",\"drafting\",\"event\",\"facts.progress\"]"
+            ]
+          },
+          {
+            "id": "card-art-provider-done",
+            "kind": "executed",
+            "executionCode": "1fcf32dd7c375f7f12bf086c352fdc8a6da83c772ee7a82711dc2a3a43a35304",
+            "validatedCode": "1fcf32dd7c375f7f12bf086c352fdc8a6da83c772ee7a82711dc2a3a43a35304",
+            "compatibility": "04ef312698f98040f8e10b53c8e57816a8e45a9d90177eb92a48caa582b325d4",
+            "readKeys": [
+              "[\"CardArtMachine\",\"status\",\"direct\",\"pending\",\"delivery\"]",
+              "[\"CardArtMachine\",\"status\",\"direct\",\"pending\",\"event\",\"outcome:done:drawn\"]",
+              "[\"CardArtMachine\",\"status\",\"dispatch\",\"waiting\",\"event\",\"facts.art\"]",
+              "[\"DeckProgressMachine\",\"status\",\"dispatch\",\"drafting\",\"event\",\"facts.progress\"]"
+            ]
+          }
+        ]
+      },
+      "execution": {
+        "elapsedMs": 738.3866249999992,
+        "deliveries": 9,
+        "forks": 0,
+        "opens": 2,
+        "checkpoints": 2,
+        "assertions": 2,
+        "oracleQueries": 6,
+        "independentDeliveries": 9
+      },
+      "freshExecution": {
+        "elapsedMs": 733.4761660000004,
+        "deliveries": 9,
+        "forks": 1,
+        "opens": 2,
+        "checkpoints": 1,
+        "assertions": 2,
+        "oracleQueries": 6,
+        "independentDeliveries": 9
+      }
+    }
+  ],
+  "limits": [
+    "Opaque SQL oracles are rechecked on code changes even when execution receipts remain valid.",
+    "Incremental retained images currently stay on one execution worker.",
+    "drafting self-command remains in the denominator but direct same-state updates do not dispatch it.",
+    "Wall time is advisory only; none of these timings select cases or determine a verdict."
+  ],
+  "gates": {
+    "generate": {
+      "exit": 0
+    },
+    "lint": {
+      "exit": 0
+    },
+    "build": {
+      "exit": 0
+    },
+    "test": {
+      "exit": 0
+    },
+    "simplifiedBuildAndTest": {
+      "exit": 0
+    },
+    "framework": {
+      "command": "./saytw --script tests/framework.nu",
+      "exit": 0,
+      "tests": 32,
+      "steps": 17
+    },
+    "integrateHost": {
+      "command": "./saytw integrate@host",
+      "exit": 0,
+      "acceptance": 25,
+      "checkoutSteps": 7,
+      "commerceSteps": 42,
+      "mapCases": 1,
+      "criticalVisualFindings": 0,
+      "advisoryVisualFindings": 2826
+    },
+    "initialHostFailure": {
+      "acceptancePassed": 24,
+      "acceptanceFailed": 1,
+      "case": "print-vendor",
+      "fix": "wait for rendered checkout data-country=BR before original CPF visibility assertion"
+    },
+    "finalTypecheck": {
+      "exit": 0,
+      "scope": "seven application battery, planner, incremental and benchmark entrypoints"
+    },
+    "documentationLinks": {
+      "exit": 0
+    },
+    "diffCheck": {
+      "exit": 0
+    }
+  },
+  "playtest": {
+    "scope": "navigated the current host library and opened a deck; inspected desktop and390px captures",
+    "images": [
+      "2026-11-23-execution-library.png",
+      "2026-11-23-execution-deck.png",
+      "2026-11-23-execution-mobile.png"
+    ]
+  },
+  "reviews": {
+    "architect": "no remaining findings after oracle reuse, receipt preservation, fuel and snapshot-capacity fixes",
+    "engineer": "no findings",
+    "qa": "no findings"
+  }
+}

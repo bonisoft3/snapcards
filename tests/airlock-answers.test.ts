@@ -1,3 +1,6 @@
+import { suite } from "./battery.ts";
+const testCase = suite({ id: "airlock-answers", host: "reducer", origin: "authored" });
+
 import assert from "node:assert/strict";
 import { issue as draft } from "../effects/smollm3-draft.js";
 import { issue as heavy } from "../effects/heavy-draft.js";
@@ -19,14 +22,14 @@ const sink = (chat: Answer, paths: string[] = []): Sink => ({
 const input = { topic: "frutas", locale: "pt-BR", card_count: 3 };
 
 for (const [name, issue] of [["smollm3-draft", draft], ["heavy-draft", heavy]] as const) {
-  Deno.test(`${name} asks the airlock to retry a rate limit, a server fault and a lost call`, async () => {
+  testCase(`${name} asks the airlock to retry a rate limit, a server fault and a lost call`, async () => {
     assert.deepEqual(await issue(input, sink({ status: 429, body: { error: "slow down" } })), { retry: "429 rate limited" });
     assert.deepEqual(await issue(input, sink({ status: 503, body: "busy" })), { retry: "503 provider error" });
     assert.deepEqual(await issue(input, sink("throw")), { retry: "network connection reset" });
   });
 
   // A refusal the provider means is final; dropping its body hid why a level never drew.
-  Deno.test(`${name} answers a refused text call as failed with the provider's detail`, async () => {
+  testCase(`${name} answers a refused text call as failed with the provider's detail`, async () => {
     assert.deepEqual(await issue(input, sink({ status: 400, body: { error: "bad prompt" } })), {
       failed: { status: 400, topic: "frutas", detail: { error: "bad prompt" } },
     });
@@ -34,7 +37,7 @@ for (const [name, issue] of [["smollm3-draft", draft], ["heavy-draft", heavy]] a
 
   // A deck-wide effect that drew every card retried all of them for one refusal;
   // each card's picture is now its own illustrate-card effect, drawn from the card's word.
-  Deno.test(`${name} makes one text call and hands the fan-out each card's word and nothing a model described`, async () => {
+  testCase(`${name} makes one text call and hands the fan-out each card's word and nothing a model described`, async () => {
     const paths: string[] = [];
     const outcome = await issue(input, sink(chatOk, paths));
     assert.deepEqual(paths, ["/v1/chat/completions"]);
@@ -44,7 +47,7 @@ for (const [name, issue] of [["smollm3-draft", draft], ["heavy-draft", heavy]] a
   });
 }
 
-Deno.test("heavy-draft fails when its text names no card", async () => {
+testCase("heavy-draft fails when its text names no card", async () => {
   const empty: Answer = { status: 200, body: { choices: [{ message: { content: '{"cards":[]}' } }] } };
   assert.deepEqual(await heavy(input, sink(empty)), {
     failed: { status: 422, topic: "frutas", detail: "the heavy text named no cards" },
@@ -56,7 +59,7 @@ Deno.test("heavy-draft fails when its text names no card", async () => {
 // image model and invented what it drew: they write the cards' words alone, for whom the
 // reader said the deck is.
 for (const [name, issue] of [["smollm3-draft", draft], ["heavy-draft", heavy]] as const) {
-  Deno.test(`${name} asks for the title and the details apart, for the deck's audience, and for words alone`, async () => {
+  testCase(`${name} asks for the title and the details apart, for the deck's audience, and for words alone`, async () => {
     let body: Record<string, unknown> = {};
     const ask = async (extra: Record<string, unknown>) => {
       const outcome = await issue({ topic: "Bichos", details: "só da Mata Atlântica", locale: "pt-BR", card_count: 3, ...extra }, {

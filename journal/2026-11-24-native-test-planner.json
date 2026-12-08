@@ -1,0 +1,56 @@
+{
+  "status": "verified",
+  "gates": {
+    "doctor": {
+      "command": "./saytw doctor",
+      "exit": 0,
+      "elapsedSeconds": 0.37742841699999996,
+      "logSha256": "11d5765c641329c531d413cc81d7310f9146380b0a4f4d6959aae612bdc2cd69"
+    },
+    "test": {
+      "command": "./saytw test",
+      "exit": 0,
+      "elapsedSeconds": 36.959883250000004,
+      "logSha256": "e68089bf88ab591e54eb319d5f720c3a419508710541201aae47fdfee9548b81"
+    },
+    "build": {
+      "command": "./saytw build",
+      "exit": 0,
+      "elapsedSeconds": 11.05853375,
+      "logSha256": "9159c41165f9de2a460ac7ed0e3ab2123622c674143ceb1b12d346a3a5458e1b"
+    },
+    "framework": {
+      "command": "./saytw framework",
+      "exit": 0,
+      "elapsedSeconds": 204.065842042,
+      "logSha256": "512eaf35e641b5c541c020e923eeb590e3fb9b3f79aa726b7840ac43838b8c0f"
+    },
+    "host": {
+      "command": "./saytw integrate@host",
+      "exit": 0,
+      "elapsedSeconds": 57.730295834,
+      "logSha256": "48618b7d34080925893068e48146bbcc4be20ab8f283d2aec3b8662437d6fa0b"
+    }
+  },
+  "sources": {
+    "libraries/mecha/packages/machine-test/execution-planner.ts": "8808435b52c8bc2d647d057dddcf1431c3e7487efc6ae3d780c2340d9e3d7ca7",
+    "libraries/mecha/packages/machine-test/native-execution-planner.ts": "401a97b1efd31d56dc9726ac1571e93fbb4ad88a6eff6da952eb0ba9e02140db",
+    "libraries/mecha/packages/machine-test/solver-execution-planner.ts": "bbf9367f340f217240ba3759e794712b022c361b4c734b89e860fb78930eac7c",
+    "libraries/mecha/packages/machine-test/execution-planner.test.ts": "2391bb1423998bfbe33378d87ad1409d80506d350fea8f6f6ea09a7f1b7e2208",
+    "libraries/mecha/packages/machine-test/native-execution-planner.test.ts": "037e7d20c0f788d067ec330480e2d6af1eae9a774209aff4d17540b339bb9611",
+    "libraries/mecha/packages/machine-test/budgeted-execution-planner.test.ts": "612c01baf24be528cee59564a78bdf880d76c5df2f0b52ebc241b111cfc062d5",
+    "libraries/mecha/packages/machine-test/framework.json": "83594f5a88ada225d444ff8d1bceb456440cb00ec4b8574439f40ea81bc67501",
+    "apps/snapcards/tests/cortex-planning.ts": "3d39aa38029f5caec12973c01ca91e62eac4f463618c81a5f8d44dfe2013ea28",
+    "apps/snapcards/tests/cortex-planning.test.ts": "cffb182854157dd43214914a21242ebe88310fcc0b61ea81aea3103424eda8cc"
+  },
+  "scope": "Native-only test Z3; runtime WASM unchanged",
+  "host": {
+    "selected": 58,
+    "authored": 56,
+    "omittedAuthored": 0,
+    "receiptActions": 274
+  },
+  "focused": "Planner and budget tests passed; final trimmed native boundary tests and typecheck passed separately.",
+  "review": "QA: no actionable introduced findings.",
+  "timingNote": "Commands ran with concurrent verification; test includes regeneration. These are gate observations, not speed comparisons."
+}

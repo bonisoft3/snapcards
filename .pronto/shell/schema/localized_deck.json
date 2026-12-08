@@ -1,0 +1,61 @@
+{
+  "durability": "tab",
+  "fields": [
+    {
+      "name": "id",
+      "pk": true,
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "original_name",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "category",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "cover_emoji",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "count",
+      "type": "int32",
+      "required": true
+    },
+    {
+      "name": "locale",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "region",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "owner",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "number",
+      "type": "int32",
+      "required": true
+    },
+    {
+      "name": "created_at",
+      "type": "string",
+      "required": true
+    }
+  ]
+}

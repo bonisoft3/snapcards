@@ -17,9 +17,6 @@
       "snapcards-migrate": {
         "condition": "service_completed_successfully"
       },
-      "snapcards-airlock-upgrade": {
-        "condition": "service_completed_successfully"
-      },
       "snapcards-timer-check": {
         "condition": "service_completed_successfully"
       }
@@ -90,7 +87,6 @@
     "after": {
       "database": "healthy",
       "migrate": "completed",
-      "airlock-upgrade": "completed",
       "timer-check": "completed"
     },
     "host": true
@@ -190,7 +186,6 @@
         "./.bayt/compose.electric.yaml",
         "./.bayt/compose.database.yaml",
         "./.bayt/compose.migrate.yaml",
-        "./.bayt/compose.airlock-upgrade.yaml",
         "./.bayt/compose.timer-check.yaml"
       ]
     },
@@ -222,7 +217,6 @@
         "./.bayt/compose.electric.yaml",
         "./.bayt/compose.database.yaml",
         "./.bayt/compose.migrate.yaml",
-        "./.bayt/compose.airlock-upgrade.yaml",
         "./.bayt/compose.timer-check.yaml"
       ]
     }
@@ -232,19 +226,16 @@
   "deps": [
     "database_outs",
     "migrate_outs",
-    "airlock-upgrade_outs",
     "timer-check_outs"
   ],
   "sameProjectDeps": [
     "database_outs",
     "migrate_outs",
-    "airlock-upgrade_outs",
     "timer-check_outs"
   ],
   "transitiveDeps": [
     "database_outs",
     "migrate_outs",
-    "airlock-upgrade_outs",
     "timer-check_outs"
   ],
   "transitiveCrossDeps": [],
@@ -252,7 +243,6 @@
     "./.bayt/compose.electric.yaml",
     "./.bayt/compose.database.yaml",
     "./.bayt/compose.migrate.yaml",
-    "./.bayt/compose.airlock-upgrade.yaml",
     "./.bayt/compose.timer-check.yaml"
   ],
   "chainedDeps": [
@@ -267,15 +257,6 @@
     },
     {
       "name": "migrate_outs",
-      "project": "snapcards",
-      "dir": ".",
-      "outs": {
-        "globs": [],
-        "exclude": []
-      }
-    },
-    {
-      "name": "airlock-upgrade_outs",
       "project": "snapcards",
       "dir": ".",
       "outs": {

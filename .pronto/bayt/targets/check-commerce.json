@@ -1,0 +1,115 @@
+{
+  "name": "check-commerce",
+  "project": "snapcards",
+  "dir": ".",
+  "cmd": {
+    "builtin": null
+  },
+  "compose": {
+    "up": true,
+    "manual": true,
+    "build": {
+      "additional_contexts": {
+        "plugins_omnishell-runtime-image": "${MONOREPO_COMPOSE_MODE:-docker-image://bonitao/omnishell:0.51.0@sha256:2b3c5dba2bac713891c796e60294fd1f8a380c8f153f4720971098d764f2a486}${MONOREPO_COMPOSE_MODE:+:plugins_omnishell-runtime-image}"
+      },
+      "secrets": [],
+      "args": {}
+    },
+    "command": [
+      "mise",
+      "x",
+      "--",
+      "nu",
+      "-c",
+      "let pronto = (^mise where github:bonisoft3/pronto | str trim); let omnishell = (^mise where github:bonisoft3/omnishell | str trim); let mecha = (^mise where github:bonisoft3/mecha | str trim); deno check --unstable-raw-imports --import-map ([([$$pronto deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\.' } | transpose --header-row --as-record) ([$$mecha services compute deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\.' } | transpose --header-row --as-record) ([$$mecha packages mecha-edge deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\.' } | transpose --header-row --as-record) ([$$mecha packages mecha-browser cluster.deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\.' } | transpose --header-row --as-record) ([$$mecha packages machine-test deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\.' } | transpose --header-row --as-record) ([checkout-ui deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\.' } | transpose --header-row --as-record) ([commerce deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\.' } | transpose --header-row --as-record) ([tests deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\.' } | transpose --header-row --as-record) {'@bonisoft3/pronto/': ($$pronto | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/' | str join) '@bonisoft3/omnishell/': ($$omnishell | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/' | str join) '@bonisoft3/mecha/': ($$mecha | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/' | str join) '@mecha/compute/': ($$mecha | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/services/compute/' | str join) '@mecha/client/types': ($$mecha | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/services/compute/portable-contract.ts' | str join) '@mecha/incremental-views': ($$mecha | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/packages/incremental-views/runtime.ts' | str join) '@mecha/postgrest-js': ($$mecha | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/packages/postgrest-js/src/index.ts' | str join)}] | into record | {imports: $$in} | to json --raw | url encode | prepend 'data:application/json,' | str join) --config commerce/deno.json commerce/*.ts; deno lint --config commerce/deno.json commerce/*.ts; let pronto = (^mise where github:bonisoft3/pronto | str trim); let omnishell = (^mise where github:bonisoft3/omnishell | str trim); let mecha = (^mise where github:bonisoft3/mecha | str trim); deno task --config commerce/deno.json test --import-map ([([$$pronto deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\.' } | transpose --header-row --as-record) ([$$mecha services compute deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\.' } | transpose --header-row --as-record) ([$$mecha packages mecha-edge deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\.' } | transpose --header-row --as-record) ([$$mecha packages mecha-browser cluster.deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\.' } | transpose --header-row --as-record) ([$$mecha packages machine-test deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\.' } | transpose --header-row --as-record) ([checkout-ui deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\.' } | transpose --header-row --as-record) ([commerce deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\.' } | transpose --header-row --as-record) ([tests deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\.' } | transpose --header-row --as-record) {'@bonisoft3/pronto/': ($$pronto | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/' | str join) '@bonisoft3/omnishell/': ($$omnishell | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/' | str join) '@bonisoft3/mecha/': ($$mecha | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/' | str join) '@mecha/compute/': ($$mecha | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/services/compute/' | str join) '@mecha/client/types': ($$mecha | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/services/compute/portable-contract.ts' | str join) '@mecha/incremental-views': ($$mecha | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/packages/incremental-views/runtime.ts' | str join) '@mecha/postgrest-js': ($$mecha | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/packages/postgrest-js/src/index.ts' | str join)}] | into record | {imports: $$in} | to json --raw | url encode | prepend 'data:application/json,' | str join)"
+    ],
+    "environment": {},
+    "ports": [],
+    "volumes": [],
+    "depends_on": {}
+  },
+  "deps": [
+    ":setup",
+    ":launch:outs"
+  ],
+  "dockerfile": {
+    "from": {
+      "ref": ":setup",
+      "name": "snapcards-setup"
+    },
+    "preamble": [],
+    "defaultPreamble": null,
+    "add": [],
+    "mounts": [],
+    "secrets": {},
+    "extra_hosts": [],
+    "epilogue": [],
+    "copy": [
+      {
+        "from": {
+          "name": "plugins_omnishell-runtime-image"
+        },
+        "srcs": [
+          "/"
+        ],
+        "dst": "/omnishell",
+        "link": true,
+        "parents": false,
+        "exclude": []
+      }
+    ],
+    "defaultCopy": null,
+    "healthcheck": null,
+    "expose": [],
+    "entrypoint": null,
+    "incremental": false,
+    "cmd": null
+  },
+  "entrypoint": {
+    "name": "entrypoint",
+    "do": "let pronto = (^mise where github:bonisoft3/pronto | str trim); let omnishell = (^mise where github:bonisoft3/omnishell | str trim); let mecha = (^mise where github:bonisoft3/mecha | str trim); deno check --unstable-raw-imports --import-map ([([$pronto deno.json] | path join | open | get imports | transpose k v | where {|r| $r.v !~ '^\\.' } | transpose --header-row --as-record) ([$mecha services compute deno.json] | path join | open | get imports | transpose k v | where {|r| $r.v !~ '^\\.' } | transpose --header-row --as-record) ([$mecha packages mecha-edge deno.json] | path join | open | get imports | transpose k v | where {|r| $r.v !~ '^\\.' } | transpose --header-row --as-record) ([$mecha packages mecha-browser cluster.deno.json] | path join | open | get imports | transpose k v | where {|r| $r.v !~ '^\\.' } | transpose --header-row --as-record) ([$mecha packages machine-test deno.json] | path join | open | get imports | transpose k v | where {|r| $r.v !~ '^\\.' } | transpose --header-row --as-record) ([checkout-ui deno.json] | path join | open | get imports | transpose k v | where {|r| $r.v !~ '^\\.' } | transpose --header-row --as-record) ([commerce deno.json] | path join | open | get imports | transpose k v | where {|r| $r.v !~ '^\\.' } | transpose --header-row --as-record) ([tests deno.json] | path join | open | get imports | transpose k v | where {|r| $r.v !~ '^\\.' } | transpose --header-row --as-record) {'@bonisoft3/pronto/': ($pronto | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/' | str join) '@bonisoft3/omnishell/': ($omnishell | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/' | str join) '@bonisoft3/mecha/': ($mecha | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/' | str join) '@mecha/compute/': ($mecha | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/services/compute/' | str join) '@mecha/client/types': ($mecha | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/services/compute/portable-contract.ts' | str join) '@mecha/incremental-views': ($mecha | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/packages/incremental-views/runtime.ts' | str join) '@mecha/postgrest-js': ($mecha | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/packages/postgrest-js/src/index.ts' | str join)}] | into record | {imports: $in} | to json --raw | url encode | prepend 'data:application/json,' | str join) --config commerce/deno.json commerce/*.ts; deno lint --config commerce/deno.json commerce/*.ts; let pronto = (^mise where github:bonisoft3/pronto | str trim); let omnishell = (^mise where github:bonisoft3/omnishell | str trim); let mecha = (^mise where github:bonisoft3/mecha | str trim); deno task --config commerce/deno.json test --import-map ([([$pronto deno.json] | path join | open | get imports | transpose k v | where {|r| $r.v !~ '^\\.' } | transpose --header-row --as-record) ([$mecha services compute deno.json] | path join | open | get imports | transpose k v | where {|r| $r.v !~ '^\\.' } | transpose --header-row --as-record) ([$mecha packages mecha-edge deno.json] | path join | open | get imports | transpose k v | where {|r| $r.v !~ '^\\.' } | transpose --header-row --as-record) ([$mecha packages mecha-browser cluster.deno.json] | path join | open | get imports | transpose k v | where {|r| $r.v !~ '^\\.' } | transpose --header-row --as-record) ([$mecha packages machine-test deno.json] | path join | open | get imports | transpose k v | where {|r| $r.v !~ '^\\.' } | transpose --header-row --as-record) ([checkout-ui deno.json] | path join | open | get imports | transpose k v | where {|r| $r.v !~ '^\\.' } | transpose --header-row --as-record) ([commerce deno.json] | path join | open | get imports | transpose k v | where {|r| $r.v !~ '^\\.' } | transpose --header-row --as-record) ([tests deno.json] | path join | open | get imports | transpose k v | where {|r| $r.v !~ '^\\.' } | transpose --header-row --as-record) {'@bonisoft3/pronto/': ($pronto | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/' | str join) '@bonisoft3/omnishell/': ($omnishell | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/' | str join) '@bonisoft3/mecha/': ($mecha | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/' | str join) '@mecha/compute/': ($mecha | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/services/compute/' | str join) '@mecha/client/types': ($mecha | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/services/compute/portable-contract.ts' | str join) '@mecha/incremental-views': ($mecha | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/packages/incremental-views/runtime.ts' | str join) '@mecha/postgrest-js': ($mecha | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/packages/postgrest-js/src/index.ts' | str join)}] | into record | {imports: $in} | to json --raw | url encode | prepend 'data:application/json,' | str join)",
+    "priority": 0,
+    "shell": "nu",
+    "stop": false,
+    "srcs": {
+      "globs": [],
+      "defaultGlobs": null,
+      "exclude": [],
+      "defaultExclude": null
+    },
+    "env": {},
+    "after": {},
+    "host": true
+  },
+  "env": {},
+  "outs": {
+    "globs": [],
+    "exclude": []
+  },
+  "process-compose": {
+    "activate": "mise x --"
+  },
+  "srcs": {
+    "globs": [
+      "tests/**",
+      ".pronto/cluster.json",
+      "checkout-ui/deno.json",
+      "commerce/*.ts",
+      "commerce/deno.json",
+      "commerce/deno.lock",
+      "effects/print-*.js"
+    ],
+    "defaultGlobs": null,
+    "exclude": [],
+    "defaultExclude": null
+  },
+  "state": {
+    "globs": []
+  },
+  "visibility": "internal",
+  "cmds": [],
+  "cache": {
+    "full": false,
+    "similar": false
+  }
+}

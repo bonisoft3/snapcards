@@ -1,0 +1,194 @@
+{
+  "name": "check-acceptance",
+  "project": "snapcards",
+  "dir": ".",
+  "cmd": {
+    "builtin": null
+  },
+  "compose": {
+    "up": true,
+    "manual": true,
+    "build": {
+      "additional_contexts": {
+        "plugins_omnishell-runtime-image": "${MONOREPO_COMPOSE_MODE:-docker-image://bonitao/omnishell:0.51.0@sha256:2b3c5dba2bac713891c796e60294fd1f8a380c8f153f4720971098d764f2a486}${MONOREPO_COMPOSE_MODE:+:plugins_omnishell-runtime-image}"
+      },
+      "secrets": [],
+      "args": {}
+    },
+    "command": [
+      "mise",
+      "x",
+      "--",
+      "nu",
+      "-c",
+      "let pronto = (^mise where github:bonisoft3/pronto | str trim); let omnishell = (^mise where github:bonisoft3/omnishell | str trim); let mecha = (^mise where github:bonisoft3/mecha | str trim); let z3 = (^mise which z3 --tool github:Z3Prover/z3@z3-4.15.4 | str trim); HOST_Z3_EXECUTABLE=$$z3 SNAPCARDS_ACCEPTANCE_IN_CLUSTER=yes deno run --import-map ([([$$pronto deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\.' } | transpose --header-row --as-record) ([$$mecha services compute deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\.' } | transpose --header-row --as-record) ([$$mecha packages mecha-edge deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\.' } | transpose --header-row --as-record) ([$$mecha packages mecha-browser cluster.deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\.' } | transpose --header-row --as-record) ([$$mecha packages machine-test deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\.' } | transpose --header-row --as-record) ([checkout-ui deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\.' } | transpose --header-row --as-record) ([commerce deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\.' } | transpose --header-row --as-record) ([tests deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\.' } | transpose --header-row --as-record) {'@bonisoft3/pronto/': ($$pronto | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/' | str join) '@bonisoft3/omnishell/': ($$omnishell | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/' | str join) '@bonisoft3/mecha/': ($$mecha | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/' | str join) '@mecha/compute/': ($$mecha | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/services/compute/' | str join) '@mecha/client/types': ($$mecha | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/services/compute/portable-contract.ts' | str join) '@mecha/incremental-views': ($$mecha | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/packages/incremental-views/runtime.ts' | str join) '@mecha/postgrest-js': ($$mecha | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/packages/postgrest-js/src/index.ts' | str join)}] | into record | {imports: $$in} | to json --raw | url encode | prepend 'data:application/json,' | str join) --config tests/deno.json --no-lock --allow-all --unsafely-ignore-certificate-errors=caddy,localhost,mailpit,checkout-simulator,prodigi-simulator,cloudprinter-simulator tests/acceptance.ts ."
+    ],
+    "environment": {
+      "APP_URL": "https://caddy:8443",
+      "DATABASE_URL": "postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@database:5432/${POSTGRES_DB:-snapcards}",
+      "DOOR": "http://caddy:8080",
+      "LAKE_CATALOG": "postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@database:5432/lake",
+      "LAKE_DATA": "/lake/data",
+      "LAKE_EXTENSIONS": "/app/extensions",
+      "ORIGIN": "${ORIGIN:-https://localhost:${CADDY_TLS_HOST_PORT}}",
+      "PGRST_JWT_SECRET": "${PGRST_JWT_SECRET:-mecha-dev-secret-please-override-32ch}",
+      "SETTLE_TIMEOUT_MS": "50000"
+    },
+    "ports": [],
+    "volumes": [],
+    "volumes_from": [
+      "snapcards-lake:ro"
+    ],
+    "depends_on": {
+      "snapcards-launch": {
+        "condition": "service_healthy"
+      }
+    }
+  },
+  "deps": [
+    ":browser",
+    ":launch:outs"
+  ],
+  "dockerfile": {
+    "from": {
+      "ref": ":browser",
+      "name": "snapcards-browser"
+    },
+    "preamble": [],
+    "defaultPreamble": null,
+    "add": [],
+    "mounts": [],
+    "secrets": {},
+    "extra_hosts": [],
+    "epilogue": [],
+    "copy": [
+      {
+        "from": {
+          "name": "plugins_omnishell-runtime-image"
+        },
+        "srcs": [
+          "/"
+        ],
+        "dst": "/omnishell",
+        "link": true,
+        "parents": false,
+        "exclude": []
+      }
+    ],
+    "defaultCopy": null,
+    "healthcheck": null,
+    "expose": [],
+    "entrypoint": null,
+    "incremental": false,
+    "cmd": null
+  },
+  "entrypoint": {
+    "name": "entrypoint",
+    "do": "$env.LAKE_DATA = (($env.BAYT_LOCAL_WORK_DIR? | default $nu.temp-dir) | path join 'lake-data'); $env.LAKE_EXTENSIONS = (($env.BAYT_LOCAL_WORK_DIR? | default $nu.temp-dir) | path join 'lake-extensions'); let pronto = (^mise where github:bonisoft3/pronto | str trim); let omnishell = (^mise where github:bonisoft3/omnishell | str trim); let mecha = (^mise where github:bonisoft3/mecha | str trim); let z3 = (^mise which z3 --tool github:Z3Prover/z3@z3-4.15.4 | str trim); HOST_Z3_EXECUTABLE=$z3 SNAPCARDS_ACCEPTANCE_IN_CLUSTER=yes deno run --import-map ([([$pronto deno.json] | path join | open | get imports | transpose k v | where {|r| $r.v !~ '^\\.' } | transpose --header-row --as-record) ([$mecha services compute deno.json] | path join | open | get imports | transpose k v | where {|r| $r.v !~ '^\\.' } | transpose --header-row --as-record) ([$mecha packages mecha-edge deno.json] | path join | open | get imports | transpose k v | where {|r| $r.v !~ '^\\.' } | transpose --header-row --as-record) ([$mecha packages mecha-browser cluster.deno.json] | path join | open | get imports | transpose k v | where {|r| $r.v !~ '^\\.' } | transpose --header-row --as-record) ([$mecha packages machine-test deno.json] | path join | open | get imports | transpose k v | where {|r| $r.v !~ '^\\.' } | transpose --header-row --as-record) ([checkout-ui deno.json] | path join | open | get imports | transpose k v | where {|r| $r.v !~ '^\\.' } | transpose --header-row --as-record) ([commerce deno.json] | path join | open | get imports | transpose k v | where {|r| $r.v !~ '^\\.' } | transpose --header-row --as-record) ([tests deno.json] | path join | open | get imports | transpose k v | where {|r| $r.v !~ '^\\.' } | transpose --header-row --as-record) {'@bonisoft3/pronto/': ($pronto | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/' | str join) '@bonisoft3/omnishell/': ($omnishell | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/' | str join) '@bonisoft3/mecha/': ($mecha | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/' | str join) '@mecha/compute/': ($mecha | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/services/compute/' | str join) '@mecha/client/types': ($mecha | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/services/compute/portable-contract.ts' | str join) '@mecha/incremental-views': ($mecha | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/packages/incremental-views/runtime.ts' | str join) '@mecha/postgrest-js': ($mecha | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/packages/postgrest-js/src/index.ts' | str join)}] | into record | {imports: $in} | to json --raw | url encode | prepend 'data:application/json,' | str join) --config tests/deno.json --no-lock --allow-all --unsafely-ignore-certificate-errors=caddy,localhost,127.0.0.1,localhost,mailpit,checkout-simulator,prodigi-simulator,cloudprinter-simulator tests/acceptance.ts .",
+    "priority": 0,
+    "shell": "nu",
+    "stop": false,
+    "srcs": {
+      "globs": [],
+      "defaultGlobs": null,
+      "exclude": [],
+      "defaultExclude": null
+    },
+    "env": {
+      "APP_URL": {
+        "peer": "caddy",
+        "port": "door",
+        "part": "addr",
+        "host": "localhost",
+        "prefix": "https://",
+        "suffix": ""
+      },
+      "DATABASE_URL": [
+        "postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@",
+        {
+          "peer": "database",
+          "port": "pg",
+          "part": "addr",
+          "prefix": "",
+          "suffix": ""
+        },
+        "/${POSTGRES_DB:-snapcards}"
+      ],
+      "DOOR": {
+        "peer": "caddy",
+        "port": "http",
+        "part": "addr",
+        "prefix": "http://",
+        "suffix": ""
+      },
+      "LAKE_CATALOG": [
+        "postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@",
+        {
+          "peer": "database",
+          "port": "pg",
+          "part": "addr",
+          "prefix": "",
+          "suffix": ""
+        },
+        "/lake"
+      ],
+      "ORIGIN": [
+        "${ORIGIN:-https://",
+        {
+          "peer": "caddy",
+          "port": "door",
+          "part": "addr",
+          "host": "localhost",
+          "prefix": "",
+          "suffix": ""
+        },
+        "}"
+      ],
+      "PGRST_JWT_SECRET": "${PGRST_JWT_SECRET:-mecha-dev-secret-please-override-32ch}",
+      "SETTLE_TIMEOUT_MS": "50000"
+    },
+    "after": {
+      "launch": "healthy"
+    },
+    "host": true
+  },
+  "env": {},
+  "outs": {
+    "globs": [],
+    "exclude": []
+  },
+  "process-compose": {
+    "activate": "mise x --"
+  },
+  "srcs": {
+    "globs": [
+      "tests/**",
+      ".pronto/cluster.json",
+      "tests/**",
+      "messages/*.json",
+      "checkout-ui/deno.json",
+      "checkout-ui/host-adapter.ts",
+      "checkout-ui/host-machines.ts",
+      "commerce/deno.json",
+      "commerce/catalogue.ts",
+      "shell/units/delivery-map/**",
+      ".pronto/shell/**",
+      "screens/print.html",
+      "shell/shared/address-formats.css",
+      "shell/screens/print.css",
+      "shell/hatches/print-checkout.js"
+    ],
+    "defaultGlobs": null,
+    "exclude": [],
+    "defaultExclude": null
+  },
+  "state": {
+    "globs": []
+  },
+  "visibility": "internal",
+  "cmds": [],
+  "cache": {
+    "full": false,
+    "similar": false
+  }
+}

@@ -20,5 +20,4 @@ FROM scratch AS lake_bayt
 COPY --from=lake_bayt_ctxs /monorepo /monorepo
 COPY --from=snapcards-database_bayt /monorepo /monorepo
 COPY --from=snapcards-migrate_bayt /monorepo /monorepo
-COPY --from=snapcards-airlock-upgrade_bayt /monorepo /monorepo
 COPY --from=snapcards-timer-check_bayt /monorepo /monorepo

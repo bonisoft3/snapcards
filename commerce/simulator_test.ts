@@ -1,3 +1,6 @@
+import { suite } from "../tests/battery.ts";
+const testCase = suite({ id: "commerce-simulator", host: "http-simulator", origin: "authored" });
+
 // The Stripe simulator against Stripe's own SDK and webhook verifier: what the
 // print-session and print-check handlers ask it is answered as the service
 // would answer. Every request stays on 127.0.0.1.
@@ -123,7 +126,7 @@ function stack(clock?: { now: number }) {
 	};
 }
 
-Deno.test("the app's provider creates and reads a session the service would accept", async () => {
+testCase("the app's provider creates and reads a session the service would accept", async () => {
 	await using s = stack();
 	const made = order();
 	const session = await s.provider.createCheckout(made);
@@ -169,7 +172,7 @@ Deno.test("the app's provider creates and reads a session the service would acce
 
 // Stripe refuses Pix outside BRL, so the simulator must, or a USD order offering
 // it would pass here and fail at Stripe.
-Deno.test("pix is refused outside brl", async () => {
+testCase("pix is refused outside brl", async () => {
 	await using s = stack();
 	await assert.rejects(
 		s.sdk.checkout.sessions.create({
@@ -184,7 +187,7 @@ Deno.test("pix is refused outside brl", async () => {
 	);
 });
 
-Deno.test("a Pix completes the session unpaid from the page, and its payment says whether the bank settled it", async () => {
+testCase("a Pix completes the session unpaid from the page, and its payment says whether the bank settled it", async () => {
 	await using s = stack();
 	const read = async (id: string) =>
 		await (await fetch(`${s.origin}/v1/checkout/sessions/${id}?expand%5B%5D=payment_intent`, {
@@ -213,7 +216,7 @@ Deno.test("a Pix completes the session unpaid from the page, and its payment say
 	assert.equal(refused.status, 400, "a card-only session has no Pix");
 });
 
-Deno.test("Stripe refuses a session expiring within 30 minutes, which the order's guard stays clear of", async () => {
+testCase("Stripe refuses a session expiring within 30 minutes, which the order's guard stays clear of", async () => {
 	await using s = stack();
 	const aged = (ms: number) => {
 		const made = order();
@@ -227,7 +230,7 @@ Deno.test("Stripe refuses a session expiring within 30 minutes, which the order'
 	);
 });
 
-Deno.test("an idempotency key replays its first answer and refuses other parameters", async () => {
+testCase("an idempotency key replays its first answer and refuses other parameters", async () => {
 	await using s = stack();
 	const made = order();
 	const first = await s.provider.createCheckout(made);
@@ -276,7 +279,7 @@ Deno.test("an idempotency key replays its first answer and refuses other paramet
 	);
 });
 
-Deno.test("only the account's key is accepted, and unmodelled parameters are refused", async () => {
+testCase("only the account's key is accepted, and unmodelled parameters are refused", async () => {
 	await using s = stack();
 	const stranger = provider(s.sdk, s.origin, "sk_test_someone_else");
 	await assert.rejects(
@@ -330,7 +333,7 @@ Deno.test("only the account's key is accepted, and unmodelled parameters are ref
 	);
 });
 
-Deno.test("paying completes the session, redirects, and sends a completed event Stripe's verifier accepts", async () => {
+testCase("paying completes the session, redirects, and sends a completed event Stripe's verifier accepts", async () => {
 	await using s = stack();
 	const made = order();
 	const session = await s.provider.createCheckout(made);
@@ -370,7 +373,7 @@ Deno.test("paying completes the session, redirects, and sends a completed event 
 	assert.equal(s.received.length, 1);
 });
 
-Deno.test("a declined card leaves the session open and unpaid with no event", async () => {
+testCase("a declined card leaves the session open and unpaid with no event", async () => {
 	await using s = stack();
 	const session = await s.provider.createCheckout(order());
 	const declined = await s.act(session.id, "decline");
@@ -385,7 +388,7 @@ Deno.test("a declined card leaves the session open and unpaid with no event", as
 	assert.deepEqual(await s.events(session.id), []);
 });
 
-Deno.test("expiry by the API, the page or the clock sends one expired event; an expired session cannot expire again", async () => {
+testCase("expiry by the API, the page or the clock sends one expired event; an expired session cannot expire again", async () => {
 	const clock = { now: Date.parse("2026-11-02T12:00:00Z") };
 	await using s = stack(clock);
 		const at = new Date(clock.now).toISOString();
@@ -423,7 +426,7 @@ Deno.test("expiry by the API, the page or the clock sends one expired event; an 
 	);
 });
 
-Deno.test("an asynchronous payment completes unpaid, then succeeds or fails by event", async () => {
+testCase("an asynchronous payment completes unpaid, then succeeds or fails by event", async () => {
 	await using s = stack();
 		const control = (id: string, step: string) =>
 		fetch(`${s.origin}/_simulator/checkout/sessions/${id}/${step}`, {
@@ -460,7 +463,7 @@ Deno.test("an asynchronous payment completes unpaid, then succeeds or fails by e
 	]);
 });
 
-Deno.test("held events wait for release; a resend repeats the same event with a fresh signature", async () => {
+testCase("held events wait for release; a resend repeats the same event with a fresh signature", async () => {
 	await using s = stack();
 	const session = await s.provider.createCheckout(order());
 	await fetch(`${s.origin}/_simulator/webhooks/hold`, { method: "POST" });

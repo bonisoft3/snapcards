@@ -1,0 +1,44 @@
+{
+  "durability": "live",
+  "fields": [
+    {
+      "bounds": {
+        "sizeMin": 1
+      },
+      "name": "id",
+      "pk": true,
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMin": 1
+      },
+      "name": "run",
+      "type": "string",
+      "required": true
+    },
+    {
+      "defaulted": true,
+      "default": "drafting",
+      "enum": [
+        "drafting",
+        "drawing2",
+        "drawing23",
+        "drawn2_complete",
+        "drawn2_partial",
+        "drawn2_failed",
+        "drawing3_complete",
+        "drawing3_partial",
+        "drawing3_failed",
+        "done",
+        "partial",
+        "failed"
+      ],
+      "machine": true,
+      "name": "status",
+      "type": "string",
+      "required": true
+    }
+  ]
+}

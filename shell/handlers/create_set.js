@@ -131,17 +131,15 @@ const app = ({ context, event }) => {
     const allCardRows = canonSort(context.rows?.flashcard ?? context.reads?.flashcard ?? []);
     const deckId = String(allCardRows.find((c) => c && c.id === cardId)?.set_id || "");
     const deckRow = canonSort(context.rows?.card_set ?? context.reads?.card_set ?? []).find((s) => s && s.id === deckId);
-    const press = canonSort(context.rows?.print_config ?? context.reads?.print_config ?? []).find((c) => c && c.id === "press");
     const owned = Boolean(deckRow?.owner) && deckRow.owner === meId;
     const deckCards = allCardRows.filter((c) => c && c.set_id === deckId);
     const at = deckCards.findIndex((c) => c.id === cardId);
     if (!deckRow || !owned || at < 0 || deckCards.length < 2) return { updates: [dropIntent] };
     const left = deckCards.filter((c) => c.id !== cardId);
-    // The press lease rewritten as it is keeps the two server writes out of one /crud/tx batch.
+    // The tab intent separates server writes without requiring a print lease after a reload.
     const cardUpdates = [
-      dropIntent,
       { op: "patch", entity: "card_set", id: deckId, row: { count: left.length } },
-      { op: "patch", entity: "print_config", id: "press", row: { set_id: press.set_id } },
+      dropIntent,
       { op: "delete", entity: "flashcard", id: cardId }
     ];
     const session = canonSort(context.rows?.play_session ?? context.reads?.play_session ?? []).find((x) => x && x.id === "session");
@@ -947,7 +945,9 @@ const machine = {spec, execute: ((spec, rules, Statechart) => {
   }]))};
   // The timers a step leaves to its host, as XState leaves them.
   let scheduled = [];
+  let traced;
   const step = Statechart(chart, {
+    trace: entry => { if (traced) traced.push(entry); },
     // A named delay is the setup's: milliseconds, or the context field that
     // holds them when the state is entered.
     delay: (state, name) => {
@@ -982,6 +982,7 @@ const machine = {spec, execute: ((spec, rules, Statechart) => {
   const timers = () => scheduled.length ? {actions: scheduled} : {};
   return (input) => {
     const { state, event, context, viewers } = harden(input);
+    traced = input.trace === true ? [] : undefined;
     if (input.initialize === true) {
       if (!spec.initialize) refuse("initialization is not declared");
       check(spec.initialize.input, input.payload, "input", refuse);
@@ -1023,7 +1024,7 @@ const machine = {spec, execute: ((spec, rules, Statechart) => {
       if (message.refusal === null) throw error;
       return {kind: "rejected", reason: message.refusal};
     }
-    return { kind: "accepted", state: next, views: project(next, viewers), ...publish(next), ...timers() };
+    return { kind: "accepted", state: next, views: project(next, viewers), ...publish(next), ...timers(), ...(traced ? {trace: traced} : {}) };
   };
 })(spec, (() => {
 return {

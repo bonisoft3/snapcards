@@ -1,0 +1,92 @@
+{
+  "durability": "tab",
+  "fields": [
+    {
+      "enum": [
+        "config",
+        "press"
+      ],
+      "name": "id",
+      "pk": true,
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMin": 1
+      },
+      "name": "set_id",
+      "type": "string",
+      "required": true
+    },
+    {
+      "enum": [
+        "a4",
+        "letter"
+      ],
+      "name": "paper",
+      "type": "string",
+      "required": true
+    },
+    {
+      "enum": [
+        "standard",
+        "mini",
+        "jumbo",
+        "poster"
+      ],
+      "name": "card_size",
+      "type": "string",
+      "required": true
+    },
+    {
+      "enum": [
+        "fold",
+        "duplex_h",
+        "duplex_v",
+        "2x2",
+        "3x3"
+      ],
+      "name": "layout",
+      "type": "string",
+      "required": true
+    },
+    {
+      "enum": [
+        "no",
+        "yes"
+      ],
+      "name": "cut_lines",
+      "type": "string",
+      "required": true
+    },
+    {
+      "enum": [
+        "portrait",
+        "landscape"
+      ],
+      "name": "orientation",
+      "type": "string",
+      "required": true
+    },
+    {
+      "enum": [
+        "print_at_home",
+        "print_shop",
+        "prodigi"
+      ],
+      "name": "vendor",
+      "type": "string",
+      "required": true
+    },
+    {
+      "enum": [
+        "gloss",
+        "mohawk"
+      ],
+      "name": "stock",
+      "type": "string",
+      "required": true
+    }
+  ]
+}

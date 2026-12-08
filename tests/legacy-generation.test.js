@@ -1,16 +1,20 @@
+import { suite } from "./battery.ts";
+const testCase = suite({ id: "legacy-generation", host: "linkedom", origin: "authored" });
+
 import { machineAttribute, screenMarkup } from "./screen-markup.js";
 import assert from "node:assert/strict";
 import { parseHTML } from "npm:linkedom@0.18.4";
 import { withBrowser } from "@bonisoft3/omnishell/interpreter/smoke-browser.js";
 import { FIXTURE_CARRIERS } from "@bonisoft3/omnishell/interpreter/fixture-types.js";
+import { loadShell } from "@bonisoft3/omnishell/load-shell.ts";
 
-const shell = JSON.parse(await Deno.readTextFile(new URL("../shell/shell.json", import.meta.url)));
+const shell = await loadShell(new URL("../", import.meta.url), { inlineSeed: false });
 const markup = await screenMarkup("generate");
 const chart = machineAttribute(markup.match(/id="generation-form"[^>]*data-machine='([^']+)'/)[1]);
 const handlers = ["row-is", "tab-fill", "count-step", "generation-input", "legacy-generation-run"];
 const sources = Object.fromEntries(await Promise.all(handlers.map(async (name) => [name, await Deno.readTextFile(new URL(`../shell/handlers/${name}.js`, import.meta.url))])));
 
-for (const status of ["generating", "done", "partial", "failed"]) for (const scenario of ["completed", "deleted", "held", "cross-tab", "edit", "navigation"]) Deno.test({
+for (const status of ["generating", "done", "partial", "failed"]) for (const scenario of ["completed", "deleted", "held", "cross-tab", "edit", "navigation"]) testCase({
   name: `a legacy ${status} device form reloads with ${scenario} deck`, sanitizeOps: false, sanitizeResources: false,
   async fn() {
     await import("https://cdn.jsdelivr.net/npm/ses@1.15.0/dist/ses.umd.min.js");

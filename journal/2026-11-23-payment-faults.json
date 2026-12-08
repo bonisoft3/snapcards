@@ -1,0 +1,2799 @@
+{
+  "date": "2026-11-23",
+  "scope": "Payment effect boundary; direct and loopback HTTP adapters; deployed webhook route and database effect queue excluded",
+  "gates": {
+    "doctor": 0,
+    "generate": 0,
+    "lint": 0,
+    "build": 0,
+    "test": 0,
+    "integrate@host": 0
+  },
+  "host": {
+    "acceptance": 25,
+    "checkout": 7,
+    "commerce": 42,
+    "delivery_map": 1,
+    "visual_critical": 0,
+    "visual_advisory": 2826
+  },
+  "suites": {
+    "payment-faults": {
+      "statuses": {
+        "passed": 14,
+        "failed": 0,
+        "blocked": 0,
+        "skipped": 0
+      },
+      "caseExecutionMs": 630.0932099999998,
+      "planningCost": 2546
+    },
+    "payment-fault-framework": {
+      "statuses": {
+        "passed": 2,
+        "failed": 0,
+        "blocked": 0,
+        "skipped": 0
+      },
+      "caseExecutionMs": 114.85975000000008,
+      "planningCost": 2
+    },
+    "payment-oracles": {
+      "statuses": {
+        "passed": 4,
+        "failed": 0,
+        "blocked": 0,
+        "skipped": 0
+      },
+      "caseExecutionMs": 34.84445899999997,
+      "planningCost": 4
+    }
+  },
+  "generatedCases": [
+    {
+      "title": "paid-read",
+      "status": "passed",
+      "planningCost": 140,
+      "elapsedMs": 158.68741699999998,
+      "schedule": {
+        "id": "paid-read",
+        "steps": [
+          {
+            "operation": "create"
+          },
+          {
+            "operation": "pay"
+          },
+          {
+            "heal": true
+          },
+          {
+            "operation": "read"
+          }
+        ],
+        "ambiguous": true
+      }
+    },
+    {
+      "title": "checkout-request-lost",
+      "status": "passed",
+      "planningCost": 152,
+      "elapsedMs": 60.84770899999995,
+      "schedule": {
+        "id": "checkout-request-lost",
+        "steps": [
+          {
+            "operation": "create",
+            "request": "drop"
+          },
+          {
+            "operation": "create"
+          },
+          {
+            "operation": "pay"
+          },
+          {
+            "heal": true
+          },
+          {
+            "operation": "read"
+          }
+        ],
+        "ambiguous": true
+      }
+    },
+    {
+      "title": "checkout-reply-lost",
+      "status": "passed",
+      "planningCost": 176,
+      "elapsedMs": 49.239791999999966,
+      "schedule": {
+        "id": "checkout-reply-lost",
+        "steps": [
+          {
+            "operation": "create",
+            "response": "drop"
+          },
+          {
+            "operation": "create"
+          },
+          {
+            "operation": "pay"
+          },
+          {
+            "heal": true
+          },
+          {
+            "operation": "read"
+          }
+        ],
+        "ambiguous": true
+      }
+    },
+    {
+      "title": "checkout-request-duplicated",
+      "status": "passed",
+      "planningCost": 198,
+      "elapsedMs": 44.89499999999998,
+      "schedule": {
+        "id": "checkout-request-duplicated",
+        "steps": [
+          {
+            "operation": "create",
+            "request": "duplicate"
+          },
+          {
+            "operation": "create"
+          },
+          {
+            "operation": "pay"
+          },
+          {
+            "heal": true
+          },
+          {
+            "operation": "read"
+          }
+        ],
+        "ambiguous": true
+      }
+    },
+    {
+      "title": "payment-request-lost",
+      "status": "passed",
+      "planningCost": 152,
+      "elapsedMs": 29.94908300000003,
+      "schedule": {
+        "id": "payment-request-lost",
+        "steps": [
+          {
+            "operation": "create"
+          },
+          {
+            "operation": "pay",
+            "request": "drop"
+          },
+          {
+            "operation": "pay"
+          },
+          {
+            "heal": true
+          },
+          {
+            "operation": "read"
+          }
+        ],
+        "ambiguous": true
+      }
+    },
+    {
+      "title": "payment-reply-lost",
+      "status": "passed",
+      "planningCost": 176,
+      "elapsedMs": 27.80816699999997,
+      "schedule": {
+        "id": "payment-reply-lost",
+        "steps": [
+          {
+            "operation": "create"
+          },
+          {
+            "operation": "pay",
+            "response": "drop"
+          },
+          {
+            "operation": "pay"
+          },
+          {
+            "heal": true
+          },
+          {
+            "operation": "read"
+          }
+        ],
+        "ambiguous": true
+      }
+    },
+    {
+      "title": "payment-request-duplicated",
+      "status": "passed",
+      "planningCost": 198,
+      "elapsedMs": 30.798584000000005,
+      "schedule": {
+        "id": "payment-request-duplicated",
+        "steps": [
+          {
+            "operation": "create"
+          },
+          {
+            "operation": "pay",
+            "request": "duplicate"
+          },
+          {
+            "operation": "pay"
+          },
+          {
+            "heal": true
+          },
+          {
+            "operation": "read"
+          }
+        ],
+        "ambiguous": true
+      }
+    },
+    {
+      "title": "read-request-lost",
+      "status": "passed",
+      "planningCost": 188,
+      "elapsedMs": 31.373457999999914,
+      "schedule": {
+        "id": "read-request-lost",
+        "steps": [
+          {
+            "operation": "create"
+          },
+          {
+            "operation": "pay"
+          },
+          {
+            "operation": "read",
+            "request": "drop"
+          },
+          {
+            "operation": "read"
+          },
+          {
+            "heal": true
+          },
+          {
+            "operation": "read"
+          }
+        ],
+        "ambiguous": true
+      }
+    },
+    {
+      "title": "read-reply-lost",
+      "status": "passed",
+      "planningCost": 212,
+      "elapsedMs": 32.955375000000004,
+      "schedule": {
+        "id": "read-reply-lost",
+        "steps": [
+          {
+            "operation": "create"
+          },
+          {
+            "operation": "pay"
+          },
+          {
+            "operation": "read",
+            "response": "drop"
+          },
+          {
+            "operation": "read"
+          },
+          {
+            "heal": true
+          },
+          {
+            "operation": "read"
+          }
+        ],
+        "ambiguous": true
+      }
+    },
+    {
+      "title": "read-request-duplicated",
+      "status": "passed",
+      "planningCost": 234,
+      "elapsedMs": 34.266208000000006,
+      "schedule": {
+        "id": "read-request-duplicated",
+        "steps": [
+          {
+            "operation": "create"
+          },
+          {
+            "operation": "pay"
+          },
+          {
+            "operation": "read",
+            "request": "duplicate"
+          },
+          {
+            "operation": "read"
+          },
+          {
+            "heal": true
+          },
+          {
+            "operation": "read"
+          }
+        ],
+        "ambiguous": true
+      }
+    },
+    {
+      "title": "webhook-pass",
+      "status": "passed",
+      "planningCost": 178,
+      "elapsedMs": 32.51212499999997,
+      "schedule": {
+        "id": "webhook-pass",
+        "steps": [
+          {
+            "operation": "create"
+          },
+          {
+            "operation": "pay"
+          },
+          {
+            "webhook": "pass"
+          },
+          {
+            "heal": true
+          },
+          {
+            "operation": "read"
+          }
+        ],
+        "ambiguous": true
+      }
+    },
+    {
+      "title": "webhook-drop",
+      "status": "passed",
+      "planningCost": 148,
+      "elapsedMs": 25.398000000000025,
+      "schedule": {
+        "id": "webhook-drop",
+        "steps": [
+          {
+            "operation": "create"
+          },
+          {
+            "operation": "pay"
+          },
+          {
+            "webhook": "drop"
+          },
+          {
+            "heal": true
+          },
+          {
+            "operation": "read"
+          }
+        ],
+        "ambiguous": true
+      }
+    },
+    {
+      "title": "webhook-duplicate",
+      "status": "passed",
+      "planningCost": 208,
+      "elapsedMs": 36.50645899999995,
+      "schedule": {
+        "id": "webhook-duplicate",
+        "steps": [
+          {
+            "operation": "create"
+          },
+          {
+            "operation": "pay"
+          },
+          {
+            "webhook": "duplicate"
+          },
+          {
+            "heal": true
+          },
+          {
+            "operation": "read"
+          }
+        ],
+        "ambiguous": true
+      }
+    },
+    {
+      "title": "webhook-hold",
+      "status": "passed",
+      "planningCost": 186,
+      "elapsedMs": 34.85583299999996,
+      "schedule": {
+        "id": "webhook-hold",
+        "steps": [
+          {
+            "operation": "create"
+          },
+          {
+            "operation": "pay"
+          },
+          {
+            "webhook": "hold"
+          },
+          {
+            "heal": true
+          },
+          {
+            "webhook": "release"
+          },
+          {
+            "operation": "read"
+          }
+        ],
+        "ambiguous": true
+      }
+    }
+  ],
+  "counterexample": {
+    "scenario": {
+      "id": "payment-reply-lost",
+      "steps": [
+        {
+          "operation": "create"
+        },
+        {
+          "operation": "pay"
+        },
+        {
+          "heal": true
+        },
+        {
+          "operation": "read"
+        }
+      ],
+      "ambiguous": true
+    },
+    "original": {
+      "observations": [
+        {
+          "tick": 0,
+          "sessionId": "session-1",
+          "paymentId": "",
+          "providerPaid": false,
+          "clientPaid": false,
+          "healed": false,
+          "pending": [],
+          "held": []
+        },
+        {
+          "tick": 1,
+          "sessionId": "session-1",
+          "paymentId": "",
+          "providerPaid": false,
+          "clientPaid": false,
+          "healed": false,
+          "pending": [],
+          "held": []
+        },
+        {
+          "tick": 2,
+          "sessionId": "session-1",
+          "paymentId": "payment-1",
+          "providerPaid": true,
+          "clientPaid": false,
+          "healed": false,
+          "pending": [],
+          "held": []
+        },
+        {
+          "tick": 3,
+          "sessionId": "session-1",
+          "paymentId": "payment-1",
+          "providerPaid": true,
+          "clientPaid": false,
+          "healed": false,
+          "pending": [
+            0
+          ],
+          "held": []
+        },
+        {
+          "tick": 4,
+          "sessionId": "session-1",
+          "paymentId": "payment-1",
+          "providerPaid": true,
+          "clientPaid": false,
+          "healed": false,
+          "pending": [
+            0
+          ],
+          "held": []
+        },
+        {
+          "tick": 5,
+          "sessionId": "session-1",
+          "paymentId": "payment-1",
+          "providerPaid": true,
+          "clientPaid": false,
+          "healed": false,
+          "pending": [
+            0
+          ],
+          "held": []
+        },
+        {
+          "tick": 6,
+          "sessionId": "session-1",
+          "paymentId": "payment-1",
+          "providerPaid": true,
+          "clientPaid": false,
+          "healed": true,
+          "pending": [
+            0
+          ],
+          "held": []
+        },
+        {
+          "tick": 7,
+          "sessionId": "session-1",
+          "paymentId": "payment-1",
+          "providerPaid": true,
+          "clientPaid": false,
+          "healed": true,
+          "pending": [
+            0
+          ],
+          "held": []
+        },
+        {
+          "tick": 8,
+          "sessionId": "session-1",
+          "paymentId": "payment-1",
+          "providerPaid": true,
+          "clientPaid": false,
+          "healed": true,
+          "pending": [
+            0
+          ],
+          "held": []
+        }
+      ],
+      "machines": {
+        "version": 1,
+        "roots": [
+          {
+            "version": 1,
+            "machine": "provider",
+            "code": "0d812369da5d88c0e449a6bb219062021b9259186819ba3608332bad2eca2ef7",
+            "initial": {
+              "phase": "absent",
+              "state": {
+                "phase": "absent",
+                "orderId": "order-1",
+                "idempotencyKey": "checkout-key",
+                "sessionId": "",
+                "paymentId": ""
+              },
+              "timers": [],
+              "views": [],
+              "environment": {
+                "now": 1000,
+                "entropy": "",
+                "viewers": []
+              }
+            }
+          },
+          {
+            "version": 1,
+            "machine": "safety",
+            "code": "98e24cb6e9c498b959b6b74f508960c272363539491a56ac391254670fc623db",
+            "initial": {
+              "phase": "watching",
+              "state": {
+                "phase": "watching",
+                "sessionId": "",
+                "paymentId": "",
+                "violated": false
+              },
+              "timers": [],
+              "views": [],
+              "environment": {
+                "now": 1000,
+                "entropy": "",
+                "viewers": []
+              }
+            }
+          },
+          {
+            "version": 1,
+            "machine": "ambiguousCommit",
+            "code": "566e4ad43bcfa039a097a02a6b92a7bb78dadeb07662532dbd8ddb32cc072080",
+            "initial": {
+              "phase": "watching",
+              "state": {
+                "phase": "watching",
+                "reached": false,
+                "finished": false,
+                "violated": false
+              },
+              "timers": [],
+              "views": [],
+              "environment": {
+                "now": 1000,
+                "entropy": "",
+                "viewers": []
+              }
+            }
+          },
+          {
+            "version": 1,
+            "machine": "reconciliation",
+            "code": "cdda93bd130a42914560c8c0fb3ce630c3797cd1d9735623315457b91353d891",
+            "initial": {
+              "phase": "watching",
+              "state": {
+                "phase": "watching",
+                "providerPaid": false,
+                "clientPaid": false,
+                "healed": false,
+                "finished": false,
+                "reconciled": false,
+                "violated": false
+              },
+              "timers": [],
+              "views": [],
+              "environment": {
+                "now": 1000,
+                "entropy": "",
+                "viewers": []
+              }
+            }
+          },
+          {
+            "version": 1,
+            "machine": "request",
+            "code": "e780d32722dfa704bec747f66c3dfd8853b5ab7f9027b03159304228e0f601a9",
+            "initial": {
+              "phase": "active",
+              "state": {
+                "phase": "active",
+                "passed": 0,
+                "dropped": 0,
+                "duplicated": 0,
+                "held": 0,
+                "released": 0,
+                "pending": 0
+              },
+              "timers": [],
+              "views": [],
+              "environment": {
+                "now": 1000,
+                "entropy": "",
+                "viewers": []
+              }
+            }
+          },
+          {
+            "version": 1,
+            "machine": "response",
+            "code": "436e433f8b639bcb7e786fb25d0aaacdbdc9d1743cf0860141edfffd28c815f8",
+            "initial": {
+              "phase": "active",
+              "state": {
+                "phase": "active",
+                "passed": 0,
+                "dropped": 0,
+                "duplicated": 0,
+                "held": 0,
+                "released": 0,
+                "pending": 0
+              },
+              "timers": [],
+              "views": [],
+              "environment": {
+                "now": 1000,
+                "entropy": "",
+                "viewers": []
+              }
+            }
+          },
+          {
+            "version": 1,
+            "machine": "webhook",
+            "code": "41c642a692afa59a9dbd0a9f7930df630922c85025a8cf65ae0b31ea4d40d249",
+            "initial": {
+              "phase": "active",
+              "state": {
+                "phase": "active",
+                "passed": 0,
+                "dropped": 0,
+                "duplicated": 0,
+                "held": 0,
+                "released": 0,
+                "pending": 0
+              },
+              "timers": [],
+              "views": [],
+              "environment": {
+                "now": 1000,
+                "entropy": "",
+                "viewers": []
+              }
+            }
+          }
+        ],
+        "nodes": [
+          {
+            "root": 0,
+            "parent": null,
+            "step": {
+              "stimulus": {
+                "kind": "event",
+                "event": "create",
+                "payload": {
+                  "orderId": "order-1",
+                  "idempotencyKey": "checkout-key"
+                }
+              },
+              "outcome": {
+                "kind": "accepted",
+                "trace": [
+                  {
+                    "state": "absent",
+                    "key": "create",
+                    "index": 0,
+                    "from": "absent",
+                    "to": "open"
+                  }
+                ],
+                "observation": {
+                  "phase": "open",
+                  "state": {
+                    "phase": "open",
+                    "orderId": "order-1",
+                    "idempotencyKey": "checkout-key",
+                    "sessionId": "checkout-order-1",
+                    "paymentId": ""
+                  },
+                  "timers": [],
+                  "views": [],
+                  "environment": {
+                    "now": 1000,
+                    "entropy": "",
+                    "viewers": []
+                  }
+                }
+              }
+            }
+          },
+          {
+            "root": 0,
+            "parent": 0,
+            "step": {
+              "stimulus": {
+                "kind": "event",
+                "event": "pay",
+                "payload": {
+                  "orderId": "order-1",
+                  "idempotencyKey": "checkout-key"
+                }
+              },
+              "outcome": {
+                "kind": "accepted",
+                "trace": [
+                  {
+                    "state": "open",
+                    "key": "pay",
+                    "index": 0,
+                    "from": "open",
+                    "to": "paid"
+                  }
+                ],
+                "observation": {
+                  "phase": "paid",
+                  "state": {
+                    "phase": "paid",
+                    "orderId": "order-1",
+                    "idempotencyKey": "checkout-key",
+                    "sessionId": "checkout-order-1",
+                    "paymentId": "payment-order-1"
+                  },
+                  "timers": [],
+                  "views": [],
+                  "environment": {
+                    "now": 1000,
+                    "entropy": "",
+                    "viewers": []
+                  }
+                }
+              }
+            }
+          },
+          {
+            "root": 0,
+            "parent": 1,
+            "step": {
+              "stimulus": {
+                "kind": "event",
+                "event": "pay",
+                "payload": {
+                  "orderId": "order-1",
+                  "idempotencyKey": "checkout-key"
+                }
+              },
+              "outcome": {
+                "kind": "accepted",
+                "trace": [
+                  {
+                    "state": "paid",
+                    "key": "pay",
+                    "index": 0,
+                    "from": "paid",
+                    "to": "paid"
+                  }
+                ],
+                "observation": {
+                  "phase": "paid",
+                  "state": {
+                    "phase": "paid",
+                    "orderId": "order-1",
+                    "idempotencyKey": "checkout-key",
+                    "sessionId": "checkout-order-1",
+                    "paymentId": "payment-order-1"
+                  },
+                  "timers": [],
+                  "views": [],
+                  "environment": {
+                    "now": 1000,
+                    "entropy": "",
+                    "viewers": []
+                  }
+                }
+              }
+            }
+          },
+          {
+            "root": 0,
+            "parent": 2,
+            "step": {
+              "stimulus": {
+                "kind": "event",
+                "event": "read",
+                "payload": {
+                  "orderId": "order-1",
+                  "idempotencyKey": "checkout-key"
+                }
+              },
+              "outcome": {
+                "kind": "accepted",
+                "trace": [
+                  {
+                    "state": "paid",
+                    "key": "read",
+                    "index": 0,
+                    "from": "paid",
+                    "to": "paid"
+                  }
+                ],
+                "observation": {
+                  "phase": "paid",
+                  "state": {
+                    "phase": "paid",
+                    "orderId": "order-1",
+                    "idempotencyKey": "checkout-key",
+                    "sessionId": "checkout-order-1",
+                    "paymentId": "payment-order-1"
+                  },
+                  "timers": [],
+                  "views": [],
+                  "environment": {
+                    "now": 1000,
+                    "entropy": "",
+                    "viewers": []
+                  }
+                }
+              }
+            }
+          },
+          {
+            "root": 1,
+            "parent": null,
+            "step": {
+              "stimulus": {
+                "kind": "event",
+                "event": "observe",
+                "payload": {
+                  "sessionId": "session-1",
+                  "paymentId": "",
+                  "providerPaid": false,
+                  "clientPaid": false,
+                  "healed": false
+                }
+              },
+              "outcome": {
+                "kind": "accepted",
+                "trace": [
+                  {
+                    "state": "watching",
+                    "key": "observe",
+                    "index": 0,
+                    "from": "watching",
+                    "to": "watching"
+                  }
+                ],
+                "observation": {
+                  "phase": "watching",
+                  "state": {
+                    "phase": "watching",
+                    "sessionId": "session-1",
+                    "paymentId": "",
+                    "violated": false
+                  },
+                  "timers": [],
+                  "views": [],
+                  "environment": {
+                    "now": 1000,
+                    "entropy": "",
+                    "viewers": []
+                  }
+                }
+              }
+            }
+          },
+          {
+            "root": 1,
+            "parent": 4,
+            "step": {
+              "stimulus": {
+                "kind": "event",
+                "event": "observe",
+                "payload": {
+                  "sessionId": "session-1",
+                  "paymentId": "",
+                  "providerPaid": false,
+                  "clientPaid": false,
+                  "healed": false
+                }
+              },
+              "outcome": {
+                "kind": "accepted",
+                "trace": [
+                  {
+                    "state": "watching",
+                    "key": "observe",
+                    "index": 0,
+                    "from": "watching",
+                    "to": "watching"
+                  }
+                ],
+                "observation": {
+                  "phase": "watching",
+                  "state": {
+                    "phase": "watching",
+                    "sessionId": "session-1",
+                    "paymentId": "",
+                    "violated": false
+                  },
+                  "timers": [],
+                  "views": [],
+                  "environment": {
+                    "now": 1000,
+                    "entropy": "",
+                    "viewers": []
+                  }
+                }
+              }
+            }
+          },
+          {
+            "root": 1,
+            "parent": 5,
+            "step": {
+              "stimulus": {
+                "kind": "event",
+                "event": "observe",
+                "payload": {
+                  "sessionId": "session-1",
+                  "paymentId": "payment-1",
+                  "providerPaid": true,
+                  "clientPaid": false,
+                  "healed": false
+                }
+              },
+              "outcome": {
+                "kind": "accepted",
+                "trace": [
+                  {
+                    "state": "watching",
+                    "key": "observe",
+                    "index": 0,
+                    "from": "watching",
+                    "to": "watching"
+                  }
+                ],
+                "observation": {
+                  "phase": "watching",
+                  "state": {
+                    "phase": "watching",
+                    "sessionId": "session-1",
+                    "paymentId": "payment-1",
+                    "violated": false
+                  },
+                  "timers": [],
+                  "views": [],
+                  "environment": {
+                    "now": 1000,
+                    "entropy": "",
+                    "viewers": []
+                  }
+                }
+              }
+            }
+          },
+          {
+            "root": 1,
+            "parent": 6,
+            "step": {
+              "stimulus": {
+                "kind": "event",
+                "event": "observe",
+                "payload": {
+                  "sessionId": "session-1",
+                  "paymentId": "payment-1",
+                  "providerPaid": true,
+                  "clientPaid": false,
+                  "healed": false
+                }
+              },
+              "outcome": {
+                "kind": "accepted",
+                "trace": [
+                  {
+                    "state": "watching",
+                    "key": "observe",
+                    "index": 0,
+                    "from": "watching",
+                    "to": "watching"
+                  }
+                ],
+                "observation": {
+                  "phase": "watching",
+                  "state": {
+                    "phase": "watching",
+                    "sessionId": "session-1",
+                    "paymentId": "payment-1",
+                    "violated": false
+                  },
+                  "timers": [],
+                  "views": [],
+                  "environment": {
+                    "now": 1000,
+                    "entropy": "",
+                    "viewers": []
+                  }
+                }
+              }
+            }
+          },
+          {
+            "root": 1,
+            "parent": 7,
+            "step": {
+              "stimulus": {
+                "kind": "event",
+                "event": "observe",
+                "payload": {
+                  "sessionId": "session-1",
+                  "paymentId": "payment-1",
+                  "providerPaid": true,
+                  "clientPaid": false,
+                  "healed": false
+                }
+              },
+              "outcome": {
+                "kind": "accepted",
+                "trace": [
+                  {
+                    "state": "watching",
+                    "key": "observe",
+                    "index": 0,
+                    "from": "watching",
+                    "to": "watching"
+                  }
+                ],
+                "observation": {
+                  "phase": "watching",
+                  "state": {
+                    "phase": "watching",
+                    "sessionId": "session-1",
+                    "paymentId": "payment-1",
+                    "violated": false
+                  },
+                  "timers": [],
+                  "views": [],
+                  "environment": {
+                    "now": 1000,
+                    "entropy": "",
+                    "viewers": []
+                  }
+                }
+              }
+            }
+          },
+          {
+            "root": 1,
+            "parent": 8,
+            "step": {
+              "stimulus": {
+                "kind": "event",
+                "event": "observe",
+                "payload": {
+                  "sessionId": "session-1",
+                  "paymentId": "payment-1",
+                  "providerPaid": true,
+                  "clientPaid": false,
+                  "healed": false
+                }
+              },
+              "outcome": {
+                "kind": "accepted",
+                "trace": [
+                  {
+                    "state": "watching",
+                    "key": "observe",
+                    "index": 0,
+                    "from": "watching",
+                    "to": "watching"
+                  }
+                ],
+                "observation": {
+                  "phase": "watching",
+                  "state": {
+                    "phase": "watching",
+                    "sessionId": "session-1",
+                    "paymentId": "payment-1",
+                    "violated": false
+                  },
+                  "timers": [],
+                  "views": [],
+                  "environment": {
+                    "now": 1000,
+                    "entropy": "",
+                    "viewers": []
+                  }
+                }
+              }
+            }
+          },
+          {
+            "root": 1,
+            "parent": 9,
+            "step": {
+              "stimulus": {
+                "kind": "event",
+                "event": "observe",
+                "payload": {
+                  "sessionId": "session-1",
+                  "paymentId": "payment-1",
+                  "providerPaid": true,
+                  "clientPaid": false,
+                  "healed": true
+                }
+              },
+              "outcome": {
+                "kind": "accepted",
+                "trace": [
+                  {
+                    "state": "watching",
+                    "key": "observe",
+                    "index": 0,
+                    "from": "watching",
+                    "to": "watching"
+                  }
+                ],
+                "observation": {
+                  "phase": "watching",
+                  "state": {
+                    "phase": "watching",
+                    "sessionId": "session-1",
+                    "paymentId": "payment-1",
+                    "violated": false
+                  },
+                  "timers": [],
+                  "views": [],
+                  "environment": {
+                    "now": 1000,
+                    "entropy": "",
+                    "viewers": []
+                  }
+                }
+              }
+            }
+          },
+          {
+            "root": 1,
+            "parent": 10,
+            "step": {
+              "stimulus": {
+                "kind": "event",
+                "event": "observe",
+                "payload": {
+                  "sessionId": "session-1",
+                  "paymentId": "payment-1",
+                  "providerPaid": true,
+                  "clientPaid": false,
+                  "healed": true
+                }
+              },
+              "outcome": {
+                "kind": "accepted",
+                "trace": [
+                  {
+                    "state": "watching",
+                    "key": "observe",
+                    "index": 0,
+                    "from": "watching",
+                    "to": "watching"
+                  }
+                ],
+                "observation": {
+                  "phase": "watching",
+                  "state": {
+                    "phase": "watching",
+                    "sessionId": "session-1",
+                    "paymentId": "payment-1",
+                    "violated": false
+                  },
+                  "timers": [],
+                  "views": [],
+                  "environment": {
+                    "now": 1000,
+                    "entropy": "",
+                    "viewers": []
+                  }
+                }
+              }
+            }
+          },
+          {
+            "root": 1,
+            "parent": 11,
+            "step": {
+              "stimulus": {
+                "kind": "event",
+                "event": "observe",
+                "payload": {
+                  "sessionId": "session-1",
+                  "paymentId": "payment-1",
+                  "providerPaid": true,
+                  "clientPaid": false,
+                  "healed": true
+                }
+              },
+              "outcome": {
+                "kind": "accepted",
+                "trace": [
+                  {
+                    "state": "watching",
+                    "key": "observe",
+                    "index": 0,
+                    "from": "watching",
+                    "to": "watching"
+                  }
+                ],
+                "observation": {
+                  "phase": "watching",
+                  "state": {
+                    "phase": "watching",
+                    "sessionId": "session-1",
+                    "paymentId": "payment-1",
+                    "violated": false
+                  },
+                  "timers": [],
+                  "views": [],
+                  "environment": {
+                    "now": 1000,
+                    "entropy": "",
+                    "viewers": []
+                  }
+                }
+              }
+            }
+          },
+          {
+            "root": 1,
+            "parent": 12,
+            "step": {
+              "stimulus": {
+                "kind": "event",
+                "event": "finish",
+                "payload": {}
+              },
+              "outcome": {
+                "kind": "accepted",
+                "trace": [
+                  {
+                    "state": "watching",
+                    "key": "finish",
+                    "index": 0,
+                    "from": "watching",
+                    "to": "watching"
+                  }
+                ],
+                "observation": {
+                  "phase": "watching",
+                  "state": {
+                    "phase": "watching",
+                    "sessionId": "session-1",
+                    "paymentId": "payment-1",
+                    "violated": false
+                  },
+                  "timers": [],
+                  "views": [],
+                  "environment": {
+                    "now": 1000,
+                    "entropy": "",
+                    "viewers": []
+                  }
+                }
+              }
+            }
+          },
+          {
+            "root": 2,
+            "parent": null,
+            "step": {
+              "stimulus": {
+                "kind": "event",
+                "event": "observe",
+                "payload": {
+                  "sessionId": "session-1",
+                  "paymentId": "",
+                  "providerPaid": false,
+                  "clientPaid": false,
+                  "healed": false
+                }
+              },
+              "outcome": {
+                "kind": "accepted",
+                "trace": [
+                  {
+                    "state": "watching",
+                    "key": "observe",
+                    "index": 0,
+                    "from": "watching",
+                    "to": "watching"
+                  }
+                ],
+                "observation": {
+                  "phase": "watching",
+                  "state": {
+                    "phase": "watching",
+                    "reached": false,
+                    "finished": false,
+                    "violated": false
+                  },
+                  "timers": [],
+                  "views": [],
+                  "environment": {
+                    "now": 1000,
+                    "entropy": "",
+                    "viewers": []
+                  }
+                }
+              }
+            }
+          },
+          {
+            "root": 2,
+            "parent": 14,
+            "step": {
+              "stimulus": {
+                "kind": "event",
+                "event": "observe",
+                "payload": {
+                  "sessionId": "session-1",
+                  "paymentId": "",
+                  "providerPaid": false,
+                  "clientPaid": false,
+                  "healed": false
+                }
+              },
+              "outcome": {
+                "kind": "accepted",
+                "trace": [
+                  {
+                    "state": "watching",
+                    "key": "observe",
+                    "index": 0,
+                    "from": "watching",
+                    "to": "watching"
+                  }
+                ],
+                "observation": {
+                  "phase": "watching",
+                  "state": {
+                    "phase": "watching",
+                    "reached": false,
+                    "finished": false,
+                    "violated": false
+                  },
+                  "timers": [],
+                  "views": [],
+                  "environment": {
+                    "now": 1000,
+                    "entropy": "",
+                    "viewers": []
+                  }
+                }
+              }
+            }
+          },
+          {
+            "root": 2,
+            "parent": 15,
+            "step": {
+              "stimulus": {
+                "kind": "event",
+                "event": "observe",
+                "payload": {
+                  "sessionId": "session-1",
+                  "paymentId": "payment-1",
+                  "providerPaid": true,
+                  "clientPaid": false,
+                  "healed": false
+                }
+              },
+              "outcome": {
+                "kind": "accepted",
+                "trace": [
+                  {
+                    "state": "watching",
+                    "key": "observe",
+                    "index": 0,
+                    "from": "watching",
+                    "to": "watching"
+                  },
+                  {
+                    "state": "watching",
+                    "key": "always",
+                    "index": 0,
+                    "from": "watching",
+                    "to": "reached"
+                  }
+                ],
+                "observation": {
+                  "phase": "reached",
+                  "state": {
+                    "phase": "reached",
+                    "reached": true,
+                    "finished": false,
+                    "violated": false
+                  },
+                  "timers": [],
+                  "views": [],
+                  "environment": {
+                    "now": 1000,
+                    "entropy": "",
+                    "viewers": []
+                  }
+                }
+              }
+            }
+          },
+          {
+            "root": 2,
+            "parent": 16,
+            "step": {
+              "stimulus": {
+                "kind": "event",
+                "event": "observe",
+                "payload": {
+                  "sessionId": "session-1",
+                  "paymentId": "payment-1",
+                  "providerPaid": true,
+                  "clientPaid": false,
+                  "healed": false
+                }
+              },
+              "outcome": {
+                "kind": "accepted",
+                "trace": [
+                  {
+                    "state": "reached",
+                    "key": "observe",
+                    "index": 0,
+                    "from": "reached",
+                    "to": "reached"
+                  }
+                ],
+                "observation": {
+                  "phase": "reached",
+                  "state": {
+                    "phase": "reached",
+                    "reached": true,
+                    "finished": false,
+                    "violated": false
+                  },
+                  "timers": [],
+                  "views": [],
+                  "environment": {
+                    "now": 1000,
+                    "entropy": "",
+                    "viewers": []
+                  }
+                }
+              }
+            }
+          },
+          {
+            "root": 2,
+            "parent": 17,
+            "step": {
+              "stimulus": {
+                "kind": "event",
+                "event": "observe",
+                "payload": {
+                  "sessionId": "session-1",
+                  "paymentId": "payment-1",
+                  "providerPaid": true,
+                  "clientPaid": false,
+                  "healed": false
+                }
+              },
+              "outcome": {
+                "kind": "accepted",
+                "trace": [
+                  {
+                    "state": "reached",
+                    "key": "observe",
+                    "index": 0,
+                    "from": "reached",
+                    "to": "reached"
+                  }
+                ],
+                "observation": {
+                  "phase": "reached",
+                  "state": {
+                    "phase": "reached",
+                    "reached": true,
+                    "finished": false,
+                    "violated": false
+                  },
+                  "timers": [],
+                  "views": [],
+                  "environment": {
+                    "now": 1000,
+                    "entropy": "",
+                    "viewers": []
+                  }
+                }
+              }
+            }
+          },
+          {
+            "root": 2,
+            "parent": 18,
+            "step": {
+              "stimulus": {
+                "kind": "event",
+                "event": "observe",
+                "payload": {
+                  "sessionId": "session-1",
+                  "paymentId": "payment-1",
+                  "providerPaid": true,
+                  "clientPaid": false,
+                  "healed": false
+                }
+              },
+              "outcome": {
+                "kind": "accepted",
+                "trace": [
+                  {
+                    "state": "reached",
+                    "key": "observe",
+                    "index": 0,
+                    "from": "reached",
+                    "to": "reached"
+                  }
+                ],
+                "observation": {
+                  "phase": "reached",
+                  "state": {
+                    "phase": "reached",
+                    "reached": true,
+                    "finished": false,
+                    "violated": false
+                  },
+                  "timers": [],
+                  "views": [],
+                  "environment": {
+                    "now": 1000,
+                    "entropy": "",
+                    "viewers": []
+                  }
+                }
+              }
+            }
+          },
+          {
+            "root": 2,
+            "parent": 19,
+            "step": {
+              "stimulus": {
+                "kind": "event",
+                "event": "observe",
+                "payload": {
+                  "sessionId": "session-1",
+                  "paymentId": "payment-1",
+                  "providerPaid": true,
+                  "clientPaid": false,
+                  "healed": true
+                }
+              },
+              "outcome": {
+                "kind": "accepted",
+                "trace": [
+                  {
+                    "state": "reached",
+                    "key": "observe",
+                    "index": 0,
+                    "from": "reached",
+                    "to": "reached"
+                  }
+                ],
+                "observation": {
+                  "phase": "reached",
+                  "state": {
+                    "phase": "reached",
+                    "reached": true,
+                    "finished": false,
+                    "violated": false
+                  },
+                  "timers": [],
+                  "views": [],
+                  "environment": {
+                    "now": 1000,
+                    "entropy": "",
+                    "viewers": []
+                  }
+                }
+              }
+            }
+          },
+          {
+            "root": 2,
+            "parent": 20,
+            "step": {
+              "stimulus": {
+                "kind": "event",
+                "event": "observe",
+                "payload": {
+                  "sessionId": "session-1",
+                  "paymentId": "payment-1",
+                  "providerPaid": true,
+                  "clientPaid": false,
+                  "healed": true
+                }
+              },
+              "outcome": {
+                "kind": "accepted",
+                "trace": [
+                  {
+                    "state": "reached",
+                    "key": "observe",
+                    "index": 0,
+                    "from": "reached",
+                    "to": "reached"
+                  }
+                ],
+                "observation": {
+                  "phase": "reached",
+                  "state": {
+                    "phase": "reached",
+                    "reached": true,
+                    "finished": false,
+                    "violated": false
+                  },
+                  "timers": [],
+                  "views": [],
+                  "environment": {
+                    "now": 1000,
+                    "entropy": "",
+                    "viewers": []
+                  }
+                }
+              }
+            }
+          },
+          {
+            "root": 2,
+            "parent": 21,
+            "step": {
+              "stimulus": {
+                "kind": "event",
+                "event": "observe",
+                "payload": {
+                  "sessionId": "session-1",
+                  "paymentId": "payment-1",
+                  "providerPaid": true,
+                  "clientPaid": false,
+                  "healed": true
+                }
+              },
+              "outcome": {
+                "kind": "accepted",
+                "trace": [
+                  {
+                    "state": "reached",
+                    "key": "observe",
+                    "index": 0,
+                    "from": "reached",
+                    "to": "reached"
+                  }
+                ],
+                "observation": {
+                  "phase": "reached",
+                  "state": {
+                    "phase": "reached",
+                    "reached": true,
+                    "finished": false,
+                    "violated": false
+                  },
+                  "timers": [],
+                  "views": [],
+                  "environment": {
+                    "now": 1000,
+                    "entropy": "",
+                    "viewers": []
+                  }
+                }
+              }
+            }
+          },
+          {
+            "root": 2,
+            "parent": 22,
+            "step": {
+              "stimulus": {
+                "kind": "event",
+                "event": "finish",
+                "payload": {}
+              },
+              "outcome": {
+                "kind": "accepted",
+                "trace": [
+                  {
+                    "state": "reached",
+                    "key": "finish",
+                    "index": 0,
+                    "from": "reached",
+                    "to": "finishing"
+                  },
+                  {
+                    "state": "finishing",
+                    "key": "always",
+                    "index": 1,
+                    "from": "finishing",
+                    "to": "complete"
+                  }
+                ],
+                "observation": {
+                  "phase": "complete",
+                  "state": {
+                    "phase": "complete",
+                    "reached": true,
+                    "finished": true,
+                    "violated": false
+                  },
+                  "timers": [],
+                  "views": [],
+                  "environment": {
+                    "now": 1000,
+                    "entropy": "",
+                    "viewers": []
+                  }
+                }
+              }
+            }
+          },
+          {
+            "root": 3,
+            "parent": null,
+            "step": {
+              "stimulus": {
+                "kind": "event",
+                "event": "observe",
+                "payload": {
+                  "sessionId": "session-1",
+                  "paymentId": "",
+                  "providerPaid": false,
+                  "clientPaid": false,
+                  "healed": false
+                }
+              },
+              "outcome": {
+                "kind": "accepted",
+                "trace": [
+                  {
+                    "state": "watching",
+                    "key": "observe",
+                    "index": 0,
+                    "from": "watching",
+                    "to": "watching"
+                  }
+                ],
+                "observation": {
+                  "phase": "watching",
+                  "state": {
+                    "phase": "watching",
+                    "providerPaid": false,
+                    "clientPaid": false,
+                    "healed": false,
+                    "finished": false,
+                    "reconciled": false,
+                    "violated": false
+                  },
+                  "timers": [],
+                  "views": [],
+                  "environment": {
+                    "now": 1000,
+                    "entropy": "",
+                    "viewers": []
+                  }
+                }
+              }
+            }
+          },
+          {
+            "root": 3,
+            "parent": 24,
+            "step": {
+              "stimulus": {
+                "kind": "event",
+                "event": "observe",
+                "payload": {
+                  "sessionId": "session-1",
+                  "paymentId": "",
+                  "providerPaid": false,
+                  "clientPaid": false,
+                  "healed": false
+                }
+              },
+              "outcome": {
+                "kind": "accepted",
+                "trace": [
+                  {
+                    "state": "watching",
+                    "key": "observe",
+                    "index": 0,
+                    "from": "watching",
+                    "to": "watching"
+                  }
+                ],
+                "observation": {
+                  "phase": "watching",
+                  "state": {
+                    "phase": "watching",
+                    "providerPaid": false,
+                    "clientPaid": false,
+                    "healed": false,
+                    "finished": false,
+                    "reconciled": false,
+                    "violated": false
+                  },
+                  "timers": [],
+                  "views": [],
+                  "environment": {
+                    "now": 1000,
+                    "entropy": "",
+                    "viewers": []
+                  }
+                }
+              }
+            }
+          },
+          {
+            "root": 3,
+            "parent": 25,
+            "step": {
+              "stimulus": {
+                "kind": "event",
+                "event": "observe",
+                "payload": {
+                  "sessionId": "session-1",
+                  "paymentId": "payment-1",
+                  "providerPaid": true,
+                  "clientPaid": false,
+                  "healed": false
+                }
+              },
+              "outcome": {
+                "kind": "accepted",
+                "trace": [
+                  {
+                    "state": "watching",
+                    "key": "observe",
+                    "index": 0,
+                    "from": "watching",
+                    "to": "watching"
+                  }
+                ],
+                "observation": {
+                  "phase": "watching",
+                  "state": {
+                    "phase": "watching",
+                    "providerPaid": true,
+                    "clientPaid": false,
+                    "healed": false,
+                    "finished": false,
+                    "reconciled": false,
+                    "violated": false
+                  },
+                  "timers": [],
+                  "views": [],
+                  "environment": {
+                    "now": 1000,
+                    "entropy": "",
+                    "viewers": []
+                  }
+                }
+              }
+            }
+          },
+          {
+            "root": 3,
+            "parent": 26,
+            "step": {
+              "stimulus": {
+                "kind": "event",
+                "event": "observe",
+                "payload": {
+                  "sessionId": "session-1",
+                  "paymentId": "payment-1",
+                  "providerPaid": true,
+                  "clientPaid": false,
+                  "healed": false
+                }
+              },
+              "outcome": {
+                "kind": "accepted",
+                "trace": [
+                  {
+                    "state": "watching",
+                    "key": "observe",
+                    "index": 0,
+                    "from": "watching",
+                    "to": "watching"
+                  }
+                ],
+                "observation": {
+                  "phase": "watching",
+                  "state": {
+                    "phase": "watching",
+                    "providerPaid": true,
+                    "clientPaid": false,
+                    "healed": false,
+                    "finished": false,
+                    "reconciled": false,
+                    "violated": false
+                  },
+                  "timers": [],
+                  "views": [],
+                  "environment": {
+                    "now": 1000,
+                    "entropy": "",
+                    "viewers": []
+                  }
+                }
+              }
+            }
+          },
+          {
+            "root": 3,
+            "parent": 27,
+            "step": {
+              "stimulus": {
+                "kind": "event",
+                "event": "observe",
+                "payload": {
+                  "sessionId": "session-1",
+                  "paymentId": "payment-1",
+                  "providerPaid": true,
+                  "clientPaid": false,
+                  "healed": false
+                }
+              },
+              "outcome": {
+                "kind": "accepted",
+                "trace": [
+                  {
+                    "state": "watching",
+                    "key": "observe",
+                    "index": 0,
+                    "from": "watching",
+                    "to": "watching"
+                  }
+                ],
+                "observation": {
+                  "phase": "watching",
+                  "state": {
+                    "phase": "watching",
+                    "providerPaid": true,
+                    "clientPaid": false,
+                    "healed": false,
+                    "finished": false,
+                    "reconciled": false,
+                    "violated": false
+                  },
+                  "timers": [],
+                  "views": [],
+                  "environment": {
+                    "now": 1000,
+                    "entropy": "",
+                    "viewers": []
+                  }
+                }
+              }
+            }
+          },
+          {
+            "root": 3,
+            "parent": 28,
+            "step": {
+              "stimulus": {
+                "kind": "event",
+                "event": "observe",
+                "payload": {
+                  "sessionId": "session-1",
+                  "paymentId": "payment-1",
+                  "providerPaid": true,
+                  "clientPaid": false,
+                  "healed": false
+                }
+              },
+              "outcome": {
+                "kind": "accepted",
+                "trace": [
+                  {
+                    "state": "watching",
+                    "key": "observe",
+                    "index": 0,
+                    "from": "watching",
+                    "to": "watching"
+                  }
+                ],
+                "observation": {
+                  "phase": "watching",
+                  "state": {
+                    "phase": "watching",
+                    "providerPaid": true,
+                    "clientPaid": false,
+                    "healed": false,
+                    "finished": false,
+                    "reconciled": false,
+                    "violated": false
+                  },
+                  "timers": [],
+                  "views": [],
+                  "environment": {
+                    "now": 1000,
+                    "entropy": "",
+                    "viewers": []
+                  }
+                }
+              }
+            }
+          },
+          {
+            "root": 3,
+            "parent": 29,
+            "step": {
+              "stimulus": {
+                "kind": "event",
+                "event": "observe",
+                "payload": {
+                  "sessionId": "session-1",
+                  "paymentId": "payment-1",
+                  "providerPaid": true,
+                  "clientPaid": false,
+                  "healed": true
+                }
+              },
+              "outcome": {
+                "kind": "accepted",
+                "trace": [
+                  {
+                    "state": "watching",
+                    "key": "observe",
+                    "index": 0,
+                    "from": "watching",
+                    "to": "watching"
+                  }
+                ],
+                "observation": {
+                  "phase": "watching",
+                  "state": {
+                    "phase": "watching",
+                    "providerPaid": true,
+                    "clientPaid": false,
+                    "healed": true,
+                    "finished": false,
+                    "reconciled": false,
+                    "violated": false
+                  },
+                  "timers": [],
+                  "views": [],
+                  "environment": {
+                    "now": 1000,
+                    "entropy": "",
+                    "viewers": []
+                  }
+                }
+              }
+            }
+          },
+          {
+            "root": 3,
+            "parent": 30,
+            "step": {
+              "stimulus": {
+                "kind": "event",
+                "event": "observe",
+                "payload": {
+                  "sessionId": "session-1",
+                  "paymentId": "payment-1",
+                  "providerPaid": true,
+                  "clientPaid": false,
+                  "healed": true
+                }
+              },
+              "outcome": {
+                "kind": "accepted",
+                "trace": [
+                  {
+                    "state": "watching",
+                    "key": "observe",
+                    "index": 0,
+                    "from": "watching",
+                    "to": "watching"
+                  }
+                ],
+                "observation": {
+                  "phase": "watching",
+                  "state": {
+                    "phase": "watching",
+                    "providerPaid": true,
+                    "clientPaid": false,
+                    "healed": true,
+                    "finished": false,
+                    "reconciled": false,
+                    "violated": false
+                  },
+                  "timers": [],
+                  "views": [],
+                  "environment": {
+                    "now": 1000,
+                    "entropy": "",
+                    "viewers": []
+                  }
+                }
+              }
+            }
+          },
+          {
+            "root": 3,
+            "parent": 31,
+            "step": {
+              "stimulus": {
+                "kind": "event",
+                "event": "observe",
+                "payload": {
+                  "sessionId": "session-1",
+                  "paymentId": "payment-1",
+                  "providerPaid": true,
+                  "clientPaid": false,
+                  "healed": true
+                }
+              },
+              "outcome": {
+                "kind": "accepted",
+                "trace": [
+                  {
+                    "state": "watching",
+                    "key": "observe",
+                    "index": 0,
+                    "from": "watching",
+                    "to": "watching"
+                  }
+                ],
+                "observation": {
+                  "phase": "watching",
+                  "state": {
+                    "phase": "watching",
+                    "providerPaid": true,
+                    "clientPaid": false,
+                    "healed": true,
+                    "finished": false,
+                    "reconciled": false,
+                    "violated": false
+                  },
+                  "timers": [],
+                  "views": [],
+                  "environment": {
+                    "now": 1000,
+                    "entropy": "",
+                    "viewers": []
+                  }
+                }
+              }
+            }
+          },
+          {
+            "root": 3,
+            "parent": 32,
+            "step": {
+              "stimulus": {
+                "kind": "event",
+                "event": "finish",
+                "payload": {}
+              },
+              "outcome": {
+                "kind": "accepted",
+                "trace": [
+                  {
+                    "state": "watching",
+                    "key": "finish",
+                    "index": 0,
+                    "from": "watching",
+                    "to": "finishing"
+                  },
+                  {
+                    "state": "finishing",
+                    "key": "always",
+                    "index": 0,
+                    "from": "finishing",
+                    "to": "violated"
+                  }
+                ],
+                "observation": {
+                  "phase": "violated",
+                  "state": {
+                    "phase": "violated",
+                    "providerPaid": true,
+                    "clientPaid": false,
+                    "healed": true,
+                    "finished": true,
+                    "reconciled": false,
+                    "violated": true
+                  },
+                  "timers": [],
+                  "views": [],
+                  "environment": {
+                    "now": 1000,
+                    "entropy": "",
+                    "viewers": []
+                  }
+                }
+              }
+            }
+          },
+          {
+            "root": 4,
+            "parent": null,
+            "step": {
+              "stimulus": {
+                "kind": "event",
+                "event": "pass",
+                "payload": {}
+              },
+              "outcome": {
+                "kind": "accepted",
+                "trace": [
+                  {
+                    "state": "active",
+                    "key": "pass",
+                    "index": 0,
+                    "from": "active",
+                    "to": "active"
+                  }
+                ],
+                "observation": {
+                  "phase": "active",
+                  "state": {
+                    "phase": "active",
+                    "passed": 1,
+                    "dropped": 0,
+                    "duplicated": 0,
+                    "held": 0,
+                    "released": 0,
+                    "pending": 0
+                  },
+                  "timers": [],
+                  "views": [],
+                  "environment": {
+                    "now": 1000,
+                    "entropy": "",
+                    "viewers": []
+                  }
+                }
+              }
+            }
+          },
+          {
+            "root": 4,
+            "parent": 34,
+            "step": {
+              "stimulus": {
+                "kind": "event",
+                "event": "pass",
+                "payload": {}
+              },
+              "outcome": {
+                "kind": "accepted",
+                "trace": [
+                  {
+                    "state": "active",
+                    "key": "pass",
+                    "index": 0,
+                    "from": "active",
+                    "to": "active"
+                  }
+                ],
+                "observation": {
+                  "phase": "active",
+                  "state": {
+                    "phase": "active",
+                    "passed": 2,
+                    "dropped": 0,
+                    "duplicated": 0,
+                    "held": 0,
+                    "released": 0,
+                    "pending": 0
+                  },
+                  "timers": [],
+                  "views": [],
+                  "environment": {
+                    "now": 1000,
+                    "entropy": "",
+                    "viewers": []
+                  }
+                }
+              }
+            }
+          },
+          {
+            "root": 4,
+            "parent": 35,
+            "step": {
+              "stimulus": {
+                "kind": "event",
+                "event": "pass",
+                "payload": {}
+              },
+              "outcome": {
+                "kind": "accepted",
+                "trace": [
+                  {
+                    "state": "active",
+                    "key": "pass",
+                    "index": 0,
+                    "from": "active",
+                    "to": "active"
+                  }
+                ],
+                "observation": {
+                  "phase": "active",
+                  "state": {
+                    "phase": "active",
+                    "passed": 3,
+                    "dropped": 0,
+                    "duplicated": 0,
+                    "held": 0,
+                    "released": 0,
+                    "pending": 0
+                  },
+                  "timers": [],
+                  "views": [],
+                  "environment": {
+                    "now": 1000,
+                    "entropy": "",
+                    "viewers": []
+                  }
+                }
+              }
+            }
+          },
+          {
+            "root": 4,
+            "parent": 36,
+            "step": {
+              "stimulus": {
+                "kind": "event",
+                "event": "heal",
+                "payload": {}
+              },
+              "outcome": {
+                "kind": "accepted",
+                "trace": [
+                  {
+                    "state": "active",
+                    "key": "heal",
+                    "index": 0,
+                    "from": "active",
+                    "to": "healed"
+                  }
+                ],
+                "observation": {
+                  "phase": "healed",
+                  "state": {
+                    "phase": "healed",
+                    "passed": 3,
+                    "dropped": 0,
+                    "duplicated": 0,
+                    "held": 0,
+                    "released": 0,
+                    "pending": 0
+                  },
+                  "timers": [],
+                  "views": [],
+                  "environment": {
+                    "now": 1000,
+                    "entropy": "",
+                    "viewers": []
+                  }
+                }
+              }
+            }
+          },
+          {
+            "root": 4,
+            "parent": 37,
+            "step": {
+              "stimulus": {
+                "kind": "event",
+                "event": "pass",
+                "payload": {}
+              },
+              "outcome": {
+                "kind": "accepted",
+                "trace": [
+                  {
+                    "state": "healed",
+                    "key": "pass",
+                    "index": 0,
+                    "from": "healed",
+                    "to": "healed"
+                  }
+                ],
+                "observation": {
+                  "phase": "healed",
+                  "state": {
+                    "phase": "healed",
+                    "passed": 4,
+                    "dropped": 0,
+                    "duplicated": 0,
+                    "held": 0,
+                    "released": 0,
+                    "pending": 0
+                  },
+                  "timers": [],
+                  "views": [],
+                  "environment": {
+                    "now": 1000,
+                    "entropy": "",
+                    "viewers": []
+                  }
+                }
+              }
+            }
+          },
+          {
+            "root": 5,
+            "parent": null,
+            "step": {
+              "stimulus": {
+                "kind": "event",
+                "event": "pass",
+                "payload": {}
+              },
+              "outcome": {
+                "kind": "accepted",
+                "trace": [
+                  {
+                    "state": "active",
+                    "key": "pass",
+                    "index": 0,
+                    "from": "active",
+                    "to": "active"
+                  }
+                ],
+                "observation": {
+                  "phase": "active",
+                  "state": {
+                    "phase": "active",
+                    "passed": 1,
+                    "dropped": 0,
+                    "duplicated": 0,
+                    "held": 0,
+                    "released": 0,
+                    "pending": 0
+                  },
+                  "timers": [],
+                  "views": [],
+                  "environment": {
+                    "now": 1000,
+                    "entropy": "",
+                    "viewers": []
+                  }
+                }
+              }
+            }
+          },
+          {
+            "root": 5,
+            "parent": 39,
+            "step": {
+              "stimulus": {
+                "kind": "event",
+                "event": "drop",
+                "payload": {}
+              },
+              "outcome": {
+                "kind": "accepted",
+                "trace": [
+                  {
+                    "state": "active",
+                    "key": "drop",
+                    "index": 0,
+                    "from": "active",
+                    "to": "active"
+                  }
+                ],
+                "observation": {
+                  "phase": "active",
+                  "state": {
+                    "phase": "active",
+                    "passed": 1,
+                    "dropped": 1,
+                    "duplicated": 0,
+                    "held": 0,
+                    "released": 0,
+                    "pending": 0
+                  },
+                  "timers": [],
+                  "views": [],
+                  "environment": {
+                    "now": 1000,
+                    "entropy": "",
+                    "viewers": []
+                  }
+                }
+              }
+            }
+          },
+          {
+            "root": 5,
+            "parent": 40,
+            "step": {
+              "stimulus": {
+                "kind": "event",
+                "event": "pass",
+                "payload": {}
+              },
+              "outcome": {
+                "kind": "accepted",
+                "trace": [
+                  {
+                    "state": "active",
+                    "key": "pass",
+                    "index": 0,
+                    "from": "active",
+                    "to": "active"
+                  }
+                ],
+                "observation": {
+                  "phase": "active",
+                  "state": {
+                    "phase": "active",
+                    "passed": 2,
+                    "dropped": 1,
+                    "duplicated": 0,
+                    "held": 0,
+                    "released": 0,
+                    "pending": 0
+                  },
+                  "timers": [],
+                  "views": [],
+                  "environment": {
+                    "now": 1000,
+                    "entropy": "",
+                    "viewers": []
+                  }
+                }
+              }
+            }
+          },
+          {
+            "root": 5,
+            "parent": 41,
+            "step": {
+              "stimulus": {
+                "kind": "event",
+                "event": "heal",
+                "payload": {}
+              },
+              "outcome": {
+                "kind": "accepted",
+                "trace": [
+                  {
+                    "state": "active",
+                    "key": "heal",
+                    "index": 0,
+                    "from": "active",
+                    "to": "healed"
+                  }
+                ],
+                "observation": {
+                  "phase": "healed",
+                  "state": {
+                    "phase": "healed",
+                    "passed": 2,
+                    "dropped": 1,
+                    "duplicated": 0,
+                    "held": 0,
+                    "released": 0,
+                    "pending": 0
+                  },
+                  "timers": [],
+                  "views": [],
+                  "environment": {
+                    "now": 1000,
+                    "entropy": "",
+                    "viewers": []
+                  }
+                }
+              }
+            }
+          },
+          {
+            "root": 5,
+            "parent": 42,
+            "step": {
+              "stimulus": {
+                "kind": "event",
+                "event": "pass",
+                "payload": {}
+              },
+              "outcome": {
+                "kind": "accepted",
+                "trace": [
+                  {
+                    "state": "healed",
+                    "key": "pass",
+                    "index": 0,
+                    "from": "healed",
+                    "to": "healed"
+                  }
+                ],
+                "observation": {
+                  "phase": "healed",
+                  "state": {
+                    "phase": "healed",
+                    "passed": 3,
+                    "dropped": 1,
+                    "duplicated": 0,
+                    "held": 0,
+                    "released": 0,
+                    "pending": 0
+                  },
+                  "timers": [],
+                  "views": [],
+                  "environment": {
+                    "now": 1000,
+                    "entropy": "",
+                    "viewers": []
+                  }
+                }
+              }
+            }
+          },
+          {
+            "root": 6,
+            "parent": null,
+            "step": {
+              "stimulus": {
+                "kind": "event",
+                "event": "heal",
+                "payload": {}
+              },
+              "outcome": {
+                "kind": "accepted",
+                "trace": [
+                  {
+                    "state": "active",
+                    "key": "heal",
+                    "index": 0,
+                    "from": "active",
+                    "to": "healed"
+                  }
+                ],
+                "observation": {
+                  "phase": "healed",
+                  "state": {
+                    "phase": "healed",
+                    "passed": 0,
+                    "dropped": 0,
+                    "duplicated": 0,
+                    "held": 0,
+                    "released": 0,
+                    "pending": 0
+                  },
+                  "timers": [],
+                  "views": [],
+                  "environment": {
+                    "now": 1000,
+                    "entropy": "",
+                    "viewers": []
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "tips": [
+          {
+            "root": 0,
+            "node": 3
+          },
+          {
+            "root": 1,
+            "node": 13
+          },
+          {
+            "root": 2,
+            "node": 23
+          },
+          {
+            "root": 3,
+            "node": 33
+          },
+          {
+            "root": 4,
+            "node": 38
+          },
+          {
+            "root": 5,
+            "node": 43
+          },
+          {
+            "root": 6,
+            "node": 44
+          }
+        ]
+      },
+      "violations": [
+        "reconciliation"
+      ]
+    }
+  },
+  "limits": [
+    "No additional print-order or Cortex arrow credit",
+    "No Z3 invocation in the normal runner",
+    "HTTP state restored by fresh construction and schedule replay",
+    "Distinct webhook reorder and concurrent in-flight requests not covered"
+  ]
+}

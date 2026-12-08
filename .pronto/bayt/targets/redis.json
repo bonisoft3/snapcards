@@ -1,0 +1,124 @@
+{
+  "name": "redis",
+  "project": "snapcards",
+  "dir": ".",
+  "srcs": {
+    "globs": [],
+    "defaultGlobs": null,
+    "exclude": [],
+    "defaultExclude": null
+  },
+  "outs": {
+    "globs": [],
+    "exclude": []
+  },
+  "state": {
+    "globs": []
+  },
+  "visibility": "internal",
+  "activate": "",
+  "cmd": {
+    "builtin": null
+  },
+  "env": {},
+  "deps": [],
+  "dockerfile": {
+    "from": {
+      "name": "redis:8.4.8-trixie@sha256:90cb779e1f814f1123532293f7a7a18a6a48bdc01aa0a9d54ce9f3d61b71018f"
+    },
+    "workdir": "/data",
+    "preamble": [],
+    "defaultPreamble": null,
+    "add": [],
+    "mounts": [],
+    "secrets": {},
+    "extra_hosts": [],
+    "epilogue": [],
+    "copy": [],
+    "defaultCopy": null,
+    "cmd": [
+      "sh",
+      "-c",
+      "exec redis-server --save '' --appendonly no --maxmemory \"${REDIS_MAXMEMORY:-256mb}\" --maxmemory-policy noeviction"
+    ],
+    "entrypoint": null,
+    "expose": [],
+    "healthcheck": {
+      "test": [
+        "CMD-SHELL",
+        "redis-cli ping | grep PONG"
+      ],
+      "interval": "5s",
+      "timeout": "3s",
+      "retries": 6,
+      "start_period": "10s"
+    },
+    "incremental": false
+  },
+  "compose": {
+    "up": false,
+    "manual": false,
+    "environment": {},
+    "ports": [],
+    "volumes": [],
+    "depends_on": {},
+    "networks": {
+      "default": {
+        "aliases": [
+          "redis"
+        ]
+      }
+    },
+    "healthcheck": {
+      "test": [
+        "CMD-SHELL",
+        "redis-cli ping | grep PONG"
+      ],
+      "interval": "5s",
+      "timeout": "3s",
+      "retries": 6,
+      "start_period": "10s",
+      "start_interval": "500ms"
+    }
+  },
+  "process-compose": {
+    "activate": "mise x --"
+  },
+  "healthcheck": {
+    "template": "tcp",
+    "port": 6379,
+    "start_interval": "200ms",
+    "interval": "5s",
+    "timeout": "3s",
+    "retries": 36,
+    "start_period": "0s"
+  },
+  "entrypoint": {
+    "name": "entrypoint",
+    "do": "exec redis-server --port ($env.REDIS_PORT? | default '6379') --save '' --appendonly no --maxmemory ($env.REDIS_MAXMEMORY? | default '256mb') --maxmemory-policy noeviction",
+    "priority": 0,
+    "shell": "nu",
+    "stop": false,
+    "srcs": {
+      "globs": [],
+      "defaultGlobs": null,
+      "exclude": [],
+      "defaultExclude": null
+    },
+    "env": {},
+    "after": {},
+    "host": true,
+    "dockerfile": null
+  },
+  "expose": {
+    "redis": {
+      "port": 6379,
+      "env": "REDIS_PORT"
+    }
+  },
+  "cmds": [],
+  "cache": {
+    "full": false,
+    "similar": false
+  }
+}

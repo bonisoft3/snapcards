@@ -1,0 +1,22 @@
+{
+  "flags": {
+    "illustrationModel": {
+      "state": "ENABLED",
+      "defaultVariant": "local",
+      "variants": {
+        "local": {
+          "provider": "sdcpp",
+          "model": "auto"
+        },
+        "google": {
+          "provider": "google",
+          "model": "gemini-3.1-flash-lite-image"
+        },
+        "cloudflare": {
+          "provider": "cloudflare",
+          "model": "@cf/black-forest-labs/flux-1-schnell"
+        }
+      }
+    }
+  }
+}

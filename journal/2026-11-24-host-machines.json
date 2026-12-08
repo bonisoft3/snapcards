@@ -1,0 +1,3629 @@
+{
+  "status": "implemented",
+  "scope": "Default acceptance driver; separate checkout-ui, commerce, map and visual suites retained",
+  "head": "87fd25af99fda44d5a9b3aa6b313b7712b966a85",
+  "dirtyWorktree": true,
+  "commands": {
+    "doctor": {
+      "exit": 0
+    },
+    "generate": {
+      "exit": 0
+    },
+    "lint": {
+      "exit": 0
+    },
+    "build": {
+      "exit": 0,
+      "seconds": 8.260282209
+    },
+    "test": {
+      "exit": 0,
+      "seconds": 10.20574525
+    },
+    "integrate@host": {
+      "exit": 0,
+      "seconds": 120.72184812500001,
+      "HOST_GENERATED_FUEL": 0
+    }
+  },
+  "focusedValidation": {
+    "plannerAndReportTests": 3,
+    "adapterAndOracleTests": 2,
+    "handlerSteps": 75,
+    "typecheck": "passed"
+  },
+  "acceptance": {
+    "seconds": 20.734081292000003,
+    "planningSeconds": 0.15044262500000002,
+    "mandatoryCheckpoints": 25,
+    "machines": 9,
+    "observedTestMachineArrows": 112,
+    "declaredTestMachineArrows": 117,
+    "perMachineSecondsExclusiveOfCheckWrappers": {
+      "study": 1.2279812919999993,
+      "phone": 0.7647363750000004,
+      "library-navigation": 0.6708802530000012,
+      "seeded-study": 0.7421737070000004,
+      "print-layout": 0.5893740409999982,
+      "commerce": 4.623656912999994,
+      "generation-ownership-redraw": 10.586382381000018,
+      "account-signin-entry": 0.4279525829999947,
+      "account-favorite-roundtrip": 0.9260644990000074
+    },
+    "budget": {
+      "mandatoryFuel": 292,
+      "generatedFuel": 0,
+      "totalFuel": 292,
+      "generatedFuelBudget": 0
+    },
+    "mandatoryIndependentFuel": 710,
+    "report": {
+      "plan": {
+        "status": "sat",
+        "cases": [
+          "play-screen-controls",
+          "play-next-progress",
+          "play-complete-and-progress",
+          "mobile-library-navigation",
+          "mobile-header-controls-fit",
+          "library-gallery-search",
+          "library-history-and-shelves",
+          "seeded-card-deeplink-and-flip",
+          "seeded-card-navigation-and-fullscreen",
+          "print-layout-and-browser-hatch",
+          "commerce-free-print-shop",
+          "commerce-br-invalid-cpf",
+          "commerce-us-quote",
+          "commerce-webhook-authority",
+          "commerce-paid-us-fulfillment",
+          "commerce-public-tracking",
+          "generation-private-draft",
+          "generation-completes",
+          "generation-owner-controls",
+          "generation-redraw",
+          "generation-refusal-preserves-art",
+          "generation-delete-card",
+          "signin-local-device-choice",
+          "signin-empty-device-entry",
+          "favorite-reader-isolation-roundtrip"
+        ],
+        "snapshots": [],
+        "workers": [
+          {
+            "id": 0,
+            "groups": [
+              {
+                "id": "[\"study\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":900,\"width\":1280}},{\"assertions\":[],\"initial\":\"empty\"}]",
+                "actions": [
+                  {
+                    "kind": "open"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"study\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":900,\"width\":1280}},{\"assertions\":[],\"initial\":\"empty\"}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"study\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":900,\"width\":1280}},{\"assertions\":[{\"fuel\":1,\"oracle\":\"visible\",\"params\":{\"selector\":\"#btn-next\"}},{\"fuel\":1,\"oracle\":\"hidden\",\"params\":{\"selector\":\"#btn-master\"}}],\"transition\":{\"from\":\"empty\",\"fuel\":1,\"id\":\"load\",\"operation\":{\"kind\":\"goto\",\"path\":\"/explore\"},\"to\":\"loaded\"}}]"
+                  },
+                  {
+                    "kind": "check",
+                    "case": "play-screen-controls"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"study\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":900,\"width\":1280}},{\"assertions\":[],\"transition\":{\"from\":\"loaded\",\"fuel\":1,\"id\":\"remember-index\",\"operation\":{\"kind\":\"remember\",\"memory\":\"index\",\"name\":\"data-index\",\"selector\":\".play-container\"},\"to\":\"remembered\"}}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"study\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":900,\"width\":1280}},{\"assertions\":[{\"fuel\":1,\"oracle\":\"changed\",\"params\":{\"memory\":\"index\",\"name\":\"data-index\",\"selector\":\".play-container\"}}],\"transition\":{\"from\":\"remembered\",\"fuel\":1,\"id\":\"next\",\"operation\":{\"kind\":\"click\",\"selector\":\"#btn-next\",\"settled\":{\"fuel\":1,\"oracle\":\"changed\",\"params\":{\"memory\":\"index\",\"name\":\"data-index\",\"selector\":\".play-container\"}}},\"to\":\"advanced\"}}]"
+                  },
+                  {
+                    "kind": "check",
+                    "case": "play-next-progress"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"study\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":900,\"width\":1280}},{\"assertions\":[{\"fuel\":1,\"oracle\":\"attribute\",\"params\":{\"name\":\"data-theme\",\"selector\":\".shell-screen:not([hidden]) .device-scope\",\"value\":\"dark\"}}],\"transition\":{\"from\":\"advanced\",\"fuel\":1,\"id\":\"dark\",\"operation\":{\"kind\":\"click\",\"selector\":\".shell-screen:not([hidden]) .theme-btn[data-theme-val=\\\"dark\\\"]\",\"settled\":{\"fuel\":1,\"oracle\":\"attribute\",\"params\":{\"name\":\"data-theme\",\"selector\":\".shell-screen:not([hidden]) .device-scope\",\"value\":\"dark\"}}},\"to\":\"dark\"}}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"study\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":900,\"width\":1280}},{\"assertions\":[{\"fuel\":1,\"oracle\":\"attribute\",\"params\":{\"name\":\"data-theme\",\"selector\":\".shell-screen:not([hidden]) .device-scope\",\"value\":\"light\"}}],\"transition\":{\"from\":\"dark\",\"fuel\":1,\"id\":\"light\",\"operation\":{\"kind\":\"click\",\"selector\":\".shell-screen:not([hidden]) .theme-btn[data-theme-val=\\\"light\\\"]\",\"settled\":{\"fuel\":1,\"oracle\":\"attribute\",\"params\":{\"name\":\"data-theme\",\"selector\":\".shell-screen:not([hidden]) .device-scope\",\"value\":\"light\"}}},\"to\":\"light\"}}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"study\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":900,\"width\":1280}},{\"assertions\":[{\"fuel\":1,\"oracle\":\"attribute\",\"params\":{\"name\":\"data-theme\",\"selector\":\".shell-screen:not([hidden]) .device-scope\",\"value\":\"auto\"}}],\"transition\":{\"from\":\"light\",\"fuel\":1,\"id\":\"auto\",\"operation\":{\"kind\":\"click\",\"selector\":\".shell-screen:not([hidden]) .theme-btn[data-theme-val=\\\"auto\\\"]\",\"settled\":{\"fuel\":1,\"oracle\":\"attribute\",\"params\":{\"name\":\"data-theme\",\"selector\":\".shell-screen:not([hidden]) .device-scope\",\"value\":\"auto\"}}},\"to\":\"auto\"}}]"
+                  },
+                  {
+                    "kind": "check",
+                    "case": "play-complete-and-progress"
+                  },
+                  {
+                    "kind": "close"
+                  }
+                ]
+              },
+              {
+                "id": "[\"phone\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":812,\"width\":375}},{\"assertions\":[],\"initial\":\"empty\"}]",
+                "actions": [
+                  {
+                    "kind": "open"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"phone\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":812,\"width\":375}},{\"assertions\":[],\"initial\":\"empty\"}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"phone\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":812,\"width\":375}},{\"assertions\":[{\"fuel\":1,\"oracle\":\"fits\",\"params\":{\"selector\":\".shell-screen:not([hidden]) .library-top-bar\"}}],\"transition\":{\"from\":\"empty\",\"fuel\":1,\"id\":\"english\",\"operation\":{\"kind\":\"goto\",\"path\":\"/en\"},\"to\":\"english\"}}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"phone\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":812,\"width\":375}},{\"assertions\":[{\"fuel\":1,\"oracle\":\"fits\",\"params\":{\"selector\":\".shell-screen:not([hidden]) .library-top-bar\"}}],\"transition\":{\"from\":\"english\",\"fuel\":1,\"id\":\"hebrew\",\"operation\":{\"kind\":\"goto\",\"path\":\"/he\"},\"to\":\"hebrew\"}}]"
+                  },
+                  {
+                    "kind": "check",
+                    "case": "mobile-library-navigation"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"phone\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":812,\"width\":375}},{\"assertions\":[{\"fuel\":1,\"oracle\":\"fits\",\"params\":{\"selector\":\".shell-screen:not([hidden]) .play-header\"}}],\"transition\":{\"from\":\"hebrew\",\"fuel\":1,\"id\":\"deck\",\"operation\":{\"kind\":\"goto\",\"path\":\"/en/explore/69618be6-9206-f9c7-59eb-b5e4b072cf3d\"},\"to\":\"deck\"}}]"
+                  },
+                  {
+                    "kind": "check",
+                    "case": "mobile-header-controls-fit"
+                  },
+                  {
+                    "kind": "close"
+                  }
+                ]
+              },
+              {
+                "id": "[\"library-navigation\",{\"locale\":\"en-US\",\"viewport\":{\"height\":900,\"width\":1280}},{\"assertions\":[],\"initial\":\"empty\"}]",
+                "actions": [
+                  {
+                    "kind": "open"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"library-navigation\",{\"locale\":\"en-US\",\"viewport\":{\"height\":900,\"width\":1280}},{\"assertions\":[],\"initial\":\"empty\"}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"library-navigation\",{\"locale\":\"en-US\",\"viewport\":{\"height\":900,\"width\":1280}},{\"assertions\":[{\"fuel\":1,\"oracle\":\"url\",\"params\":{\"path\":\"/en\"}},{\"fuel\":1,\"oracle\":\"attribute\",\"params\":{\"name\":\"data-author-filter\",\"selector\":\".shell-screen:not([hidden]) .library-shell\",\"value\":\"\"}},{\"fuel\":1,\"oracle\":\"count\",\"params\":{\"selector\":\"body > nav > a[aria-current=\\\"page\\\"]\",\"value\":1}},{\"fuel\":1,\"oracle\":\"attribute\",\"params\":{\"name\":\"href\",\"selector\":\"body > nav > a[aria-current=\\\"page\\\"]\",\"value\":\"/en\"}}],\"transition\":{\"from\":\"empty\",\"fuel\":1,\"id\":\"load\",\"operation\":{\"kind\":\"goto\",\"path\":\"/en\"},\"to\":\"home\"}}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"library-navigation\",{\"locale\":\"en-US\",\"viewport\":{\"height\":900,\"width\":1280}},{\"assertions\":[{\"fuel\":1,\"oracle\":\"url\",\"params\":{\"path\":\"/en/gallery\"}},{\"fuel\":1,\"oracle\":\"attribute\",\"params\":{\"name\":\"data-author-filter\",\"selector\":\".shell-screen:not([hidden]) .library-shell\",\"value\":\"gallery\"}},{\"fuel\":1,\"oracle\":\"count\",\"params\":{\"selector\":\"body > nav > a[aria-current=\\\"page\\\"]\",\"value\":1}},{\"fuel\":1,\"oracle\":\"attribute\",\"params\":{\"name\":\"href\",\"selector\":\"body > nav > a[aria-current=\\\"page\\\"]\",\"value\":\"/en/gallery\"}}],\"transition\":{\"from\":\"home\",\"fuel\":1,\"id\":\"gallery\",\"operation\":{\"kind\":\"click\",\"selector\":\"body > nav > a[data-param-shelf=\\\"gallery\\\"]\",\"settled\":{\"fuel\":1,\"oracle\":\"attribute\",\"params\":{\"name\":\"data-author-filter\",\"selector\":\".shell-screen:not([hidden]) .library-shell\",\"value\":\"gallery\"}}},\"to\":\"gallery\"}}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"library-navigation\",{\"locale\":\"en-US\",\"viewport\":{\"height\":900,\"width\":1280}},{\"assertions\":[{\"fuel\":1,\"oracle\":\"url\",\"params\":{\"path\":\"/en/gallery\"}},{\"fuel\":1,\"oracle\":\"attribute\",\"params\":{\"name\":\"data-author-filter\",\"selector\":\".shell-screen:not([hidden]) .library-shell\",\"value\":\"gallery\"}},{\"fuel\":1,\"oracle\":\"value\",\"params\":{\"selector\":\".shell-screen:not([hidden]) .library-shell #library-search\",\"value\":\"solar\"}},{\"fuel\":1,\"oracle\":\"hidden\",\"params\":{\"selector\":\".shell-screen:not([hidden]) .library-shell .featured-hero\"}},{\"fuel\":1,\"oracle\":\"text\",\"params\":{\"all\":true,\"contains\":\"solar\",\"ignoreCase\":true,\"selector\":\".shell-screen:not([hidden]) .library-shell .card-set-title\"}}],\"transition\":{\"from\":\"gallery\",\"fuel\":1,\"id\":\"search\",\"operation\":{\"kind\":\"fill\",\"selector\":\".shell-screen:not([hidden]) .library-shell #library-search\",\"settled\":{\"fuel\":1,\"oracle\":\"text\",\"params\":{\"all\":true,\"contains\":\"solar\",\"ignoreCase\":true,\"selector\":\".shell-screen:not([hidden]) .library-shell .card-set-title\"}},\"value\":\"solar\"},\"to\":\"searched\"}}]"
+                  },
+                  {
+                    "kind": "check",
+                    "case": "library-gallery-search"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"library-navigation\",{\"locale\":\"en-US\",\"viewport\":{\"height\":900,\"width\":1280}},{\"assertions\":[{\"fuel\":1,\"oracle\":\"visible\",\"params\":{\"selector\":\"#btn-next\"}},{\"fuel\":1,\"oracle\":\"visible\",\"params\":{\"selector\":\".card-front[data-front]\"}}],\"transition\":{\"from\":\"searched\",\"fuel\":1,\"id\":\"open-result\",\"operation\":{\"kind\":\"click\",\"selector\":\".shell-screen:not([hidden]) .library-shell .card-set-title a:visible\",\"settled\":{\"fuel\":1,\"oracle\":\"visible\",\"params\":{\"selector\":\"#btn-next\"}}},\"to\":\"deck\"}}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"library-navigation\",{\"locale\":\"en-US\",\"viewport\":{\"height\":900,\"width\":1280}},{\"assertions\":[{\"fuel\":1,\"oracle\":\"url\",\"params\":{\"path\":\"/en/gallery\"}},{\"fuel\":1,\"oracle\":\"attribute\",\"params\":{\"name\":\"data-author-filter\",\"selector\":\".shell-screen:not([hidden]) .library-shell\",\"value\":\"gallery\"}},{\"fuel\":1,\"oracle\":\"value\",\"params\":{\"selector\":\".shell-screen:not([hidden]) .library-shell #library-search\",\"value\":\"solar\"}},{\"fuel\":1,\"oracle\":\"hidden\",\"params\":{\"selector\":\".shell-screen:not([hidden]) .library-shell .featured-hero\"}},{\"fuel\":1,\"oracle\":\"text\",\"params\":{\"all\":true,\"contains\":\"solar\",\"ignoreCase\":true,\"selector\":\".shell-screen:not([hidden]) .library-shell .card-set-title\"}}],\"transition\":{\"from\":\"deck\",\"fuel\":1,\"id\":\"return\",\"operation\":{\"kind\":\"back\",\"settled\":{\"fuel\":1,\"oracle\":\"text\",\"params\":{\"all\":true,\"contains\":\"solar\",\"ignoreCase\":true,\"selector\":\".shell-screen:not([hidden]) .library-shell .card-set-title\"}}},\"to\":\"returned\"}}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"library-navigation\",{\"locale\":\"en-US\",\"viewport\":{\"height\":900,\"width\":1280}},{\"assertions\":[{\"fuel\":1,\"oracle\":\"url\",\"params\":{\"path\":\"/en/mine\"}},{\"fuel\":1,\"oracle\":\"attribute\",\"params\":{\"name\":\"data-author-filter\",\"selector\":\".shell-screen:not([hidden]) .library-shell\",\"value\":\"mine\"}},{\"fuel\":1,\"oracle\":\"count\",\"params\":{\"selector\":\"body > nav > a[aria-current=\\\"page\\\"]\",\"value\":1}},{\"fuel\":1,\"oracle\":\"attribute\",\"params\":{\"name\":\"href\",\"selector\":\"body > nav > a[aria-current=\\\"page\\\"]\",\"value\":\"/en/mine\"}}],\"transition\":{\"from\":\"returned\",\"fuel\":1,\"id\":\"mine\",\"operation\":{\"kind\":\"click\",\"selector\":\"body > nav > a[data-param-shelf=\\\"mine\\\"]\",\"settled\":{\"fuel\":1,\"oracle\":\"attribute\",\"params\":{\"name\":\"data-author-filter\",\"selector\":\".shell-screen:not([hidden]) .library-shell\",\"value\":\"mine\"}}},\"to\":\"mine\"}}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"library-navigation\",{\"locale\":\"en-US\",\"viewport\":{\"height\":900,\"width\":1280}},{\"assertions\":[{\"fuel\":1,\"oracle\":\"url\",\"params\":{\"path\":\"/en\"}},{\"fuel\":1,\"oracle\":\"attribute\",\"params\":{\"name\":\"data-author-filter\",\"selector\":\".shell-screen:not([hidden]) .library-shell\",\"value\":\"\"}},{\"fuel\":1,\"oracle\":\"count\",\"params\":{\"selector\":\"body > nav > a[aria-current=\\\"page\\\"]\",\"value\":1}},{\"fuel\":1,\"oracle\":\"attribute\",\"params\":{\"name\":\"href\",\"selector\":\"body > nav > a[aria-current=\\\"page\\\"]\",\"value\":\"/en\"}}],\"transition\":{\"from\":\"mine\",\"fuel\":1,\"id\":\"home\",\"operation\":{\"kind\":\"click\",\"selector\":\"body > nav > a[data-route=\\\"cards\\\"]:not([data-param-shelf])\",\"settled\":{\"fuel\":1,\"oracle\":\"attribute\",\"params\":{\"name\":\"data-author-filter\",\"selector\":\".shell-screen:not([hidden]) .library-shell\",\"value\":\"\"}}},\"to\":\"home\"}}]"
+                  },
+                  {
+                    "kind": "check",
+                    "case": "library-history-and-shelves"
+                  },
+                  {
+                    "kind": "close"
+                  }
+                ]
+              },
+              {
+                "id": "[\"seeded-study\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":900,\"width\":1280}},{\"assertions\":[],\"initial\":\"empty\"}]",
+                "actions": [
+                  {
+                    "kind": "open"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"seeded-study\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":900,\"width\":1280}},{\"assertions\":[],\"initial\":\"empty\"}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"seeded-study\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":900,\"width\":1280}},{\"assertions\":[{\"fuel\":1,\"oracle\":\"attribute\",\"params\":{\"ignoreCase\":true,\"name\":\"data-front\",\"selector\":\".shell-screen:not([hidden]) .card-front[data-front]\",\"value\":\"puma\"}},{\"fuel\":1,\"oracle\":\"attribute\",\"params\":{\"name\":\"src\",\"selector\":\".shell-screen:not([hidden]) .card-front[data-front] .card-illustration-img\",\"startsWith\":\"/img/insecure/\"}},{\"fuel\":1,\"oracle\":\"visible\",\"params\":{\"selector\":\"#btn-next\"}}],\"transition\":{\"from\":\"empty\",\"fuel\":1,\"id\":\"load\",\"operation\":{\"kind\":\"goto\",\"path\":\"/explore/69618be6-9206-f9c7-59eb-b5e4b072cf3d/puma\"},\"to\":\"puma\"}}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"seeded-study\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":900,\"width\":1280}},{\"assertions\":[{\"fuel\":1,\"oracle\":\"attribute-in\",\"params\":{\"name\":\"data-flipped\",\"selector\":\".flashcard-frame\",\"values\":[\"yes\",\"back\",\"true\"]}},{\"fuel\":1,\"oracle\":\"text\",\"params\":{\"ignoreCase\":true,\"selector\":\".card-back-title\",\"value\":\"puma\"}}],\"transition\":{\"from\":\"puma\",\"fuel\":1,\"id\":\"flip\",\"operation\":{\"kind\":\"click\",\"selector\":\"#card-flip, .card-inner\",\"settled\":{\"fuel\":1,\"oracle\":\"attribute-in\",\"params\":{\"name\":\"data-flipped\",\"selector\":\".flashcard-frame\",\"values\":[\"yes\",\"back\",\"true\"]}}},\"to\":\"back\"}}]"
+                  },
+                  {
+                    "kind": "check",
+                    "case": "seeded-card-deeplink-and-flip"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"seeded-study\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":900,\"width\":1280}},{\"assertions\":[{\"fuel\":1,\"oracle\":\"attribute-not\",\"params\":{\"ignoreCase\":true,\"name\":\"data-front\",\"selector\":\".shell-screen:not([hidden]) .card-front[data-front]\",\"value\":\"puma\"}}],\"transition\":{\"from\":\"back\",\"fuel\":1,\"id\":\"next\",\"operation\":{\"kind\":\"click\",\"selector\":\"#btn-next\",\"settled\":{\"fuel\":1,\"oracle\":\"attribute-not\",\"params\":{\"ignoreCase\":true,\"name\":\"data-front\",\"selector\":\".shell-screen:not([hidden]) .card-front[data-front]\",\"value\":\"puma\"}}},\"to\":\"next\"}}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"seeded-study\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":900,\"width\":1280}},{\"assertions\":[{\"fuel\":1,\"oracle\":\"attribute\",\"params\":{\"ignoreCase\":true,\"name\":\"data-front\",\"selector\":\".shell-screen:not([hidden]) .card-front[data-front]\",\"value\":\"puma\"}}],\"transition\":{\"from\":\"next\",\"fuel\":1,\"id\":\"previous\",\"operation\":{\"kind\":\"click\",\"selector\":\"#btn-prev\",\"settled\":{\"fuel\":1,\"oracle\":\"attribute\",\"params\":{\"ignoreCase\":true,\"name\":\"data-front\",\"selector\":\".shell-screen:not([hidden]) .card-front[data-front]\",\"value\":\"puma\"}}},\"to\":\"previous\"}}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"seeded-study\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":900,\"width\":1280}},{\"assertions\":[{\"fuel\":1,\"oracle\":\"attribute\",\"params\":{\"name\":\"data-status\",\"selector\":\".play-container\",\"value\":\"fullscreen\"}},{\"fuel\":1,\"oracle\":\"visible\",\"params\":{\"selector\":\".fullscreen-topbar\"}}],\"transition\":{\"from\":\"previous\",\"fuel\":1,\"id\":\"fullscreen\",\"operation\":{\"kind\":\"click\",\"selector\":\"#btn-fullscreen-toggle\",\"settled\":{\"fuel\":1,\"oracle\":\"attribute\",\"params\":{\"name\":\"data-status\",\"selector\":\".play-container\",\"value\":\"fullscreen\"}}},\"to\":\"fullscreen\"}}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"seeded-study\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":900,\"width\":1280}},{\"assertions\":[{\"fuel\":1,\"oracle\":\"attribute\",\"params\":{\"name\":\"data-status\",\"selector\":\".play-container\",\"value\":\"playing\"}},{\"fuel\":1,\"oracle\":\"attribute\",\"params\":{\"ignoreCase\":true,\"name\":\"data-front\",\"selector\":\".shell-screen:not([hidden]) .card-front[data-front]\",\"value\":\"puma\"}}],\"transition\":{\"from\":\"fullscreen\",\"fuel\":1,\"id\":\"exit\",\"operation\":{\"kind\":\"click\",\"selector\":\"#btn-fullscreen-exit\",\"settled\":{\"fuel\":1,\"oracle\":\"attribute\",\"params\":{\"name\":\"data-status\",\"selector\":\".play-container\",\"value\":\"playing\"}}},\"to\":\"playing\"}}]"
+                  },
+                  {
+                    "kind": "check",
+                    "case": "seeded-card-navigation-and-fullscreen"
+                  },
+                  {
+                    "kind": "close"
+                  }
+                ]
+              },
+              {
+                "id": "[\"print-layout\",{\"locale\":\"en-US\",\"viewport\":{\"height\":900,\"width\":1280}},{\"assertions\":[],\"initial\":\"empty\"}]",
+                "actions": [
+                  {
+                    "kind": "open"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"print-layout\",{\"locale\":\"en-US\",\"viewport\":{\"height\":900,\"width\":1280}},{\"assertions\":[],\"initial\":\"empty\"}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"print-layout\",{\"locale\":\"en-US\",\"viewport\":{\"height\":900,\"width\":1280}},{\"assertions\":[{\"fuel\":1,\"oracle\":\"visible\",\"params\":{\"selector\":\".sheet-paper-primary .print-card\"}},{\"fuel\":1,\"oracle\":\"visible\",\"params\":{\"selector\":\"#btn-print-trigger\"}},{\"fuel\":1,\"oracle\":\"hidden\",\"params\":{\"selector\":\"#btn-order-print\"}},{\"fuel\":1,\"oracle\":\"count\",\"params\":{\"selector\":\"a[href*=\\\"prodigi.com\\\"]\",\"value\":0}},{\"fuel\":1,\"oracle\":\"attribute\",\"params\":{\"name\":\"data-paper\",\"selector\":\".print-sheet-preview\",\"value\":\"a4\"}},{\"fuel\":1,\"oracle\":\"attribute\",\"params\":{\"name\":\"data-orientation\",\"selector\":\".print-sheet-preview\",\"value\":\"portrait\"}},{\"fuel\":1,\"oracle\":\"attribute\",\"params\":{\"name\":\"data-layout\",\"selector\":\".print-sheet-preview\",\"value\":\"fold\"}}],\"transition\":{\"from\":\"empty\",\"fuel\":1,\"id\":\"load\",\"operation\":{\"kind\":\"goto\",\"path\":\"/en/print\"},\"to\":\"fold\"}}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"print-layout\",{\"locale\":\"en-US\",\"viewport\":{\"height\":900,\"width\":1280}},{\"assertions\":[{\"fuel\":1,\"oracle\":\"attribute\",\"params\":{\"name\":\"data-paper\",\"selector\":\".print-sheet-preview\",\"value\":\"letter\"}}],\"transition\":{\"from\":\"fold\",\"fuel\":1,\"id\":\"letter\",\"operation\":{\"kind\":\"click\",\"selector\":\"#btn-print-paper\",\"settled\":{\"fuel\":1,\"oracle\":\"attribute\",\"params\":{\"name\":\"data-paper\",\"selector\":\".print-sheet-preview\",\"value\":\"letter\"}}},\"to\":\"letter\"}}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"print-layout\",{\"locale\":\"en-US\",\"viewport\":{\"height\":900,\"width\":1280}},{\"assertions\":[{\"fuel\":1,\"oracle\":\"attribute\",\"params\":{\"name\":\"data-orientation\",\"selector\":\".print-sheet-preview\",\"value\":\"landscape\"}},{\"fuel\":1,\"oracle\":\"attribute\",\"params\":{\"name\":\"data-paper\",\"selector\":\".print-sheet-preview\",\"value\":\"letter\"}}],\"transition\":{\"from\":\"letter\",\"fuel\":1,\"id\":\"landscape\",\"operation\":{\"kind\":\"click\",\"selector\":\"#btn-print-orientation\",\"settled\":{\"fuel\":1,\"oracle\":\"attribute\",\"params\":{\"name\":\"data-orientation\",\"selector\":\".print-sheet-preview\",\"value\":\"landscape\"}}},\"to\":\"landscape\"}}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"print-layout\",{\"locale\":\"en-US\",\"viewport\":{\"height\":900,\"width\":1280}},{\"assertions\":[{\"fuel\":1,\"oracle\":\"attribute\",\"params\":{\"name\":\"data-layout\",\"selector\":\".print-sheet-preview\",\"value\":\"duplex_h\"}},{\"fuel\":1,\"oracle\":\"visible\",\"params\":{\"selector\":\".sheet-paper-duplex-back\"}}],\"transition\":{\"from\":\"landscape\",\"fuel\":1,\"id\":\"duplex\",\"operation\":{\"kind\":\"click\",\"selector\":\"#btn-print-grid\",\"settled\":{\"fuel\":1,\"oracle\":\"attribute\",\"params\":{\"name\":\"data-layout\",\"selector\":\".print-sheet-preview\",\"value\":\"duplex_h\"}}},\"to\":\"duplex\"}}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"print-layout\",{\"locale\":\"en-US\",\"viewport\":{\"height\":900,\"width\":1280}},{\"assertions\":[{\"fuel\":1,\"oracle\":\"print-calls\",\"params\":{\"value\":0}}],\"transition\":{\"from\":\"duplex\",\"fuel\":1,\"id\":\"observe-print\",\"operation\":{\"kind\":\"observe-print\"},\"to\":\"observed\"}}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"print-layout\",{\"locale\":\"en-US\",\"viewport\":{\"height\":900,\"width\":1280}},{\"assertions\":[{\"fuel\":1,\"oracle\":\"print-calls\",\"params\":{\"value\":1}},{\"fuel\":1,\"oracle\":\"attribute\",\"params\":{\"name\":\"data-layout\",\"selector\":\".print-sheet-preview\",\"value\":\"duplex_h\"}},{\"fuel\":1,\"oracle\":\"attribute\",\"params\":{\"name\":\"data-orientation\",\"selector\":\".print-sheet-preview\",\"value\":\"landscape\"}}],\"transition\":{\"from\":\"observed\",\"fuel\":1,\"id\":\"print\",\"operation\":{\"kind\":\"click\",\"selector\":\"#btn-print-trigger\",\"settled\":{\"fuel\":1,\"oracle\":\"print-calls\",\"params\":{\"value\":1}}},\"to\":\"printed\"}}]"
+                  },
+                  {
+                    "kind": "check",
+                    "case": "print-layout-and-browser-hatch"
+                  },
+                  {
+                    "kind": "close"
+                  }
+                ]
+              },
+              {
+                "id": "[\"commerce\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":900,\"width\":1280}},{\"assertions\":[],\"initial\":\"empty\"}]",
+                "actions": [
+                  {
+                    "kind": "open"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"commerce\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":900,\"width\":1280}},{\"assertions\":[],\"initial\":\"empty\"}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"commerce\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":900,\"width\":1280}},{\"assertions\":[],\"transition\":{\"from\":\"empty\",\"fuel\":1,\"id\":\"initialize-providers\",\"operation\":{\"kind\":\"commerce.init\"},\"to\":\"initialize-providers\"}}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"commerce\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":900,\"width\":1280}},{\"assertions\":[{\"fuel\":1,\"oracle\":\"attribute\",\"params\":{\"name\":\"data-vendor\",\"selector\":\".print-container\",\"value\":\"print_at_home\"}}],\"transition\":{\"from\":\"initialize-providers\",\"fuel\":1,\"id\":\"open-print\",\"operation\":{\"kind\":\"goto\",\"path\":\"/print\"},\"to\":\"open-print\"}}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"commerce\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":900,\"width\":1280}},{\"assertions\":[{\"fuel\":1,\"oracle\":\"attribute\",\"params\":{\"name\":\"data-set-id\",\"selector\":\".print-container\",\"value\":\"09440a66-ff6f-494a-39c9-60e67740a0a3\"}}],\"transition\":{\"from\":\"open-print\",\"fuel\":1,\"id\":\"choose-deck\",\"operation\":{\"kind\":\"click\",\"selector\":\".deck-picker-card[data-id=\\\"09440a66-ff6f-494a-39c9-60e67740a0a3\\\"]\",\"settled\":{\"fuel\":1,\"oracle\":\"attribute\",\"params\":{\"name\":\"data-set-id\",\"selector\":\".print-container\",\"value\":\"09440a66-ff6f-494a-39c9-60e67740a0a3\"}}},\"to\":\"choose-deck\"}}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"commerce\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":900,\"width\":1280}},{\"assertions\":[{\"fuel\":1,\"oracle\":\"attribute\",\"params\":{\"name\":\"data-vendor\",\"selector\":\".print-container\",\"value\":\"print_shop\"}}],\"transition\":{\"from\":\"choose-deck\",\"fuel\":1,\"id\":\"print-shop\",\"operation\":{\"kind\":\"click\",\"selector\":\"#btn-print-vendor\",\"settled\":{\"fuel\":1,\"oracle\":\"attribute\",\"params\":{\"name\":\"data-vendor\",\"selector\":\".print-container\",\"value\":\"print_shop\"}}},\"to\":\"print-shop\"}}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"commerce\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":900,\"width\":1280}},{\"assertions\":[{\"fuel\":1,\"oracle\":\"hidden\",\"params\":{\"selector\":\"#btn-order-print\"}},{\"fuel\":1,\"oracle\":\"hidden\",\"params\":{\"selector\":\"#btn-print-trigger\"}},{\"fuel\":1,\"oracle\":\"attribute\",\"params\":{\"name\":\"data-orientation\",\"selector\":\".print-container\",\"value\":\"portrait\"}}],\"transition\":{\"from\":\"print-shop\",\"fuel\":1,\"id\":\"shop-options\",\"operation\":{\"kind\":\"wait\",\"settled\":{\"fuel\":1,\"oracle\":\"visible\",\"params\":{\"selector\":\"#btn-shop-download\"}}},\"to\":\"shop-options\"}}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"commerce\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":900,\"width\":1280}},{\"assertions\":[],\"transition\":{\"from\":\"shop-options\",\"fuel\":1,\"id\":\"shop-card-count\",\"operation\":{\"kind\":\"remember\",\"memory\":\"shop.cards\",\"selector\":\".sheet-paper-primary .print-card\",\"source\":\"count\"},\"to\":\"shop-card-count\"}}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"commerce\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":900,\"width\":1280}},{\"assertions\":[],\"transition\":{\"from\":\"shop-card-count\",\"fuel\":1,\"id\":\"shop-observe-print\",\"operation\":{\"kind\":\"observe-print\"},\"to\":\"shop-observe-print\"}}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"commerce\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":900,\"width\":1280}},{\"assertions\":[{\"fuel\":1,\"oracle\":\"print-pdf\",\"params\":{\"countMemory\":\"shop.cards\",\"heightMm\":154,\"pagesPerCard\":2,\"widthMm\":111}},{\"fuel\":1,\"oracle\":\"hidden\",\"params\":{\"selector\":\"#print-checkout-panel\"}}],\"transition\":{\"from\":\"shop-observe-print\",\"fuel\":1,\"id\":\"shop-download\",\"operation\":{\"kind\":\"click\",\"selector\":\"#btn-shop-download\",\"settled\":{\"fuel\":1,\"oracle\":\"print-calls\",\"params\":{\"value\":1}}},\"to\":\"shop-download\"}}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"commerce\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":900,\"width\":1280}},{\"assertions\":[],\"transition\":{\"from\":\"shop-download\",\"fuel\":1,\"id\":\"shop-close-print\",\"operation\":{\"kind\":\"after-print\",\"settled\":{\"fuel\":1,\"oracle\":\"visible\",\"params\":{\"selector\":\"#print-shop-status[data-state=\\\"ready\\\"]\"}}},\"to\":\"shop-close-print\"}}]"
+                  },
+                  {
+                    "kind": "check",
+                    "case": "commerce-free-print-shop"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"commerce\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":900,\"width\":1280}},{\"assertions\":[{\"fuel\":1,\"oracle\":\"attribute\",\"params\":{\"name\":\"data-vendor\",\"selector\":\".print-container\",\"value\":\"prodigi\"}}],\"transition\":{\"from\":\"shop-close-print\",\"fuel\":1,\"id\":\"prodigi\",\"operation\":{\"kind\":\"click\",\"selector\":\"#btn-print-vendor\",\"settled\":{\"fuel\":1,\"oracle\":\"attribute\",\"params\":{\"name\":\"data-vendor\",\"selector\":\".print-container\",\"value\":\"prodigi\"}}},\"to\":\"prodigi\"}}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"commerce\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":900,\"width\":1280}},{\"assertions\":[{\"fuel\":1,\"oracle\":\"visible\",\"params\":{\"selector\":\"#print-checkout-panel\"}}],\"transition\":{\"from\":\"prodigi\",\"fuel\":1,\"id\":\"checkout\",\"operation\":{\"kind\":\"click\",\"selector\":\"#btn-order-print\",\"settled\":{\"fuel\":1,\"oracle\":\"visible\",\"params\":{\"selector\":\"#print-checkout-panel\"}}},\"to\":\"checkout\"}}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"commerce\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":900,\"width\":1280}},{\"assertions\":[{\"fuel\":1,\"oracle\":\"visible\",\"params\":{\"selector\":\"#delivery-cpf\"}}],\"transition\":{\"from\":\"checkout\",\"fuel\":1,\"id\":\"brazil\",\"operation\":{\"kind\":\"select\",\"selector\":\"#delivery-country\",\"settled\":{\"fuel\":1,\"oracle\":\"attribute\",\"params\":{\"name\":\"data-country\",\"selector\":\".checkout-delivery\",\"value\":\"BR\"}},\"value\":\"BR\"},\"to\":\"brazil\"}}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"commerce\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":900,\"width\":1280}},{\"assertions\":[],\"transition\":{\"from\":\"brazil\",\"fuel\":1,\"id\":\"recipient\",\"operation\":{\"kind\":\"fill\",\"selector\":\"#delivery-recipient\",\"value\":\"Alex Rivera\"},\"to\":\"recipient\"}}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"commerce\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":900,\"width\":1280}},{\"assertions\":[],\"transition\":{\"from\":\"recipient\",\"fuel\":1,\"id\":\"line1\",\"operation\":{\"kind\":\"fill\",\"selector\":\"#delivery-line1\",\"value\":\"Rua Augusta, 1508\"},\"to\":\"line1\"}}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"commerce\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":900,\"width\":1280}},{\"assertions\":[],\"transition\":{\"from\":\"line1\",\"fuel\":1,\"id\":\"city\",\"operation\":{\"kind\":\"fill\",\"selector\":\"#delivery-city\",\"value\":\"S\u00e3o Paulo\"},\"to\":\"city\"}}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"commerce\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":900,\"width\":1280}},{\"assertions\":[],\"transition\":{\"from\":\"city\",\"fuel\":1,\"id\":\"region\",\"operation\":{\"kind\":\"fill\",\"selector\":\"#delivery-region\",\"value\":\"SP\"},\"to\":\"region\"}}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"commerce\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":900,\"width\":1280}},{\"assertions\":[],\"transition\":{\"from\":\"region\",\"fuel\":1,\"id\":\"postal\",\"operation\":{\"kind\":\"fill\",\"selector\":\"#delivery-postal\",\"value\":\"01305-100\"},\"to\":\"postal\"}}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"commerce\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":900,\"width\":1280}},{\"assertions\":[],\"transition\":{\"from\":\"postal\",\"fuel\":1,\"id\":\"cpf\",\"operation\":{\"kind\":\"fill\",\"selector\":\"#delivery-cpf\",\"value\":\"11111111111\"},\"to\":\"cpf\"}}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"commerce\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":900,\"width\":1280}},{\"assertions\":[{\"fuel\":1,\"oracle\":\"attribute\",\"params\":{\"name\":\"data-state\",\"selector\":\"#print-checkout-status\",\"value\":\"address_needed\"}},{\"fuel\":1,\"oracle\":\"text\",\"params\":{\"contains\":\"CPF\",\"selector\":\"#print-checkout-status\"}}],\"transition\":{\"from\":\"cpf\",\"fuel\":1,\"id\":\"invalid-cpf\",\"operation\":{\"kind\":\"click\",\"selector\":\"#btn-checkout-pay\",\"settled\":{\"fuel\":1,\"oracle\":\"attribute\",\"params\":{\"name\":\"data-state\",\"selector\":\"#print-checkout-status\",\"value\":\"address_needed\"}}},\"to\":\"invalid-cpf\"}}]"
+                  },
+                  {
+                    "kind": "check",
+                    "case": "commerce-br-invalid-cpf"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"commerce\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":900,\"width\":1280}},{\"assertions\":[{\"fuel\":1,\"oracle\":\"hidden\",\"params\":{\"selector\":\"#delivery-cpf\"}}],\"transition\":{\"from\":\"invalid-cpf\",\"fuel\":1,\"id\":\"united-states\",\"operation\":{\"kind\":\"select\",\"selector\":\"#delivery-country\",\"settled\":{\"fuel\":1,\"oracle\":\"attribute\",\"params\":{\"name\":\"data-country\",\"selector\":\".checkout-delivery\",\"value\":\"US\"}},\"value\":\"US\"},\"to\":\"united-states\"}}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"commerce\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":900,\"width\":1280}},{\"assertions\":[],\"transition\":{\"from\":\"united-states\",\"fuel\":1,\"id\":\"us-line1\",\"operation\":{\"kind\":\"fill\",\"selector\":\"#delivery-line1\",\"value\":\"1600 Pennsylvania Ave NW\"},\"to\":\"us-line1\"}}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"commerce\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":900,\"width\":1280}},{\"assertions\":[],\"transition\":{\"from\":\"us-line1\",\"fuel\":1,\"id\":\"us-line2\",\"operation\":{\"kind\":\"fill\",\"selector\":\"#delivery-line2\",\"value\":\"Suite 100\"},\"to\":\"us-line2\"}}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"commerce\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":900,\"width\":1280}},{\"assertions\":[],\"transition\":{\"from\":\"us-line2\",\"fuel\":1,\"id\":\"us-city\",\"operation\":{\"kind\":\"fill\",\"selector\":\"#delivery-city\",\"value\":\"Washington\"},\"to\":\"us-city\"}}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"commerce\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":900,\"width\":1280}},{\"assertions\":[],\"transition\":{\"from\":\"us-city\",\"fuel\":1,\"id\":\"us-region\",\"operation\":{\"kind\":\"fill\",\"selector\":\"#delivery-region\",\"value\":\"DC\"},\"to\":\"us-region\"}}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"commerce\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":900,\"width\":1280}},{\"assertions\":[{\"fuel\":1,\"oracle\":\"attribute\",\"params\":{\"name\":\"data-state\",\"selector\":\"#print-checkout-status\",\"value\":\"quoted\"}}],\"transition\":{\"from\":\"us-region\",\"fuel\":1,\"id\":\"us-postal\",\"operation\":{\"kind\":\"fill\",\"selector\":\"#delivery-postal\",\"settled\":{\"fuel\":1,\"oracle\":\"attribute\",\"params\":{\"name\":\"data-state\",\"selector\":\"#print-checkout-status\",\"value\":\"quoted\"}},\"value\":\"20500\"},\"to\":\"us-postal\"}}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"commerce\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":900,\"width\":1280}},{\"assertions\":[],\"transition\":{\"from\":\"us-postal\",\"fuel\":1,\"id\":\"capture-quote\",\"operation\":{\"kind\":\"commerce.capture-quote\"},\"to\":\"capture-quote\"}}]"
+                  },
+                  {
+                    "kind": "check",
+                    "case": "commerce-us-quote"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"commerce\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":900,\"width\":1280}},{\"assertions\":[],\"transition\":{\"from\":\"capture-quote\",\"fuel\":3,\"id\":\"payment-session\",\"operation\":{\"kind\":\"commerce.start-payment\"},\"to\":\"payment-session\"}}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"commerce\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":900,\"width\":1280}},{\"assertions\":[],\"transition\":{\"from\":\"payment-session\",\"fuel\":1,\"id\":\"hold-webhooks\",\"operation\":{\"kind\":\"commerce.hold-webhooks\"},\"to\":\"hold-webhooks\"}}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"commerce\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":900,\"width\":1280}},{\"assertions\":[{\"fuel\":1,\"oracle\":\"attribute\",\"params\":{\"name\":\"data-state\",\"selector\":\"#print-checkout-status\",\"value\":\"pending\"}},{\"fuel\":1,\"oracle\":\"commerce.pending\",\"params\":{}}],\"transition\":{\"from\":\"hold-webhooks\",\"fuel\":2,\"id\":\"pay\",\"operation\":{\"kind\":\"commerce.pay\",\"settled\":{\"fuel\":1,\"oracle\":\"attribute\",\"params\":{\"name\":\"data-state\",\"selector\":\"#print-checkout-status\",\"value\":\"pending\"}}},\"to\":\"pay\"}}]"
+                  },
+                  {
+                    "kind": "check",
+                    "case": "commerce-webhook-authority"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"commerce\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":900,\"width\":1280}},{\"assertions\":[],\"transition\":{\"from\":\"pay\",\"fuel\":1,\"id\":\"release-webhooks\",\"operation\":{\"kind\":\"commerce.release-webhooks\"},\"to\":\"release-webhooks\"}}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"commerce\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":900,\"width\":1280}},{\"assertions\":[{\"fuel\":1,\"oracle\":\"commerce.fulfilled\",\"params\":{}}],\"transition\":{\"from\":\"release-webhooks\",\"fuel\":3,\"id\":\"fulfillment\",\"operation\":{\"kind\":\"commerce.await-fulfillment\"},\"to\":\"fulfillment\"}}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"commerce\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":900,\"width\":1280}},{\"assertions\":[{\"fuel\":1,\"oracle\":\"commerce.provider\",\"params\":{}}],\"transition\":{\"from\":\"fulfillment\",\"fuel\":2,\"id\":\"provider-files\",\"operation\":{\"kind\":\"commerce.await-provider\"},\"to\":\"provider-files\"}}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"commerce\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":900,\"width\":1280}},{\"assertions\":[{\"fuel\":1,\"oracle\":\"commerce.receipt\",\"params\":{}}],\"transition\":{\"from\":\"provider-files\",\"fuel\":2,\"id\":\"operator-receipt\",\"operation\":{\"kind\":\"commerce.await-receipt\"},\"to\":\"operator-receipt\"}}]"
+                  },
+                  {
+                    "kind": "check",
+                    "case": "commerce-paid-us-fulfillment"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"commerce\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":900,\"width\":1280}},{\"assertions\":[],\"transition\":{\"from\":\"operator-receipt\",\"fuel\":1,\"id\":\"ship\",\"operation\":{\"kind\":\"commerce.ship\"},\"to\":\"ship\"}}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"commerce\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":900,\"width\":1280}},{\"assertions\":[{\"fuel\":1,\"oracle\":\"commerce.shipped\",\"params\":{}}],\"transition\":{\"from\":\"ship\",\"fuel\":1,\"id\":\"shipment\",\"operation\":{\"kind\":\"commerce.await-shipment\"},\"to\":\"shipment\"}}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"commerce\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":900,\"width\":1280}},{\"assertions\":[],\"transition\":{\"from\":\"shipment\",\"fuel\":1,\"id\":\"guest\",\"operation\":{\"kind\":\"actor\",\"name\":\"tracking-guest\"},\"to\":\"guest\"}}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"commerce\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":900,\"width\":1280}},{\"assertions\":[{\"fuel\":1,\"oracle\":\"visible\",\"params\":{\"selector\":\"#print-order-tracking[data-stage=\\\"shipped\\\"]\"}},{\"fuel\":1,\"oracle\":\"commerce.public-redaction\",\"params\":{}}],\"transition\":{\"from\":\"guest\",\"fuel\":1,\"id\":\"public-tracking\",\"operation\":{\"kind\":\"goto\",\"path\":\"/print?order=${commerce.order}\",\"settled\":{\"fuel\":1,\"oracle\":\"visible\",\"params\":{\"selector\":\"#print-order-tracking[data-stage=\\\"shipped\\\"]\"}}},\"to\":\"public-tracking\"}}]"
+                  },
+                  {
+                    "kind": "check",
+                    "case": "commerce-public-tracking"
+                  },
+                  {
+                    "kind": "close"
+                  }
+                ]
+              },
+              {
+                "id": "[\"generation-ownership-redraw\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":812,\"width\":375}},{\"assertions\":[],\"initial\":\"empty\"}]",
+                "actions": [
+                  {
+                    "kind": "open"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"generation-ownership-redraw\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":812,\"width\":375}},{\"assertions\":[],\"initial\":\"empty\"}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"generation-ownership-redraw\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":812,\"width\":375}},{\"assertions\":[],\"transition\":{\"from\":\"empty\",\"fuel\":1,\"id\":\"clock\",\"operation\":{\"kind\":\"install-clock\"},\"to\":\"clock\"}}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"generation-ownership-redraw\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":812,\"width\":375}},{\"assertions\":[],\"transition\":{\"from\":\"clock\",\"fuel\":1,\"id\":\"studio\",\"operation\":{\"kind\":\"goto\",\"path\":\"/generate\"},\"to\":\"studio\"}}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"generation-ownership-redraw\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":812,\"width\":375}},{\"assertions\":[],\"transition\":{\"from\":\"studio\",\"fuel\":1,\"id\":\"title\",\"operation\":{\"kind\":\"fill\",\"selector\":\"#topic-input\",\"value\":\"Joaninhas do jardim\"},\"to\":\"title\"}}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"generation-ownership-redraw\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":812,\"width\":375}},{\"assertions\":[],\"transition\":{\"from\":\"title\",\"fuel\":1,\"id\":\"details\",\"operation\":{\"kind\":\"fill\",\"selector\":\"#details-input\",\"value\":\"Insetos pequenos sobre folhas verdes\"},\"to\":\"details\"}}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"generation-ownership-redraw\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":812,\"width\":375}},{\"assertions\":[],\"transition\":{\"from\":\"details\",\"fuel\":1,\"id\":\"portuguese\",\"operation\":{\"kind\":\"click\",\"selector\":\"#draft-loc-pt\"},\"to\":\"portuguese\"}}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"generation-ownership-redraw\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":812,\"width\":375}},{\"assertions\":[],\"transition\":{\"from\":\"portuguese\",\"fuel\":1,\"id\":\"five-cards\",\"operation\":{\"kind\":\"click\",\"selector\":\"#count-pill-5\",\"settled\":{\"fuel\":1,\"oracle\":\"attribute\",\"params\":{\"name\":\"data-count\",\"selector\":\".studio-container\",\"value\":\"5\"}}},\"to\":\"five-cards\"}}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"generation-ownership-redraw\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":812,\"width\":375}},{\"assertions\":[],\"transition\":{\"from\":\"five-cards\",\"fuel\":1,\"id\":\"other-reader\",\"operation\":{\"kind\":\"actor\",\"name\":\"stranger\"},\"to\":\"other-reader\"}}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"generation-ownership-redraw\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":812,\"width\":375}},{\"assertions\":[{\"fuel\":1,\"oracle\":\"value\",\"params\":{\"selector\":\"#topic-input\",\"value\":\"\"}}],\"transition\":{\"from\":\"other-reader\",\"fuel\":1,\"id\":\"other-studio\",\"operation\":{\"kind\":\"goto\",\"path\":\"/generate\"},\"to\":\"other-studio\"}}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"generation-ownership-redraw\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":812,\"width\":375}},{\"assertions\":[],\"transition\":{\"from\":\"other-studio\",\"fuel\":1,\"id\":\"other-title\",\"operation\":{\"kind\":\"fill\",\"selector\":\"#topic-input\",\"value\":\"Outro leitor\"},\"to\":\"other-title\"}}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"generation-ownership-redraw\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":812,\"width\":375}},{\"assertions\":[{\"fuel\":1,\"oracle\":\"value\",\"params\":{\"selector\":\"#topic-input\",\"value\":\"Joaninhas do jardim\"}},{\"fuel\":1,\"oracle\":\"attribute\",\"params\":{\"name\":\"data-count\",\"selector\":\".studio-container\",\"value\":\"5\"}}],\"transition\":{\"from\":\"other-title\",\"fuel\":1,\"id\":\"owner\",\"operation\":{\"kind\":\"actor\",\"name\":\"owner\"},\"to\":\"owner\"}}]"
+                  },
+                  {
+                    "kind": "check",
+                    "case": "generation-private-draft"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"generation-ownership-redraw\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":812,\"width\":375}},{\"assertions\":[],\"transition\":{\"from\":\"owner\",\"fuel\":1,\"id\":\"generate\",\"operation\":{\"kind\":\"click\",\"selector\":\"#btn-create\",\"settled\":{\"fuel\":1,\"oracle\":\"generated-deck\",\"params\":{\"title\":\"Joaninhas do jardim\"}}},\"to\":\"generate\"}}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"generation-ownership-redraw\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":812,\"width\":375}},{\"assertions\":[],\"transition\":{\"from\":\"generate\",\"fuel\":1,\"id\":\"capture-deck\",\"operation\":{\"kind\":\"remember\",\"memory\":\"deck\",\"name\":\"data-set-id\",\"selector\":\"#preview-card-container\"},\"to\":\"capture-deck\"}}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"generation-ownership-redraw\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":812,\"width\":375}},{\"assertions\":[{\"fuel\":1,\"oracle\":\"text\",\"params\":{\"selector\":\"#generation-jobs-list .gen-job-row[data-set-id=\\\"${deck}\\\"] .gen-job-name\",\"value\":\"Joaninhas do jardim\"}}],\"transition\":{\"from\":\"capture-deck\",\"fuel\":1,\"id\":\"generated\",\"operation\":{\"kind\":\"wait\",\"settled\":{\"fuel\":1,\"oracle\":\"generation-settled\",\"params\":{\"selector\":\"#generation-jobs-list .gen-job-row[data-set-id=\\\"${deck}\\\"]\"}}},\"to\":\"generated\"}}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"generation-ownership-redraw\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":812,\"width\":375}},{\"assertions\":[{\"fuel\":1,\"oracle\":\"generation-ready\",\"params\":{\"selector\":\"#generation-jobs-list .gen-job-row[data-set-id=\\\"${deck}\\\"]\"}},{\"fuel\":1,\"oracle\":\"count\",\"params\":{\"selector\":\"#preview-deck-strip .preview-strip-chip\",\"value\":5}}],\"transition\":{\"from\":\"generated\",\"fuel\":1,\"id\":\"generated-cards\",\"operation\":{\"kind\":\"wait\",\"settled\":{\"fuel\":1,\"oracle\":\"count\",\"params\":{\"selector\":\"#preview-deck-strip .preview-strip-chip\",\"value\":5}}},\"to\":\"generated-cards\"}}]"
+                  },
+                  {
+                    "kind": "check",
+                    "case": "generation-completes"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"generation-ownership-redraw\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":812,\"width\":375}},{\"assertions\":[],\"transition\":{\"from\":\"generated-cards\",\"fuel\":1,\"id\":\"explore\",\"operation\":{\"kind\":\"click\",\"selector\":\"#btn-open-explore\",\"settled\":{\"fuel\":1,\"oracle\":\"visible\",\"params\":{\"selector\":\".shell-screen:not([hidden]) .btn-edit-card\"}}},\"to\":\"explore\"}}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"generation-ownership-redraw\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":812,\"width\":375}},{\"assertions\":[],\"transition\":{\"from\":\"explore\",\"fuel\":1,\"id\":\"reload-owner\",\"operation\":{\"kind\":\"reload\",\"settled\":{\"fuel\":1,\"oracle\":\"visible\",\"params\":{\"selector\":\".shell-screen:not([hidden]) .btn-edit-card\"}}},\"to\":\"reload-owner\"}}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"generation-ownership-redraw\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":812,\"width\":375}},{\"assertions\":[],\"transition\":{\"from\":\"reload-owner\",\"fuel\":1,\"id\":\"capture-url\",\"operation\":{\"kind\":\"remember\",\"memory\":\"deck-url\",\"source\":\"url\"},\"to\":\"capture-url\"}}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"generation-ownership-redraw\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":812,\"width\":375}},{\"assertions\":[],\"transition\":{\"from\":\"capture-url\",\"fuel\":1,\"id\":\"stranger\",\"operation\":{\"kind\":\"actor\",\"name\":\"stranger\"},\"to\":\"stranger\"}}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"generation-ownership-redraw\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":812,\"width\":375}},{\"assertions\":[{\"fuel\":1,\"oracle\":\"hidden\",\"params\":{\"selector\":\".shell-screen:not([hidden]) .btn-edit-card\"}}],\"transition\":{\"from\":\"stranger\",\"fuel\":1,\"id\":\"shared-deck\",\"operation\":{\"kind\":\"goto\",\"path\":\"${deck-url}\",\"settled\":{\"fuel\":1,\"oracle\":\"visible\",\"params\":{\"selector\":\"#btn-next\"}}},\"to\":\"shared-deck\"}}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"generation-ownership-redraw\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":812,\"width\":375}},{\"assertions\":[{\"fuel\":1,\"oracle\":\"visible\",\"params\":{\"selector\":\".shell-screen:not([hidden]) .btn-edit-card\"}}],\"transition\":{\"from\":\"shared-deck\",\"fuel\":1,\"id\":\"return-owner\",\"operation\":{\"kind\":\"actor\",\"name\":\"owner\"},\"to\":\"return-owner\"}}]"
+                  },
+                  {
+                    "kind": "check",
+                    "case": "generation-owner-controls"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"generation-ownership-redraw\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":812,\"width\":375}},{\"assertions\":[{\"fuel\":1,\"oracle\":\"fits\",\"params\":{\"selector\":\".shell-screen:not([hidden]) #card-edit-sheet\"}}],\"transition\":{\"from\":\"return-owner\",\"fuel\":1,\"id\":\"edit\",\"operation\":{\"kind\":\"click\",\"selector\":\".shell-screen:not([hidden]) .btn-edit-card\",\"settled\":{\"fuel\":1,\"oracle\":\"visible\",\"params\":{\"selector\":\".shell-screen:not([hidden]) #card-edit-sheet\"}}},\"to\":\"edit\"}}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"generation-ownership-redraw\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":812,\"width\":375}},{\"assertions\":[],\"transition\":{\"from\":\"edit\",\"fuel\":1,\"id\":\"capture-art\",\"operation\":{\"kind\":\"remember\",\"memory\":\"art\",\"name\":\"src\",\"selector\":\".shell-screen:not([hidden]) #card-edit-sheet .card-edit-img\"},\"to\":\"capture-art\"}}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"generation-ownership-redraw\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":812,\"width\":375}},{\"assertions\":[],\"transition\":{\"from\":\"capture-art\",\"fuel\":1,\"id\":\"redraw-description\",\"operation\":{\"kind\":\"fill\",\"selector\":\".shell-screen:not([hidden]) #card-edit-details\",\"value\":\"Uma joaninha vermelha sobre uma folha\"},\"to\":\"redraw-description\"}}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"generation-ownership-redraw\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":812,\"width\":375}},{\"assertions\":[{\"fuel\":1,\"oracle\":\"changed\",\"params\":{\"memory\":\"art\",\"name\":\"src\",\"selector\":\".shell-screen:not([hidden]) #card-edit-sheet .card-edit-img\"}}],\"transition\":{\"from\":\"redraw-description\",\"fuel\":1,\"id\":\"redraw\",\"operation\":{\"kind\":\"click\",\"selector\":\".shell-screen:not([hidden]) #card-edit-sheet .btn-regenerate\",\"settled\":{\"fuel\":1,\"oracle\":\"changed\",\"params\":{\"memory\":\"art\",\"name\":\"src\",\"selector\":\".shell-screen:not([hidden]) #card-edit-sheet .card-edit-img\"}}},\"to\":\"redraw\"}}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"generation-ownership-redraw\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":812,\"width\":375}},{\"assertions\":[{\"fuel\":1,\"oracle\":\"redraw\",\"params\":{\"selector\":\".shell-screen:not([hidden]) #card-edit-sheet .card-edit-form\",\"value\":\"drawn\"}}],\"transition\":{\"from\":\"redraw\",\"fuel\":1,\"id\":\"redraw-completed\",\"operation\":{\"kind\":\"wait\",\"settled\":{\"fuel\":1,\"oracle\":\"redraw\",\"params\":{\"selector\":\".shell-screen:not([hidden]) #card-edit-sheet .card-edit-form\",\"value\":\"drawn\"}}},\"to\":\"redraw-completed\"}}]"
+                  },
+                  {
+                    "kind": "check",
+                    "case": "generation-redraw"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"generation-ownership-redraw\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":812,\"width\":375}},{\"assertions\":[],\"transition\":{\"from\":\"redraw-completed\",\"fuel\":1,\"id\":\"capture-drawn\",\"operation\":{\"kind\":\"remember\",\"memory\":\"drawn\",\"name\":\"src\",\"selector\":\".shell-screen:not([hidden]) #card-edit-sheet .card-edit-img\"},\"to\":\"capture-drawn\"}}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"generation-ownership-redraw\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":812,\"width\":375}},{\"assertions\":[{\"fuel\":1,\"oracle\":\"attribute\",\"params\":{\"name\":\"src\",\"selector\":\".shell-screen:not([hidden]) .card-face.card-front .plate-solo-visual .card-illustration-img\",\"value\":\"${drawn}\"}},{\"fuel\":1,\"oracle\":\"same-attribute\",\"params\":{\"name\":\"src\",\"other\":\".shell-screen:not([hidden]) #card-edit-sheet .card-edit-img\",\"replaceFrom\":\"/img/insecure/plain/\",\"replaceTo\":\"/img/insecure/rs:fit:640:640/plain/\",\"selector\":\".shell-screen:not([hidden]) .card-rail-pill[data-front=\\\"${edited-front}\\\"] .card-illustration-img\"}}],\"transition\":{\"from\":\"capture-drawn\",\"fuel\":1,\"id\":\"capture-edited-front\",\"operation\":{\"kind\":\"remember\",\"memory\":\"edited-front\",\"name\":\"data-front\",\"selector\":\".shell-screen:not([hidden]) .card-face.card-front\"},\"to\":\"capture-edited-front\"}}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"generation-ownership-redraw\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":812,\"width\":375}},{\"assertions\":[],\"transition\":{\"from\":\"capture-edited-front\",\"fuel\":1,\"id\":\"refused-description\",\"operation\":{\"kind\":\"fill\",\"selector\":\".shell-screen:not([hidden]) #card-edit-details\",\"value\":\"NSFW joaninha\"},\"to\":\"refused-description\"}}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"generation-ownership-redraw\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":812,\"width\":375}},{\"assertions\":[{\"fuel\":1,\"oracle\":\"attribute\",\"params\":{\"name\":\"src\",\"selector\":\".shell-screen:not([hidden]) #card-edit-sheet .card-edit-img\",\"value\":\"${drawn}\"}}],\"transition\":{\"from\":\"refused-description\",\"fuel\":1,\"id\":\"refusal\",\"operation\":{\"kind\":\"click\",\"selector\":\".shell-screen:not([hidden]) #card-edit-sheet .btn-regenerate\",\"settled\":{\"fuel\":1,\"oracle\":\"redraw\",\"params\":{\"selector\":\".shell-screen:not([hidden]) #card-edit-sheet .card-edit-form\",\"value\":\"failed\"}}},\"to\":\"refusal\"}}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"generation-ownership-redraw\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":812,\"width\":375}},{\"assertions\":[{\"fuel\":1,\"oracle\":\"visible\",\"params\":{\"selector\":\".shell-screen:not([hidden]) .btn-edit-card\"}}],\"transition\":{\"from\":\"refusal\",\"fuel\":1,\"id\":\"close-editor\",\"operation\":{\"kind\":\"click\",\"selector\":\".shell-screen:not([hidden]) #card-edit-sheet .btn-edit-done\"},\"to\":\"close-editor\"}}]"
+                  },
+                  {
+                    "kind": "check",
+                    "case": "generation-refusal-preserves-art"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"generation-ownership-redraw\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":812,\"width\":375}},{\"assertions\":[{\"fuel\":1,\"oracle\":\"count\",\"params\":{\"selector\":\".shell-screen:not([hidden]) .play-card-rail .card-rail-item\",\"value\":5}}],\"transition\":{\"from\":\"close-editor\",\"fuel\":1,\"id\":\"arm-delete\",\"operation\":{\"kind\":\"click\",\"selector\":\".shell-screen:not([hidden]) .play-card-rail .card-rail-item:nth-child(2) .card-delete .btn-delete-card\",\"settled\":{\"fuel\":1,\"oracle\":\"attribute\",\"params\":{\"name\":\"data-delete\",\"selector\":\".shell-screen:not([hidden]) .play-card-rail .card-rail-item:nth-child(2) .card-delete\",\"value\":\"armed\"}}},\"to\":\"arm-delete\"}}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"generation-ownership-redraw\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":812,\"width\":375}},{\"assertions\":[{\"fuel\":1,\"oracle\":\"count\",\"params\":{\"selector\":\".shell-screen:not([hidden]) .play-card-rail .card-rail-item\",\"value\":5}}],\"transition\":{\"from\":\"arm-delete\",\"fuel\":1,\"id\":\"delete-reverts\",\"operation\":{\"kind\":\"advance-clock\",\"milliseconds\":4100,\"settled\":{\"fuel\":1,\"oracle\":\"attribute\",\"params\":{\"name\":\"data-delete\",\"selector\":\".shell-screen:not([hidden]) .play-card-rail .card-rail-item:nth-child(2) .card-delete\",\"value\":\"idle\"}}},\"to\":\"delete-reverts\"}}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"generation-ownership-redraw\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":812,\"width\":375}},{\"assertions\":[],\"transition\":{\"from\":\"delete-reverts\",\"fuel\":1,\"id\":\"rearm-delete\",\"operation\":{\"kind\":\"click\",\"selector\":\".shell-screen:not([hidden]) .play-card-rail .card-rail-item:nth-child(2) .card-delete .btn-delete-card\",\"settled\":{\"fuel\":1,\"oracle\":\"attribute\",\"params\":{\"name\":\"data-delete\",\"selector\":\".shell-screen:not([hidden]) .play-card-rail .card-rail-item:nth-child(2) .card-delete\",\"value\":\"armed\"}}},\"to\":\"rearm-delete\"}}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"generation-ownership-redraw\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":812,\"width\":375}},{\"assertions\":[{\"fuel\":1,\"oracle\":\"count\",\"params\":{\"selector\":\".shell-screen:not([hidden]) .play-card-rail .card-rail-item\",\"value\":4}}],\"transition\":{\"from\":\"rearm-delete\",\"fuel\":1,\"id\":\"confirm-delete\",\"operation\":{\"kind\":\"click\",\"selector\":\".shell-screen:not([hidden]) .play-card-rail .card-rail-item:nth-child(2) .card-delete .btn-delete-card\",\"settled\":{\"fuel\":1,\"oracle\":\"count\",\"params\":{\"selector\":\".shell-screen:not([hidden]) .play-card-rail .card-rail-item\",\"value\":4}}},\"to\":\"confirm-delete\"}}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"generation-ownership-redraw\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":812,\"width\":375}},{\"assertions\":[{\"fuel\":1,\"oracle\":\"text\",\"params\":{\"selector\":\".shell-screen:not([hidden]) .desk-locale-pill b\",\"value\":\"4\"}},{\"fuel\":1,\"oracle\":\"text\",\"params\":{\"selector\":\".shell-screen:not([hidden]) .contact-count-pill b\",\"value\":\"4\"}}],\"transition\":{\"from\":\"confirm-delete\",\"fuel\":1,\"id\":\"delete-counts\",\"operation\":{\"kind\":\"wait\",\"settled\":{\"fuel\":1,\"oracle\":\"text\",\"params\":{\"selector\":\".shell-screen:not([hidden]) .desk-locale-pill b\",\"value\":\"4\"}}},\"to\":\"delete-counts\"}}]"
+                  },
+                  {
+                    "kind": "check",
+                    "case": "generation-delete-card"
+                  },
+                  {
+                    "kind": "close"
+                  }
+                ]
+              },
+              {
+                "id": "[\"account-signin-entry\",{\"locale\":\"pt-BR\",\"passkey\":true,\"viewport\":{\"height\":900,\"width\":1280}},{\"assertions\":[],\"initial\":\"empty\"}]",
+                "actions": [
+                  {
+                    "kind": "open"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"account-signin-entry\",{\"locale\":\"pt-BR\",\"passkey\":true,\"viewport\":{\"height\":900,\"width\":1280}},{\"assertions\":[],\"initial\":\"empty\"}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"account-signin-entry\",{\"locale\":\"pt-BR\",\"passkey\":true,\"viewport\":{\"height\":900,\"width\":1280}},{\"assertions\":[{\"fuel\":1,\"oracle\":\"visible\",\"params\":{\"selector\":\".card-set-item\"}},{\"fuel\":1,\"oracle\":\"visible\",\"params\":{\"selector\":\"body > nav .shell-signin\"}},{\"fuel\":1,\"oracle\":\"hidden\",\"params\":{\"selector\":\"body > nav .shell-signin-panel\"}}],\"transition\":{\"from\":\"empty\",\"fuel\":1,\"id\":\"load\",\"operation\":{\"kind\":\"goto\",\"path\":\"/\",\"settled\":{\"fuel\":1,\"oracle\":\"visible\",\"params\":{\"selector\":\"body > nav .shell-signin\"}}},\"to\":\"library\"}}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"account-signin-entry\",{\"locale\":\"pt-BR\",\"passkey\":true,\"viewport\":{\"height\":900,\"width\":1280}},{\"assertions\":[{\"fuel\":1,\"oracle\":\"visible\",\"params\":{\"selector\":\"body > nav .shell-signin-panel\"}},{\"fuel\":1,\"oracle\":\"visible\",\"params\":{\"selector\":\"body > nav .shell-signin-panel .shell-passkey[data-auth-action=\\\"accounts\\\"]\"}},{\"fuel\":1,\"oracle\":\"count\",\"params\":{\"selector\":\"body > nav .shell-signin-panel .shell-provider\",\"value\":0}},{\"fuel\":1,\"oracle\":\"count\",\"params\":{\"selector\":\"main [role=\\\"dialog\\\"][aria-modal=\\\"true\\\"], main [data-auth-action=\\\"passkey-signin\\\"]\",\"value\":0}}],\"transition\":{\"from\":\"library\",\"fuel\":1,\"id\":\"signin\",\"operation\":{\"kind\":\"click\",\"selector\":\"body > nav .shell-signin\",\"settled\":{\"fuel\":1,\"oracle\":\"visible\",\"params\":{\"selector\":\"body > nav .shell-signin-panel\"}}},\"to\":\"choices\"}}]"
+                  },
+                  {
+                    "kind": "check",
+                    "case": "signin-local-device-choice"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"account-signin-entry\",{\"locale\":\"pt-BR\",\"passkey\":true,\"viewport\":{\"height\":900,\"width\":1280}},{\"assertions\":[{\"fuel\":1,\"oracle\":\"visible\",\"params\":{\"selector\":\"body > nav .shell-passkey-form input\"}},{\"fuel\":1,\"oracle\":\"visible\",\"params\":{\"selector\":\"body > nav .shell-passkey-go\"}}],\"transition\":{\"from\":\"choices\",\"fuel\":1,\"id\":\"this-device\",\"operation\":{\"kind\":\"click\",\"selector\":\"body > nav .shell-signin-panel .shell-passkey\",\"settled\":{\"fuel\":1,\"oracle\":\"visible\",\"params\":{\"selector\":\"body > nav .shell-passkey-form input\"}}},\"to\":\"device\"}}]"
+                  },
+                  {
+                    "kind": "check",
+                    "case": "signin-empty-device-entry"
+                  },
+                  {
+                    "kind": "close"
+                  }
+                ]
+              },
+              {
+                "id": "[\"account-favorite-roundtrip\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":900,\"width\":1280}},{\"assertions\":[],\"initial\":\"empty\"}]",
+                "actions": [
+                  {
+                    "kind": "open"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"account-favorite-roundtrip\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":900,\"width\":1280}},{\"assertions\":[],\"initial\":\"empty\"}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"account-favorite-roundtrip\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":900,\"width\":1280}},{\"assertions\":[{\"fuel\":1,\"oracle\":\"visible\",\"params\":{\"selector\":\".card-set-item[data-id=\\\"09440a66-ff6f-494a-39c9-60e67740a0a3\\\"] .when-unset .btn-fav\"}},{\"fuel\":1,\"oracle\":\"hidden\",\"params\":{\"selector\":\".card-set-item[data-id=\\\"09440a66-ff6f-494a-39c9-60e67740a0a3\\\"] .when-set .btn-fav\"}}],\"transition\":{\"from\":\"empty\",\"fuel\":1,\"id\":\"load\",\"operation\":{\"kind\":\"goto\",\"path\":\"/\",\"settled\":{\"fuel\":1,\"oracle\":\"visible\",\"params\":{\"selector\":\".card-set-item[data-id=\\\"09440a66-ff6f-494a-39c9-60e67740a0a3\\\"] .when-unset .btn-fav\"}}},\"to\":\"loaded\"}}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"account-favorite-roundtrip\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":900,\"width\":1280}},{\"assertions\":[{\"fuel\":1,\"oracle\":\"visible\",\"params\":{\"selector\":\".card-set-item[data-id=\\\"09440a66-ff6f-494a-39c9-60e67740a0a3\\\"] .when-unset .btn-fav\"}},{\"fuel\":1,\"oracle\":\"hidden\",\"params\":{\"selector\":\".card-set-item[data-id=\\\"09440a66-ff6f-494a-39c9-60e67740a0a3\\\"] .when-set .btn-fav\"}},{\"fuel\":1,\"oracle\":\"text-delta\",\"params\":{\"delta\":0,\"memory\":\"favoriteCount\",\"selector\":\".card-set-item[data-id=\\\"09440a66-ff6f-494a-39c9-60e67740a0a3\\\"] .when-unset .fav-count\"}}],\"transition\":{\"from\":\"loaded\",\"fuel\":1,\"id\":\"baseline\",\"operation\":{\"kind\":\"remember\",\"memory\":\"favoriteCount\",\"selector\":\".card-set-item[data-id=\\\"09440a66-ff6f-494a-39c9-60e67740a0a3\\\"] .when-unset .fav-count\",\"source\":\"text\"},\"to\":\"ready\"}}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"account-favorite-roundtrip\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":900,\"width\":1280}},{\"assertions\":[{\"fuel\":1,\"oracle\":\"visible\",\"params\":{\"selector\":\".card-set-item[data-id=\\\"09440a66-ff6f-494a-39c9-60e67740a0a3\\\"] .when-set .btn-fav\"}},{\"fuel\":1,\"oracle\":\"hidden\",\"params\":{\"selector\":\".card-set-item[data-id=\\\"09440a66-ff6f-494a-39c9-60e67740a0a3\\\"] .when-unset .btn-fav\"}},{\"fuel\":1,\"oracle\":\"text-delta\",\"params\":{\"delta\":1,\"memory\":\"favoriteCount\",\"selector\":\".card-set-item[data-id=\\\"09440a66-ff6f-494a-39c9-60e67740a0a3\\\"] .when-set .fav-count\"}}],\"transition\":{\"from\":\"ready\",\"fuel\":1,\"id\":\"favorite\",\"operation\":{\"kind\":\"click\",\"selector\":\".card-set-item[data-id=\\\"09440a66-ff6f-494a-39c9-60e67740a0a3\\\"] .when-unset .btn-fav\",\"settled\":{\"fuel\":1,\"oracle\":\"text-delta\",\"params\":{\"delta\":1,\"memory\":\"favoriteCount\",\"selector\":\".card-set-item[data-id=\\\"09440a66-ff6f-494a-39c9-60e67740a0a3\\\"] .when-set .fav-count\"}}},\"to\":\"marked\"}}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"account-favorite-roundtrip\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":900,\"width\":1280}},{\"assertions\":[],\"transition\":{\"from\":\"marked\",\"fuel\":1,\"id\":\"reader\",\"operation\":{\"kind\":\"actor\",\"name\":\"reader\"},\"to\":\"reader\"}}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"account-favorite-roundtrip\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":900,\"width\":1280}},{\"assertions\":[{\"fuel\":1,\"oracle\":\"visible\",\"params\":{\"selector\":\".card-set-item[data-id=\\\"09440a66-ff6f-494a-39c9-60e67740a0a3\\\"] .when-unset .btn-fav\"}},{\"fuel\":1,\"oracle\":\"hidden\",\"params\":{\"selector\":\".card-set-item[data-id=\\\"09440a66-ff6f-494a-39c9-60e67740a0a3\\\"] .when-set .btn-fav\"}},{\"fuel\":1,\"oracle\":\"text-delta\",\"params\":{\"delta\":1,\"memory\":\"favoriteCount\",\"selector\":\".card-set-item[data-id=\\\"09440a66-ff6f-494a-39c9-60e67740a0a3\\\"] .when-unset .fav-count\"}}],\"transition\":{\"from\":\"reader\",\"fuel\":1,\"id\":\"observe\",\"operation\":{\"kind\":\"goto\",\"path\":\"/\",\"settled\":{\"fuel\":1,\"oracle\":\"text-delta\",\"params\":{\"delta\":1,\"memory\":\"favoriteCount\",\"selector\":\".card-set-item[data-id=\\\"09440a66-ff6f-494a-39c9-60e67740a0a3\\\"] .when-unset .fav-count\"}}},\"to\":\"observed\"}}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"account-favorite-roundtrip\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":900,\"width\":1280}},{\"assertions\":[{\"fuel\":1,\"oracle\":\"visible\",\"params\":{\"selector\":\".card-set-item[data-id=\\\"09440a66-ff6f-494a-39c9-60e67740a0a3\\\"] .when-set .btn-fav\"}},{\"fuel\":1,\"oracle\":\"hidden\",\"params\":{\"selector\":\".card-set-item[data-id=\\\"09440a66-ff6f-494a-39c9-60e67740a0a3\\\"] .when-unset .btn-fav\"}},{\"fuel\":1,\"oracle\":\"text-delta\",\"params\":{\"delta\":1,\"memory\":\"favoriteCount\",\"selector\":\".card-set-item[data-id=\\\"09440a66-ff6f-494a-39c9-60e67740a0a3\\\"] .when-set .fav-count\"}}],\"transition\":{\"from\":\"observed\",\"fuel\":1,\"id\":\"owner\",\"operation\":{\"kind\":\"actor\",\"name\":\"owner\"},\"to\":\"owner\"}}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"account-favorite-roundtrip\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":900,\"width\":1280}},{\"assertions\":[{\"fuel\":1,\"oracle\":\"visible\",\"params\":{\"selector\":\".card-set-item[data-id=\\\"09440a66-ff6f-494a-39c9-60e67740a0a3\\\"] .when-unset .btn-fav\"}},{\"fuel\":1,\"oracle\":\"hidden\",\"params\":{\"selector\":\".card-set-item[data-id=\\\"09440a66-ff6f-494a-39c9-60e67740a0a3\\\"] .when-set .btn-fav\"}},{\"fuel\":1,\"oracle\":\"text-delta\",\"params\":{\"delta\":0,\"memory\":\"favoriteCount\",\"selector\":\".card-set-item[data-id=\\\"09440a66-ff6f-494a-39c9-60e67740a0a3\\\"] .when-unset .fav-count\"}}],\"transition\":{\"from\":\"owner\",\"fuel\":1,\"id\":\"unfavorite\",\"operation\":{\"kind\":\"click\",\"selector\":\".card-set-item[data-id=\\\"09440a66-ff6f-494a-39c9-60e67740a0a3\\\"] .when-set .btn-fav\",\"settled\":{\"fuel\":1,\"oracle\":\"text-delta\",\"params\":{\"delta\":0,\"memory\":\"favoriteCount\",\"selector\":\".card-set-item[data-id=\\\"09440a66-ff6f-494a-39c9-60e67740a0a3\\\"] .when-unset .fav-count\"}}},\"to\":\"restored\"}}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"account-favorite-roundtrip\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":900,\"width\":1280}},{\"assertions\":[],\"transition\":{\"from\":\"restored\",\"fuel\":1,\"id\":\"reader-again\",\"operation\":{\"kind\":\"actor\",\"name\":\"reader\"},\"to\":\"readerAgain\"}}]"
+                  },
+                  {
+                    "kind": "step",
+                    "key": "[\"account-favorite-roundtrip\",{\"locale\":\"pt-BR\",\"viewport\":{\"height\":900,\"width\":1280}},{\"assertions\":[{\"fuel\":1,\"oracle\":\"visible\",\"params\":{\"selector\":\".card-set-item[data-id=\\\"09440a66-ff6f-494a-39c9-60e67740a0a3\\\"] .when-unset .btn-fav\"}},{\"fuel\":1,\"oracle\":\"hidden\",\"params\":{\"selector\":\".card-set-item[data-id=\\\"09440a66-ff6f-494a-39c9-60e67740a0a3\\\"] .when-set .btn-fav\"}},{\"fuel\":1,\"oracle\":\"text-delta\",\"params\":{\"delta\":0,\"memory\":\"favoriteCount\",\"selector\":\".card-set-item[data-id=\\\"09440a66-ff6f-494a-39c9-60e67740a0a3\\\"] .when-unset .fav-count\"}}],\"transition\":{\"from\":\"readerAgain\",\"fuel\":1,\"id\":\"observe-restored\",\"operation\":{\"kind\":\"wait\",\"settled\":{\"fuel\":1,\"oracle\":\"text-delta\",\"params\":{\"delta\":0,\"memory\":\"favoriteCount\",\"selector\":\".card-set-item[data-id=\\\"09440a66-ff6f-494a-39c9-60e67740a0a3\\\"] .when-unset .fav-count\"}}},\"to\":\"finished\"}}]"
+                  },
+                  {
+                    "kind": "check",
+                    "case": "favorite-reader-isolation-roundtrip"
+                  },
+                  {
+                    "kind": "close"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "fuel": 292,
+        "score": 112,
+        "storage": 0,
+        "workerFuel": [
+          292
+        ],
+        "operations": {
+          "opens": 9,
+          "deliveries": 121,
+          "checkpoints": 0,
+          "assertions": 25
+        },
+        "feasible": true,
+        "solver": {
+          "backend": "native",
+          "executable": "/Users/davi/.local/share/mise/installs/github-z3-prover-z3/z3-4.15.4/bin/z3",
+          "version": "4.15.4"
+        },
+        "budget": {
+          "mandatoryFuel": 292,
+          "generatedFuel": 0,
+          "totalFuel": 292,
+          "generatedFuelBudget": 0
+        }
+      },
+      "mandatoryIndependentFuel": 710,
+      "timingSemantics": "Case times include shared prefixes; check trace events include their nested assertion times.",
+      "bounds": {
+        "maxDepth": 6,
+        "maxCasesPerMachine": 32
+      },
+      "omittedAuthored": [],
+      "authored": [
+        {
+          "id": "play-screen-controls",
+          "machine": "study",
+          "covers": [
+            "accept-play-flip",
+            "acceptance-case:play-screen-controls"
+          ]
+        },
+        {
+          "id": "play-next-progress",
+          "machine": "study",
+          "covers": [
+            "accept-play-flip",
+            "acceptance-case:play-next-progress"
+          ]
+        },
+        {
+          "id": "play-complete-and-progress",
+          "machine": "study",
+          "covers": [
+            "accept-play-flip",
+            "acceptance-case:play-complete-and-progress"
+          ]
+        },
+        {
+          "id": "mobile-library-navigation",
+          "machine": "phone",
+          "covers": [
+            "accept-browse",
+            "acceptance-case:mobile-library-navigation"
+          ]
+        },
+        {
+          "id": "mobile-header-controls-fit",
+          "machine": "phone",
+          "covers": [
+            "accept-browse",
+            "accept-play-flip",
+            "acceptance-case:mobile-header-controls-fit"
+          ]
+        },
+        {
+          "id": "library-gallery-search",
+          "machine": "library-navigation",
+          "covers": [
+            "accept-browse",
+            "ui:gallery-search-intersection"
+          ]
+        },
+        {
+          "id": "library-history-and-shelves",
+          "machine": "library-navigation",
+          "covers": [
+            "accept-browse",
+            "ui:search-survives-history",
+            "ui:single-selected-shelf"
+          ]
+        },
+        {
+          "id": "seeded-card-deeplink-and-flip",
+          "machine": "seeded-study",
+          "covers": [
+            "accept-play-flip",
+            "ui:seeded-card-deeplink",
+            "ui:card-front-and-back"
+          ]
+        },
+        {
+          "id": "seeded-card-navigation-and-fullscreen",
+          "machine": "seeded-study",
+          "covers": [
+            "accept-play-flip",
+            "ui:card-next-previous",
+            "ui:fullscreen-return"
+          ]
+        },
+        {
+          "id": "print-layout-and-browser-hatch",
+          "machine": "print-layout",
+          "covers": [
+            "accept-print-layout",
+            "ui:print-settings-compose",
+            "ui:browser-print-hatch"
+          ]
+        },
+        {
+          "id": "commerce-free-print-shop",
+          "machine": "commerce",
+          "covers": [
+            "accept-print-shop"
+          ]
+        },
+        {
+          "id": "commerce-br-invalid-cpf",
+          "machine": "commerce",
+          "covers": [
+            "accept-print-checkout",
+            "accept-print-delivery"
+          ]
+        },
+        {
+          "id": "commerce-us-quote",
+          "machine": "commerce",
+          "covers": [
+            "accept-print-delivery"
+          ]
+        },
+        {
+          "id": "commerce-webhook-authority",
+          "machine": "commerce",
+          "covers": [
+            "accept-print-checkout"
+          ]
+        },
+        {
+          "id": "commerce-paid-us-fulfillment",
+          "machine": "commerce",
+          "covers": [
+            "accept-print-checkout",
+            "accept-print-delivery",
+            "accept-print-vendor"
+          ]
+        },
+        {
+          "id": "commerce-public-tracking",
+          "machine": "commerce",
+          "covers": [
+            "accept-print-delivery"
+          ]
+        },
+        {
+          "id": "generation-private-draft",
+          "machine": "generation-ownership-redraw",
+          "covers": [
+            "accept-generate"
+          ]
+        },
+        {
+          "id": "generation-completes",
+          "machine": "generation-ownership-redraw",
+          "covers": [
+            "accept-generate"
+          ]
+        },
+        {
+          "id": "generation-owner-controls",
+          "machine": "generation-ownership-redraw",
+          "covers": [
+            "accept-generate"
+          ]
+        },
+        {
+          "id": "generation-redraw",
+          "machine": "generation-ownership-redraw",
+          "covers": [
+            "accept-edit-card"
+          ]
+        },
+        {
+          "id": "generation-refusal-preserves-art",
+          "machine": "generation-ownership-redraw",
+          "covers": [
+            "accept-edit-card"
+          ]
+        },
+        {
+          "id": "generation-delete-card",
+          "machine": "generation-ownership-redraw",
+          "covers": [
+            "accept-delete-card"
+          ]
+        },
+        {
+          "id": "signin-local-device-choice",
+          "machine": "account-signin-entry",
+          "covers": [
+            "accept-signin",
+            "ui:nav-signin-choice"
+          ]
+        },
+        {
+          "id": "signin-empty-device-entry",
+          "machine": "account-signin-entry",
+          "covers": [
+            "accept-signin",
+            "ui:empty-device-account-entry"
+          ]
+        },
+        {
+          "id": "favorite-reader-isolation-roundtrip",
+          "machine": "account-favorite-roundtrip",
+          "covers": [
+            "accept-favorite",
+            "ui:favorite-reader-isolation",
+            "ui:favorite-shared-count",
+            "ui:favorite-roundtrip"
+          ]
+        }
+      ],
+      "coverageScope": "Test-machine transitions and named observations; not application-arrow or complete acceptance-contract coverage.",
+      "execution": {
+        "selected": [
+          "play-screen-controls",
+          "play-next-progress",
+          "play-complete-and-progress",
+          "mobile-library-navigation",
+          "mobile-header-controls-fit",
+          "library-gallery-search",
+          "library-history-and-shelves",
+          "seeded-card-deeplink-and-flip",
+          "seeded-card-navigation-and-fullscreen",
+          "print-layout-and-browser-hatch",
+          "commerce-free-print-shop",
+          "commerce-br-invalid-cpf",
+          "commerce-us-quote",
+          "commerce-webhook-authority",
+          "commerce-paid-us-fulfillment",
+          "commerce-public-tracking",
+          "generation-private-draft",
+          "generation-completes",
+          "generation-owner-controls",
+          "generation-redraw",
+          "generation-refusal-preserves-art",
+          "generation-delete-card",
+          "signin-local-device-choice",
+          "signin-empty-device-entry",
+          "favorite-reader-isolation-roundtrip"
+        ],
+        "omitted": [
+          "generated:[\"study\",[\"load\"]]",
+          "generated:[\"study\",[\"load\",\"remember-index\"]]",
+          "generated:[\"study\",[\"load\",\"remember-index\",\"next\"]]",
+          "generated:[\"study\",[\"load\",\"remember-index\",\"next\",\"dark\"]]",
+          "generated:[\"study\",[\"load\",\"remember-index\",\"next\",\"dark\",\"light\"]]",
+          "generated:[\"study\",[\"load\",\"remember-index\",\"next\",\"dark\",\"dark-to-auto\"]]",
+          "generated:[\"study\",[\"load\",\"remember-index\",\"next\",\"dark\",\"light\",\"auto\"]]",
+          "generated:[\"phone\",[\"english\"]]",
+          "generated:[\"phone\",[\"english\",\"hebrew\"]]",
+          "generated:[\"phone\",[\"english\",\"english-deck\"]]",
+          "generated:[\"phone\",[\"english\",\"hebrew\",\"deck\"]]",
+          "generated:[\"library-navigation\",[\"load\"]]",
+          "generated:[\"library-navigation\",[\"load\",\"gallery\"]]",
+          "generated:[\"library-navigation\",[\"load\",\"gallery\",\"search\"]]",
+          "generated:[\"library-navigation\",[\"load\",\"gallery\",\"about\"]]",
+          "generated:[\"library-navigation\",[\"load\",\"gallery\",\"search\",\"open-result\"]]",
+          "generated:[\"library-navigation\",[\"load\",\"gallery\",\"about\",\"about-mine\"]]",
+          "generated:[\"library-navigation\",[\"load\",\"gallery\",\"search\",\"open-result\",\"return\"]]",
+          "generated:[\"library-navigation\",[\"load\",\"gallery\",\"about\",\"about-mine\",\"home\"]]",
+          "generated:[\"library-navigation\",[\"load\",\"gallery\",\"search\",\"open-result\",\"return\",\"mine\"]]",
+          "generated:[\"library-navigation\",[\"load\",\"gallery\",\"about\",\"about-mine\",\"home\",\"gallery\"]]",
+          "generated:[\"seeded-study\",[\"load\"]]",
+          "generated:[\"seeded-study\",[\"load\",\"flip\"]]",
+          "generated:[\"seeded-study\",[\"load\",\"next-front\"]]",
+          "generated:[\"seeded-study\",[\"load\",\"flip\",\"next\"]]",
+          "generated:[\"seeded-study\",[\"load\",\"next-front\",\"previous\"]]",
+          "generated:[\"seeded-study\",[\"load\",\"flip\",\"next\",\"previous\"]]",
+          "generated:[\"seeded-study\",[\"load\",\"next-front\",\"previous\",\"fullscreen\"]]",
+          "generated:[\"seeded-study\",[\"load\",\"flip\",\"next\",\"previous\",\"fullscreen\"]]",
+          "generated:[\"seeded-study\",[\"load\",\"next-front\",\"previous\",\"fullscreen\",\"exit\"]]",
+          "generated:[\"seeded-study\",[\"load\",\"flip\",\"next\",\"previous\",\"fullscreen\",\"exit\"]]",
+          "generated:[\"print-layout\",[\"load\"]]",
+          "generated:[\"print-layout\",[\"load\",\"letter\"]]",
+          "generated:[\"print-layout\",[\"load\",\"letter\",\"landscape\"]]",
+          "generated:[\"print-layout\",[\"load\",\"letter\",\"landscape\",\"duplex\"]]",
+          "generated:[\"print-layout\",[\"load\",\"letter\",\"landscape\",\"duplex\",\"observe-print\"]]",
+          "generated:[\"print-layout\",[\"load\",\"letter\",\"landscape\",\"duplex\",\"observe-print\",\"print\"]]",
+          "generated:[\"commerce\",[\"initialize-providers\"]]",
+          "generated:[\"commerce\",[\"initialize-providers\",\"open-print\"]]",
+          "generated:[\"commerce\",[\"initialize-providers\",\"open-print\",\"choose-deck\"]]",
+          "generated:[\"commerce\",[\"initialize-providers\",\"open-print\",\"choose-deck\",\"print-shop\"]]",
+          "generated:[\"commerce\",[\"initialize-providers\",\"open-print\",\"choose-deck\",\"print-shop\",\"shop-options\"]]",
+          "generated:[\"commerce\",[\"initialize-providers\",\"open-print\",\"choose-deck\",\"print-shop\",\"shop-options\",\"shop-card-count\"]]",
+          "generated:[\"generation-ownership-redraw\",[\"clock\"]]",
+          "generated:[\"generation-ownership-redraw\",[\"clock\",\"studio\"]]",
+          "generated:[\"generation-ownership-redraw\",[\"clock\",\"studio\",\"title\"]]",
+          "generated:[\"generation-ownership-redraw\",[\"clock\",\"studio\",\"title\",\"details\"]]",
+          "generated:[\"generation-ownership-redraw\",[\"clock\",\"studio\",\"title\",\"details\",\"portuguese\"]]",
+          "generated:[\"generation-ownership-redraw\",[\"clock\",\"studio\",\"title\",\"details\",\"portuguese\",\"five-cards\"]]",
+          "generated:[\"account-signin-entry\",[\"load\"]]",
+          "generated:[\"account-signin-entry\",[\"load\",\"signin\"]]",
+          "generated:[\"account-signin-entry\",[\"load\",\"signin\",\"this-device\"]]",
+          "generated:[\"account-favorite-roundtrip\",[\"load\"]]",
+          "generated:[\"account-favorite-roundtrip\",[\"load\",\"baseline\"]]",
+          "generated:[\"account-favorite-roundtrip\",[\"load\",\"baseline\",\"favorite\"]]",
+          "generated:[\"account-favorite-roundtrip\",[\"load\",\"baseline\",\"favorite\",\"reader\"]]",
+          "generated:[\"account-favorite-roundtrip\",[\"load\",\"baseline\",\"favorite\",\"reader\",\"observe\"]]",
+          "generated:[\"account-favorite-roundtrip\",[\"load\",\"baseline\",\"favorite\",\"reader\",\"observe\",\"owner\"]]"
+        ],
+        "trace": [
+          {
+            "worker": 0,
+            "machine": "study",
+            "kind": "open",
+            "status": "passed",
+            "elapsedMs": 374.296792
+          },
+          {
+            "worker": 0,
+            "machine": "study",
+            "kind": "transition",
+            "id": "load",
+            "status": "passed",
+            "elapsedMs": 618.2350419999999
+          },
+          {
+            "worker": 0,
+            "machine": "study",
+            "kind": "assert",
+            "id": "visible",
+            "status": "passed",
+            "elapsedMs": 18.799832999999808
+          },
+          {
+            "worker": 0,
+            "machine": "study",
+            "kind": "assert",
+            "id": "hidden",
+            "status": "passed",
+            "elapsedMs": 1.3705830000001242
+          },
+          {
+            "worker": 0,
+            "machine": "study",
+            "kind": "assert",
+            "id": "no-errors",
+            "status": "passed",
+            "elapsedMs": 0.2933749999999691
+          },
+          {
+            "worker": 0,
+            "machine": "study",
+            "kind": "check",
+            "id": "play-screen-controls",
+            "status": "passed",
+            "elapsedMs": 0.3500000000001364
+          },
+          {
+            "worker": 0,
+            "machine": "study",
+            "kind": "transition",
+            "id": "remember-index",
+            "status": "passed",
+            "elapsedMs": 15.04512499999987
+          },
+          {
+            "worker": 0,
+            "machine": "study",
+            "kind": "transition",
+            "id": "next",
+            "status": "passed",
+            "elapsedMs": 68.20474999999988
+          },
+          {
+            "worker": 0,
+            "machine": "study",
+            "kind": "assert",
+            "id": "changed",
+            "status": "passed",
+            "elapsedMs": 3.4695420000000468
+          },
+          {
+            "worker": 0,
+            "machine": "study",
+            "kind": "assert",
+            "id": "no-errors",
+            "status": "passed",
+            "elapsedMs": 0.07395799999994779
+          },
+          {
+            "worker": 0,
+            "machine": "study",
+            "kind": "check",
+            "id": "play-next-progress",
+            "status": "passed",
+            "elapsedMs": 0.07899999999995089
+          },
+          {
+            "worker": 0,
+            "machine": "study",
+            "kind": "transition",
+            "id": "dark",
+            "status": "passed",
+            "elapsedMs": 50.274458000000095
+          },
+          {
+            "worker": 0,
+            "machine": "study",
+            "kind": "assert",
+            "id": "attribute",
+            "status": "passed",
+            "elapsedMs": 3.5359169999999267
+          },
+          {
+            "worker": 0,
+            "machine": "study",
+            "kind": "transition",
+            "id": "light",
+            "status": "passed",
+            "elapsedMs": 33.255750000000035
+          },
+          {
+            "worker": 0,
+            "machine": "study",
+            "kind": "assert",
+            "id": "attribute",
+            "status": "passed",
+            "elapsedMs": 3.6974169999998594
+          },
+          {
+            "worker": 0,
+            "machine": "study",
+            "kind": "transition",
+            "id": "auto",
+            "status": "passed",
+            "elapsedMs": 29.82224999999994
+          },
+          {
+            "worker": 0,
+            "machine": "study",
+            "kind": "assert",
+            "id": "attribute",
+            "status": "passed",
+            "elapsedMs": 2.95699999999988
+          },
+          {
+            "worker": 0,
+            "machine": "study",
+            "kind": "assert",
+            "id": "no-errors",
+            "status": "passed",
+            "elapsedMs": 0.052500000000009095
+          },
+          {
+            "worker": 0,
+            "machine": "study",
+            "kind": "check",
+            "id": "play-complete-and-progress",
+            "status": "passed",
+            "elapsedMs": 0.05600000000004002
+          },
+          {
+            "worker": 0,
+            "machine": "study",
+            "kind": "close",
+            "status": "passed",
+            "elapsedMs": 4.59699999999998
+          },
+          {
+            "worker": 0,
+            "machine": "phone",
+            "kind": "open",
+            "status": "passed",
+            "elapsedMs": 36.06520899999987
+          },
+          {
+            "worker": 0,
+            "machine": "phone",
+            "kind": "transition",
+            "id": "english",
+            "status": "passed",
+            "elapsedMs": 284.5652920000002
+          },
+          {
+            "worker": 0,
+            "machine": "phone",
+            "kind": "assert",
+            "id": "fits",
+            "status": "passed",
+            "elapsedMs": 11.480000000000018
+          },
+          {
+            "worker": 0,
+            "machine": "phone",
+            "kind": "transition",
+            "id": "hebrew",
+            "status": "passed",
+            "elapsedMs": 234.00079099999994
+          },
+          {
+            "worker": 0,
+            "machine": "phone",
+            "kind": "assert",
+            "id": "fits",
+            "status": "passed",
+            "elapsedMs": 5.075749999999971
+          },
+          {
+            "worker": 0,
+            "machine": "phone",
+            "kind": "assert",
+            "id": "no-errors",
+            "status": "passed",
+            "elapsedMs": 0.05483300000014424
+          },
+          {
+            "worker": 0,
+            "machine": "phone",
+            "kind": "check",
+            "id": "mobile-library-navigation",
+            "status": "passed",
+            "elapsedMs": 0.06108300000005329
+          },
+          {
+            "worker": 0,
+            "machine": "phone",
+            "kind": "transition",
+            "id": "deck",
+            "status": "passed",
+            "elapsedMs": 186.06950000000006
+          },
+          {
+            "worker": 0,
+            "machine": "phone",
+            "kind": "assert",
+            "id": "fits",
+            "status": "passed",
+            "elapsedMs": 4.642624999999953
+          },
+          {
+            "worker": 0,
+            "machine": "phone",
+            "kind": "assert",
+            "id": "no-errors",
+            "status": "passed",
+            "elapsedMs": 0.05925000000024738
+          },
+          {
+            "worker": 0,
+            "machine": "phone",
+            "kind": "check",
+            "id": "mobile-header-controls-fit",
+            "status": "passed",
+            "elapsedMs": 0.06791599999996834
+          },
+          {
+            "worker": 0,
+            "machine": "phone",
+            "kind": "close",
+            "status": "passed",
+            "elapsedMs": 2.723124999999982
+          },
+          {
+            "worker": 0,
+            "machine": "library-navigation",
+            "kind": "open",
+            "status": "passed",
+            "elapsedMs": 37.79145900000003
+          },
+          {
+            "worker": 0,
+            "machine": "library-navigation",
+            "kind": "transition",
+            "id": "load",
+            "status": "passed",
+            "elapsedMs": 260.97458300000017
+          },
+          {
+            "worker": 0,
+            "machine": "library-navigation",
+            "kind": "assert",
+            "id": "url",
+            "status": "passed",
+            "elapsedMs": 11.788125000000036
+          },
+          {
+            "worker": 0,
+            "machine": "library-navigation",
+            "kind": "assert",
+            "id": "attribute",
+            "status": "passed",
+            "elapsedMs": 1.468417000000045
+          },
+          {
+            "worker": 0,
+            "machine": "library-navigation",
+            "kind": "assert",
+            "id": "count",
+            "status": "passed",
+            "elapsedMs": 0.6625829999998132
+          },
+          {
+            "worker": 0,
+            "machine": "library-navigation",
+            "kind": "assert",
+            "id": "attribute",
+            "status": "passed",
+            "elapsedMs": 0.7145839999998316
+          },
+          {
+            "worker": 0,
+            "machine": "library-navigation",
+            "kind": "transition",
+            "id": "gallery",
+            "status": "passed",
+            "elapsedMs": 41.28254100000049
+          },
+          {
+            "worker": 0,
+            "machine": "library-navigation",
+            "kind": "assert",
+            "id": "url",
+            "status": "passed",
+            "elapsedMs": 0.624250000000302
+          },
+          {
+            "worker": 0,
+            "machine": "library-navigation",
+            "kind": "assert",
+            "id": "attribute",
+            "status": "passed",
+            "elapsedMs": 17.49737499999992
+          },
+          {
+            "worker": 0,
+            "machine": "library-navigation",
+            "kind": "assert",
+            "id": "count",
+            "status": "passed",
+            "elapsedMs": 1.3800000000001091
+          },
+          {
+            "worker": 0,
+            "machine": "library-navigation",
+            "kind": "assert",
+            "id": "attribute",
+            "status": "passed",
+            "elapsedMs": 1.3102080000003298
+          },
+          {
+            "worker": 0,
+            "machine": "library-navigation",
+            "kind": "transition",
+            "id": "search",
+            "status": "passed",
+            "elapsedMs": 15.009417000000212
+          },
+          {
+            "worker": 0,
+            "machine": "library-navigation",
+            "kind": "assert",
+            "id": "url",
+            "status": "passed",
+            "elapsedMs": 1.4917920000002596
+          },
+          {
+            "worker": 0,
+            "machine": "library-navigation",
+            "kind": "assert",
+            "id": "attribute",
+            "status": "passed",
+            "elapsedMs": 0.9659169999995356
+          },
+          {
+            "worker": 0,
+            "machine": "library-navigation",
+            "kind": "assert",
+            "id": "value",
+            "status": "passed",
+            "elapsedMs": 0.7784590000001117
+          },
+          {
+            "worker": 0,
+            "machine": "library-navigation",
+            "kind": "assert",
+            "id": "hidden",
+            "status": "passed",
+            "elapsedMs": 0.6845419999999649
+          },
+          {
+            "worker": 0,
+            "machine": "library-navigation",
+            "kind": "assert",
+            "id": "text",
+            "status": "passed",
+            "elapsedMs": 0.6405839999997625
+          },
+          {
+            "worker": 0,
+            "machine": "library-navigation",
+            "kind": "assert",
+            "id": "no-errors",
+            "status": "passed",
+            "elapsedMs": 0.07283300000017334
+          },
+          {
+            "worker": 0,
+            "machine": "library-navigation",
+            "kind": "check",
+            "id": "library-gallery-search",
+            "status": "passed",
+            "elapsedMs": 0.07525000000032378
+          },
+          {
+            "worker": 0,
+            "machine": "library-navigation",
+            "kind": "transition",
+            "id": "open-result",
+            "status": "passed",
+            "elapsedMs": 137.6515000000004
+          },
+          {
+            "worker": 0,
+            "machine": "library-navigation",
+            "kind": "assert",
+            "id": "visible",
+            "status": "passed",
+            "elapsedMs": 1.0864579999997659
+          },
+          {
+            "worker": 0,
+            "machine": "library-navigation",
+            "kind": "assert",
+            "id": "visible",
+            "status": "passed",
+            "elapsedMs": 1.498833999999988
+          },
+          {
+            "worker": 0,
+            "machine": "library-navigation",
+            "kind": "transition",
+            "id": "return",
+            "status": "passed",
+            "elapsedMs": 50.33095900000035
+          },
+          {
+            "worker": 0,
+            "machine": "library-navigation",
+            "kind": "assert",
+            "id": "url",
+            "status": "passed",
+            "elapsedMs": 0.8307079999999587
+          },
+          {
+            "worker": 0,
+            "machine": "library-navigation",
+            "kind": "assert",
+            "id": "attribute",
+            "status": "passed",
+            "elapsedMs": 0.7322079999999005
+          },
+          {
+            "worker": 0,
+            "machine": "library-navigation",
+            "kind": "assert",
+            "id": "value",
+            "status": "passed",
+            "elapsedMs": 1.1089579999998023
+          },
+          {
+            "worker": 0,
+            "machine": "library-navigation",
+            "kind": "assert",
+            "id": "hidden",
+            "status": "passed",
+            "elapsedMs": 0.9484580000003007
+          },
+          {
+            "worker": 0,
+            "machine": "library-navigation",
+            "kind": "assert",
+            "id": "text",
+            "status": "passed",
+            "elapsedMs": 0.971208999999817
+          },
+          {
+            "worker": 0,
+            "machine": "library-navigation",
+            "kind": "transition",
+            "id": "mine",
+            "status": "passed",
+            "elapsedMs": 39.959625000000415
+          },
+          {
+            "worker": 0,
+            "machine": "library-navigation",
+            "kind": "assert",
+            "id": "url",
+            "status": "passed",
+            "elapsedMs": 0.7793339999998352
+          },
+          {
+            "worker": 0,
+            "machine": "library-navigation",
+            "kind": "assert",
+            "id": "attribute",
+            "status": "passed",
+            "elapsedMs": 1.0361250000000837
+          },
+          {
+            "worker": 0,
+            "machine": "library-navigation",
+            "kind": "assert",
+            "id": "count",
+            "status": "passed",
+            "elapsedMs": 0.7460839999998825
+          },
+          {
+            "worker": 0,
+            "machine": "library-navigation",
+            "kind": "assert",
+            "id": "attribute",
+            "status": "passed",
+            "elapsedMs": 0.7243749999997817
+          },
+          {
+            "worker": 0,
+            "machine": "library-navigation",
+            "kind": "transition",
+            "id": "home",
+            "status": "passed",
+            "elapsedMs": 28.396291999999903
+          },
+          {
+            "worker": 0,
+            "machine": "library-navigation",
+            "kind": "assert",
+            "id": "url",
+            "status": "passed",
+            "elapsedMs": 1.0967500000001564
+          },
+          {
+            "worker": 0,
+            "machine": "library-navigation",
+            "kind": "assert",
+            "id": "attribute",
+            "status": "passed",
+            "elapsedMs": 0.7447919999999613
+          },
+          {
+            "worker": 0,
+            "machine": "library-navigation",
+            "kind": "assert",
+            "id": "count",
+            "status": "passed",
+            "elapsedMs": 1.092290999999932
+          },
+          {
+            "worker": 0,
+            "machine": "library-navigation",
+            "kind": "assert",
+            "id": "attribute",
+            "status": "passed",
+            "elapsedMs": 0.7872080000001915
+          },
+          {
+            "worker": 0,
+            "machine": "library-navigation",
+            "kind": "assert",
+            "id": "no-errors",
+            "status": "passed",
+            "elapsedMs": 0.09270799999967494
+          },
+          {
+            "worker": 0,
+            "machine": "library-navigation",
+            "kind": "check",
+            "id": "library-history-and-shelves",
+            "status": "passed",
+            "elapsedMs": 0.09562499999992724
+          },
+          {
+            "worker": 0,
+            "machine": "library-navigation",
+            "kind": "close",
+            "status": "passed",
+            "elapsedMs": 5.127707999999984
+          },
+          {
+            "worker": 0,
+            "machine": "seeded-study",
+            "kind": "open",
+            "status": "passed",
+            "elapsedMs": 59.01795800000036
+          },
+          {
+            "worker": 0,
+            "machine": "seeded-study",
+            "kind": "transition",
+            "id": "load",
+            "status": "passed",
+            "elapsedMs": 363.03720799999974
+          },
+          {
+            "worker": 0,
+            "machine": "seeded-study",
+            "kind": "assert",
+            "id": "attribute",
+            "status": "passed",
+            "elapsedMs": 9.258624999999938
+          },
+          {
+            "worker": 0,
+            "machine": "seeded-study",
+            "kind": "assert",
+            "id": "attribute",
+            "status": "passed",
+            "elapsedMs": 1.5552920000000086
+          },
+          {
+            "worker": 0,
+            "machine": "seeded-study",
+            "kind": "assert",
+            "id": "visible",
+            "status": "passed",
+            "elapsedMs": 1.3532090000003336
+          },
+          {
+            "worker": 0,
+            "machine": "seeded-study",
+            "kind": "transition",
+            "id": "flip",
+            "status": "passed",
+            "elapsedMs": 71.96020799999997
+          },
+          {
+            "worker": 0,
+            "machine": "seeded-study",
+            "kind": "assert",
+            "id": "attribute-in",
+            "status": "passed",
+            "elapsedMs": 1.8241250000000946
+          },
+          {
+            "worker": 0,
+            "machine": "seeded-study",
+            "kind": "assert",
+            "id": "text",
+            "status": "passed",
+            "elapsedMs": 4.686417000000347
+          },
+          {
+            "worker": 0,
+            "machine": "seeded-study",
+            "kind": "assert",
+            "id": "no-errors",
+            "status": "passed",
+            "elapsedMs": 0.06662499999993088
+          },
+          {
+            "worker": 0,
+            "machine": "seeded-study",
+            "kind": "check",
+            "id": "seeded-card-deeplink-and-flip",
+            "status": "passed",
+            "elapsedMs": 0.06912499999998545
+          },
+          {
+            "worker": 0,
+            "machine": "seeded-study",
+            "kind": "transition",
+            "id": "next",
+            "status": "passed",
+            "elapsedMs": 81.60287500000004
+          },
+          {
+            "worker": 0,
+            "machine": "seeded-study",
+            "kind": "assert",
+            "id": "attribute-not",
+            "status": "passed",
+            "elapsedMs": 1.073041000000103
+          },
+          {
+            "worker": 0,
+            "machine": "seeded-study",
+            "kind": "transition",
+            "id": "previous",
+            "status": "passed",
+            "elapsedMs": 37.218541999999616
+          },
+          {
+            "worker": 0,
+            "machine": "seeded-study",
+            "kind": "assert",
+            "id": "attribute",
+            "status": "passed",
+            "elapsedMs": 0.6899579999999332
+          },
+          {
+            "worker": 0,
+            "machine": "seeded-study",
+            "kind": "transition",
+            "id": "fullscreen",
+            "status": "passed",
+            "elapsedMs": 55.89670799999976
+          },
+          {
+            "worker": 0,
+            "machine": "seeded-study",
+            "kind": "assert",
+            "id": "attribute",
+            "status": "passed",
+            "elapsedMs": 4.543291999999838
+          },
+          {
+            "worker": 0,
+            "machine": "seeded-study",
+            "kind": "assert",
+            "id": "visible",
+            "status": "passed",
+            "elapsedMs": 0.7828330000002097
+          },
+          {
+            "worker": 0,
+            "machine": "seeded-study",
+            "kind": "transition",
+            "id": "exit",
+            "status": "passed",
+            "elapsedMs": 40.05512500000032
+          },
+          {
+            "worker": 0,
+            "machine": "seeded-study",
+            "kind": "assert",
+            "id": "attribute",
+            "status": "passed",
+            "elapsedMs": 4.077333000000181
+          },
+          {
+            "worker": 0,
+            "machine": "seeded-study",
+            "kind": "assert",
+            "id": "attribute",
+            "status": "passed",
+            "elapsedMs": 0.6915829999998095
+          },
+          {
+            "worker": 0,
+            "machine": "seeded-study",
+            "kind": "assert",
+            "id": "no-errors",
+            "status": "passed",
+            "elapsedMs": 0.09249999999974534
+          },
+          {
+            "worker": 0,
+            "machine": "seeded-study",
+            "kind": "check",
+            "id": "seeded-card-navigation-and-fullscreen",
+            "status": "passed",
+            "elapsedMs": 0.09529199999997218
+          },
+          {
+            "worker": 0,
+            "machine": "seeded-study",
+            "kind": "close",
+            "status": "passed",
+            "elapsedMs": 2.6902500000001055
+          },
+          {
+            "worker": 0,
+            "machine": "print-layout",
+            "kind": "open",
+            "status": "passed",
+            "elapsedMs": 37.374917000000096
+          },
+          {
+            "worker": 0,
+            "machine": "print-layout",
+            "kind": "transition",
+            "id": "load",
+            "status": "passed",
+            "elapsedMs": 331.0271249999996
+          },
+          {
+            "worker": 0,
+            "machine": "print-layout",
+            "kind": "assert",
+            "id": "visible",
+            "status": "passed",
+            "elapsedMs": 10.737916000000041
+          },
+          {
+            "worker": 0,
+            "machine": "print-layout",
+            "kind": "assert",
+            "id": "visible",
+            "status": "passed",
+            "elapsedMs": 2.4876670000003287
+          },
+          {
+            "worker": 0,
+            "machine": "print-layout",
+            "kind": "assert",
+            "id": "hidden",
+            "status": "passed",
+            "elapsedMs": 0.8650829999996859
+          },
+          {
+            "worker": 0,
+            "machine": "print-layout",
+            "kind": "assert",
+            "id": "count",
+            "status": "passed",
+            "elapsedMs": 2.0458749999997963
+          },
+          {
+            "worker": 0,
+            "machine": "print-layout",
+            "kind": "assert",
+            "id": "attribute",
+            "status": "passed",
+            "elapsedMs": 0.9571249999999054
+          },
+          {
+            "worker": 0,
+            "machine": "print-layout",
+            "kind": "assert",
+            "id": "attribute",
+            "status": "passed",
+            "elapsedMs": 0.7554579999996349
+          },
+          {
+            "worker": 0,
+            "machine": "print-layout",
+            "kind": "assert",
+            "id": "attribute",
+            "status": "passed",
+            "elapsedMs": 0.8266670000002705
+          },
+          {
+            "worker": 0,
+            "machine": "print-layout",
+            "kind": "transition",
+            "id": "letter",
+            "status": "passed",
+            "elapsedMs": 45.08866600000056
+          },
+          {
+            "worker": 0,
+            "machine": "print-layout",
+            "kind": "assert",
+            "id": "attribute",
+            "status": "passed",
+            "elapsedMs": 1.591707999999926
+          },
+          {
+            "worker": 0,
+            "machine": "print-layout",
+            "kind": "transition",
+            "id": "landscape",
+            "status": "passed",
+            "elapsedMs": 56.2603339999996
+          },
+          {
+            "worker": 0,
+            "machine": "print-layout",
+            "kind": "assert",
+            "id": "attribute",
+            "status": "passed",
+            "elapsedMs": 1.4590419999994992
+          },
+          {
+            "worker": 0,
+            "machine": "print-layout",
+            "kind": "assert",
+            "id": "attribute",
+            "status": "passed",
+            "elapsedMs": 0.57549999999992
+          },
+          {
+            "worker": 0,
+            "machine": "print-layout",
+            "kind": "transition",
+            "id": "duplex",
+            "status": "passed",
+            "elapsedMs": 39.23645900000065
+          },
+          {
+            "worker": 0,
+            "machine": "print-layout",
+            "kind": "assert",
+            "id": "attribute",
+            "status": "passed",
+            "elapsedMs": 6.27679100000023
+          },
+          {
+            "worker": 0,
+            "machine": "print-layout",
+            "kind": "assert",
+            "id": "visible",
+            "status": "passed",
+            "elapsedMs": 0.8097909999996773
+          },
+          {
+            "worker": 0,
+            "machine": "print-layout",
+            "kind": "transition",
+            "id": "observe-print",
+            "status": "passed",
+            "elapsedMs": 0.6721250000000509
+          },
+          {
+            "worker": 0,
+            "machine": "print-layout",
+            "kind": "assert",
+            "id": "print-calls",
+            "status": "passed",
+            "elapsedMs": 0.6694999999999709
+          },
+          {
+            "worker": 0,
+            "machine": "print-layout",
+            "kind": "transition",
+            "id": "print",
+            "status": "passed",
+            "elapsedMs": 44.20224999999937
+          },
+          {
+            "worker": 0,
+            "machine": "print-layout",
+            "kind": "assert",
+            "id": "print-calls",
+            "status": "passed",
+            "elapsedMs": 0.6001660000001721
+          },
+          {
+            "worker": 0,
+            "machine": "print-layout",
+            "kind": "assert",
+            "id": "attribute",
+            "status": "passed",
+            "elapsedMs": 0.5138749999996435
+          },
+          {
+            "worker": 0,
+            "machine": "print-layout",
+            "kind": "assert",
+            "id": "attribute",
+            "status": "passed",
+            "elapsedMs": 0.6460839999999735
+          },
+          {
+            "worker": 0,
+            "machine": "print-layout",
+            "kind": "assert",
+            "id": "no-errors",
+            "status": "passed",
+            "elapsedMs": 0.0537079999994603
+          },
+          {
+            "worker": 0,
+            "machine": "print-layout",
+            "kind": "check",
+            "id": "print-layout-and-browser-hatch",
+            "status": "passed",
+            "elapsedMs": 0.055833000000347965
+          },
+          {
+            "worker": 0,
+            "machine": "print-layout",
+            "kind": "close",
+            "status": "passed",
+            "elapsedMs": 3.640209000000141
+          },
+          {
+            "worker": 0,
+            "machine": "commerce",
+            "kind": "open",
+            "status": "passed",
+            "elapsedMs": 34.60662500000035
+          },
+          {
+            "worker": 0,
+            "machine": "commerce",
+            "kind": "transition",
+            "id": "initialize-providers",
+            "status": "passed",
+            "elapsedMs": 1.5926659999995536
+          },
+          {
+            "worker": 0,
+            "machine": "commerce",
+            "kind": "transition",
+            "id": "open-print",
+            "status": "passed",
+            "elapsedMs": 343.8163749999994
+          },
+          {
+            "worker": 0,
+            "machine": "commerce",
+            "kind": "assert",
+            "id": "attribute",
+            "status": "passed",
+            "elapsedMs": 9.836624999999913
+          },
+          {
+            "worker": 0,
+            "machine": "commerce",
+            "kind": "transition",
+            "id": "choose-deck",
+            "status": "passed",
+            "elapsedMs": 64.82829200000015
+          },
+          {
+            "worker": 0,
+            "machine": "commerce",
+            "kind": "assert",
+            "id": "attribute",
+            "status": "passed",
+            "elapsedMs": 2.4021670000001905
+          },
+          {
+            "worker": 0,
+            "machine": "commerce",
+            "kind": "transition",
+            "id": "print-shop",
+            "status": "passed",
+            "elapsedMs": 50.148041000000376
+          },
+          {
+            "worker": 0,
+            "machine": "commerce",
+            "kind": "assert",
+            "id": "attribute",
+            "status": "passed",
+            "elapsedMs": 6.405999999999949
+          },
+          {
+            "worker": 0,
+            "machine": "commerce",
+            "kind": "transition",
+            "id": "shop-options",
+            "status": "passed",
+            "elapsedMs": 1.3643750000001091
+          },
+          {
+            "worker": 0,
+            "machine": "commerce",
+            "kind": "assert",
+            "id": "hidden",
+            "status": "passed",
+            "elapsedMs": 0.9748329999993075
+          },
+          {
+            "worker": 0,
+            "machine": "commerce",
+            "kind": "assert",
+            "id": "hidden",
+            "status": "passed",
+            "elapsedMs": 0.663792000000285
+          },
+          {
+            "worker": 0,
+            "machine": "commerce",
+            "kind": "assert",
+            "id": "attribute",
+            "status": "passed",
+            "elapsedMs": 0.6805420000000595
+          },
+          {
+            "worker": 0,
+            "machine": "commerce",
+            "kind": "transition",
+            "id": "shop-card-count",
+            "status": "passed",
+            "elapsedMs": 1.3481670000001031
+          },
+          {
+            "worker": 0,
+            "machine": "commerce",
+            "kind": "transition",
+            "id": "shop-observe-print",
+            "status": "passed",
+            "elapsedMs": 0.42766599999959
+          },
+          {
+            "worker": 0,
+            "machine": "commerce",
+            "kind": "transition",
+            "id": "shop-download",
+            "status": "passed",
+            "elapsedMs": 352.6876659999998
+          },
+          {
+            "worker": 0,
+            "machine": "commerce",
+            "kind": "assert",
+            "id": "print-pdf",
+            "status": "passed",
+            "elapsedMs": 23.454666999999972
+          },
+          {
+            "worker": 0,
+            "machine": "commerce",
+            "kind": "assert",
+            "id": "hidden",
+            "status": "passed",
+            "elapsedMs": 0.9849169999997684
+          },
+          {
+            "worker": 0,
+            "machine": "commerce",
+            "kind": "transition",
+            "id": "shop-close-print",
+            "status": "passed",
+            "elapsedMs": 1.616624999999658
+          },
+          {
+            "worker": 0,
+            "machine": "commerce",
+            "kind": "check",
+            "id": "commerce-free-print-shop",
+            "status": "passed",
+            "elapsedMs": 0.004415999999764608
+          },
+          {
+            "worker": 0,
+            "machine": "commerce",
+            "kind": "transition",
+            "id": "prodigi",
+            "status": "passed",
+            "elapsedMs": 36.06620800000019
+          },
+          {
+            "worker": 0,
+            "machine": "commerce",
+            "kind": "assert",
+            "id": "attribute",
+            "status": "passed",
+            "elapsedMs": 2.8531250000005457
+          },
+          {
+            "worker": 0,
+            "machine": "commerce",
+            "kind": "transition",
+            "id": "checkout",
+            "status": "passed",
+            "elapsedMs": 41.41954199999964
+          },
+          {
+            "worker": 0,
+            "machine": "commerce",
+            "kind": "assert",
+            "id": "visible",
+            "status": "passed",
+            "elapsedMs": 1.04950000000008
+          },
+          {
+            "worker": 0,
+            "machine": "commerce",
+            "kind": "transition",
+            "id": "brazil",
+            "status": "passed",
+            "elapsedMs": 14.890416000000187
+          },
+          {
+            "worker": 0,
+            "machine": "commerce",
+            "kind": "assert",
+            "id": "visible",
+            "status": "passed",
+            "elapsedMs": 11.975082999999358
+          },
+          {
+            "worker": 0,
+            "machine": "commerce",
+            "kind": "transition",
+            "id": "recipient",
+            "status": "passed",
+            "elapsedMs": 53.996666000000005
+          },
+          {
+            "worker": 0,
+            "machine": "commerce",
+            "kind": "transition",
+            "id": "line1",
+            "status": "passed",
+            "elapsedMs": 123.87454200000047
+          },
+          {
+            "worker": 0,
+            "machine": "commerce",
+            "kind": "transition",
+            "id": "city",
+            "status": "passed",
+            "elapsedMs": 9.186416999999892
+          },
+          {
+            "worker": 0,
+            "machine": "commerce",
+            "kind": "transition",
+            "id": "region",
+            "status": "passed",
+            "elapsedMs": 8.795457999999599
+          },
+          {
+            "worker": 0,
+            "machine": "commerce",
+            "kind": "transition",
+            "id": "postal",
+            "status": "passed",
+            "elapsedMs": 9.298499999999876
+          },
+          {
+            "worker": 0,
+            "machine": "commerce",
+            "kind": "transition",
+            "id": "cpf",
+            "status": "passed",
+            "elapsedMs": 9.55212500000016
+          },
+          {
+            "worker": 0,
+            "machine": "commerce",
+            "kind": "transition",
+            "id": "invalid-cpf",
+            "status": "passed",
+            "elapsedMs": 26.189832999999453
+          },
+          {
+            "worker": 0,
+            "machine": "commerce",
+            "kind": "assert",
+            "id": "attribute",
+            "status": "passed",
+            "elapsedMs": 0.6084160000000338
+          },
+          {
+            "worker": 0,
+            "machine": "commerce",
+            "kind": "assert",
+            "id": "text",
+            "status": "passed",
+            "elapsedMs": 0.6115420000005543
+          },
+          {
+            "worker": 0,
+            "machine": "commerce",
+            "kind": "check",
+            "id": "commerce-br-invalid-cpf",
+            "status": "passed",
+            "elapsedMs": 0.0022500000004583853
+          },
+          {
+            "worker": 0,
+            "machine": "commerce",
+            "kind": "transition",
+            "id": "united-states",
+            "status": "passed",
+            "elapsedMs": 11.046624999999949
+          },
+          {
+            "worker": 0,
+            "machine": "commerce",
+            "kind": "assert",
+            "id": "hidden",
+            "status": "passed",
+            "elapsedMs": 0.8118750000003274
+          },
+          {
+            "worker": 0,
+            "machine": "commerce",
+            "kind": "transition",
+            "id": "us-line1",
+            "status": "passed",
+            "elapsedMs": 11.715790999999626
+          },
+          {
+            "worker": 0,
+            "machine": "commerce",
+            "kind": "transition",
+            "id": "us-line2",
+            "status": "passed",
+            "elapsedMs": 11.198624999999993
+          },
+          {
+            "worker": 0,
+            "machine": "commerce",
+            "kind": "transition",
+            "id": "us-city",
+            "status": "passed",
+            "elapsedMs": 7.901208000000224
+          },
+          {
+            "worker": 0,
+            "machine": "commerce",
+            "kind": "transition",
+            "id": "us-region",
+            "status": "passed",
+            "elapsedMs": 7.7314580000002024
+          },
+          {
+            "worker": 0,
+            "machine": "commerce",
+            "kind": "transition",
+            "id": "us-postal",
+            "status": "passed",
+            "elapsedMs": 956.2937499999998
+          },
+          {
+            "worker": 0,
+            "machine": "commerce",
+            "kind": "assert",
+            "id": "attribute",
+            "status": "passed",
+            "elapsedMs": 2.0207909999999174
+          },
+          {
+            "worker": 0,
+            "machine": "commerce",
+            "kind": "transition",
+            "id": "capture-quote",
+            "status": "passed",
+            "elapsedMs": 9.07537500000035
+          },
+          {
+            "worker": 0,
+            "machine": "commerce",
+            "kind": "check",
+            "id": "commerce-us-quote",
+            "status": "passed",
+            "elapsedMs": 0.004750000000058208
+          },
+          {
+            "worker": 0,
+            "machine": "commerce",
+            "kind": "transition",
+            "id": "payment-session",
+            "status": "passed",
+            "elapsedMs": 1023.8488749999997
+          },
+          {
+            "worker": 0,
+            "machine": "commerce",
+            "kind": "transition",
+            "id": "hold-webhooks",
+            "status": "passed",
+            "elapsedMs": 2.620582999999897
+          },
+          {
+            "worker": 0,
+            "machine": "commerce",
+            "kind": "transition",
+            "id": "pay",
+            "status": "passed",
+            "elapsedMs": 83.1929170000003
+          },
+          {
+            "worker": 0,
+            "machine": "commerce",
+            "kind": "assert",
+            "id": "attribute",
+            "status": "passed",
+            "elapsedMs": 0.9582500000005894
+          },
+          {
+            "worker": 0,
+            "machine": "commerce",
+            "kind": "assert",
+            "id": "commerce.pending",
+            "status": "passed",
+            "elapsedMs": 6.353790999999546
+          },
+          {
+            "worker": 0,
+            "machine": "commerce",
+            "kind": "check",
+            "id": "commerce-webhook-authority",
+            "status": "passed",
+            "elapsedMs": 0.001999999999497959
+          },
+          {
+            "worker": 0,
+            "machine": "commerce",
+            "kind": "transition",
+            "id": "release-webhooks",
+            "status": "passed",
+            "elapsedMs": 10.401375000000371
+          },
+          {
+            "worker": 0,
+            "machine": "commerce",
+            "kind": "transition",
+            "id": "fulfillment",
+            "status": "passed",
+            "elapsedMs": 644.2294579999998
+          },
+          {
+            "worker": 0,
+            "machine": "commerce",
+            "kind": "assert",
+            "id": "commerce.fulfilled",
+            "status": "passed",
+            "elapsedMs": 2.734541999998328
+          },
+          {
+            "worker": 0,
+            "machine": "commerce",
+            "kind": "transition",
+            "id": "provider-files",
+            "status": "passed",
+            "elapsedMs": 1.2027500000003783
+          },
+          {
+            "worker": 0,
+            "machine": "commerce",
+            "kind": "assert",
+            "id": "commerce.provider",
+            "status": "passed",
+            "elapsedMs": 0.4048750000001746
+          },
+          {
+            "worker": 0,
+            "machine": "commerce",
+            "kind": "transition",
+            "id": "operator-receipt",
+            "status": "passed",
+            "elapsedMs": 1.0026249999991705
+          },
+          {
+            "worker": 0,
+            "machine": "commerce",
+            "kind": "assert",
+            "id": "commerce.receipt",
+            "status": "passed",
+            "elapsedMs": 9.256084000000556
+          },
+          {
+            "worker": 0,
+            "machine": "commerce",
+            "kind": "check",
+            "id": "commerce-paid-us-fulfillment",
+            "status": "passed",
+            "elapsedMs": 0.0024590000011812663
+          },
+          {
+            "worker": 0,
+            "machine": "commerce",
+            "kind": "transition",
+            "id": "ship",
+            "status": "passed",
+            "elapsedMs": 9.64312499999869
+          },
+          {
+            "worker": 0,
+            "machine": "commerce",
+            "kind": "transition",
+            "id": "shipment",
+            "status": "passed",
+            "elapsedMs": 108.67241599999943
+          },
+          {
+            "worker": 0,
+            "machine": "commerce",
+            "kind": "assert",
+            "id": "commerce.shipped",
+            "status": "passed",
+            "elapsedMs": 2.4345419999990554
+          },
+          {
+            "worker": 0,
+            "machine": "commerce",
+            "kind": "transition",
+            "id": "guest",
+            "status": "passed",
+            "elapsedMs": 43.27608400000099
+          },
+          {
+            "worker": 0,
+            "machine": "commerce",
+            "kind": "transition",
+            "id": "public-tracking",
+            "status": "passed",
+            "elapsedMs": 381.85804199999984
+          },
+          {
+            "worker": 0,
+            "machine": "commerce",
+            "kind": "assert",
+            "id": "visible",
+            "status": "passed",
+            "elapsedMs": 2.5879170000007434
+          },
+          {
+            "worker": 0,
+            "machine": "commerce",
+            "kind": "assert",
+            "id": "commerce.public-redaction",
+            "status": "passed",
+            "elapsedMs": 14.647667000001093
+          },
+          {
+            "worker": 0,
+            "machine": "commerce",
+            "kind": "check",
+            "id": "commerce-public-tracking",
+            "status": "passed",
+            "elapsedMs": 0.0034999999988940544
+          },
+          {
+            "worker": 0,
+            "machine": "commerce",
+            "kind": "close",
+            "status": "passed",
+            "elapsedMs": 8.328082999998514
+          },
+          {
+            "worker": 0,
+            "machine": "generation-ownership-redraw",
+            "kind": "open",
+            "status": "passed",
+            "elapsedMs": 63.18366700000115
+          },
+          {
+            "worker": 0,
+            "machine": "generation-ownership-redraw",
+            "kind": "transition",
+            "id": "clock",
+            "status": "passed",
+            "elapsedMs": 4.141874999999345
+          },
+          {
+            "worker": 0,
+            "machine": "generation-ownership-redraw",
+            "kind": "transition",
+            "id": "studio",
+            "status": "passed",
+            "elapsedMs": 256.32308300000113
+          },
+          {
+            "worker": 0,
+            "machine": "generation-ownership-redraw",
+            "kind": "transition",
+            "id": "title",
+            "status": "passed",
+            "elapsedMs": 76.53116699999919
+          },
+          {
+            "worker": 0,
+            "machine": "generation-ownership-redraw",
+            "kind": "transition",
+            "id": "details",
+            "status": "passed",
+            "elapsedMs": 34.05462500000067
+          },
+          {
+            "worker": 0,
+            "machine": "generation-ownership-redraw",
+            "kind": "transition",
+            "id": "portuguese",
+            "status": "passed",
+            "elapsedMs": 22.432333999999173
+          },
+          {
+            "worker": 0,
+            "machine": "generation-ownership-redraw",
+            "kind": "transition",
+            "id": "five-cards",
+            "status": "passed",
+            "elapsedMs": 41.707000000000335
+          },
+          {
+            "worker": 0,
+            "machine": "generation-ownership-redraw",
+            "kind": "transition",
+            "id": "other-reader",
+            "status": "passed",
+            "elapsedMs": 30.738166000001
+          },
+          {
+            "worker": 0,
+            "machine": "generation-ownership-redraw",
+            "kind": "transition",
+            "id": "other-studio",
+            "status": "passed",
+            "elapsedMs": 247.8196250000001
+          },
+          {
+            "worker": 0,
+            "machine": "generation-ownership-redraw",
+            "kind": "assert",
+            "id": "value",
+            "status": "passed",
+            "elapsedMs": 9.941792000001442
+          },
+          {
+            "worker": 0,
+            "machine": "generation-ownership-redraw",
+            "kind": "transition",
+            "id": "other-title",
+            "status": "passed",
+            "elapsedMs": 52.682708999998795
+          },
+          {
+            "worker": 0,
+            "machine": "generation-ownership-redraw",
+            "kind": "transition",
+            "id": "owner",
+            "status": "passed",
+            "elapsedMs": 0.11666700000023411
+          },
+          {
+            "worker": 0,
+            "machine": "generation-ownership-redraw",
+            "kind": "assert",
+            "id": "value",
+            "status": "passed",
+            "elapsedMs": 1.1915419999986625
+          },
+          {
+            "worker": 0,
+            "machine": "generation-ownership-redraw",
+            "kind": "assert",
+            "id": "attribute",
+            "status": "passed",
+            "elapsedMs": 0.9662920000009763
+          },
+          {
+            "worker": 0,
+            "machine": "generation-ownership-redraw",
+            "kind": "assert",
+            "id": "no-errors",
+            "status": "passed",
+            "elapsedMs": 0.10191599999961909
+          },
+          {
+            "worker": 0,
+            "machine": "generation-ownership-redraw",
+            "kind": "check",
+            "id": "generation-private-draft",
+            "status": "passed",
+            "elapsedMs": 0.10425000000032014
+          },
+          {
+            "worker": 0,
+            "machine": "generation-ownership-redraw",
+            "kind": "transition",
+            "id": "generate",
+            "status": "passed",
+            "elapsedMs": 222.23958400000083
+          },
+          {
+            "worker": 0,
+            "machine": "generation-ownership-redraw",
+            "kind": "transition",
+            "id": "capture-deck",
+            "status": "passed",
+            "elapsedMs": 1.3569589999988239
+          },
+          {
+            "worker": 0,
+            "machine": "generation-ownership-redraw",
+            "kind": "transition",
+            "id": "generated",
+            "status": "passed",
+            "elapsedMs": 7658.170125000001
+          },
+          {
+            "worker": 0,
+            "machine": "generation-ownership-redraw",
+            "kind": "assert",
+            "id": "text",
+            "status": "passed",
+            "elapsedMs": 2.6946250000000873
+          },
+          {
+            "worker": 0,
+            "machine": "generation-ownership-redraw",
+            "kind": "transition",
+            "id": "generated-cards",
+            "status": "passed",
+            "elapsedMs": 10.526042000001326
+          },
+          {
+            "worker": 0,
+            "machine": "generation-ownership-redraw",
+            "kind": "assert",
+            "id": "generation-ready",
+            "status": "passed",
+            "elapsedMs": 3.651332999997976
+          },
+          {
+            "worker": 0,
+            "machine": "generation-ownership-redraw",
+            "kind": "assert",
+            "id": "count",
+            "status": "passed",
+            "elapsedMs": 3.4965830000001006
+          },
+          {
+            "worker": 0,
+            "machine": "generation-ownership-redraw",
+            "kind": "assert",
+            "id": "no-errors",
+            "status": "passed",
+            "elapsedMs": 0.11995899999965332
+          },
+          {
+            "worker": 0,
+            "machine": "generation-ownership-redraw",
+            "kind": "check",
+            "id": "generation-completes",
+            "status": "passed",
+            "elapsedMs": 0.12233399999968242
+          },
+          {
+            "worker": 0,
+            "machine": "generation-ownership-redraw",
+            "kind": "transition",
+            "id": "explore",
+            "status": "passed",
+            "elapsedMs": 113.97962499999994
+          },
+          {
+            "worker": 0,
+            "machine": "generation-ownership-redraw",
+            "kind": "transition",
+            "id": "reload-owner",
+            "status": "passed",
+            "elapsedMs": 288.6902919999993
+          },
+          {
+            "worker": 0,
+            "machine": "generation-ownership-redraw",
+            "kind": "transition",
+            "id": "capture-url",
+            "status": "passed",
+            "elapsedMs": 0.21120800000062445
+          },
+          {
+            "worker": 0,
+            "machine": "generation-ownership-redraw",
+            "kind": "transition",
+            "id": "stranger",
+            "status": "passed",
+            "elapsedMs": 0.11291600000186008
+          },
+          {
+            "worker": 0,
+            "machine": "generation-ownership-redraw",
+            "kind": "transition",
+            "id": "shared-deck",
+            "status": "passed",
+            "elapsedMs": 206.21979099999953
+          },
+          {
+            "worker": 0,
+            "machine": "generation-ownership-redraw",
+            "kind": "assert",
+            "id": "hidden",
+            "status": "passed",
+            "elapsedMs": 0.9970410000023548
+          },
+          {
+            "worker": 0,
+            "machine": "generation-ownership-redraw",
+            "kind": "transition",
+            "id": "return-owner",
+            "status": "passed",
+            "elapsedMs": 0.170416999997542
+          },
+          {
+            "worker": 0,
+            "machine": "generation-ownership-redraw",
+            "kind": "assert",
+            "id": "visible",
+            "status": "passed",
+            "elapsedMs": 1.9070000000028813
+          },
+          {
+            "worker": 0,
+            "machine": "generation-ownership-redraw",
+            "kind": "assert",
+            "id": "no-errors",
+            "status": "passed",
+            "elapsedMs": 0.123834000001807
+          },
+          {
+            "worker": 0,
+            "machine": "generation-ownership-redraw",
+            "kind": "check",
+            "id": "generation-owner-controls",
+            "status": "passed",
+            "elapsedMs": 0.12629199999719276
+          },
+          {
+            "worker": 0,
+            "machine": "generation-ownership-redraw",
+            "kind": "transition",
+            "id": "edit",
+            "status": "passed",
+            "elapsedMs": 31.58104199999798
+          },
+          {
+            "worker": 0,
+            "machine": "generation-ownership-redraw",
+            "kind": "assert",
+            "id": "fits",
+            "status": "passed",
+            "elapsedMs": 0.6347910000004049
+          },
+          {
+            "worker": 0,
+            "machine": "generation-ownership-redraw",
+            "kind": "transition",
+            "id": "capture-art",
+            "status": "passed",
+            "elapsedMs": 0.88916700000118
+          },
+          {
+            "worker": 0,
+            "machine": "generation-ownership-redraw",
+            "kind": "transition",
+            "id": "redraw-description",
+            "status": "passed",
+            "elapsedMs": 2.0604999999995925
+          },
+          {
+            "worker": 0,
+            "machine": "generation-ownership-redraw",
+            "kind": "transition",
+            "id": "redraw",
+            "status": "passed",
+            "elapsedMs": 506.3470000000016
+          },
+          {
+            "worker": 0,
+            "machine": "generation-ownership-redraw",
+            "kind": "assert",
+            "id": "changed",
+            "status": "passed",
+            "elapsedMs": 1.133624999998574
+          },
+          {
+            "worker": 0,
+            "machine": "generation-ownership-redraw",
+            "kind": "transition",
+            "id": "redraw-completed",
+            "status": "passed",
+            "elapsedMs": 1.2175830000014685
+          },
+          {
+            "worker": 0,
+            "machine": "generation-ownership-redraw",
+            "kind": "assert",
+            "id": "redraw",
+            "status": "passed",
+            "elapsedMs": 0.7009590000016033
+          },
+          {
+            "worker": 0,
+            "machine": "generation-ownership-redraw",
+            "kind": "assert",
+            "id": "no-errors",
+            "status": "passed",
+            "elapsedMs": 0.14674999999988358
+          },
+          {
+            "worker": 0,
+            "machine": "generation-ownership-redraw",
+            "kind": "check",
+            "id": "generation-redraw",
+            "status": "passed",
+            "elapsedMs": 0.14929100000153994
+          },
+          {
+            "worker": 0,
+            "machine": "generation-ownership-redraw",
+            "kind": "transition",
+            "id": "capture-drawn",
+            "status": "passed",
+            "elapsedMs": 1.0883749999993597
+          },
+          {
+            "worker": 0,
+            "machine": "generation-ownership-redraw",
+            "kind": "transition",
+            "id": "capture-edited-front",
+            "status": "passed",
+            "elapsedMs": 0.84375
+          },
+          {
+            "worker": 0,
+            "machine": "generation-ownership-redraw",
+            "kind": "assert",
+            "id": "attribute",
+            "status": "passed",
+            "elapsedMs": 0.6087499999994179
+          },
+          {
+            "worker": 0,
+            "machine": "generation-ownership-redraw",
+            "kind": "assert",
+            "id": "same-attribute",
+            "status": "passed",
+            "elapsedMs": 0.6952500000006694
+          },
+          {
+            "worker": 0,
+            "machine": "generation-ownership-redraw",
+            "kind": "transition",
+            "id": "refused-description",
+            "status": "passed",
+            "elapsedMs": 4.711959000000206
+          },
+          {
+            "worker": 0,
+            "machine": "generation-ownership-redraw",
+            "kind": "transition",
+            "id": "refusal",
+            "status": "passed",
+            "elapsedMs": 276.6441670000022
+          },
+          {
+            "worker": 0,
+            "machine": "generation-ownership-redraw",
+            "kind": "assert",
+            "id": "attribute",
+            "status": "passed",
+            "elapsedMs": 1.0426250000018626
+          },
+          {
+            "worker": 0,
+            "machine": "generation-ownership-redraw",
+            "kind": "transition",
+            "id": "close-editor",
+            "status": "passed",
+            "elapsedMs": 24.32720800000243
+          },
+          {
+            "worker": 0,
+            "machine": "generation-ownership-redraw",
+            "kind": "assert",
+            "id": "visible",
+            "status": "passed",
+            "elapsedMs": 0.5693750000027649
+          },
+          {
+            "worker": 0,
+            "machine": "generation-ownership-redraw",
+            "kind": "assert",
+            "id": "no-errors",
+            "status": "passed",
+            "elapsedMs": 0.10062499999912689
+          },
+          {
+            "worker": 0,
+            "machine": "generation-ownership-redraw",
+            "kind": "check",
+            "id": "generation-refusal-preserves-art",
+            "status": "passed",
+            "elapsedMs": 0.10345800000141026
+          },
+          {
+            "worker": 0,
+            "machine": "generation-ownership-redraw",
+            "kind": "transition",
+            "id": "arm-delete",
+            "status": "passed",
+            "elapsedMs": 44.06208400000105
+          },
+          {
+            "worker": 0,
+            "machine": "generation-ownership-redraw",
+            "kind": "assert",
+            "id": "count",
+            "status": "passed",
+            "elapsedMs": 0.6916669999991427
+          },
+          {
+            "worker": 0,
+            "machine": "generation-ownership-redraw",
+            "kind": "transition",
+            "id": "delete-reverts",
+            "status": "passed",
+            "elapsedMs": 2.663750000003347
+          },
+          {
+            "worker": 0,
+            "machine": "generation-ownership-redraw",
+            "kind": "assert",
+            "id": "count",
+            "status": "passed",
+            "elapsedMs": 0.5244579999998678
+          },
+          {
+            "worker": 0,
+            "machine": "generation-ownership-redraw",
+            "kind": "transition",
+            "id": "rearm-delete",
+            "status": "passed",
+            "elapsedMs": 59.76641699999891
+          },
+          {
+            "worker": 0,
+            "machine": "generation-ownership-redraw",
+            "kind": "transition",
+            "id": "confirm-delete",
+            "status": "passed",
+            "elapsedMs": 254.4701669999995
+          },
+          {
+            "worker": 0,
+            "machine": "generation-ownership-redraw",
+            "kind": "assert",
+            "id": "count",
+            "status": "passed",
+            "elapsedMs": 1.478332999999111
+          },
+          {
+            "worker": 0,
+            "machine": "generation-ownership-redraw",
+            "kind": "transition",
+            "id": "delete-counts",
+            "status": "passed",
+            "elapsedMs": 1.6954169999989972
+          },
+          {
+            "worker": 0,
+            "machine": "generation-ownership-redraw",
+            "kind": "assert",
+            "id": "text",
+            "status": "passed",
+            "elapsedMs": 1.2333340000004682
+          },
+          {
+            "worker": 0,
+            "machine": "generation-ownership-redraw",
+            "kind": "assert",
+            "id": "text",
+            "status": "passed",
+            "elapsedMs": 0.8583749999997963
+          },
+          {
+            "worker": 0,
+            "machine": "generation-ownership-redraw",
+            "kind": "assert",
+            "id": "no-errors",
+            "status": "passed",
+            "elapsedMs": 0.12945899999976973
+          },
+          {
+            "worker": 0,
+            "machine": "generation-ownership-redraw",
+            "kind": "check",
+            "id": "generation-delete-card",
+            "status": "passed",
+            "elapsedMs": 0.1367500000014843
+          },
+          {
+            "worker": 0,
+            "machine": "generation-ownership-redraw",
+            "kind": "close",
+            "status": "passed",
+            "elapsedMs": 6.865624999998545
+          },
+          {
+            "worker": 0,
+            "machine": "account-signin-entry",
+            "kind": "open",
+            "status": "passed",
+            "elapsedMs": 60.43066700000054
+          },
+          {
+            "worker": 0,
+            "machine": "account-signin-entry",
+            "kind": "transition",
+            "id": "load",
+            "status": "passed",
+            "elapsedMs": 266.87633399999686
+          },
+          {
+            "worker": 0,
+            "machine": "account-signin-entry",
+            "kind": "assert",
+            "id": "visible",
+            "status": "passed",
+            "elapsedMs": 1.1802909999969415
+          },
+          {
+            "worker": 0,
+            "machine": "account-signin-entry",
+            "kind": "assert",
+            "id": "visible",
+            "status": "passed",
+            "elapsedMs": 0.8103750000009313
+          },
+          {
+            "worker": 0,
+            "machine": "account-signin-entry",
+            "kind": "assert",
+            "id": "hidden",
+            "status": "passed",
+            "elapsedMs": 0.8561249999984284
+          },
+          {
+            "worker": 0,
+            "machine": "account-signin-entry",
+            "kind": "transition",
+            "id": "signin",
+            "status": "passed",
+            "elapsedMs": 38.57604199999696
+          },
+          {
+            "worker": 0,
+            "machine": "account-signin-entry",
+            "kind": "assert",
+            "id": "visible",
+            "status": "passed",
+            "elapsedMs": 0.617207999999664
+          },
+          {
+            "worker": 0,
+            "machine": "account-signin-entry",
+            "kind": "assert",
+            "id": "visible",
+            "status": "passed",
+            "elapsedMs": 0.6416250000002037
+          },
+          {
+            "worker": 0,
+            "machine": "account-signin-entry",
+            "kind": "assert",
+            "id": "count",
+            "status": "passed",
+            "elapsedMs": 0.5837910000009288
+          },
+          {
+            "worker": 0,
+            "machine": "account-signin-entry",
+            "kind": "assert",
+            "id": "count",
+            "status": "passed",
+            "elapsedMs": 0.6419589999968593
+          },
+          {
+            "worker": 0,
+            "machine": "account-signin-entry",
+            "kind": "assert",
+            "id": "no-errors",
+            "status": "passed",
+            "elapsedMs": 0.05887500000244472
+          },
+          {
+            "worker": 0,
+            "machine": "account-signin-entry",
+            "kind": "check",
+            "id": "signin-local-device-choice",
+            "status": "passed",
+            "elapsedMs": 0.06120799999916926
+          },
+          {
+            "worker": 0,
+            "machine": "account-signin-entry",
+            "kind": "transition",
+            "id": "this-device",
+            "status": "passed",
+            "elapsedMs": 38.225791000000754
+          },
+          {
+            "worker": 0,
+            "machine": "account-signin-entry",
+            "kind": "assert",
+            "id": "visible",
+            "status": "passed",
+            "elapsedMs": 12.16412499999933
+          },
+          {
+            "worker": 0,
+            "machine": "account-signin-entry",
+            "kind": "assert",
+            "id": "visible",
+            "status": "passed",
+            "elapsedMs": 3.0700830000023416
+          },
+          {
+            "worker": 0,
+            "machine": "account-signin-entry",
+            "kind": "assert",
+            "id": "no-errors",
+            "status": "passed",
+            "elapsedMs": 0.06241700000100536
+          },
+          {
+            "worker": 0,
+            "machine": "account-signin-entry",
+            "kind": "check",
+            "id": "signin-empty-device-entry",
+            "status": "passed",
+            "elapsedMs": 0.06558299999960582
+          },
+          {
+            "worker": 0,
+            "machine": "account-signin-entry",
+            "kind": "close",
+            "status": "passed",
+            "elapsedMs": 3.156875000000582
+          },
+          {
+            "worker": 0,
+            "machine": "account-favorite-roundtrip",
+            "kind": "open",
+            "status": "passed",
+            "elapsedMs": 41.929583000001
+          },
+          {
+            "worker": 0,
+            "machine": "account-favorite-roundtrip",
+            "kind": "transition",
+            "id": "load",
+            "status": "passed",
+            "elapsedMs": 258.7402499999989
+          },
+          {
+            "worker": 0,
+            "machine": "account-favorite-roundtrip",
+            "kind": "assert",
+            "id": "visible",
+            "status": "passed",
+            "elapsedMs": 1.3964169999999285
+          },
+          {
+            "worker": 0,
+            "machine": "account-favorite-roundtrip",
+            "kind": "assert",
+            "id": "hidden",
+            "status": "passed",
+            "elapsedMs": 0.9489580000008573
+          },
+          {
+            "worker": 0,
+            "machine": "account-favorite-roundtrip",
+            "kind": "transition",
+            "id": "baseline",
+            "status": "passed",
+            "elapsedMs": 11.869916999999987
+          },
+          {
+            "worker": 0,
+            "machine": "account-favorite-roundtrip",
+            "kind": "assert",
+            "id": "visible",
+            "status": "passed",
+            "elapsedMs": 0.8788329999988491
+          },
+          {
+            "worker": 0,
+            "machine": "account-favorite-roundtrip",
+            "kind": "assert",
+            "id": "hidden",
+            "status": "passed",
+            "elapsedMs": 0.6858330000031856
+          },
+          {
+            "worker": 0,
+            "machine": "account-favorite-roundtrip",
+            "kind": "assert",
+            "id": "text-delta",
+            "status": "passed",
+            "elapsedMs": 0.5974999999998545
+          },
+          {
+            "worker": 0,
+            "machine": "account-favorite-roundtrip",
+            "kind": "transition",
+            "id": "favorite",
+            "status": "passed",
+            "elapsedMs": 56.614958999998635
+          },
+          {
+            "worker": 0,
+            "machine": "account-favorite-roundtrip",
+            "kind": "assert",
+            "id": "visible",
+            "status": "passed",
+            "elapsedMs": 3.650042000001122
+          },
+          {
+            "worker": 0,
+            "machine": "account-favorite-roundtrip",
+            "kind": "assert",
+            "id": "hidden",
+            "status": "passed",
+            "elapsedMs": 1.1365000000005239
+          },
+          {
+            "worker": 0,
+            "machine": "account-favorite-roundtrip",
+            "kind": "assert",
+            "id": "text-delta",
+            "status": "passed",
+            "elapsedMs": 0.9809999999997672
+          },
+          {
+            "worker": 0,
+            "machine": "account-favorite-roundtrip",
+            "kind": "transition",
+            "id": "reader",
+            "status": "passed",
+            "elapsedMs": 31.191999999999098
+          },
+          {
+            "worker": 0,
+            "machine": "account-favorite-roundtrip",
+            "kind": "transition",
+            "id": "observe",
+            "status": "passed",
+            "elapsedMs": 235.25666699999783
+          },
+          {
+            "worker": 0,
+            "machine": "account-favorite-roundtrip",
+            "kind": "assert",
+            "id": "visible",
+            "status": "passed",
+            "elapsedMs": 1.1181250000008731
+          },
+          {
+            "worker": 0,
+            "machine": "account-favorite-roundtrip",
+            "kind": "assert",
+            "id": "hidden",
+            "status": "passed",
+            "elapsedMs": 0.77979200000118
+          },
+          {
+            "worker": 0,
+            "machine": "account-favorite-roundtrip",
+            "kind": "assert",
+            "id": "text-delta",
+            "status": "passed",
+            "elapsedMs": 0.688958000002458
+          },
+          {
+            "worker": 0,
+            "machine": "account-favorite-roundtrip",
+            "kind": "transition",
+            "id": "owner",
+            "status": "passed",
+            "elapsedMs": 0.04741700000158744
+          },
+          {
+            "worker": 0,
+            "machine": "account-favorite-roundtrip",
+            "kind": "assert",
+            "id": "visible",
+            "status": "passed",
+            "elapsedMs": 0.7246669999985897
+          },
+          {
+            "worker": 0,
+            "machine": "account-favorite-roundtrip",
+            "kind": "assert",
+            "id": "hidden",
+            "status": "passed",
+            "elapsedMs": 0.7759160000023257
+          },
+          {
+            "worker": 0,
+            "machine": "account-favorite-roundtrip",
+            "kind": "assert",
+            "id": "text-delta",
+            "status": "passed",
+            "elapsedMs": 0.7478749999972933
+          },
+          {
+            "worker": 0,
+            "machine": "account-favorite-roundtrip",
+            "kind": "transition",
+            "id": "unfavorite",
+            "status": "passed",
+            "elapsedMs": 28.683916000001773
+          },
+          {
+            "worker": 0,
+            "machine": "account-favorite-roundtrip",
+            "kind": "assert",
+            "id": "visible",
+            "status": "passed",
+            "elapsedMs": 1.1396669999994629
+          },
+          {
+            "worker": 0,
+            "machine": "account-favorite-roundtrip",
+            "kind": "assert",
+            "id": "hidden",
+            "status": "passed",
+            "elapsedMs": 0.7118749999972351
+          },
+          {
+            "worker": 0,
+            "machine": "account-favorite-roundtrip",
+            "kind": "assert",
+            "id": "text-delta",
+            "status": "passed",
+            "elapsedMs": 0.5359590000007302
+          },
+          {
+            "worker": 0,
+            "machine": "account-favorite-roundtrip",
+            "kind": "transition",
+            "id": "reader-again",
+            "status": "passed",
+            "elapsedMs": 0.048541000000113854
+          },
+          {
+            "worker": 0,
+            "machine": "account-favorite-roundtrip",
+            "kind": "transition",
+            "id": "observe-restored",
+            "status": "passed",
+            "elapsedMs": 237.67254100000355
+          },
+          {
+            "worker": 0,
+            "machine": "account-favorite-roundtrip",
+            "kind": "assert",
+            "id": "visible",
+            "status": "passed",
+            "elapsedMs": 0.8208329999979469
+          },
+          {
+            "worker": 0,
+            "machine": "account-favorite-roundtrip",
+            "kind": "assert",
+            "id": "hidden",
+            "status": "passed",
+            "elapsedMs": 0.5604999999995925
+          },
+          {
+            "worker": 0,
+            "machine": "account-favorite-roundtrip",
+            "kind": "assert",
+            "id": "text-delta",
+            "status": "passed",
+            "elapsedMs": 0.6529580000023998
+          },
+          {
+            "worker": 0,
+            "machine": "account-favorite-roundtrip",
+            "kind": "assert",
+            "id": "no-errors",
+            "status": "passed",
+            "elapsedMs": 0.052999999999883585
+          },
+          {
+            "worker": 0,
+            "machine": "account-favorite-roundtrip",
+            "kind": "check",
+            "id": "favorite-reader-isolation-roundtrip",
+            "status": "passed",
+            "elapsedMs": 0.055625000000873115
+          },
+          {
+            "worker": 0,
+            "machine": "account-favorite-roundtrip",
+            "kind": "close",
+            "status": "passed",
+            "elapsedMs": 4.423500000000786
+          }
+        ]
+      },
+      "advisory": {
+        "planningMs": 150.44262500000002,
+        "totalMs": 20734.081292000003
+      }
+    }
+  },
+  "wholeCycleSeconds": 130.92759337500001,
+  "recordedMainBaseline": {
+    "revision": "5c50947e10fa18372f7981409e1c8c08995d9cae",
+    "testSeconds": 74.546,
+    "hostSeconds": 270.871,
+    "combinedSeconds": 345.417,
+    "comparison": "Different production revision and risk-focused coverage; not matched-version assertion parity."
+  },
+  "remainingHostApproximateSeconds": {
+    "outerOrchestration": 11.8,
+    "replay": 7,
+    "acceptanceStackAndTeardown": 10.3,
+    "checkoutUiPhase": 29,
+    "commercePhase": 2,
+    "deliveryMapPhase": 12,
+    "visualIncludingStackStartup": 27.9,
+    "method": "Rounded process-compose start timestamps; acceptance execution independently measured. Rounding prevents exact reconciliation."
+  },
+  "regressionFixed": "Reloading an owned deck then editing/deleting crashed on missing print_config press. The local delete intent now separates server writes without the print lease; obsolete reads removed.",
+  "coverageLimits": [
+    "No WebAuthn enrollment/relogin in the replacement acceptance graph",
+    "No extra paid/refused BR order, duplicate-event quiet windows or forged callbacks in this graph",
+    "Detailed navigation animation/request budgets and several print geometry variants omitted",
+    "Separate payment/checkout/map/visual suites remain active",
+    "Settled ownership visibility does not prove continuous absence",
+    "Test-machine arrows are not additional Cortex application arrows",
+    "No manual visual playtest claimed; automated Chromium and visual gates only"
+  ],
+  "engine": {
+    "browser": "one Chromium process",
+    "histories": "fresh contexts; named actors have separate sessions",
+    "backend": "shared native database, queues, blobs and simulators",
+    "workers": 1,
+    "snapshots": "unsupported; zero checkpoint storage",
+    "timers": "explicit Playwright virtual-clock transition; native-service clock unchanged"
+  },
+  "sourceSha256": {
+    "tests/host-account-machine.ts": "1dcc2ea03d3c12e82b7c79b2051c249cf75a89a0f7d11e61204e87d719af3c08",
+    "tests/host-generation-machine.ts": "596df638a8aaf60a0815ca218e80dd870859de460cc53c2f2e8f69401a4e873d",
+    "tests/host-commerce-adapter.ts": "805eb6438abefbe8a369868017ad0210bc615c6b3eacd47589bb953a3dfeb585",
+    "tests/host-machines.test.ts": "4407a4d11252fc784dbdc9663753e9f913f2ff85c50fc61cb6a00f2ebf31b952",
+    "tests/host-machine-runner.ts": "0ba0dd014db63cc021c01b9ba88db3571fac0bc218654468bf2d87e6fa370c86",
+    "tests/host-browser-oracles.test.ts": "07c8e414801f3f9131a66783011da283a64d86a8e47a0a976ef0d6e4736aca12",
+    "tests/host-machines.ts": "9ac1b0477575fe9782a347e922a1d63ecfe0b4476ec02bd7970fcd718b661074",
+    "tests/host-machine-report.ts": "a71ff7bf4bab0f61ac2625689be4d4a68dfc12133b77f0bfe1d81310c3c40a03",
+    "tests/host-browser-adapter.test.ts": "d62ab6e3006bf0652408295b239aef8506cab90ce56bb93d0d511ae83e8aacc7",
+    "tests/host-browser-adapter.ts": "374ca2aba0d4e2d02a1310e70a3d2b472b9f19e7a873c38aa4cee2163bdc615b",
+    "tests/host-commerce-machine.ts": "2d2f40432ca3f3de10ab742e9efaafd4640e5a45cbc03ef5c4963fed18cf1a1a",
+    "tests/host-machine-report.test.ts": "1d44e6bbfcd754dc4affb6321b5991a3ac672e04e3f05e83ba32a9eeacaed6fc",
+    "tests/host-browser-oracles.ts": "0ccc4e611ddac7b7d4ff79fcb79d5974cef1a6abf8f750cb04102f12f9a68fb2",
+    "tests/host-ui-machines.ts": "ca345502981415ca1de4fc963ed682801345886f73b97e1146b55a6580fec560",
+    "machines/create_set.js": "af9e630a48f5848a813b36a0f9a0d550f20a2da84d65f1b8e8616d4d2edaac4e",
+    "screens/card.html": "e44551f4fc105403c91f28e541eec4d6f28d38545bf026bc829030e8c06e406c",
+    "screens/explore.html": "cb00986048ab1b47b70ec368c238824fca0581e0b5030f0ad6bf23d902fc0246"
+  }
+}

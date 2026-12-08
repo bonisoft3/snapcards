@@ -1,0 +1,188 @@
+{"entity":"CardArt","col":"id","cel":"this.size() > 0"}
+{"entity":"CardArt","col":"card_id","cel":"this.size() > 0"}
+{"entity":"CardArt","col":"set_id","cel":"this.size() > 0"}
+{"entity":"CardArt","col":"run","cel":"this.size() > 0"}
+{"entity":"CardArt","col":"level","cel":"this in [2, 3]"}
+{"entity":"CardArt","col":"position","cel":"this >= 1"}
+{"entity":"CardArt","col":"status","cel":"this in ['waiting', 'pending', 'drawn', 'failed', 'unknown']"}
+{"entity":"CardArt","col":"detail","cel":"this.size() >= 0"}
+{"entity":"CardArt","col":"description","cel":"this.size() >= 0"}
+{"entity":"CardArt","col":"redraws","cel":"this >= 0"}
+{"entity":"DeckLevel","col":"id","cel":"this.size() > 0"}
+{"entity":"DeckLevel","col":"set_id","cel":"this.size() > 0"}
+{"entity":"DeckLevel","col":"level","cel":"this in [2, 3]"}
+{"entity":"DeckLevel","col":"run","cel":"this.size() > 0"}
+{"entity":"DeckLevel","col":"total","cel":"this >= 0"}
+{"entity":"DeckLevel","col":"drawn","cel":"this >= 0"}
+{"entity":"DeckLevel","col":"failed","cel":"this >= 0"}
+{"entity":"DeckLevel","col":"unknown","cel":"this >= 0"}
+{"entity":"DeckLevel","col":"pending","cel":"this >= 0"}
+{"entity":"DeckLevel","col":"status","cel":"this in ['running', 'complete', 'partial', 'failed']"}
+{"entity":"DeckProgress","col":"id","cel":"this.size() > 0"}
+{"entity":"DeckProgress","col":"run","cel":"this.size() > 0"}
+{"entity":"DeckProgress","col":"status","cel":"this in ['drafting', 'drawing2', 'drawing23', 'drawn2_complete', 'drawn2_partial', 'drawn2_failed', 'drawing3_complete', 'drawing3_partial', 'drawing3_failed', 'done', 'partial', 'failed']"}
+{"entity":"AppUser","col":"handle","cel":"this.size() > 0"}
+{"entity":"CardSet","col":"id","cel":"this.size() > 0"}
+{"entity":"CardSet","col":"name","cel":"this.size() > 0"}
+{"entity":"CardSet","col":"category","cel":"this.size() > 0"}
+{"entity":"CardSet","col":"locale","cel":"this.size() > 0"}
+{"entity":"CardSet","col":"region","cel":"this.size() > 0"}
+{"entity":"CardSet","col":"count","cel":"this >= 0"}
+{"entity":"CardSet","col":"cover_emoji","cel":"this.size() > 0"}
+{"entity":"CardSet","col":"details","cel":"this.size() >= 0"}
+{"entity":"CardSet","col":"device","cel":"this.size() >= 0"}
+{"entity":"CardSet","col":"audience_key","cel":"this in ['', 'diff_toddler', 'diff_kids', 'diff_teens']"}
+{"entity":"CardSet","col":"audience","cel":"this.size() >= 0"}
+{"entity":"CardSet","col":"number","cel":"this >= 0"}
+{"entity":"Flashcard","col":"id","cel":"this.size() > 0"}
+{"entity":"Flashcard","col":"set_id","cel":"this.size() > 0"}
+{"entity":"Flashcard","col":"front","cel":"this.size() > 0"}
+{"entity":"Flashcard","col":"back","cel":"this.size() >= 0"}
+{"entity":"Flashcard","col":"hint","cel":"this.size() >= 0"}
+{"entity":"Flashcard","col":"difficulty","cel":"this in ['easy', 'medium', 'hard']"}
+{"entity":"Flashcard","col":"emoji","cel":"this.size() > 0"}
+{"entity":"Flashcard","col":"color","cel":"this.size() > 0"}
+{"entity":"Flashcard","col":"description","cel":"this.size() >= 0"}
+{"entity":"Flashcard","col":"redraw","cel":"this in ['settled', 'drawing']"}
+{"entity":"FavoriteCount","col":"mine_counted","cel":"this >= 0 && this <= 1"}
+{"entity":"FavoriteCount","col":"total_at_read","cel":"this >= 0"}
+{"entity":"DeckStats","col":"favorite_count","cel":"this >= 0"}
+{"entity":"DeckStats","col":"counted_txid","cel":"this >= 0"}
+{"entity":"DeckStats","col":"cover","cel":"this.size() >= 0"}
+{"entity":"DeckTranslation","col":"id","cel":"this.size() > 0"}
+{"entity":"DeckTranslation","col":"set_id","cel":"this.size() > 0"}
+{"entity":"DeckTranslation","col":"lang","cel":"this in ['pt', 'es', 'en', 'he', 'zh', 'hi']"}
+{"entity":"DeckTranslation","col":"name","cel":"this.size() > 0"}
+{"entity":"DeckTranslation","col":"category","cel":"this.size() >= 0"}
+{"entity":"CardTranslation","col":"id","cel":"this.size() > 0"}
+{"entity":"CardTranslation","col":"card_id","cel":"this.size() > 0"}
+{"entity":"CardTranslation","col":"set_id","cel":"this.size() > 0"}
+{"entity":"CardTranslation","col":"lang","cel":"this in ['pt', 'es', 'en', 'he', 'zh', 'hi']"}
+{"entity":"CardTranslation","col":"word","cel":"this.size() > 0"}
+{"entity":"NextPicture","col":"id","cel":"this == 'next'"}
+{"entity":"NextPicture","col":"back","cel":"this.size() >= 0"}
+{"entity":"GenerationAsk","col":"id","cel":"this.size() > 0"}
+{"entity":"GenerationAsk","col":"set_id","cel":"this.size() >= 0"}
+{"entity":"GenerationAsk","col":"run","cel":"this.size() >= 0"}
+{"entity":"GenerationAsk","col":"input","cel":"this.size() >= 0"}
+{"entity":"CardDelete","col":"id","cel":"this.size() > 0"}
+{"entity":"CardDelete","col":"state","cel":"this in ['idle', 'armed', 'confirmed']"}
+{"entity":"PlaySession","col":"id","cel":"this == 'session'"}
+{"entity":"PlaySession","col":"set_id","cel":"this.size() > 0"}
+{"entity":"PlaySession","col":"card_index","cel":"this >= 0"}
+{"entity":"PlaySession","col":"flipped","cel":"this in ['no', 'yes']"}
+{"entity":"PlaySession","col":"mastered","cel":"this >= 0"}
+{"entity":"PlaySession","col":"total","cel":"this >= 0"}
+{"entity":"PlaySession","col":"status","cel":"this in ['playing', 'fullscreen', 'completed']"}
+{"entity":"PlaySession","col":"front","cel":"this.size() >= 0"}
+{"entity":"PlaySession","col":"back","cel":"this.size() >= 0"}
+{"entity":"PlaySession","col":"hint","cel":"this.size() >= 0"}
+{"entity":"PlaySession","col":"emoji","cel":"this.size() >= 0"}
+{"entity":"PlaySession","col":"card_id","cel":"this.size() >= 0"}
+{"entity":"PlaySession","col":"finished","cel":"this in ['', 'yes']"}
+{"entity":"PrintConfig","col":"id","cel":"this in ['config', 'press']"}
+{"entity":"PrintConfig","col":"set_id","cel":"this.size() > 0"}
+{"entity":"PrintConfig","col":"paper","cel":"this in ['a4', 'letter']"}
+{"entity":"PrintConfig","col":"card_size","cel":"this in ['standard', 'mini', 'jumbo', 'poster']"}
+{"entity":"PrintConfig","col":"layout","cel":"this in ['fold', 'duplex_h', 'duplex_v', '2x2', '3x3']"}
+{"entity":"PrintConfig","col":"cut_lines","cel":"this in ['no', 'yes']"}
+{"entity":"PrintConfig","col":"orientation","cel":"this in ['portrait', 'landscape']"}
+{"entity":"PrintConfig","col":"vendor","cel":"this in ['print_at_home', 'print_shop', 'prodigi']"}
+{"entity":"PrintConfig","col":"stock","cel":"this in ['gloss', 'mohawk']"}
+{"entity":"DeliveryDraft","col":"id","cel":"this == 'draft'"}
+{"entity":"DeliveryDraft","col":"step","cel":"this in ['search', 'details', 'confirming']"}
+{"entity":"DeliveryDraft","col":"text","cel":"this.size() <= 2000"}
+{"entity":"DeliveryDraft","col":"search_q","cel":"this.size() <= 2000"}
+{"entity":"DeliveryDraft","col":"address_q","cel":"this.size() <= 2000"}
+{"entity":"DeliveryDraft","col":"pin_latitude","cel":"this.size() <= 32"}
+{"entity":"DeliveryDraft","col":"pin_longitude","cel":"this.size() <= 32"}
+{"entity":"DeliveryDraft","col":"pin_source","cel":"this in ['', 'gps', 'search', 'map']"}
+{"entity":"DeliveryDraft","col":"pin_q","cel":"this.size() <= 64"}
+{"entity":"DeliveryDraft","col":"near","cel":"this.size() <= 64"}
+{"entity":"DeliveryDraft","col":"recipient","cel":"this.size() <= 200"}
+{"entity":"DeliveryDraft","col":"phone","cel":"this.size() <= 40"}
+{"entity":"DeliveryDraft","col":"phone_country","cel":"this == '' || this.matches('^[A-Z]{2}$')"}
+{"entity":"DeliveryDraft","col":"email","cel":"this.size() <= 254"}
+{"entity":"DeliveryDraft","col":"line1","cel":"this.size() <= 200"}
+{"entity":"DeliveryDraft","col":"line2","cel":"this.size() <= 200"}
+{"entity":"DeliveryDraft","col":"district","cel":"this.size() <= 200"}
+{"entity":"DeliveryDraft","col":"city","cel":"this.size() <= 200"}
+{"entity":"DeliveryDraft","col":"region","cel":"this.size() <= 200"}
+{"entity":"DeliveryDraft","col":"postal_code","cel":"this.size() <= 40"}
+{"entity":"DeliveryDraft","col":"country","cel":"this == '' || this.matches('^[A-Z]{2}$')"}
+{"entity":"DeliveryDraft","col":"instructions","cel":"this.size() <= 1000"}
+{"entity":"DeliveryDraft","col":"pin_stale","cel":"this in ['', 'true', 'false']"}
+{"entity":"DeliveryDraft","col":"line2_stale","cel":"this in ['', 'true', 'false']"}
+{"entity":"DeliveryDraft","col":"line2_ghost","cel":"this.size() <= 200"}
+{"entity":"DeliveryDraft","col":"search_stale","cel":"this in ['', 'true', 'false']"}
+{"entity":"DeliveryDraft","col":"order_id","cel":"this.size() <= 64"}
+{"entity":"DeliveryDraft","col":"tax_id","cel":"this.size() <= 32"}
+{"entity":"DeliveryChoice","col":"id","cel":"this in ['a0', 'a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7']"}
+{"entity":"DeliveryChoice","col":"source","cel":"this in ['search', 'pin']"}
+{"entity":"DeliveryChoice","col":"label","cel":"this.size() <= 300"}
+{"entity":"PlaceAnswer","col":"kind","cel":"this in ['search', 'address', 'reverse']"}
+{"entity":"PlaceAnswer","col":"q","cel":"this.size() <= 2000"}
+{"entity":"PlaceAnswer","col":"lang","cel":"this.size() <= 8"}
+{"entity":"PlaceAnswer","col":"p0","cel":"this.size() <= 2000"}
+{"entity":"PlaceAnswer","col":"p1","cel":"this.size() <= 2000"}
+{"entity":"PlaceAnswer","col":"p2","cel":"this.size() <= 2000"}
+{"entity":"PlaceAnswer","col":"p3","cel":"this.size() <= 2000"}
+{"entity":"PlaceAnswer","col":"p4","cel":"this.size() <= 2000"}
+{"entity":"PlaceSuggestion","col":"id","cel":"this in ['s0', 's1', 's2', 's3', 's4', 'address', 'pin']"}
+{"entity":"PlaceSuggestion","col":"label","cel":"this.size() <= 300"}
+{"entity":"PlaceSuggestion","col":"line1","cel":"this.size() <= 200"}
+{"entity":"PlaceSuggestion","col":"city","cel":"this.size() <= 200"}
+{"entity":"PlaceSuggestion","col":"region","cel":"this.size() <= 200"}
+{"entity":"PlaceSuggestion","col":"postal_code","cel":"this.size() <= 40"}
+{"entity":"PlaceSuggestion","col":"country","cel":"this == '' || this.matches('^[A-Z]{2}$')"}
+{"entity":"PlaceSuggestion","col":"latitude","cel":"this.size() <= 32"}
+{"entity":"PlaceSuggestion","col":"longitude","cel":"this.size() <= 32"}
+{"entity":"PlaceSuggestion","col":"district","cel":"this.size() <= 200"}
+{"entity":"PlaceSuggestion","col":"q","cel":"this.size() <= 2000"}
+{"entity":"GenerationForm","col":"id","cel":"this == 'draft'"}
+{"entity":"GenerationForm","col":"topic","cel":"this.size() >= 0"}
+{"entity":"GenerationForm","col":"category","cel":"this.size() >= 0"}
+{"entity":"GenerationForm","col":"locale","cel":"this.size() >= 0"}
+{"entity":"GenerationForm","col":"region","cel":"this.size() >= 0"}
+{"entity":"GenerationForm","col":"card_count","cel":"this >= 0 && this <= 20"}
+{"entity":"GenerationForm","col":"status","cel":"this in ['idle', 'generating', 'done', 'partial', 'failed']"}
+{"entity":"GenerationForm","col":"set_id","cel":"this.size() >= 0"}
+{"entity":"GenerationForm","col":"details","cel":"this.size() >= 0"}
+{"entity":"GenerationForm","col":"words","cel":"this in ['', 'running', 'complete']"}
+{"entity":"GenerationForm","col":"next","cel":"this >= 0 && this <= 3"}
+{"entity":"GenerationForm","col":"audience_key","cel":"this in ['', 'diff_toddler', 'diff_kids', 'diff_teens']"}
+{"entity":"GenerationForm","col":"audience","cel":"this.size() >= 0"}
+{"entity":"GenerationForm","col":"run","cel":"this.size() >= 0"}
+{"entity":"Device","col":"id","cel":"this == 'device'"}
+{"entity":"Device","col":"key","cel":"this.matches('^[0-9a-f]{16}$')"}
+{"entity":"Device","col":"theme","cel":"this in ['auto', 'light', 'dark']"}
+{"entity":"GenerationDraft","col":"id","cel":"this.matches('^[0-9a-f]{16}:draft-(cheap|heavy)$')"}
+{"entity":"GenerationDraft","col":"topic","cel":"this.size() >= 0"}
+{"entity":"GenerationDraft","col":"category","cel":"this.size() >= 0"}
+{"entity":"GenerationDraft","col":"locale","cel":"this.size() >= 0"}
+{"entity":"GenerationDraft","col":"region","cel":"this.size() >= 0"}
+{"entity":"GenerationDraft","col":"card_count","cel":"this >= 0 && this <= 20"}
+{"entity":"GenerationDraft","col":"status","cel":"this in ['idle', 'drafting', 'illustrating', 'done', 'failed']"}
+{"entity":"GenerationDraft","col":"set_id","cel":"this.size() >= 0"}
+{"entity":"GenerationDraft","col":"details","cel":"this.size() >= 0"}
+{"entity":"DeckPressSeat","col":"id","cel":"this.size() > 0 && this.size() <= 128"}
+{"entity":"DeckPressSeat","col":"seat","cel":"this.size() > 0 && this.size() <= 64"}
+{"entity":"DeckPressSeat","col":"revision","cel":"this >= 0"}
+{"entity":"DeckPressSeat","col":"phase","cel":"this in ['active', 'completed']"}
+{"entity":"DeckPressSeat","col":"view","cel":"type(this) == map && size(this) == 2 && has(this.flipped) && type(this.flipped) == string && this.flipped in [\"no\", \"yes\"] && has(this.status) && type(this.status) == string && this.status in [\"playing\", \"fullscreen\", \"login\", \"completed\"]"}
+{"entity":"BrowserDraft","col":"id","cel":"this.size() > 0 && this.size() <= 128"}
+{"entity":"BrowserDraft","col":"topic","cel":"this.size() > 0 && this.size() <= 128"}
+{"entity":"BrowserDraft","col":"locale","cel":"this.size() > 0 && this.size() <= 32"}
+{"entity":"BrowserDraft","col":"status","cel":"this.size() > 0 && this.size() <= 32"}
+{"entity":"BrowserDraft","col":"w0","cel":"this.size() > 0 && this.size() <= 128"}
+{"entity":"BrowserDraft","col":"w1","cel":"this.size() > 0 && this.size() <= 128"}
+{"entity":"BrowserDraft","col":"w2","cel":"this.size() > 0 && this.size() <= 128"}
+{"entity":"BrowserDraft","col":"w3","cel":"this.size() > 0 && this.size() <= 128"}
+{"entity":"BrowserDraft","col":"w4","cel":"this.size() > 0 && this.size() <= 128"}
+{"entity":"BrowserDraft","col":"set_id","cel":"this.size() <= 128"}
+{"entity":"BrowserDraft","col":"run","cel":"this.size() <= 128"}
+{"entity":"PrintOrder","col":"title","cel":"this.size() > 0 && this.size() <= 120"}
+{"entity":"PrintOrder","col":"stock","cel":"this in ['gloss', 'mohawk']"}
+{"entity":"PrintOrder","col":"cards","cel":"this >= 1 && this <= 100"}
+{"entity":"PrintOrder","col":"country","cel":"this in ['BR', 'AR', 'IL', 'US', 'GB', 'CN', 'IN']"}
+{"entity":"PrintOrder","col":"postal_code","cel":"this.size() <= 40"}

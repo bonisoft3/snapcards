@@ -1,0 +1,25 @@
+{
+  "path": "/printed",
+  "prerender": true,
+  "screen": "printed",
+  "nav": {
+    "label": "Printed Picture Cards",
+    "strip": false
+  },
+  "files": {
+    "adapters": [],
+    "handlers": [],
+    "shared": [
+      "shell/shared/chrome-ready.css",
+      "shell/shared/chrome.css",
+      "shell/shared/nav.css",
+      "shell/shared/landing.css"
+    ],
+    "html": "shell/screens/printed.html",
+    "css": "shell/screens/printed.css"
+  },
+  "ssr": "ssg",
+  "states": [
+    "reading"
+  ]
+}

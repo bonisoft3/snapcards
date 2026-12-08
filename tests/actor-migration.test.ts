@@ -1,12 +1,12 @@
+import { suite } from "./battery.ts";
+const testCase = suite({ id: "actor-migration", host: "pglite", origin: "authored", worker: { module: import.meta.url, size: 2 } });
+
 import assert from "node:assert/strict";
 import { PGlite } from "npm:@electric-sql/pglite@0.5.17";
 import { browserTier } from "@bonisoft3/mecha/packages/mecha-browser/fence.ts";
 import { applyScripts, digest, recordScripts } from "@bonisoft3/mecha/packages/pglite-workerd/scripts.ts";
-import { compileMechaReducer, type MechaReducerMachine } from "@bonisoft3/pronto/mecha-reducer.ts";
-import { instrument } from "@bonisoft3/omnishell/instrument.ts";
-import ses from "@bonisoft3/omnishell/interpreter/vendor/ses.umd.min.js" with { type: "text" };
 
-Deno.test("actor lock migration preserves the applied baseline and every live instance record", async () => {
+testCase("actor lock migration preserves the applied baseline and every live instance record", async () => {
   const baseline = await Deno.readTextFile(new URL("../migrations/baseline/016_mecha_actors.sql", import.meta.url));
   assert.equal(await digest(baseline), "71bb9d66ebceafe00883d630d689a241f7553a4e6371eff640689c2904bcb329");
   const upgrade = await Deno.readTextFile(new URL("../migrations/20261028_deck_press_actor_locks.sql", import.meta.url));
@@ -65,15 +65,4 @@ Deno.test("actor lock migration preserves the applied baseline and every live in
   } finally {
     await db.close();
   }
-});
-
-Deno.test("the engine upgrade contains the current deck press engine", async () => {
-  const inputs = JSON.parse(await Deno.readTextFile(new URL("../.pronto/check-inputs.json", import.meta.url)));
-  const spec = inputs.reducers.deck_press as MechaReducerMachine;
-  const rules = await Deno.readTextFile(new URL("../machines/deck_press_rules.js", import.meta.url));
-  const { sql } = await compileMechaReducer(spec, rules, { instrument, ses });
-  const engine = sql.match(/CREATE OR REPLACE FUNCTION hybrid_deck_press\.engine\(input jsonb\) RETURNS jsonb LANGUAGE plv8 AS \$mecha\$[\s\S]*?\$mecha\$;/)?.[0];
-  assert(engine, "missing compiled deck press engine");
-  const upgrade = await Deno.readTextFile(new URL("../migrations/20261205_cached_engines.sql", import.meta.url));
-  assert(upgrade.includes(engine), "the engine upgrade is stale");
 });

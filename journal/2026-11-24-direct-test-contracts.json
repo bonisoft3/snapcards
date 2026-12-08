@@ -1,0 +1,256 @@
+{
+  "date": "2026-11-24",
+  "status": "verified",
+  "branch": "feat/mecha-automated-coverage",
+  "baseRevision": "87fd25af99fda44d5a9b3aa6b313b7712b966a85",
+  "workingTree": "uncommitted implementation; source hashes identify tested files",
+  "gates": {
+    "generate": 0,
+    "lint": 0,
+    "build": 0,
+    "frameworkTests": 79,
+    "frameworkSteps": 25,
+    "frameworkFailures": 0
+  },
+  "measurements": {
+    "testWithRegeneration": {
+      "command": "./saytw test",
+      "exit": 0,
+      "elapsedSeconds": 37.98193475,
+      "logSha256": "90ca89aa8b000f1cf82fad93e792d874c95ae355be63c11097c4bfd0c1f85ecb"
+    },
+    "testPrepared": {
+      "command": "./saytw test",
+      "exit": 0,
+      "elapsedSeconds": 10.175020875,
+      "logSha256": "c97eaa4aa8bfe5e9d0d67694a4cc1d59536329ea9350e27e198a1385846417b3"
+    },
+    "hostIntegration": {
+      "command": "./saytw integrate@host",
+      "exit": 0,
+      "elapsedSeconds": 54.555583874999996,
+      "logSha256": "0cc8201cc2c5210740af51be5174ec41f1d58b52b3e42e875f13025776ce600d"
+    },
+    "framework": {
+      "command": "./saytw framework",
+      "exit": 0,
+      "elapsedSeconds": 208.780778709,
+      "logSha256": "15e2320b9b5f7b2d57512cd17de0b7a1f7114e82f3ff5abc9e3f9222ffcfcb7e"
+    },
+    "catalog": {
+      "command": "./saytw catalog",
+      "exit": 0,
+      "elapsedSeconds": 29.063241709,
+      "logSha256": "5430ec0f085cff00315a9ba346e8fe5ab96fa29505c4ce5390306f52b55f38ed"
+    }
+  },
+  "catalogParity": {
+    "hostCandidates": 185,
+    "cortexCandidates": 135,
+    "authoredCortexCases": 32,
+    "authoredCortexAssertions": 77,
+    "beforeSha256": "de3c139ea43e06ef6233b85f4b623fa77731b2e568ed8ea5e212502c2c1e19a3",
+    "afterSha256": "de3c139ea43e06ef6233b85f4b623fa77731b2e568ed8ea5e212502c2c1e19a3"
+  },
+  "fastCortex": {
+    "portfolio": {
+      "risks": {
+        "missing-word": "card-art-refuses-a-missing-word",
+        "art-timeout": "card-art-provider-unknown",
+        "partial-first-level": "levels-partial-failed",
+        "generation-refusal": "generation-provider-failure-fans-out-a-real-deck",
+        "heavy-generation-refusal": "generation-heavy-provider-failure-fans-out-a-real-deck",
+        "local-refusal-and-retry": "provider-refusal-is-local-and-capacity-retries-one-card",
+        "device-isolation": "provider-keeps-two-devices-on-their-own-calls",
+        "redraw-incarnation-and-refusal": "provider-second-redraw-changes-blob-and-refusal-retains-it",
+        "idempotent-advance": "business-advance-claims-on-last-card-once",
+        "translation-incarnation": "translation-restart-uses-a-new-region",
+        "delete-recounts": "business-deleted-card-recounts-without-extra-write",
+        "owner-local-numbering": "business-deck-numbers-are-owner-local-and-monotonic",
+        "progress-command-wiring": "deck-progress-command-02"
+      },
+      "candidates": 135,
+      "selected": 13,
+      "assertions": 41
+    },
+    "execution": {
+      "elapsedMs": 3125.3367919999996,
+      "deliveries": 87,
+      "forks": 4,
+      "opens": 13,
+      "checkpoints": 3,
+      "assertions": 13,
+      "oracleQueries": 0,
+      "independentDeliveries": 97,
+      "workerExecutionMs": 7194.772625,
+      "workers": 3,
+      "jobs": 3
+    },
+    "advisory": {
+      "totalMs": 4861.621667,
+      "preparedRootReused": true
+    },
+    "code": "f3e478510555ee810cbd33dbac20fc3efd491232e330ec84a3239795729ef10c"
+  },
+  "host": {
+    "selected": 58,
+    "mandatory": 56,
+    "omittedAuthored": [],
+    "budget": {
+      "mandatoryFuel": 495,
+      "generatedFuel": 8,
+      "totalFuel": 503,
+      "generatedFuelBudget": 8
+    },
+    "operations": {
+      "opens": 16,
+      "deliveries": 184,
+      "checkpoints": 0,
+      "assertions": 58
+    },
+    "recordedActions": 274,
+    "failedActions": 0,
+    "advisory": {
+      "planningMs": 737.9613749999999,
+      "totalMs": 24551.719042
+    }
+  },
+  "visual": {
+    "findings": {
+      "critical": 0,
+      "major": 8,
+      "minor": 37
+    },
+    "inspected": [
+      "host-visual-0.png",
+      "host-visual-3.png"
+    ],
+    "assessment": "Mobile card and print configuration/preview render coherently. Existing small touch targets and unconstrained image containers remain; no critical findings."
+  },
+  "smtlib": {
+    "decision": "do not adopt",
+    "reason": "Shared transport parity holds on bounded fixtures; a smaller equivalent production model replacement was not established.",
+    "results": {
+      "coverage": {
+        "case_0": true,
+        "case_1": true,
+        "case_2": true,
+        "snapshot_0": true,
+        "score": 9,
+        "fuel": 24,
+        "storage": 1,
+        "worker_0": 0,
+        "worker_1": 0,
+        "maximum_worker_fuel": 24
+      },
+      "final": {
+        "case_0": true,
+        "case_1": true,
+        "case_2": true,
+        "snapshot_0": true,
+        "score": 9,
+        "fuel": 24,
+        "storage": 1,
+        "worker_0": 0,
+        "worker_1": 1,
+        "maximum_worker_fuel": 17
+      },
+      "boundaries": {
+        "noSnapshot": {
+          "case_0": true,
+          "case_1": true,
+          "case_2": false,
+          "snapshot_0": false,
+          "score": 7,
+          "fuel": 21,
+          "storage": 0,
+          "worker_0": 0,
+          "worker_1": 0,
+          "maximum_worker_fuel": 21
+        },
+        "tightFuel": {
+          "case_0": false,
+          "case_1": true,
+          "case_2": false,
+          "snapshot_0": false,
+          "score": 4,
+          "fuel": 11,
+          "storage": 0,
+          "worker_0": 0,
+          "worker_1": 0,
+          "maximum_worker_fuel": 11
+        },
+        "fixedScoreOverBudget": "unsat"
+      },
+      "planner": {
+        "cases": [
+          "left",
+          "right",
+          "isolated"
+        ],
+        "snapshots": [
+          "[\"a\"]"
+        ],
+        "fuel": 24,
+        "score": 9,
+        "storage": 1
+      },
+      "provenance": {
+        "backend": "native",
+        "version": "4.15.4"
+      }
+    }
+  },
+  "sources": {
+    "apps/snapcards/machine-coverage.cue": "9aaa5de641ed2381680f89922dcafeadff5e1e82e5e2349ff8324efd899f4b0d",
+    "apps/snapcards/.say.cue": "0bdefe250d34d90d57826f3ba861c28d5d97e593b56fc30808a0ef3a11a0e707",
+    "apps/snapcards/tests/framework.json": "19d4b2a4ec59fa5f8b00a2638611dfb0ed285c04c6c97dd323c2659e9dcede74",
+    "apps/snapcards/tests/cortex-business-cases.ts": "bce4594f0710e735190c783eb4eabbcb7ca5979df2a64dcf19667b9ed94c32ba",
+    "apps/snapcards/tests/cortex-provider-cases.ts": "bf3ff97412fd95fb64b777074dd8409362aa470b1cc1f70dea9bd18d36acd5c0",
+    "apps/snapcards/tests/cortex-lifecycle-cases.ts": "a4be00f0328eebb1ee53b962a615ca2dfc5a7b44a9af490d3104054b43551a67",
+    "apps/snapcards/tests/cortex-authored-composition.ts": "0382215fa818d916dc4abb7eb5d3a02e9ff61aff6c74b256694fc7c1615b62d1",
+    "apps/snapcards/tests/cortex-authored-oracles.ts": "39f905cc0995366d3806e1dd559eed027df0a58a3c99f10effc72e2202c0ab18",
+    "apps/snapcards/tests/cortex-authored-sql-reference.ts": "a2bd91c6a2adb9a0e7295a5a98fa8916b0b05ec6c9bab5479eb7d953c8f3a639",
+    "apps/snapcards/tests/cortex-incremental.ts": "719b91f05be856e312fa40c0c55160a273d67e44387155244ceb8154be0357e2",
+    "apps/snapcards/tests/cortex-planning.ts": "5821a8e396aa5537f0ed7450c335709ccf7795bd623c3f83922f36eadab742f4",
+    "apps/snapcards/tests/cortex-pool.ts": "cc3a0fc94906ace4497c371786cc14a0b5df26c11ad2dd15d85c8b90c4048291",
+    "apps/snapcards/tests/cortex-reference.ts": "5a9be0a3805bde5b46b688017b6a02c7fef1ccf5eb22645eb27dbc95dc40a57b",
+    "apps/snapcards/tests/host-browser-oracles.ts": "0b9503f97631cfe4d39dc895a8bafc6c0453fd88cb348895a25ce1d568d0fdec",
+    "apps/snapcards/tests/host-browser-adapter.ts": "cbea8bf58be13cf23f12797b3ef71535c0373697465de008ff918bfb096cc7be",
+    "apps/snapcards/tests/host-machine-runner.ts": "78117fb85e7321c0937fec2a08ceff9a2119e24fdb571cdcd611baf8ac7af1c1",
+    "apps/snapcards/checkout-ui/host-adapter.ts": "1739dde6cb6c207057643392b0859a1e6e8e83907c7f61621ddef93acb4628d5",
+    "libraries/mecha/packages/machine-test/schedule-executor.ts": "4178a0c37490fccdd3e18b444621846cb74890eb8098ecb2eb605991aa81253c",
+    "libraries/mecha/packages/machine-test/test-machine.ts": "9d85eb06be03d0ebee1d2d0aa0b8df7e4e180010bf23943e75bc41b149c6a081",
+    "libraries/mecha/packages/machine-test/machine-report.ts": "49754215bd578dabfa7eb99eb426708421640fbef48351090319c72b13203c35",
+    "libraries/mecha/packages/machine-test/cortex-schedule-executor.ts": "e3e20d9a8f8755884af9caf9de6a403c9d4e602b3e6065187b1f573737a8a33a",
+    "libraries/mecha/packages/machine-test/cortex-session.ts": "3de54c7463d9e01af6bd043fb9c02bb91ed75775e424a850040c4a4d2ffa5107",
+    "libraries/mecha/packages/machine-test/planned-worker-pool.ts": "e78d4dd1f235cd811dfe1d8bbb299057638d7bd31a508d290714060a0f4140c6",
+    "libraries/mecha/packages/machine-test/battery.ts": "6fd17e0e572f1cb043b41f6410ff11c0f1848f0148fe8727ba64a7a525bc0245",
+    "libraries/mecha/packages/machine-test/battery-deno.ts": "4e480e152cc5a7d5d0aa5cd598bd23301d9fb3c01abfc98990301df7488a542c",
+    "libraries/mecha/packages/machine-test/dom-oracle.ts": "a59bf8181221b4830d99cbf70b974ccb80a94f5f5cc6cb526fd355b991438eca",
+    "libraries/mecha/packages/machine-test/framework.json": "5194e678a4fc8301ed9f1d3a4bc3d0b6214b92cca03f3931e09b8461cfc7a958",
+    "libraries/mecha/packages/machine-test/spikes/smtlib/roundtrip.ts": "7746f238046ce409d74edabbb1c7b1789a23c6395f3a52771b9c110a33253105"
+  },
+  "assets": {
+    "2026-11-24-direct-test-contracts-mobile.png": "467e4103ee7d58ff5d9c89153107f1065a5f1a843e39fba96f177d8b38a39392",
+    "2026-11-24-direct-test-contracts-print.png": "c1f9585214bddbdee3b67224dc33447ff1da997d28106d4c12736a74d00414f9",
+    "2026-11-24-unified-test-runtime-mobile.png": "467e4103ee7d58ff5d9c89153107f1065a5f1a843e39fba96f177d8b38a39392"
+  },
+  "limits": [
+    "Catalog equality preserves declared candidates and assertions, not equivalence to all legacy manual tests.",
+    "Fast tests execute the 13-case risk portfolio; framework validation remains separate.",
+    "Elapsed time is advisory and never changes fuel, selection, or verdicts.",
+    "The first test command regenerated prerequisites; the repeat measures the prepared cycle.",
+    "No native PostgreSQL upgrade rerun is claimed by these gates.",
+    "SQL/CEL mutation probes are selected examples, not exhaustive per-assertion mutation coverage."
+  ],
+  "review": {
+    "engineer": "Stages 1\u20132 and 4\u20135 no findings; stage 3 setup-attribution finding fixed with lazy adapter creation and regression test.",
+    "routes": {
+      "implementation": "gpt-5.6-terra high",
+      "engineer": "gpt-5.6-terra medium",
+      "qa": "gpt-5.6-terra medium"
+    },
+    "qa": "No consolidation-introduced findings; source, asset and recorded gate-log hashes verified. Existing selected mutation coverage is explicitly bounded."
+  }
+}

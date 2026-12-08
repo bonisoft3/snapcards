@@ -1,0 +1,599 @@
+{
+  "date": "2026-11-24",
+  "scope": "Seven sequential machine-test consolidation steps",
+  "gates": {
+    "doctor": {
+      "exit": 0
+    },
+    "build": {
+      "exit": 0,
+      "seconds": 32.259669917
+    },
+    "test": {
+      "exit": 0,
+      "seconds": 9.749811708000003
+    },
+    "framework": {
+      "exit": 0,
+      "seconds": 198.076362958,
+      "passed": 68,
+      "steps": 25,
+      "failed": 0
+    },
+    "integrate@host": {
+      "exit": 0,
+      "seconds": 50.699661291000005
+    }
+  },
+  "catalogParity": {
+    "exact": true,
+    "hostCases": 185,
+    "authoredCases": 32,
+    "authoredOracles": 77,
+    "beforeSerializedSha256": "6eacf80e779b843df8b0b1b42299070e58e30e511b1d219a7b0b0158a1cafbc4",
+    "afterSerializedSha256": "6eacf80e779b843df8b0b1b42299070e58e30e511b1d219a7b0b0158a1cafbc4",
+    "serialization": "UTF-8 JSON.stringify({host:hostMachineCatalog(),authored:declarativeAuthoredCases}), no trailing newline",
+    "inputs": {
+      "hostMachineCatalog": "apps/snapcards/tests/host-machines.ts",
+      "declarativeAuthoredCases": "apps/snapcards/tests/cortex-authored-oracles.ts"
+    },
+    "reproduction": "Import the two named exports using the generated Snapcards platform import map, evaluate the serialization expression without CASE_FILTER, and hash its UTF-8 bytes. Source hashes are recorded in sourceHashes."
+  },
+  "catalogBeforeSha256": "6eacf80e779b843df8b0b1b42299070e58e30e511b1d219a7b0b0158a1cafbc4",
+  "host": {
+    "statuses": {
+      "passed": 58,
+      "failed": 0,
+      "blocked": 0,
+      "skipped": 127
+    },
+    "selected": [
+      "play-screen-controls",
+      "play-next-progress",
+      "play-complete-and-progress",
+      "mobile-library-navigation",
+      "mobile-header-controls-fit",
+      "library-gallery-search",
+      "library-history-and-shelves",
+      "seeded-card-deeplink-and-flip",
+      "seeded-card-navigation-and-fullscreen",
+      "print-layout-and-browser-hatch",
+      "commerce-free-print-shop",
+      "commerce-br-invalid-cpf",
+      "commerce-us-quote",
+      "commerce-webhook-authority",
+      "commerce-paid-us-fulfillment",
+      "commerce-public-tracking",
+      "generation-private-draft",
+      "generation-completes",
+      "generation-owner-controls",
+      "generation-redraw",
+      "generation-refusal-preserves-art",
+      "generation-delete-card",
+      "signin-local-device-choice",
+      "signin-empty-device-entry",
+      "favorite-reader-isolation-roundtrip",
+      "checkout-freezes-representative-artwork",
+      "checkout-print-shop-pdf",
+      "checkout-live-mount",
+      "checkout-open-dialog",
+      "checkout-brazil-form",
+      "checkout-recipient",
+      "checkout-street",
+      "checkout-city",
+      "checkout-region",
+      "checkout-postal",
+      "checkout-invalid-cpf",
+      "checkout-live-quote",
+      "checkout-quote-binds-order",
+      "checkout-phone-country-format",
+      "checkout-phone-autofill-format",
+      "checkout-changed-deck-requotes",
+      "checkout-changed-stock-requotes",
+      "checkout-opens-payment",
+      "checkout-cancelled-session",
+      "checkout-resumes-session",
+      "checkout-expired-session",
+      "checkout-replacement-order",
+      "checkout-tracking-production-private",
+      "checkout-tracking-shipment",
+      "checkout-tracking-delivery",
+      "delivery-map-location-granted",
+      "delivery-map-location-denied",
+      "delivery-map-preview-and-adjustment",
+      "visual:mobile-header-controls-fit",
+      "visual:print-layout-and-browser-hatch",
+      "visual:tablet-library",
+      "visual:library-history-and-shelves",
+      "visual:seeded-card-navigation-and-fullscreen"
+    ],
+    "budget": {
+      "mandatoryFuel": 495,
+      "generatedFuel": 8,
+      "totalFuel": 503,
+      "generatedFuelBudget": 8
+    },
+    "operations": {
+      "opens": 16,
+      "deliveries": 184,
+      "checkpoints": 0,
+      "assertions": 58
+    },
+    "advisory": {
+      "planningMs": 763.601083,
+      "totalMs": 23152.047083
+    },
+    "clock": {
+      "mode": "manual",
+      "epoch": "2026-11-24T00:00:00Z",
+      "nativeServices": "host time; provider inputs observed before browser polls advance"
+    },
+    "coverageScope": "Test-machine transitions and named observations; not application-arrow or complete acceptance-contract coverage.",
+    "visualEvidence": [
+      {
+        "id": "visual:mobile-header-controls-fit",
+        "url": "https://localhost:23406/en/explore/69618be6-9206-f9c7-59eb-b5e4b072cf3d/titan%20arum",
+        "findings": [
+          {
+            "rule": "touch-target-size",
+            "description": "\"Back to Library\" is 101x18px, minimum is 24x24px",
+            "severity": "major",
+            "element": "Back to Library"
+          },
+          {
+            "rule": "touch-target-size",
+            "description": "\"PT\" is 24x23px, minimum is 24x24px",
+            "severity": "major",
+            "element": "PT"
+          },
+          {
+            "rule": "touch-target-size",
+            "description": "\"ES\" is 24x23px, minimum is 24x24px",
+            "severity": "major",
+            "element": "ES"
+          },
+          {
+            "rule": "touch-target-size",
+            "description": "\"EN\" is 25x23px, minimum is 24x24px",
+            "severity": "major",
+            "element": "EN"
+          },
+          {
+            "rule": "touch-target-size",
+            "description": "\"HE\" is 25x23px, minimum is 24x24px",
+            "severity": "major",
+            "element": "HE"
+          },
+          {
+            "rule": "touch-target-size",
+            "description": "\"ZH\" is 25x23px, minimum is 24x24px",
+            "severity": "major",
+            "element": "ZH"
+          },
+          {
+            "rule": "grid-baseline",
+            "description": "\"Sign in\" height (51px) is not a multiple of the 4px baseline grid",
+            "severity": "minor",
+            "element": "Sign in"
+          },
+          {
+            "rule": "grid-baseline",
+            "description": "\"More\" height (51px) is not a multiple of the 4px baseline grid",
+            "severity": "minor",
+            "element": "More"
+          },
+          {
+            "rule": "grid-baseline",
+            "description": "\"Auto\" height (26px) is not a multiple of the 4px baseline grid",
+            "severity": "minor",
+            "element": "Auto"
+          },
+          {
+            "rule": "grid-baseline",
+            "description": "\"\u2600\ufe0f\" height (26px) is not a multiple of the 4px baseline grid",
+            "severity": "minor",
+            "element": "\u2600\ufe0f"
+          },
+          {
+            "rule": "grid-baseline",
+            "description": "\"\ud83c\udf19\" height (26px) is not a multiple of the 4px baseline grid",
+            "severity": "minor",
+            "element": "\ud83c\udf19"
+          },
+          {
+            "rule": "grid-baseline",
+            "description": "\"\u26f6\n          Full Scr\" height (38px) is not a multiple of the 4px baseline grid",
+            "severity": "minor",
+            "element": "\u26f6\n          Full Scr"
+          }
+        ],
+        "screenshot": "host-visual-0.png"
+      },
+      {
+        "id": "visual:library-history-and-shelves",
+        "url": "https://localhost:23406/en",
+        "findings": [
+          {
+            "rule": "unconstrained-object-cover",
+            "description": "<img> with object-cover \"d32237677c8f297ff8259ff6a.webp\" has no aspect-ratio container within 3 ancestors",
+            "severity": "major",
+            "element": "d32237677c8f297ff8259ff6a.webp"
+          },
+          {
+            "rule": "grid-baseline",
+            "description": "\"Sign in\" height (35px) is not a multiple of the 4px baseline grid",
+            "severity": "minor",
+            "element": "Sign in"
+          },
+          {
+            "rule": "grid-baseline",
+            "description": "\"Auto\" height (26px) is not a multiple of the 4px baseline grid",
+            "severity": "minor",
+            "element": "Auto"
+          },
+          {
+            "rule": "grid-baseline",
+            "description": "\"\u2600\ufe0f\" height (26px) is not a multiple of the 4px baseline grid",
+            "severity": "minor",
+            "element": "\u2600\ufe0f"
+          },
+          {
+            "rule": "grid-baseline",
+            "description": "\"\ud83c\udf19\" height (26px) is not a multiple of the 4px baseline grid",
+            "severity": "minor",
+            "element": "\ud83c\udf19"
+          }
+        ],
+        "screenshot": "host-visual-1.png"
+      },
+      {
+        "id": "visual:seeded-card-navigation-and-fullscreen",
+        "url": "https://localhost:23406/explore/69618be6-9206-f9c7-59eb-b5e4b072cf3d/puma",
+        "findings": [
+          {
+            "rule": "focus-order",
+            "description": "Focus order jumps: \"Pr\u00f3xima Ficha\" (row 788) \u2192 \"\u2728\n                \n \" (row 198) \u2014 goes upward",
+            "severity": "minor",
+            "element": "\u2728\n                \n "
+          },
+          {
+            "rule": "grid-baseline",
+            "description": "\"Entrar\" height (35px) is not a multiple of the 4px baseline grid",
+            "severity": "minor",
+            "element": "Entrar"
+          },
+          {
+            "rule": "grid-baseline",
+            "description": "\"Auto\" height (26px) is not a multiple of the 4px baseline grid",
+            "severity": "minor",
+            "element": "Auto"
+          },
+          {
+            "rule": "grid-baseline",
+            "description": "\"\u2600\ufe0f\" height (26px) is not a multiple of the 4px baseline grid",
+            "severity": "minor",
+            "element": "\u2600\ufe0f"
+          },
+          {
+            "rule": "grid-baseline",
+            "description": "\"\ud83c\udf19\" height (26px) is not a multiple of the 4px baseline grid",
+            "severity": "minor",
+            "element": "\ud83c\udf19"
+          },
+          {
+            "rule": "grid-baseline",
+            "description": "\"\u26f6\n          Tela Che\" height (38px) is not a multiple of the 4px baseline grid",
+            "severity": "minor",
+            "element": "\u26f6\n          Tela Che"
+          },
+          {
+            "rule": "grid-baseline",
+            "description": "\"Ficha Anterior\" height (46px) is not a multiple of the 4px baseline grid",
+            "severity": "minor",
+            "element": "Ficha Anterior"
+          },
+          {
+            "rule": "grid-baseline",
+            "description": "\"Pr\u00f3xima Ficha\" height (46px) is not a multiple of the 4px baseline grid",
+            "severity": "minor",
+            "element": "Pr\u00f3xima Ficha"
+          }
+        ],
+        "screenshot": "host-visual-2.png"
+      },
+      {
+        "id": "visual:print-layout-and-browser-hatch",
+        "url": "https://localhost:23406/en/print?clock=manual&epoch=2026-11-24T00%3A00%3A00Z",
+        "findings": [
+          {
+            "rule": "viewport-bounds",
+            "description": "\"\ud83d\udcda\n                \n\" overflows right edge by 112px",
+            "severity": "minor",
+            "element": "\ud83d\udcda\n                \n"
+          },
+          {
+            "rule": "grid-baseline",
+            "description": "\"Sign in\" height (35px) is not a multiple of the 4px baseline grid",
+            "severity": "minor",
+            "element": "Sign in"
+          },
+          {
+            "rule": "grid-baseline",
+            "description": "\"Auto\" height (26px) is not a multiple of the 4px baseline grid",
+            "severity": "minor",
+            "element": "Auto"
+          },
+          {
+            "rule": "grid-baseline",
+            "description": "\"\u2600\ufe0f\" height (26px) is not a multiple of the 4px baseline grid",
+            "severity": "minor",
+            "element": "\u2600\ufe0f"
+          },
+          {
+            "rule": "grid-baseline",
+            "description": "\"\ud83c\udf19\" height (26px) is not a multiple of the 4px baseline grid",
+            "severity": "minor",
+            "element": "\ud83c\udf19"
+          },
+          {
+            "rule": "grid-baseline",
+            "description": "\"\ud83c\udf3f\n                \n\" height (58px) is not a multiple of the 4px baseline grid",
+            "severity": "minor",
+            "element": "\ud83c\udf3f\n                \n"
+          },
+          {
+            "rule": "grid-baseline",
+            "description": "\"\ud83d\udc0b\n                \n\" height (58px) is not a multiple of the 4px baseline grid",
+            "severity": "minor",
+            "element": "\ud83d\udc0b\n                \n"
+          },
+          {
+            "rule": "grid-baseline",
+            "description": "\"\ud83d\udc3e\n                \n\" height (58px) is not a multiple of the 4px baseline grid",
+            "severity": "minor",
+            "element": "\ud83d\udc3e\n                \n"
+          },
+          {
+            "rule": "grid-baseline",
+            "description": "\"\ud83e\ude90\n                \n\" height (58px) is not a multiple of the 4px baseline grid",
+            "severity": "minor",
+            "element": "\ud83e\ude90\n                \n"
+          },
+          {
+            "rule": "grid-baseline",
+            "description": "\"\ud83d\udcda\n                \n\" height (58px) is not a multiple of the 4px baseline grid",
+            "severity": "minor",
+            "element": "\ud83d\udcda\n                \n"
+          },
+          {
+            "rule": "grid-baseline",
+            "description": "\"\ud83c\udf4d\n                \n\" height (58px) is not a multiple of the 4px baseline grid",
+            "severity": "minor",
+            "element": "\ud83c\udf4d\n                \n"
+          },
+          {
+            "rule": "grid-baseline",
+            "description": "\"\ud83d\udc3e\n                \n\" height (58px) is not a multiple of the 4px baseline grid",
+            "severity": "minor",
+            "element": "\ud83d\udc3e\n                \n"
+          },
+          {
+            "rule": "grid-baseline",
+            "description": "\"\ud83d\udcda\n                \n\" height (58px) is not a multiple of the 4px baseline grid",
+            "severity": "minor",
+            "element": "\ud83d\udcda\n                \n"
+          }
+        ],
+        "screenshot": "host-visual-3.png"
+      },
+      {
+        "id": "visual:tablet-library",
+        "url": "https://localhost:23406/en?clock=manual&epoch=2026-11-24T00%3A00%3A00Z",
+        "findings": [
+          {
+            "rule": "unconstrained-object-cover",
+            "description": "<img> with object-cover \"d32237677c8f297ff8259ff6a.webp\" has no aspect-ratio container within 3 ancestors",
+            "severity": "major",
+            "element": "d32237677c8f297ff8259ff6a.webp"
+          },
+          {
+            "rule": "focus-order",
+            "description": "Focus order jumps: \"Print (PDF)\" (290,852) \u2192 \"Explore Collection\" (133,852) \u2014 goes left within same row",
+            "severity": "minor",
+            "element": "Explore Collection"
+          },
+          {
+            "rule": "focus-order",
+            "description": "Focus order jumps: \"Explore Collection\" (row 852) \u2192 \"Ocean Animals\" (row 523) \u2014 goes upward",
+            "severity": "minor",
+            "element": "Ocean Animals"
+          },
+          {
+            "rule": "focus-order",
+            "description": "Focus order jumps: \"Print (PDF)\" (634,852) \u2192 \"Explore Collection\" (478,852) \u2014 goes left within same row",
+            "severity": "minor",
+            "element": "Explore Collection"
+          },
+          {
+            "rule": "grid-baseline",
+            "description": "\"Auto\" height (26px) is not a multiple of the 4px baseline grid",
+            "severity": "minor",
+            "element": "Auto"
+          },
+          {
+            "rule": "grid-baseline",
+            "description": "\"\u2600\ufe0f\" height (26px) is not a multiple of the 4px baseline grid",
+            "severity": "minor",
+            "element": "\u2600\ufe0f"
+          },
+          {
+            "rule": "grid-baseline",
+            "description": "\"\ud83c\udf19\" height (26px) is not a multiple of the 4px baseline grid",
+            "severity": "minor",
+            "element": "\ud83c\udf19"
+          }
+        ],
+        "screenshot": "host-visual-4.png"
+      }
+    ]
+  },
+  "screenshots": [
+    {
+      "path": "journal/2026-11-24-unified-test-runtime-mobile.png",
+      "caseId": "visual:mobile-header-controls-fit",
+      "sourceArtifact": ".pronto/development/batteries/host-visual-0.png",
+      "sha256": "467e4103ee7d58ff5d9c89153107f1065a5f1a843e39fba96f177d8b38a39392",
+      "inspected": true
+    },
+    {
+      "path": "journal/2026-11-24-unified-test-runtime-print.png",
+      "caseId": "visual:print-layout-and-browser-hatch",
+      "sourceArtifact": ".pronto/development/batteries/host-visual-3.png",
+      "sha256": "c1f9585214bddbdee3b67224dc33447ff1da997d28106d4c12736a74d00414f9",
+      "inspected": true
+    }
+  ],
+  "sourceHashes": {
+    "apps/snapcards/tests/acceptance.ts": "4928940de59dc910257f1d45d8f76df35472d4ff022b3f104b32ccc6c9d0f04a",
+    "apps/snapcards/tests/cortex-authored-framework.test.ts": "45e37384eab2528c72168f262c538e6729ef863e5623392d1db75f744361679b",
+    "apps/snapcards/tests/cortex-authored-oracles.ts": "ddefb5041aa3f16d8d9af543726809532ea0b5b15e720aed9e5c76cb598fe8ff",
+    "apps/snapcards/tests/cortex-authored-selection.ts": "da3b09af5adb58dd9aac919f33847d154d3579057954f5bc2d2e675141ce2081",
+    "apps/snapcards/tests/cortex-authored.bench.ts": "d3c9b5162643c99ff1bb033c57e7e21cea1daa94093edccadf9c342d9514942f",
+    "apps/snapcards/tests/cortex-battery.ts": "a57c0975d0e648c6fa4827330da3b339d20e66275a2f5c7fb54e853b891538f2",
+    "apps/snapcards/tests/cortex-business-cases.ts": "5a574ea537490e2916ac0772f265b2cba8e869420f8402dc70fc79b8a2fb5a93",
+    "apps/snapcards/tests/cortex-business-predicates.ts": "6980b7e8d0b3c1f8c40aabdfbe4a3beef63a8b0877e96dce53bb872dedf0a03c",
+    "apps/snapcards/tests/cortex-cases.ts": "d94e8744be12250c6483676340a2f9a859dea65a471ddad3d263abeddc538270",
+    "apps/snapcards/tests/cortex-catalog.ts": "8729fe3317bb84278507bee93215d7d8f2c314f7f186fec424c3eb5d193922c9",
+    "apps/snapcards/tests/cortex-cluster.ts": "f07a67580a7ff4d8d493771835a4b41214e047bb2d2c01102bd22f511e461876",
+    "apps/snapcards/tests/cortex-command-cases.ts": "47945230f76b6540fb411e2290275b881801d2f7dbdc6c1e58a4d4952712da68",
+    "apps/snapcards/tests/cortex-coverage.test.ts": "75f436eced51a25f5d525664810406fd8d49684bb81dd028b4fcb4f54bead9de",
+    "apps/snapcards/tests/cortex-edit.bench.ts": "c47b9e6886aa93a10b43df56cb698e3a4bc3ffba8a008de5b245698dbb5ca96e",
+    "apps/snapcards/tests/cortex-effects.test.ts": "81f20508dd5fd9c36b3b29e9dea172259c0e0f81075339940bde21229023839f",
+    "apps/snapcards/tests/cortex-fast.test.ts": "00f226c383910f840154057bb04b3517e943becc187fb2066b79b8fae8b34942",
+    "apps/snapcards/tests/cortex-framework.test.ts": "38abee43d4df63ae43663c4f3efc9f68fa51c5062cb65291e7f012e90eb78a09",
+    "apps/snapcards/tests/cortex-generated-oracles.test.ts": "22b3adfac4fea13b90b3ab2d848e978ab097d5df482343bf301ba05cb4463845",
+    "apps/snapcards/tests/cortex-generated-oracles.ts": "f549c059852764f82f0470e21d90763a7731c8c5d8cab9501efade59b3a7e4fd",
+    "apps/snapcards/tests/cortex-incremental.test.ts": "ef9dd296dcc0f20394a154d91aca1707c9f98b302edd80342535d93cd2504fbe",
+    "apps/snapcards/tests/cortex-incremental.ts": "1108a9d57eb9c767aa59cf21f9d4cbc739e69ccef97aaa43e2f383ef1ce36d61",
+    "apps/snapcards/tests/cortex-lifecycle-cases.ts": "8cc65ed85d0734c5f818a9131dbc32df312b33ea1a2c951d432d291d60211ce2",
+    "apps/snapcards/tests/cortex-lifecycle-predicates.ts": "25c3151f60ecbdbbb542ba60391ff7fb9652b1197679435e629fa03c1081cd4c",
+    "apps/snapcards/tests/cortex-oracle-inputs.ts": "4d75fc24324e514664deebe86eea48f02c4dfd8ca483faf2f4947ec35d2e21ee",
+    "apps/snapcards/tests/cortex-oracles-framework.test.ts": "3412a7f36582630dd0010810e65a8474a81e9cf7d77bcd0a9e6f88fc90c3a480",
+    "apps/snapcards/tests/cortex-plan-execution.ts": "8cb2b84a0eda329da6bddd581e9c11b128c0dc0611d76a5af5d1eb33ffb751d2",
+    "apps/snapcards/tests/cortex-planning.test.ts": "56b1417d5fe0c07ea670f304460bde0a4b8900d982629e7b53234ca9694eb25b",
+    "apps/snapcards/tests/cortex-planning.ts": "066346f662efac8ff4c7f7591159bb2c5ccf831f6bd32a537f981cdd5bd7e441",
+    "apps/snapcards/tests/cortex-pool-worker.ts": "56392a2e4cfb7a4a79968aca02b30323c54fa414a7b8217ccaca90eec40e6fb0",
+    "apps/snapcards/tests/cortex-pool.bench.ts": "0ad2573ce3d1210043da71e050a7234590051d2746979765990010fb53d182bf",
+    "apps/snapcards/tests/cortex-pool.ts": "9be99ae6a9662397f5a033af843aa717180bc5b540248de4039963f7f3825910",
+    "apps/snapcards/tests/cortex-provider-cases.ts": "803436169486ed0ed8a07317c187b6304acaa8f8b550f435f4704419cdb8fb8e",
+    "apps/snapcards/tests/cortex-provider-framework.test.ts": "fee26021d62a2c8faa92487ef947404ce531fdd5de28e88733b6574e76ccf2dd",
+    "apps/snapcards/tests/cortex-provider-predicates.ts": "369d9d211c9ebfa41f99943e030ea5fa0eac4863dd45fc6a98236daaefdc8042",
+    "apps/snapcards/tests/cortex-provider.ts": "07905c3e7a8467e2430c9bc92efed33bd7d9b250df278793bf1be18c6cd6714c",
+    "apps/snapcards/tests/cortex-reference.ts": "6f84382c0de37f5d16e09a40412c4e493e5b1c60c9146d9ec886aa9fdbfbd489",
+    "apps/snapcards/tests/cortex-rejections.test.ts": "535cce450c93d8629050aaf97ec67553e98b60de1f045d1d354e475828b437c2",
+    "apps/snapcards/tests/cortex-rejections.ts": "99fef34dff99df4ea578605487b1574f0d8c160cd6d3dfdbecc88f60a2d988a6",
+    "apps/snapcards/tests/cortex-root-image.test.ts": "d7e0a48281aeb907f06b949c406bde29f3b9727bebe580a0b071784a4dce7705",
+    "apps/snapcards/tests/cortex-snapshot-parity.test.ts": "cafd6a367c61238a74f73d98ac7f0a9f381f7c3b94919aad1428342be9bbb577",
+    "apps/snapcards/tests/cortex-upgrade-native.test.ts": "8f6cdd230bea7ee1a25f23b65bd59293f5e2b76140694eeee824428446ace1c5",
+    "apps/snapcards/tests/cortex-upgrade.test.ts": "80229e7a9e75d602692f8169490b75f278a4ff30c8b95565fb895638cb3fd905",
+    "apps/snapcards/tests/cortex.test.ts": "186f54b57aa68dc77276ccd88f7873a4022b97212d4ec6f55406af50a7a7048f",
+    "apps/snapcards/tests/deno.lock": "0174fd12390cf2ae46c07c6bce642931b51bc70a1ab2c4bf47739020cd948688",
+    "apps/snapcards/tests/host-account-machine.ts": "58ae07a439c37928fc87101237b11ccf4bd07cc27a67d46b806777bf9fd1c437",
+    "apps/snapcards/tests/host-browser-adapter.test.ts": "0d6ce7788509e25a0d7f82ff27dd5f82bd2769bc5b1b871f5367a871ec0be12b",
+    "apps/snapcards/tests/host-browser-adapter.ts": "b7fa79dd9725d607179408d05562af7480139a48630e1b6cc8c67c25da583205",
+    "apps/snapcards/tests/host-browser-oracles.test.ts": "c748498c6015a976a0141406ba4113be19b654581782f15875cbaa1c9fa405de",
+    "apps/snapcards/tests/host-browser-oracles.ts": "6374a54e64d583423e10a1915f52b098c03d98111d95dc383fa5c952749160ce",
+    "apps/snapcards/tests/host-clock.test.ts": "0cc03f2436721e0f265b17b8daed1c66e2644a69a5caa55965a4c5d16ed995e8",
+    "apps/snapcards/tests/host-clock.ts": "1df7714cd5955f1ae7ba1a8558b6f1018d1440c18bdcf882795ded3a97465b5b",
+    "apps/snapcards/tests/host-commerce-adapter.ts": "86c306066a213c03bfdacf416dd6471b66b514293e647ba4159b9244781bb76c",
+    "apps/snapcards/tests/host-commerce-machine.ts": "4da47d7a69f5c72e1c07b8c9afba39b540cb1e29f686f373fed353a0583fde9b",
+    "apps/snapcards/tests/host-generation-machine.ts": "b841b654b6469adc553e86c91c684799ee01e55aa35907f92adabf55cc670434",
+    "apps/snapcards/tests/host-machine-authoring.ts": "c6ea1cbb077be732decac3de4e5e64bb00f8341869e62efdd46c76b82ac500e1",
+    "apps/snapcards/tests/host-machine-report.test.ts": "af0a965ffbf0b14a8238883f5c0a84f22a5348a90eaca5d34820d07f0766cc2f",
+    "apps/snapcards/tests/host-machine-runner.ts": "78117fb85e7321c0937fec2a08ceff9a2119e24fdb571cdcd611baf8ac7af1c1",
+    "apps/snapcards/tests/host-machines.test.ts": "4407a4d11252fc784dbdc9663753e9f913f2ff85c50fc61cb6a00f2ebf31b952",
+    "apps/snapcards/tests/host-machines.ts": "de5ead7fd7c9a88697c891f2f314b924d3f64ea9c2bc11baa2f6a01c7d577da2",
+    "apps/snapcards/tests/host-services.ts": "5d60913713b6bb09112385a1f4df0605f7d433ca73894100e05c39a7b08c9044",
+    "apps/snapcards/tests/host-ui-machines.ts": "5912d06f4b1db92ab35c621af89648f9698e74b77871abfefe776f19da0632e3",
+    "apps/snapcards/tests/host-visual-machines.ts": "193bb2792b44b314550ea7133a1ebb07a6e242ac88102c10bbad85444123ef70",
+    "apps/snapcards/tests/reference/acceptance.ts": "1e03c0839e91af900fa96ff6cbbc4c8275ec031c241484bf11441b5af7987c06",
+    "libraries/mecha/packages/machine-test/app-row.ts": "5e7508f59d57fac8e9347af060354cfeb9617e4c9da1a4bff3650d508e46eb2b",
+    "libraries/mecha/packages/machine-test/app-sql.ts": "10d8fd2c7b9dbcb30bf347e74a583be97fc77cb885000e4ac6515f2bf047aa62",
+    "libraries/mecha/packages/machine-test/app.ts": "914adf61ecdd0e160366512091c740f4c767fc06d39b7511f6b232996669279e",
+    "libraries/mecha/packages/machine-test/authored-worker-second.fixture.ts": "fbdfd64382e2f021b6ba557cebe5ca340a7c1eaf6c1ece3132cbf0aaca7bd917",
+    "libraries/mecha/packages/machine-test/authored-worker.fixture.ts": "8a4d3848f6b0100181b7c9d9802a50fd48ea2ea1df8b7105665d6a7f5c8fd75d",
+    "libraries/mecha/packages/machine-test/authored-worker.test.ts": "85b991dae75754a9280d80d9118615b2a3ca06901b0218eceef583d14334994e",
+    "libraries/mecha/packages/machine-test/authored-worker.ts": "d171a1a4deefa307b12917f8dffcbfbd34c853bcecf289ecd9060340a2e5fb33",
+    "libraries/mecha/packages/machine-test/battery-deno.ts": "fd9ff1a968f8c6d8e3ecbd95c6a68c1d98b9502e38c26effd92dcd42190c4e92",
+    "libraries/mecha/packages/machine-test/battery.test.ts": "9922fa381748da7f21b81574448ac1dea5a342a4f38468b286e695cbbae4f26e",
+    "libraries/mecha/packages/machine-test/battery.ts": "4c14f4072e7b3e2b6d71b78e4de8229cbc4184f8f17ad19b1346fed58ec04497",
+    "libraries/mecha/packages/machine-test/budgeted-execution-planner.test.ts": "6541a38ac88363bc45d6beaff96030d3a55bc3da93e44e26248a2733d7d1dbbb",
+    "libraries/mecha/packages/machine-test/budgeted-execution-planner.ts": "54c733e8d067a657158bd01f511a1eb8dc0f42e6b16163152433b9255fe85cf0",
+    "libraries/mecha/packages/machine-test/cases.ts": "7da36b0284412b738d9a231e116b941acd5b7b45f4b23efc0340d164c21030ec",
+    "libraries/mecha/packages/machine-test/cel-oracle.test.ts": "6a29c8ed76878a8d19243a1ff95f0c711ec0d1bc688924c82ffc5dce11fe6cde",
+    "libraries/mecha/packages/machine-test/cel-oracle.ts": "43fc3c20fb8015d45bb617e85db7b108f899a165e446ca94601c6f2306bbb550",
+    "libraries/mecha/packages/machine-test/check-sql.ts": "fea299f19604347b248a0dcc3013516de572d703a251057721747e53f9008337",
+    "libraries/mecha/packages/machine-test/check.ts": "0a965e2c3e3d5c615eea554d872105b5b8c802ae3d54ceededf6a30d9cb6f378",
+    "libraries/mecha/packages/machine-test/cortex-effects.ts": "5c610673881744438d803175dd9d9ec36ace26ea5fe8dcd6f1074e2299961f18",
+    "libraries/mecha/packages/machine-test/cortex-schedule-executor.ts": "bd5ab4cc0309d51cf1ce4fe0825d9042859ab88159d7523c1bae46ce4efa2e6e",
+    "libraries/mecha/packages/machine-test/cortex-session.test.ts": "5b8551d99f871f7bddc7ebbd50935f7ccec7d1fcb2ee31f281259b5de299818b",
+    "libraries/mecha/packages/machine-test/cortex-session.ts": "d59bbe4b0d1d69ca8c6f48502d090dd4cc539fe84c3d6f431985e47a40902f78",
+    "libraries/mecha/packages/machine-test/cow-fs.test.ts": "1a9256c7c80c6ef9f5dbd047a1a31166565d221c73883c3700d52d1c6a3f8750",
+    "libraries/mecha/packages/machine-test/cow-fs.ts": "3a981b06b193283c2920ea7b9e8896d1a02ef9037352abe94d5cb9648fdb3b08",
+    "libraries/mecha/packages/machine-test/database-fixture.test.ts": "c9ef141a4c51ea5116da9cea1e0ee1498646e5d5208994f2dbee85cbf73569f2",
+    "libraries/mecha/packages/machine-test/database-fixture.ts": "0b751bfc7c39fc8cda54e90caca0a0d227158a3a588860b07b7cf2f7d3bd318a",
+    "libraries/mecha/packages/machine-test/database.ts": "40823af73f44a95fa0e221b0b74292789f5588af6151d6feede2f2e4e1850f43",
+    "libraries/mecha/packages/machine-test/effect-machine.test.ts": "aeeba91b8ce8f926bcfbc87bcb633826e1c69de836098b9903ad9b93408b6586",
+    "libraries/mecha/packages/machine-test/effect-machine.ts": "13968f06947141242020070d6a1b08792e7c8b0dce5118c02f842cf565fbbd95",
+    "libraries/mecha/packages/machine-test/execution-planner-worker.test.ts": "ab87009129b6117289dd5811daa887c66d98ecb7b88e85897c8b4b8fef2f16ca",
+    "libraries/mecha/packages/machine-test/execution-planner-worker.ts": "62eb0e5f62259892eecc7f1fbca30d16c486196c1c8d8a6990e65cfc6e743b5f",
+    "libraries/mecha/packages/machine-test/execution-planner.test.ts": "8d29634f7463c37eed52c0369b5c4eb49adc9361d8a2d0bf33897340530712d9",
+    "libraries/mecha/packages/machine-test/execution-planner.ts": "4cace91f71a6fbafe067ee3840d174f6a64c8b6de8baeae38be4ed0c8b6694ac",
+    "libraries/mecha/packages/machine-test/history.test.ts": "14e1945ca5d126c577d5cdb96c6909cf7c373748907851d458d7b6a6fe3f5631",
+    "libraries/mecha/packages/machine-test/history.ts": "d80179259b4c59f42fa11c31f0ef25cc55f688eee0bfcee321388f3212f640cd",
+    "libraries/mecha/packages/machine-test/input-read-index.test.ts": "4b5f8bcadbd5ce09ba24623c28ba7c22e1f70457566b5923c3b89c7ce56dabb8",
+    "libraries/mecha/packages/machine-test/input-read-index.ts": "8726cecba55af8cc05be14098adb308271d29e9a2dc80d801e20187403e53a30",
+    "libraries/mecha/packages/machine-test/journey.test.ts": "36aee8916357534615cbbf2c1139b49d5702917bc8b7a1490a0af85e84b91ad0",
+    "libraries/mecha/packages/machine-test/journey.ts": "0f76ea07302ff684a0eb5f0baebbfd4130c53a08575a1d582beeb15ffb4faefb",
+    "libraries/mecha/packages/machine-test/machine-report.ts": "96496ae241393b368cfc65c077eb030c6788a72b3c94bf8fe6f50e70c87b13a7",
+    "libraries/mecha/packages/machine-test/native-execution-planner.test.ts": "4ee4244740af25032aea93ad0b8aae3ca8e047592fd5cb3f3f2b70ad542ebcdf",
+    "libraries/mecha/packages/machine-test/native-execution-planner.ts": "eeef1110a8996cec848ac19d19e3edb9f914f011d5f84fa68d8934ef9b53c614",
+    "libraries/mecha/packages/machine-test/native.ts": "9d182709e58c5152dac1ba57bf3f855205cd8bb71555dbdb1997d5e50b2e302c",
+    "libraries/mecha/packages/machine-test/planned-worker-pool.ts": "eff3ef55c8d7b476919e73ee0de21d08e75fe8e3b06223ea3728c4f1fc2f7e36",
+    "libraries/mecha/packages/machine-test/postman.test.ts": "5dc85a5cd2319c27b608e66f19b7144ce96cad3020ba67a16d35db302cac66fb",
+    "libraries/mecha/packages/machine-test/postman.ts": "32356c5961e87af2bc7d9d2b8b432c82e693863bbbadc79906d5969b5d64989e",
+    "libraries/mecha/packages/machine-test/prepared-image.test.ts": "efd02ed2d807f4a309204df38e0cbc602b9bdd2a46f8eb77710566f7c05bf9db",
+    "libraries/mecha/packages/machine-test/prepared-image.ts": "6d20fd402743c801126ef5cfb9b988dd6e6cc6705b0e0ae405b0546f528f6d1e",
+    "libraries/mecha/packages/machine-test/reducer-session.ts": "22a2136c5de55ee04ba2e3bab310b0da133d0dd90c9a22ea876232953b664f9c",
+    "libraries/mecha/packages/machine-test/row-session.ts": "32a4100fbfaa0313486b50f2a87e288223c061d7a655e9f989acf48d41703465",
+    "libraries/mecha/packages/machine-test/schedule-executor.test.ts": "264d78f745ef781c201959cb6dca9e61ea2269c8976335cc7c3beaec59523a34",
+    "libraries/mecha/packages/machine-test/schedule-executor.ts": "8a9a3b16d7fd7701474d3b5e87ea3d92c78aee26f1f5f0f01b3c0769848fe076",
+    "libraries/mecha/packages/machine-test/snapshot-bench.ts": "1da1abc7dde24d6b5e632f55097c09f3b9e0945c8586a437ce7d8ec26a9cd17b",
+    "libraries/mecha/packages/machine-test/snapshot.test.ts": "1a418b159b2b6222248bb577b38de7a871899606b24b4b96a8e8de4b546cc436",
+    "libraries/mecha/packages/machine-test/snapshot.ts": "b69e55ce591bbd4b5d0385ada081f4b1d04cb35c3136809d8fdbeaac19054e0f",
+    "libraries/mecha/packages/machine-test/solver-execution-planner.ts": "6388f5ad28912232c7a873f78753cc3cf69b4cf09de256170cb58d61ac7ad2ff",
+    "libraries/mecha/packages/machine-test/sql-session.ts": "9ca03623f76019b46ee0ce2834fa67b2f97cf13868eaef13a371de2c115e530e",
+    "libraries/mecha/packages/machine-test/sql.ts": "98830a8ad809d5d4b7f9ab733d6e20b7965080d7d346bdb662454f2fc22b183d",
+    "libraries/mecha/packages/machine-test/test-machine.test.ts": "91e47e1d742d41cb9eb3ab93b1d16977fde55ca088d31e04f7dae03dea4ed43e",
+    "libraries/mecha/packages/machine-test/test-machine.ts": "69ccb52f0f0c3dcde5dfd6269d5f38fcc31502f833817d24568eb83eef47d4da",
+    "libraries/mecha/packages/machine-test/virtual-clock.test.ts": "5a9f27278e8e00c078c046250623f88da521ca03a56a54278118b26f32564a12",
+    "libraries/mecha/packages/machine-test/virtual-clock.ts": "b70e0c614d74404a8c9770c14d8a03200749af9f4ed56cde94f49a60ea70afea",
+    "libraries/mecha/packages/machine-test/worker-pool.fixture.ts": "6750f3aecb4addf90229617ba341a9f8f6f7c14b3b1fd89d2c0fcba36bda4fb0",
+    "libraries/mecha/packages/machine-test/worker-pool.test.ts": "3185f35ab8427485e84586f11ab7c01d38fbf690c4c06ce38d7bcf376c77ddc5",
+    "libraries/mecha/packages/machine-test/worker-pool.ts": "1b7198256bc78871ce5c9f550405e008b0bc90a8af304b54f17c66fd031f33ef",
+    "libraries/mecha/packages/machine-test/workerd.test.ts": "4551947f8033aec175fd25163700b66ffb875ad82156bbd3b7b24f78b7cb12d8",
+    "libraries/mecha/packages/machine-test/workerd.ts": "6cda8200f71d81e789db207de52a81f103397620d62ebb04c04ea4e0d5c03359"
+  },
+  "limits": [
+    "Timing is one local sample, not a performance guarantee.",
+    "The default risk portfolio is not equivalent to every legacy acceptance assertion.",
+    "Independent legacy browser journeys remain in tests/reference/acceptance.ts; the pinned-main suite was not rerun in this consolidation.",
+    "Native services and watchdogs remain on host time.",
+    "Visual gate has zero critical findings, but existing major touch-target-size and unconstrained-object-cover findings remain."
+  ],
+  "reviews": {
+    "engineer": "No unresolved findings; primary-plus-cleanup failure preservation fixed and regression tested.",
+    "routes": "Lead orchestration; gpt-5.6-terra high bounded implementation and gpt-5.6-terra medium engineer review.",
+    "qa": "Recorded post-change serialized catalog hash and reproduction inputs after evidence review; before and after hashes match."
+  }
+}

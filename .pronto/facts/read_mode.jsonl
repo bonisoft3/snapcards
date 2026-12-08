@@ -1,0 +1,17 @@
+{"entity":"AdminMember","table":"pronto_admin_member","mode":"eager","reason":"no screen reads it"}
+{"entity":"CardArt","table":"card_art","mode":"lazy","reason":"each active query demands its own subset or complete snapshot"}
+{"entity":"DeckLevel","table":"deck_level","mode":"lazy","reason":"each active query demands its own subset or complete snapshot"}
+{"entity":"DeckProgress","table":"deck_progress","mode":"lazy","reason":"each active query demands its own subset or complete snapshot"}
+{"entity":"AppUser","table":"app_user","mode":"eager","reason":"no screen reads it"}
+{"entity":"CardSet","table":"card_set","mode":"eager","reason":"offline keeps the whole table on the device"}
+{"entity":"Flashcard","table":"flashcard","mode":"lazy","reason":"each active query demands its own subset or complete snapshot"}
+{"entity":"Me","table":"me","mode":"lazy","reason":"each active query demands its own subset or complete snapshot"}
+{"entity":"Favorite","table":"favorite","mode":"eager","reason":"the fold favorite-recount projects the reader's own contribution from it"}
+{"entity":"FavoriteCount","table":"favorite_count","mode":"eager","reason":"the fold favorite-recount reads the reader's pair from it"}
+{"entity":"DeckStats","table":"deck_stats","mode":"lazy","reason":"each active query demands its own subset or complete snapshot"}
+{"entity":"DeckTranslation","table":"deck_translation","mode":"eager","reason":"offline keeps the whole table on the device"}
+{"entity":"CardTranslation","table":"card_translation","mode":"lazy","reason":"each active query demands its own subset or complete snapshot"}
+{"entity":"GenerationDraft","table":"generation_draft","mode":"lazy","reason":"each active query demands its own subset or complete snapshot"}
+{"entity":"DeckPressSeat","table":"deck_press_seat","mode":"eager","reason":"no screen reads it"}
+{"entity":"Conversion","table":"conversion","mode":"eager","reason":"no screen reads it"}
+{"entity":"PrintOrder","table":"print_order","mode":"eager","reason":"no screen reads it"}

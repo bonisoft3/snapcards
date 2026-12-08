@@ -20,409 +20,6 @@ processes:
     - microcheck
     - portcheck
     - --help
-  replay:
-    depends_on:
-      database:
-        condition: process_healthy
-    entrypoint:
-    - mise
-    - x
-    - --
-    - nu
-    - -c
-    - "let pronto = (if (($$env.PRONTO_DIR? | default '') != '') { $$env.PRONTO_DIR } else { (^mise where github:bonisoft3/pronto | str trim) }); if (($$env.BAYT_LOCAL_WORK_DIR? | default '') != '') { let work = $$env.BAYT_LOCAL_WORK_DIR; let pgroll = ($$work | path join 'pgroll'); if ('.bayt/bayt.migrate.json' | path exists) and (not ($$pgroll | path exists)) { mkdir $$pgroll; let m = (open .bayt/bayt.migrate.json | get dockerfile); ($$m | get -o copy | default []) | each {|c| cp ($$c.srcs.0) ($$pgroll | path join ($$c.dst | path basename)) } | ignore; ($$m | get -o epilogue | default []) | each {|e| let lines = ($$e | lines); if ($$lines.0 | str starts-with \"COPY <<'PGROLL' /tmp/\") { let name = ($$lines.0 | parse \"COPY <<'PGROLL' /tmp/{name}.parts\" | get 0.name); ($$lines | skip 1 | take while {|l| $$l != \"PGROLL\" } | str join \"\" | decode base64) | save --raw -f ($$pgroll | path join $$name) } else if ($$lines.0 | str starts-with \"COPY <<'PGROLL' /pgroll/\") { let name = ($$lines.0 | parse \"COPY <<'PGROLL' /pgroll/{name}\" | get 0.name); $$lines.1 | save --raw -f ($$pgroll | path join $$name) } else if ($$lines.0 | str starts-with \"COPY <<'RECONCILE' /pgroll/\") { let name = ($$lines.0 | parse \"COPY <<'RECONCILE' /pgroll/{name}\" | get 0.name); ($$lines | skip 1 | drop 1 | str join \"\\\\n\") | save --raw -f ($$pgroll | path join $$name) } } | ignore }; let os = (match $$nu.os-info.name { 'macos' => 'macos', 'windows' => 'windows', _ => 'linux' }); let sh = (if ('services/migrate/migrate.nu' | path exists) { 'services/migrate/migrate.nu' } else if ('services/migrate/migrate.sh' | path exists) and ($$os != 'windows') { 'services/migrate/migrate.sh' } else { ((^mise where github:bonisoft3/mecha | str trim) | path join 'services/migrate/migrate.nu') }); with-env { PRONTO_REPLAY_INITDB: ($$work | path join 'initdb.d'), PRONTO_REPLAY_PGROLL_DIR: $$pgroll, PRONTO_MIGRATE_SH: $$sh } { ^deno run --config ($$pronto | path join 'deno.json') --allow-read --allow-write --allow-run --allow-env ($$pronto | path join 'check-replay.ts') . } } else { ^deno run --config ($$pronto | path join 'deno.json') --allow-read --allow-write --allow-run --allow-env ($$pronto | path join 'check-replay.ts') . }"
-    availability:
-      exit_on_skipped: true
-    environment:
-    - AUTHENTICATOR_PASSWORD=${AUTHENTICATOR_PASSWORD:-dev-authenticator-password}
-    - ELECTRIC_PASSWORD=${ELECTRIC_PASSWORD:-dev-electric-password}
-    - LAKE_PASSWORD=${LAKE_PASSWORD:-dev-lake-password}
-    - LAKE_READER_PASSWORD=${LAKE_READER_PASSWORD:-dev-lake-reader-password}
-    - PGHOST=127.0.0.1
-    - PGPORT=${DATABASE_PG_PORT:-18548}
-    - PGRST_JWT_SECRET=${PGRST_JWT_SECRET:-mecha-dev-secret-please-override-32ch}
-    - POSTGRES_DB=${POSTGRES_DB:-snapcards}
-    - >-
-      POSTGRES_INITDB_ARGS=--no-sync --encoding=UTF8 --auth=trust
-      --locale-provider=icu --icu-locale=und --locale=C
-    - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-postgres}
-    - POSTGRES_USER=${POSTGRES_USER:-postgres}
-  launch:
-    depends_on:
-      seed-blobs:
-        condition: process_completed_successfully
-      render:
-        condition: process_healthy
-      smollm3:
-        condition: process_healthy
-      diffusion:
-        condition: process_healthy
-      caddy:
-        condition: process_healthy
-      database:
-        condition: process_healthy
-      crud:
-        condition: process_healthy
-      electric:
-        condition: process_healthy
-      redis:
-        condition: process_healthy
-      mesh-events:
-        condition: process_healthy
-      conduit:
-        condition: process_healthy
-      transform:
-        condition: process_started
-      auth:
-        condition: process_started
-      rclone-s3:
-        condition: process_healthy
-      imgproxy:
-        condition: process_healthy
-      clock:
-        condition: process_started
-      airlock:
-        condition: process_healthy
-      vector:
-        condition: process_healthy
-      lake:
-        condition: process_healthy
-      "launch:build":
-        condition: process_completed_successfully
-    entrypoint:
-    - mise
-    - x
-    - --
-    - nu
-    - -c
-    - loop { sleep 1hr }
-    availability:
-      exit_on_skipped: true
-    readiness_probe:
-      exec:
-        command: mise x -- nu -c exit
-      period_seconds: 1
-      timeout_seconds: 5
-      failure_threshold: 10
-    shutdown:
-      timeout_seconds: 10
-  visual:
-    depends_on:
-      launch:
-        condition: process_healthy
-    entrypoint:
-    - mise
-    - x
-    - --
-    - nu
-    - -c
-    - >-
-      if ('tests/visual-fixture.ts' | path exists) { ^deno run --no-lock --allow-env
-      --allow-net --unsafely-ignore-certificate-errors=caddy,localhost,127.0.0.1
-      tests/visual-fixture.ts }; let omni = (if (($$env.OMNISHELL_DIR? | default '') != '') {
-      $$env.OMNISHELL_DIR } else { (^mise where github:bonisoft3/omnishell | str trim)
-      }); ^deno run --node-modules-dir=auto --allow-all
-      --unsafely-ignore-certificate-errors=caddy,localhost,127.0.0.1 ($$omni | path join 'check-visual.ts') .
-    availability:
-      exit_on_skipped: true
-    environment:
-    - APP_URL=https://localhost:${CADDY_TLS_HOST_PORT:-24469}
-    - SETTLE_TIMEOUT_MS=50000
-  render:
-    depends_on:
-      caddy:
-        condition: process_healthy
-      crud:
-        condition: process_healthy
-      electric:
-        condition: process_healthy
-      auth:
-        condition: process_started
-    entrypoint:
-    - mise
-    - x
-    - --
-    - nu
-    - -c
-    - "let omni = (if (($$env.OMNISHELL_DIR? | default '') != '') { $$env.OMNISHELL_DIR } else { (^mise where github:bonisoft3/omnishell | str trim) }); let served = ($$env.BAYT_LOCAL_SERVED_DIR? | default ''); let cfg = ($$env.BAYT_LOCAL_RENDER_ENTRY? | default (if $$served != '' { ($$served | path join 'srv/shell/index.html') } else { 'shell/index.html' })); let entry = (if ($$cfg | path exists) { $$cfg } else { 'shell/index.html' }); with-env { ENTRY: $$entry } { ^deno run --frozen --config ($$omni | path join 'server/deno.json') --allow-net --allow-env --allow-read ($$omni | path join 'server/render.ts') }"
-    availability:
-      exit_on_skipped: true
-      restart: on_failure
-      backoff_seconds: 1
-      max_restarts: 15
-    environment:
-    - DOOR=http://127.0.0.1:${CADDY_HTTP_PORT:-32669}
-    - DOOR_START_MS=90000
-    - DOOR_TIMEOUT_MS=41000
-    - ORIGIN=${ORIGIN:-https://localhost:${CADDY_TLS_HOST_PORT:-24469}}
-    - PORT=${RENDER_HTTP_PORT:-14156}
-    readiness_probe:
-      http_get:
-        scheme: http
-        host: "127.0.0.1"
-        port: ${RENDER_HTTP_PORT:-14156}
-        path: /health
-        status_code: 200
-      period_seconds: 1
-      timeout_seconds: 5
-      failure_threshold: 150
-    shutdown:
-      timeout_seconds: 10
-  check-acceptance:
-    depends_on:
-      launch:
-        condition: process_healthy
-    entrypoint:
-    - mise
-    - x
-    - --
-    - nu
-    - -c
-    - >-
-      $$env.LAKE_DATA = (($$env.BAYT_LOCAL_WORK_DIR? | default $$nu.temp-dir) | path
-      join 'lake-data'); $$env.LAKE_EXTENSIONS = (($$env.BAYT_LOCAL_WORK_DIR? | default
-      $$nu.temp-dir) | path join 'lake-extensions');
-      SNAPCARDS_ACCEPTANCE_IN_CLUSTER=yes deno run --config tests/deno.json --no-lock --allow-all
-      --unsafely-ignore-certificate-errors=caddy,localhost,127.0.0.1,localhost,mailpit,checkout-simulator,prodigi-simulator,cloudprinter-simulator tests/acceptance.ts .
-    availability:
-      exit_on_skipped: true
-    environment:
-    - APP_URL=https://localhost:${CADDY_TLS_HOST_PORT:-24469}
-    - >-
-      DATABASE_URL=postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@127.0.0.1:${DATABASE_PG_PORT:-18548}/${POSTGRES_DB:-snapcards}
-    - DOOR=http://127.0.0.1:${CADDY_HTTP_PORT:-32669}
-    - >-
-      LAKE_CATALOG=postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@127.0.0.1:${DATABASE_PG_PORT:-18548}/lake
-    - ORIGIN=${ORIGIN:-https://localhost:${CADDY_TLS_HOST_PORT:-24469}}
-    - PGRST_JWT_SECRET=${PGRST_JWT_SECRET:-mecha-dev-secret-please-override-32ch}
-    - SETTLE_TIMEOUT_MS=50000
-  check-checkout-ui:
-    depends_on:
-      launch:
-        condition: process_healthy
-    entrypoint:
-    - mise
-    - x
-    - --
-    - nu
-    - -c
-    - >-
-      deno task --config checkout-ui/deno.json --frozen build; deno check --config
-      checkout-ui/deno.json --frozen checkout-ui/checkout.ts checkout-ui/artwork.ts
-      checkout-ui/build.ts checkout-ui/test.ts; deno lint --config checkout-ui/deno.json
-      checkout-ui/checkout.ts checkout-ui/artwork.ts checkout-ui/build.ts
-      checkout-ui/test.ts; deno task --config checkout-ui/deno.json --frozen test
-    availability:
-      exit_on_skipped: true
-    environment:
-    - APP_URL=https://localhost:${CADDY_TLS_HOST_PORT:-24469}
-    - DOOR=http://127.0.0.1:${CADDY_HTTP_PORT:-32669}
-    - ORIGIN=${ORIGIN:-https://localhost:${CADDY_TLS_HOST_PORT:-24469}}
-    - SETTLE_TIMEOUT_MS=50000
-  check-commerce:
-    depends_on:
-      launch:
-        condition: process_healthy
-    entrypoint:
-    - mise
-    - x
-    - --
-    - nu
-    - -c
-    - >-
-      deno check --config commerce/deno.json commerce/*.ts; deno lint --config
-      commerce/deno.json commerce/*.ts; deno task --config commerce/deno.json test
-    availability:
-      exit_on_skipped: true
-    environment:
-    - APP_URL=https://localhost:${CADDY_TLS_HOST_PORT:-24469}
-    - DOOR=http://127.0.0.1:${CADDY_HTTP_PORT:-32669}
-    - ORIGIN=${ORIGIN:-https://localhost:${CADDY_TLS_HOST_PORT:-24469}}
-  check-renderer:
-    depends_on:
-      launch:
-        condition: process_healthy
-    entrypoint:
-    - mise
-    - x
-    - --
-    - nu
-    - -c
-    - >-
-      let omnishell = (^mise where github:bonisoft3/omnishell | str trim); deno run
-      --config ($$omnishell | path join test deno.json) --lock ($$omnishell | path join
-      test deno.lock) --frozen --allow-all ($$omnishell | path join test
-      engine-confidence host-snapcards.ts) $$env.APP_URL (($$env.BAYT_LOCAL_WORK_DIR? | default
-      $$nu.temp-dir) | path join renderer-evidence)
-    availability:
-      exit_on_skipped: true
-    environment:
-    - APP_URL=https://localhost:${CADDY_TLS_HOST_PORT:-24469}
-    - DOOR=http://127.0.0.1:${CADDY_HTTP_PORT:-32669}
-    - ORIGIN=${ORIGIN:-https://localhost:${CADDY_TLS_HOST_PORT:-24469}}
-    - SETTLE_TIMEOUT_MS=50000
-  caddy:
-    depends_on:
-      crud:
-        condition: process_healthy
-    entrypoint:
-    - mise
-    - x
-    - --
-    - nu
-    - -c
-    - "let origin = ($$env.ORIGIN? | default \"\"); let h = ($$origin | str replace -r '^https?://' ''); if ($$h == $$origin) or ($$h | is-empty) or ($$h !~ '^[A-Za-z0-9.:-]+$$') { print -e $$\"ORIGIN '($$origin)' is no origin: set it to the scheme and host readers reach the door at, as https://app.example\"; exit 1 }; let p = (if ($$h | str contains \":\") { $$h | split row \":\" | last } else { \"8443\" }); let tls_port = (if (($$env.CADDY_TLS_HOST_PORT? | default \"\") != \"\") { $$env.CADDY_TLS_HOST_PORT } else { $$p }); let work = ($$env.BAYT_LOCAL_WORK_DIR? | default $$nu.temp-dir); let cdir = ($$work | path join $$\"caddy-($$nu.pid)-(random int 1000..9999)\"); mkdir ($$cdir | path join \"data\") ($$cdir | path join \"config\"); let env_file = ($$cdir | path join \"env\"); let certs = (($$env.CADDY_CERT_DIR? | default \".certs\") | path expand | str replace -a (char -u 5c) '/'); let served_dir = ($$env.BAYT_LOCAL_SERVED_DIR? | default \"\"); let is_local = (($$served_dir != \"\") and (($$served_dir | path join \"srv\") | path exists)); let cfg_src = (if $$is_local { 'docker/Caddyfile' } else { ($$env.CADDY_CONFIG_FILE? | default (if ('docker/Caddyfile' | path exists) { 'docker/Caddyfile' } else { \"/etc/caddy/Caddyfile\" })) }); mut env_lines = [$$\"CADDY_TLS_HOST_PORT=($$tls_port)\"]; mut extra_env = { XDG_DATA_HOME: ($$env.CADDY_DATA_HOME? | default ($$cdir | path join \"data\")), XDG_CONFIG_HOME: ($$cdir | path join \"config\"), CADDY_TLS_HOST_PORT: $$tls_port }; if $$is_local { let served_fwd = ($$served_dir | path expand | str replace -a (char -u 5c) '/'); let srv_root = $$\"($$served_fwd)/srv\"; let omni_root = $$\"($$served_fwd)/omnishell\"; $$env_lines = ($$env_lines | append [$$\"CADDY_DOOR_PORT=($$tls_port)\" $$\"PRONTO_SRV_ROOT=($$srv_root)\" $$\"PRONTO_OMNISHELL_ROOT=($$omni_root)\"]); $$extra_env = ($$extra_env | merge { CADDY_DOOR_PORT: $$tls_port, PRONTO_SRV_ROOT: $$srv_root, PRONTO_OMNISHELL_ROOT: $$omni_root }) }; if (($$certs | path join \"localhost.pem\") | path exists) { let tv = $$\"($$certs)/localhost.pem ($$certs)/localhost-key.pem\"; $$env_lines = ($$env_lines | append $$\"CADDY_TLS=($$tv)\"); $$extra_env = ($$extra_env | merge { CADDY_TLS: $$tv }) }; let sfile = ($$env.CADDY_SCRIPTS_FILE? | default (if (($$env.BAYT_LOCAL_SERVED_DIR? | default \"\") != \"\") { ($$env.BAYT_LOCAL_SERVED_DIR | path join \"caddy/release-scripts\") } else { \"/etc/caddy/release-scripts\" })); let rel = (if ($$sfile | path exists) { open --raw $$sfile | str trim } else { \"\" }); $$env_lines = ($$env_lines | append $$\"PRONTO_RELEASE_SCRIPTS=($$rel)\"); $$extra_env = ($$extra_env | merge { PRONTO_RELEASE_SCRIPTS: $$rel }); ($$env_lines | str join (char nl)) + (char nl) | save -f $$env_file; def roots [v: any] { match ($$v | describe | str replace -r '<.*' '') { \"record\" => { $$v | items {|k, x| if $$k == \"root\" and ($$x | describe) == \"string\" { [$$x] } else { roots $$x } } | flatten }, \"list\" | \"table\" => { $$v | each {|x| roots $$x } | flatten }, _ => [] } }; with-env $$extra_env { let adapted = (^caddy adapt --envfile $$env_file --config $$cfg_src --adapter caddyfile); for r in (roots ($$adapted | from json | get -o apps.http) | uniq) { if ($$r | path exists) { do { cd $$r; glob \"**/*\" --no-dir } | where ($$it | path type) == \"file\" and (not ($$it | str ends-with \".etag\")) | each {|f| let etag = $$\"($$f).etag\"; if (not ($$etag | path exists)) { let d = (open --raw $$f | hash sha256); ((char dquote) + $$d + (char dquote)) | save --raw -f $$etag } } | ignore } }; exec caddy run --envfile $$env_file --config $$cfg_src --adapter caddyfile }"
-    availability:
-      exit_on_skipped: true
-    environment:
-    - ELECTRIC_SECRET=${ELECTRIC_SECRET:-dev-electric-secret}
-    - ORIGIN=${ORIGIN:-https://localhost:${CADDY_TLS_HOST_PORT:-24469}}
-    - PORT=${CADDY_HTTP_PORT:-32669}
-    - PRONTO_UPSTREAM_AUTH=127.0.0.1:${AUTH_HTTP_PORT:-19878}
-    - PRONTO_UPSTREAM_CRUD=127.0.0.1:${CRUD_HTTP_PORT:-13444}
-    - PRONTO_UPSTREAM_ELECTRIC=127.0.0.1:${ELECTRIC_HTTP_PORT:-17858}
-    - PRONTO_UPSTREAM_EVENTS=127.0.0.1:8686
-    - PRONTO_UPSTREAM_IMGPROXY=127.0.0.1:${IMGPROXY_HTTP_PORT:-14344}
-    - PRONTO_UPSTREAM_RCLONE_S3=127.0.0.1:${RCLONE_S3_HTTP_PORT:-24298}
-    - PRONTO_UPSTREAM_RENDER=127.0.0.1:${RENDER_HTTP_PORT:-14156}
-    - PRONTO_UPSTREAM_TICKER=127.0.0.1:${TICKER_HTTP_PORT:-21452}
-    readiness_probe:
-      http_get:
-        scheme: http
-        host: "127.0.0.1"
-        port: ${CADDY_HTTP_PORT:-32669}
-        path: /health
-        status_code: 200
-      period_seconds: 5
-      timeout_seconds: 5
-      failure_threshold: 32
-    shutdown:
-      timeout_seconds: 10
-  checkout-simulator:
-    depends_on:
-      "bayt:httpcheck":
-        condition: process_completed_successfully
-    entrypoint:
-    - mise
-    - x
-    - --
-    - nu
-    - -c
-    - exec deno run --no-config --allow-env --allow-net commerce/simulator.ts
-    availability:
-      exit_on_skipped: true
-      restart: on_failure
-      backoff_seconds: 1
-      max_restarts: 15
-    environment:
-    - PORT=${CHECKOUT_SIMULATOR_HTTP_PORT:-30826}
-    - STRIPE_SECRET_KEY=simulator
-    - STRIPE_WEBHOOK_SECRET=whsec_simulator
-    - WEBHOOK_URL=http://127.0.0.1:${CADDY_HTTP_PORT:-32669}/signal/stripe
-    readiness_probe:
-      exec:
-        command: >-
-          bayt microcheck httpcheck
-          http://127.0.0.1:${CHECKOUT_SIMULATOR_HTTP_PORT:-30826}/_simulator/health
-      period_seconds: 1
-      timeout_seconds: 5
-      failure_threshold: 60
-    shutdown:
-      timeout_seconds: 10
-  prodigi-simulator:
-    depends_on:
-      "bayt:httpcheck":
-        condition: process_completed_successfully
-    entrypoint:
-    - mise
-    - x
-    - --
-    - nu
-    - -c
-    - exec deno run --no-config --allow-env --allow-net commerce/prodigi-simulator.ts
-    availability:
-      exit_on_skipped: true
-      restart: on_failure
-      backoff_seconds: 1
-      max_restarts: 15
-    environment:
-    - DOOR_URL=http://127.0.0.1:${CADDY_HTTP_PORT:-32669}
-    - PORT=${PRODIGI_SIMULATOR_HTTP_PORT:-30827}
-    - PRODIGI_API_KEY=simulator
-    readiness_probe:
-      exec:
-        command: >-
-          bayt microcheck httpcheck
-          http://127.0.0.1:${PRODIGI_SIMULATOR_HTTP_PORT:-30827}/_simulator/health
-      period_seconds: 1
-      timeout_seconds: 5
-      failure_threshold: 60
-    shutdown:
-      timeout_seconds: 10
-  cloudprinter-simulator:
-    depends_on:
-      "bayt:httpcheck":
-        condition: process_completed_successfully
-    entrypoint:
-    - mise
-    - x
-    - --
-    - nu
-    - -c
-    - >-
-      exec deno run --no-config --allow-env --allow-net
-      commerce/cloudprinter-simulator.ts
-    availability:
-      exit_on_skipped: true
-      restart: on_failure
-      backoff_seconds: 1
-      max_restarts: 15
-    environment:
-    - CLOUDPRINTER_API_KEY=simulator
-    - DOOR_URL=http://127.0.0.1:${CADDY_HTTP_PORT:-32669}
-    - PORT=${CLOUDPRINTER_SIMULATOR_HTTP_PORT:-30828}
-    - WEBHOOK_URL=http://127.0.0.1:${CADDY_HTTP_PORT:-32669}/signal/cloudprinter
-    readiness_probe:
-      exec:
-        command: >-
-          bayt microcheck httpcheck
-          http://127.0.0.1:${CLOUDPRINTER_SIMULATOR_HTTP_PORT:-30828}/_simulator/health
-      period_seconds: 1
-      timeout_seconds: 5
-      failure_threshold: 60
-    shutdown:
-      timeout_seconds: 10
-  mail-simulator:
-    depends_on:
-      mailpit:
-        condition: process_healthy
-      "bayt:httpcheck":
-        condition: process_completed_successfully
-    entrypoint:
-    - mise
-    - x
-    - --
-    - nu
-    - -c
-    - exec deno run --no-config --allow-env --allow-net commerce/mail-simulator.ts
-    availability:
-      exit_on_skipped: true
-      restart: on_failure
-      backoff_seconds: 1
-      max_restarts: 15
-    environment:
-    - MAILPIT_URL=http://127.0.0.1:${MAILPIT_INBOX_PORT:-30825}
-    - PORT=${MAIL_SIMULATOR_HTTP_PORT:-30477}
-    readiness_probe:
-      exec:
-        command: >-
-          bayt microcheck httpcheck
-          http://127.0.0.1:${MAIL_SIMULATOR_HTTP_PORT:-30477}/_simulator/health
-      period_seconds: 1
-      timeout_seconds: 5
-      failure_threshold: 60
-    shutdown:
-      timeout_seconds: 10
   ads-simulator:
     depends_on:
       "bayt:httpcheck":
@@ -454,794 +51,6 @@ processes:
       failure_threshold: 60
     shutdown:
       timeout_seconds: 10
-  airlock:
-    depends_on:
-      airlock-mesh:
-        condition: process_healthy
-      database:
-        condition: process_healthy
-      migrate:
-        condition: process_completed_successfully
-      airlock-upgrade:
-        condition: process_completed_successfully
-      timer-check:
-        condition: process_completed_successfully
-      "bayt:portcheck":
-        condition: process_completed_successfully
-    entrypoint:
-    - mise
-    - x
-    - --
-    - nu
-    - -c
-    - "let base = ($$env.BAYT_LOCAL_WORK_DIR? | default $$nu.temp-dir); let dir = ($$base | path join $$'airlock-($$nu.pid)-(random int 1000..9999)'); mkdir ($$dir | path join 'effects'); cp -f 'services/airlock/effects.json' ($$dir | path join 'effects.json'); cp -f 'config.json' ($$dir | path join 'config.json'); cp -f 'effects/illustrate-card.js' ($$dir | path join 'effects/illustrate-card.js'); cp -f 'effects/smollm3-draft.js' ($$dir | path join 'effects/smollm3-draft.js'); cp -f 'effects/heavy-draft.js' ($$dir | path join 'effects/heavy-draft.js'); cp -f 'effects/print-quote.js' ($$dir | path join 'effects/print-quote.js'); cp -f 'effects/print-quote-br.js' ($$dir | path join 'effects/print-quote-br.js'); cp -f 'effects/print-fx.js' ($$dir | path join 'effects/print-fx.js'); cp -f 'effects/print-session.js' ($$dir | path join 'effects/print-session.js'); cp -f 'effects/print-check.js' ($$dir | path join 'effects/print-check.js'); cp -f 'effects/print-place.js' ($$dir | path join 'effects/print-place.js'); cp -f 'effects/print-place-br.js' ($$dir | path join 'effects/print-place-br.js'); cp -f 'effects/print-status.js' ($$dir | path join 'effects/print-status.js'); cp -f 'effects/print-status-br.js' ($$dir | path join 'effects/print-status-br.js'); cp -f 'effects/print-confirm.js' ($$dir | path join 'effects/print-confirm.js'); cp -f 'effects/print-record.js' ($$dir | path join 'effects/print-record.js'); cp -f 'effects/print-shipped.js' ($$dir | path join 'effects/print-shipped.js'); cp -f 'effects/print-alert.js' ($$dir | path join 'effects/print-alert.js'); cp -f 'effects/conversion-google-ads.js' ($$dir | path join 'effects/conversion-google-ads.js'); cp -f 'effects/conversion-meta.js' ($$dir | path join 'effects/conversion-meta.js'); let app = (if (($$env.AIRLOCK_APP_DIR? | default '') != '') { $$env.AIRLOCK_APP_DIR } else if ('services/airlock/main.ts' | path exists) { 'services/airlock' } else { ((^mise where github:bonisoft3/mecha | str trim) | path join 'services/airlock') }); with-env { AIRLOCK_DIR: $$dir } { exec deno run --frozen --unstable-worker-options --allow-net --allow-read --allow-env --allow-sys --config ($$app | path join 'deno.json') ($$app | path join 'main.ts') }"
-    availability:
-      exit_on_skipped: true
-      restart: on_failure
-      backoff_seconds: 1
-      max_restarts: 15
-    environment:
-    - BLOB_URL=/img/insecure/plain/s3://mecha-objects/
-    - CLOUDPRINTER_API_KEY=${CLOUDPRINTER_API_KEY:-simulator}
-    - >-
-      DATABASE_URL=postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@127.0.0.1:${DATABASE_PG_PORT:-18548}/${POSTGRES_DB:-snapcards}
-    - GOOGLE_DATA_MANAGER_KEY=${GOOGLE_DATA_MANAGER_KEY:-simulator}
-    - MAIL_ACCOUNT_ID=${MAIL_ACCOUNT_ID:-simulator}
-    - MAIL_API_TOKEN=${MAIL_API_TOKEN:-simulator}
-    - MESH_URL=http://127.0.0.1:${AIRLOCK_MESH_HTTP_PORT:-12812}
-    - META_CAPI_TOKEN=${META_CAPI_TOKEN:-simulator}
-    - ORIGIN=${ORIGIN:-https://localhost:${CADDY_TLS_HOST_PORT:-24469}}
-    - PORT=${AIRLOCK_TCP_PORT:-22221}
-    - PRODIGI_API_KEY=${PRODIGI_API_KEY:-simulator}
-    - PRONTO_DEPLOYMENT=dev
-    - STRIPE_PUBLISHABLE_KEY=${STRIPE_PUBLISHABLE_KEY:-simulator}
-    - STRIPE_SECRET_KEY=${STRIPE_SECRET_KEY:-simulator}
-    readiness_probe:
-      exec:
-        command: bayt microcheck portcheck --port ${AIRLOCK_TCP_PORT:-22221}
-      period_seconds: 5
-      timeout_seconds: 5
-      failure_threshold: 36
-    shutdown:
-      timeout_seconds: 10
-  seed-blobs:
-    depends_on:
-      rclone-s3:
-        condition: process_healthy
-    entrypoint:
-    - mise
-    - x
-    - --
-    - nu
-    - -c
-    - >-
-      for f in (do { cd "assets/seed"; glob '*' }) { let ext = ($$f | path parse |
-      get extension); let t = (match $$ext { 'webp' => 'image/webp', 'png' =>
-      'image/png', 'jpg' => 'image/jpeg', _ => { print -e $$'no type for ($$f)'; exit 1 } }); let
-      name = ($$f | path basename); http put --content-type $$t
-      $$'($$env.SEED_BLOBS_URL)/mecha-objects/seed/($$name)' (open --raw $$f | into binary) | ignore }
-    availability:
-      exit_on_skipped: true
-    environment:
-    - SEED_BLOBS_URL=http://127.0.0.1:${RCLONE_S3_HTTP_PORT:-24298}
-  smollm3:
-    depends_on:
-      "bayt:httpcheck":
-        condition: process_completed_successfully
-    entrypoint:
-    - mise
-    - x
-    - --
-    - nu
-    - -c
-    - "if (($$env.BAYT_LOCAL_MOCK_AI? | default '1') == '0') { if (which ollama | is-empty) { error make { msg: 'ollama not found on PATH' } }; with-env { OLLAMA_HOST: $$'127.0.0.1:($$env.PORT? | default \"11434\")' } { ^ollama serve } } else { let f = (($$env.BAYT_LOCAL_WORK_DIR? | default $$nu.temp-dir) | path join 'ollama-mock.ts'); open --raw .bayt/Dockerfile.smollm3 | lines | skip until {|l| $$l =~ '^COPY <<.EOF. /srv/ollama.ts$$' } | skip 1 | take until {|l| $$l == 'EOF' } | str join (char nl) | save -f $$f; with-env { HOST: '127.0.0.1' } { ^deno run --allow-net --allow-env $$f } }"
-    availability:
-      exit_on_skipped: true
-    environment:
-    - PORT=${SMOLLM3_API_PORT:-13058}
-    readiness_probe:
-      exec:
-        command: bayt microcheck httpcheck http://127.0.0.1:${SMOLLM3_API_PORT:-13058}/api/tags
-      period_seconds: 1
-      timeout_seconds: 5
-      failure_threshold: 60
-    shutdown:
-      timeout_seconds: 10
-  diffusion:
-    depends_on:
-      "bayt:httpcheck":
-        condition: process_completed_successfully
-    entrypoint:
-    - mise
-    - x
-    - --
-    - nu
-    - -c
-    - "if (($$env.BAYT_LOCAL_MOCK_AI? | default '1') == '0') { if (which sd-server | is-empty) { error make { msg: 'sd-server not found on PATH' } }; ^sd-server --listen-ip 127.0.0.1 --listen-port ($$env.PORT? | default '8000') -m models/sd-turbo-q8_0.gguf --cfg-scale 1.0 --steps 2 -W 256 -H 256 } else { let f = (($$env.BAYT_LOCAL_WORK_DIR? | default $$nu.temp-dir) | path join 'diffusion-mock.ts'); open --raw .bayt/Dockerfile.diffusion | lines | skip until {|l| $$l =~ '^COPY <<.EOF. /srv/diffusion.ts$$' } | skip 1 | take until {|l| $$l == 'EOF' } | str join (char nl) | save -f $$f; with-env { HOST: '127.0.0.1' } { ^deno run --allow-net --allow-env $$f } }"
-    availability:
-      exit_on_skipped: true
-    environment:
-    - PORT=${DIFFUSION_API_PORT:-30201}
-    readiness_probe:
-      exec:
-        command: >-
-          bayt microcheck httpcheck
-          http://127.0.0.1:${DIFFUSION_API_PORT:-30201}/v1/models
-      period_seconds: 1
-      timeout_seconds: 5
-      failure_threshold: 90
-    shutdown:
-      timeout_seconds: 10
-  tsbifrost:
-    depends_on:
-      "bayt:portcheck":
-        condition: process_completed_successfully
-    entrypoint:
-    - mise
-    - x
-    - --
-    - nu
-    - -c
-    - "let app = (if (($$env.AIRLOCK_APP_DIR? | default '') != '') { $$env.AIRLOCK_APP_DIR } else if ('services/airlock/tsbifrost.ts' | path exists) { 'services/airlock' } else { ((^mise where github:bonisoft3/mecha | str trim) | path join 'services/airlock') }); let config = ('config.json' | path expand); with-env {PRONTO_CONFIG: $$config} { exec deno run --node-modules-dir=auto --allow-net --allow-env $$\"--allow-read=($$config)\" --config ($$app | path join 'deno.json') ($$app | path join 'tsbifrost.ts') }"
-    availability:
-      exit_on_skipped: true
-      restart: on_failure
-      backoff_seconds: 1
-      max_restarts: 15
-    environment:
-    - AI_HOST_IMAGE_CHEAP=${AI_HOST_IMAGE_CHEAP:-}
-    - AI_HOST_IMAGE_HEAVY=${AI_HOST_IMAGE_HEAVY:-}
-    - AI_HOST_TEXT_CHEAP=${AI_HOST_TEXT_CHEAP:-}
-    - AI_HOST_TEXT_HEAVY=${AI_HOST_TEXT_HEAVY:-}
-    - AI_LOCAL_OLLAMA_HOST=http://127.0.0.1:${SMOLLM3_API_PORT:-13058}
-    - AI_LOCAL_SDCPP_HOST=http://127.0.0.1:${DIFFUSION_API_PORT:-30201}
-    - CF_ACCOUNT_ID=${CF_ACCOUNT_ID:-}
-    - CF_API_TOKEN=${CF_API_TOKEN:-}
-    - GEMINI_API_KEY=${GEMINI_API_KEY:-}
-    - GOOGLE_API_KEY=${GOOGLE_API_KEY:-}
-    - OPENAI_API_KEY=${OPENAI_API_KEY:-}
-    - PRONTO_DEPLOYMENT=dev
-    - TSBIFROST_PORT=${TSBIFROST_HTTP_PORT:-16822}
-    readiness_probe:
-      exec:
-        command: bayt microcheck portcheck --port ${TSBIFROST_HTTP_PORT:-16822}
-      period_seconds: 5
-      timeout_seconds: 5
-      failure_threshold: 36
-    shutdown:
-      timeout_seconds: 10
-  mailpit:
-    depends_on:
-      "bayt:httpcheck":
-        condition: process_completed_successfully
-    entrypoint:
-    - mise
-    - x
-    - --
-    - nu
-    - -c
-    - >-
-      exec mailpit --listen $$'127.0.0.1:($$env.MAILPIT_INBOX_PORT)' --smtp
-      $$'127.0.0.1:($$env.MAILPIT_SMTP_PORT)'
-    availability:
-      exit_on_skipped: true
-    environment:
-    - MAILPIT_INBOX_PORT=${MAILPIT_INBOX_PORT:-30825}
-    - MAILPIT_SMTP_PORT=${MAILPIT_SMTP_PORT:-17043}
-    readiness_probe:
-      exec:
-        command: bayt microcheck httpcheck http://127.0.0.1:${MAILPIT_INBOX_PORT:-30825}/livez
-      period_seconds: 2
-      timeout_seconds: 5
-      failure_threshold: 20
-    shutdown:
-      timeout_seconds: 10
-  database:
-    entrypoint:
-    - mise
-    - x
-    - --
-    - nu
-    - -c
-    - |-
-      if ('/docker-entrypoint-initdb.d' | path exists) { exec docker-entrypoint.sh postgres -c session_preload_libraries=pg_ivm -c wal_level=logical -c max_replication_slots=128 -c max_wal_senders=128 -c max_slot_wal_keep_size=1GB -c fsync=off -c synchronous_commit=off -c full_page_writes=off -c shared_buffers=32MB -c max_connections=200 }
-      let mecha = (if (($$env.PRONTO_INITDB_SRC_DIR? | default '') != '') { $$env.PRONTO_INITDB_SRC_DIR } else if ('services/database/rls/rls.sql' | path exists) { $$env.PWD } else { (^mise where github:bonisoft3/mecha | str trim) })
-      let initdb = (($$env.BAYT_LOCAL_WORK_DIR? | default $$nu.temp-dir) | path join 'initdb.d')
-      rm -rf $$initdb; mkdir $$initdb
-      cp -f ($$mecha | path join 'services/database/rls/rls.sql') ($$initdb | path join '003_rls.sql')
-      cp -f ($$mecha | path join 'services/database/role_passwords.sh') ($$initdb | path join '899_role_passwords.sh')
-      cp -f ($$mecha | path join 'services/durex/graphile.sql') ($$initdb | path join '011_graphile_worker.sql')
-      [(open --raw ($$mecha | path join 'services/ticker/schedule.sql')) (open --raw ($$mecha | path join 'services/airlock/airlock.sql'))] | str join '' | save --raw -f ($$initdb | path join '012_airlock.sql')
-      cp -f ($$mecha | path join 'services/airlock/job_key.sql') ($$initdb | path join '013_airlock_job_key.sql')
-      open .bayt/bayt.database.json | get dockerfile.copy.0.srcs | each {|s| cp -f $$s ($$initdb | path join ($$s | path basename)) } | ignore
-      exec nu ($$mecha | path join 'services/database/entrypoint.nu') $$initdb postgres -c session_preload_libraries=pg_ivm -c wal_level=logical -c max_replication_slots=128 -c max_wal_senders=128 -c max_slot_wal_keep_size=1GB -c fsync=off -c synchronous_commit=off -c full_page_writes=off -c shared_buffers=32MB -c max_connections=200
-    availability:
-      exit_on_skipped: true
-    environment:
-    - AUTHENTICATOR_PASSWORD=${AUTHENTICATOR_PASSWORD:-dev-authenticator-password}
-    - ELECTRIC_PASSWORD=${ELECTRIC_PASSWORD:-dev-electric-password}
-    - PGPORT=${DATABASE_PG_PORT:-18548}
-    - PGRST_JWT_SECRET=${PGRST_JWT_SECRET:-mecha-dev-secret-please-override-32ch}
-    - POSTGRES_DB=${POSTGRES_DB:-snapcards}
-    - >-
-      POSTGRES_INITDB_ARGS=--no-sync --encoding=UTF8 --auth=trust
-      --locale-provider=icu --icu-locale=und --locale=C
-    - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-postgres}
-    - POSTGRES_USER=${POSTGRES_USER:-postgres}
-    readiness_probe:
-      exec:
-        command: >-
-          mise x -- pg_isready -h localhost -p ${DATABASE_PG_PORT:-18548} -d
-          ${POSTGRES_DB:-snapcards} -U ${POSTGRES_USER:-postgres}
-      period_seconds: 1
-      timeout_seconds: 5
-      failure_threshold: 330
-    shutdown:
-      signal: 2
-      timeout_seconds: 5
-  migrate:
-    depends_on:
-      database:
-        condition: process_healthy
-      airlock-upgrade:
-        condition: process_completed_successfully
-    entrypoint:
-    - mise
-    - x
-    - --
-    - nu
-    - -c
-    - >-
-      let os = (match $$nu.os-info.name { 'macos' => 'macos', 'windows' => 'windows',
-      _ => 'linux' }); let dir = (if (($$env.PRONTO_REPLAY_PGROLL_DIR? | default '')
-      != '') { $$env.PRONTO_REPLAY_PGROLL_DIR } else if ('/pgroll' | path exists) {
-      '/pgroll' } else { let d = (($$env.BAYT_LOCAL_WORK_DIR? | default $$nu.temp-dir) |
-      path join 'pgroll'); rm -rf $$d; mkdir $$d; let m = (open .bayt/bayt.migrate.json |
-      get dockerfile); ($$m | get -o copy | default []) | each {|c| cp ($$c.srcs.0)
-      ($$d | path join ($$c.dst | path basename)) } | ignore; ($$m | get -o epilogue |
-      default []) | each {|e| let lines = ($$e | lines); if ($$lines.0 | str starts-with
-      "COPY <<'PGROLL' /tmp/") { let name = ($$lines.0 | parse "COPY <<'PGROLL'
-      /tmp/{name}.parts" | get 0.name); ($$lines | skip 1 | take while {|l| $$l != "PGROLL" }
-      | str join "" | decode base64) | save --raw -f ($$d | path join $$name) } else if
-      ($$lines.0 | str starts-with "COPY <<'PGROLL' /pgroll/") { let name = ($$lines.0
-      | parse "COPY <<'PGROLL' /pgroll/{name}" | get 0.name); $$lines.1 | save --raw
-      -f ($$d | path join $$name) } else if ($$lines.0 | str starts-with "COPY
-      <<'RECONCILE' /pgroll/") { let name = ($$lines.0 | parse "COPY <<'RECONCILE'
-      /pgroll/{name}" | get 0.name); ($$lines | skip 1 | drop 1 | str join "\\n") | save --raw -f
-      ($$d | path join $$name) } } | ignore; $$d }); let script = (if
-      (($$env.PRONTO_MIGRATE_SH? | default '') != '') { $$env.PRONTO_MIGRATE_SH } else if
-      ('services/migrate/migrate.nu' | path exists) { 'services/migrate/migrate.nu' } else if
-      ('/migrate.sh' | path exists) and ($$os != 'windows') { '/migrate.sh' } else { ((^mise
-      where github:bonisoft3/mecha | str trim) | path join 'services/migrate/migrate.nu')
-      }); if ($$script | str ends-with '.nu') { ^nu $$script $$dir 00_initdb } else {
-      ^bash $$script $$dir 00_initdb }
-    availability:
-      exit_on_skipped: true
-    environment:
-    - >-
-      DATABASE_URL=postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@127.0.0.1:${DATABASE_PG_PORT:-18548}/${POSTGRES_DB:-snapcards}?sslmode=disable
-    - LAKE_PASSWORD=${LAKE_PASSWORD:-dev-lake-password}
-    - LAKE_READER_PASSWORD=${LAKE_READER_PASSWORD:-dev-lake-reader-password}
-  airlock-upgrade:
-    depends_on:
-      database:
-        condition: process_healthy
-    entrypoint:
-    - mise
-    - x
-    - --
-    - nu
-    - -c
-    - >-
-      open .bayt/bayt.airlock-upgrade.json | get dockerfile.epilogue.0 | lines | skip
-      1 | drop 1 | str join (char nl) | ^psql -X --set=ON_ERROR_STOP=1
-      --single-transaction
-    availability:
-      exit_on_skipped: true
-    environment:
-    - PGDATABASE=${POSTGRES_DB:-snapcards}
-    - PGHOST=127.0.0.1
-    - PGPASSWORD=${POSTGRES_PASSWORD:-postgres}
-    - PGPORT=${DATABASE_PG_PORT:-18548}
-    - PGUSER=${POSTGRES_USER:-postgres}
-  timer-check:
-    depends_on:
-      database:
-        condition: process_healthy
-      migrate:
-        condition: process_completed_successfully
-      airlock-upgrade:
-        condition: process_completed_successfully
-    entrypoint:
-    - mise
-    - x
-    - --
-    - nu
-    - -c
-    - >-
-      open .bayt/bayt.timer-check.json | get dockerfile.epilogue.0 | lines | skip 1 |
-      drop 1 | str join (char nl) | ^psql -X --set=ON_ERROR_STOP=1 --single-transaction
-    availability:
-      exit_on_skipped: true
-    environment:
-    - PGDATABASE=${POSTGRES_DB:-snapcards}
-    - PGHOST=127.0.0.1
-    - PGPASSWORD=${POSTGRES_PASSWORD:-postgres}
-    - PGPORT=${DATABASE_PG_PORT:-18548}
-    - PGUSER=${POSTGRES_USER:-postgres}
-  crud:
-    depends_on:
-      database:
-        condition: process_healthy
-      migrate:
-        condition: process_completed_successfully
-      airlock-upgrade:
-        condition: process_completed_successfully
-      timer-check:
-        condition: process_completed_successfully
-      "bayt:httpcheck":
-        condition: process_completed_successfully
-    entrypoint:
-    - mise
-    - x
-    - --
-    - nu
-    - -c
-    - "with-env { PGRST_SERVER_HOST: '127.0.0.1' } { exec postgrest }"
-    availability:
-      exit_on_skipped: true
-    environment:
-    - PGRST_ADMIN_SERVER_PORT=${CRUD_ADMIN_PORT:-10127}
-    - PGRST_APP_SETTINGS_TOKEN_ROLES=
-    - PGRST_DB_AGGREGATES_ENABLED=true
-    - PGRST_DB_ANON_ROLE=anon
-    - PGRST_DB_PRE_REQUEST=public.app_pre_request
-    - PGRST_DB_SCHEMA=public
-    - >-
-      PGRST_DB_URI=postgres://authenticator:${AUTHENTICATOR_PASSWORD:-dev-authenticator-password}@127.0.0.1:${DATABASE_PG_PORT:-18548}/${POSTGRES_DB:-snapcards}
-    - PGRST_JWT_SECRET=${PGRST_JWT_SECRET:-mecha-dev-secret-please-override-32ch}
-    - PGRST_SERVER_HOST=*
-    - PGRST_SERVER_PORT=${CRUD_HTTP_PORT:-13444}
-    readiness_probe:
-      exec:
-        command: bayt microcheck httpcheck http://127.0.0.1:${CRUD_ADMIN_PORT:-10127}/ready
-      period_seconds: 5
-      timeout_seconds: 5
-      failure_threshold: 36
-    shutdown:
-      timeout_seconds: 10
-  auth:
-    depends_on:
-      database:
-        condition: process_healthy
-      migrate:
-        condition: process_completed_successfully
-      airlock-upgrade:
-        condition: process_completed_successfully
-      timer-check:
-        condition: process_completed_successfully
-    entrypoint:
-    - mise
-    - x
-    - --
-    - nu
-    - -c
-    - "let app = (if (($$env.AUTH_APP_DIR? | default '') != '') { $$env.AUTH_APP_DIR } else if ('/app/main.ts' | path exists) { '/app' } else if ('services/auth/main.ts' | path exists) { 'services/auth' } else { ((^mise where github:bonisoft3/mecha | str trim) | path join 'services/auth') }); let config = ('config.json' | path expand); with-env {PRONTO_CONFIG: $$config} { exec deno run --allow-net --allow-env $$\"--allow-read=($$config)\" --config ($$app | path join 'deno.json') ($$app | path join 'main.ts') }"
-    availability:
-      exit_on_skipped: true
-    environment:
-    - >-
-      ADMIN_POLICY={"emails":["davi@davi.eng.br"],"membership":{"table":"pronto_admin_member","group":"group_id","user":"user_id"},"conversions":true}
-    - ANDROID_APK_KEY_HASHES=${ANDROID_APK_KEY_HASHES:-}
-    - AUTH_STATEMENT_TIMEOUT_MS=5000
-    - >-
-      DATABASE_URL=postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@127.0.0.1:${DATABASE_PG_PORT:-18548}/${POSTGRES_DB:-snapcards}
-    - ELECTRIC_SECRET=${ELECTRIC_SECRET:-dev-electric-secret}
-    - ELECTRIC_URL=http://127.0.0.1:${ELECTRIC_HTTP_PORT:-17858}
-    - NATIVE_SCHEMES=${NATIVE_SCHEMES:-}
-    - OIDC_EMAIL_AUTHORIZE_PARAMS=${OIDC_EMAIL_AUTHORIZE_PARAMS:-}
-    - OIDC_EMAIL_CLIENT_ID=${OIDC_EMAIL_CLIENT_ID:-origin}
-    - OIDC_EMAIL_CLIENT_SECRET=${OIDC_EMAIL_CLIENT_SECRET:-}
-    - OIDC_EMAIL_CREDENTIAL=${OIDC_EMAIL_CREDENTIAL:-}
-    - OIDC_EMAIL_INTERNAL=${OIDC_EMAIL_INTERNAL:-}
-    - OIDC_EMAIL_ISSUER=${OIDC_EMAIL_ISSUER:-https://id.bonisoft3.com}
-    - OIDC_EMAIL_SCOPE=${OIDC_EMAIL_SCOPE:-openid profile email}
-    - OIDC_GOOGLE_AUTHORIZE_PARAMS=${OIDC_GOOGLE_AUTHORIZE_PARAMS:-}
-    - >-
-      OIDC_GOOGLE_CLIENT_ID=${OIDC_GOOGLE_CLIENT_ID:-939531096347-r6sd09nil62nff62baq2it13mcbbekjg.apps.googleusercontent.com}
-    - OIDC_GOOGLE_CLIENT_SECRET=${OIDC_GOOGLE_CLIENT_SECRET:-}
-    - OIDC_GOOGLE_CREDENTIAL=${OIDC_GOOGLE_CREDENTIAL:-true}
-    - OIDC_GOOGLE_INTERNAL=${OIDC_GOOGLE_INTERNAL:-}
-    - OIDC_GOOGLE_ISSUER=${OIDC_GOOGLE_ISSUER:-}
-    - OIDC_GOOGLE_SCOPE=${OIDC_GOOGLE_SCOPE:-}
-    - PGRST_JWT_SECRET=${PGRST_JWT_SECRET:-mecha-dev-secret-please-override-32ch}
-    - PORT=${AUTH_HTTP_PORT:-19878}
-    - PRONTO_DEPLOYMENT=dev
-    - WEBAUTHN_ORIGIN=${WEBAUTHN_ORIGIN:-https://localhost:*}
-    - WEBAUTHN_RP_ID=${WEBAUTHN_RP_ID:-localhost}
-  electric:
-    depends_on:
-      database:
-        condition: process_healthy
-      migrate:
-        condition: process_completed_successfully
-      airlock-upgrade:
-        condition: process_completed_successfully
-      timer-check:
-        condition: process_completed_successfully
-      "bayt:httpcheck":
-        condition: process_completed_successfully
-    entrypoint:
-    - mise
-    - x
-    - --
-    - nu
-    - -c
-    - >-
-      let mecha = (if ('services/electric/main.ts' | path exists) { $$env.PWD } else
-      { (^mise where github:bonisoft3/mecha | str trim) }); let auth_dir = (if
-      (($$env.AUTH_APP_DIR? | default '') != '') { $$env.AUTH_APP_DIR } else { ($$mecha | path
-      join 'services/auth') }); let elec_dir = (if (($$env.ELECTRIC_APP_DIR? | default
-      '') != '') { $$env.ELECTRIC_APP_DIR } else { ($$mecha | path join
-      'services/electric') }); exec deno run --allow-net --allow-env --allow-read --config ($$auth_dir
-      | path join 'deno.json') ($$elec_dir | path join 'main.ts')
-    availability:
-      exit_on_skipped: true
-      restart: on_failure
-      backoff_seconds: 1
-      max_restarts: 15
-    environment:
-    - >-
-      ADMIN_DATABASE_URL=postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@127.0.0.1:${DATABASE_PG_PORT:-18548}/${POSTGRES_DB:-snapcards}
-    - >-
-      DATABASE_URL=postgresql://electric:${ELECTRIC_PASSWORD:-dev-electric-password}@127.0.0.1:${DATABASE_PG_PORT:-18548}/${POSTGRES_DB:-snapcards}?sslmode=disable
-    - ELECTRIC_MANUAL_TABLE_PUBLISHING=true
-    - ELECTRIC_SECRET=${ELECTRIC_SECRET:-dev-electric-secret}
-    - PGRST_JWT_SECRET=${PGRST_JWT_SECRET:-mecha-dev-secret-please-override-32ch}
-    - PORT=${ELECTRIC_HTTP_PORT:-17858}
-    readiness_probe:
-      exec:
-        command: >-
-          bayt microcheck httpcheck
-          http://127.0.0.1:${ELECTRIC_HTTP_PORT:-17858}/v1/health
-      period_seconds: 1
-      timeout_seconds: 5
-      failure_threshold: 60
-    shutdown:
-      timeout_seconds: 10
-  redis:
-    depends_on:
-      "bayt:portcheck":
-        condition: process_completed_successfully
-    entrypoint:
-    - mise
-    - x
-    - --
-    - nu
-    - -c
-    - >-
-      exec redis-server --port ($$env.REDIS_PORT? | default '6379') --save ''
-      --appendonly no --maxmemory ($$env.REDIS_MAXMEMORY? | default '256mb')
-      --maxmemory-policy noeviction
-    availability:
-      exit_on_skipped: true
-    environment:
-    - REDIS_PORT=${REDIS_REDIS_PORT:-10003}
-    readiness_probe:
-      exec:
-        command: bayt microcheck portcheck --port ${REDIS_REDIS_PORT:-10003}
-      period_seconds: 5
-      timeout_seconds: 3
-      failure_threshold: 36
-    shutdown:
-      timeout_seconds: 10
-  mesh-events:
-    depends_on:
-      caddy:
-        condition: process_started
-      redis:
-        condition: process_started
-      "bayt:portcheck":
-        condition: process_completed_successfully
-    entrypoint:
-    - mise
-    - x
-    - --
-    - nu
-    - -c
-    - >-
-      let base = ($$env.BAYT_LOCAL_WORK_DIR? | default $$nu.temp-dir); let dir =
-      ($$base | path join $$'mesh-events-($$nu.pid)-(random int 1000..9999)'); mkdir $$dir;
-      let mdir = (if (($$env.MECHA_MESH_DIR? | default '') != '') {
-      $$env.MECHA_MESH_DIR } else if ('services/mesh/dapr/components/resiliency.yaml' | path exists) {
-      'services/mesh' } else { ((^mise where github:bonisoft3/mecha | str trim) | path
-      join 'services/mesh') }); cp -f ($$mdir | path join
-      'dapr/components/resiliency.yaml') ($$dir | path join 'resiliency.yaml'); cp -f ($$mdir | path join
-      'dapr/components/redis-streams.yaml') ($$dir | path join 'redis-streams.yaml'); if
-      (($$env.MESH_SUBSCRIPTIONS_DIR? | default '') != '') { do { cd
-      $$env.MESH_SUBSCRIPTIONS_DIR; glob '*.yaml' --no-dir } | each {|f| cp -f $$f $$dir } | ignore }; exec daprd
-      --app-id mechaed --dapr-listen-addresses 127.0.0.1
-      --dapr-internal-grpc-listen-address 127.0.0.1 --resources-path $$dir --app-channel-address 127.0.0.1 --app-port
-      ($$env.MESH_APP_PORT? | default $$env.CADDY_PORT) --dapr-http-port
-      $$env.DAPR_HTTP_PORT --dapr-grpc-port 0 --dapr-internal-grpc-port $$env.DAPR_INTERNAL_GRPC_PORT
-      --metrics-port 0 --profile-port 0 --log-level info --enable-api-logging
-    availability:
-      exit_on_skipped: true
-      restart: on_failure
-      backoff_seconds: 1
-      max_restarts: 15
-    environment:
-    - CADDY_PORT=${CADDY_HTTP_PORT:-32669}
-    - DAPR_HTTP_PORT=${MESH_EVENTS_HTTP_PORT:-18802}
-    - DAPR_INTERNAL_GRPC_PORT=${MESH_EVENTS_GRPC_PORT:-15256}
-    - REDIS_HOST=127.0.0.1:${REDIS_REDIS_PORT:-10003}
-    readiness_probe:
-      exec:
-        command: bayt microcheck portcheck --port ${MESH_EVENTS_HTTP_PORT:-18802}
-      period_seconds: 5
-      timeout_seconds: 5
-      failure_threshold: 36
-    shutdown:
-      timeout_seconds: 10
-  conduit:
-    depends_on:
-      database:
-        condition: process_healthy
-      mesh-events:
-        condition: process_started
-      migrate:
-        condition: process_completed_successfully
-      airlock-upgrade:
-        condition: process_completed_successfully
-      timer-check:
-        condition: process_completed_successfully
-      "bayt:httpcheck":
-        condition: process_completed_successfully
-    entrypoint:
-    - mise
-    - x
-    - --
-    - nu
-    - -c
-    - "let base = ($$env.BAYT_LOCAL_WORK_DIR? | default $$nu.temp-dir); let dir = ($$base | path join $$'conduit-($$nu.pid)-(random int 1000..9999)'); mkdir ($$dir | path join 'pipelines') ($$dir | path join 'connectors'); let conn = (which conduit-connector-http | first | get path); cp -f $$conn ($$dir | path join 'connectors' ($$conn | path basename)); let cfg = ($$dir | path join 'pipelines/cdc-to-bus.yaml'); open --raw 'docker/conduit-pipeline.yaml' | str replace -a '$${DATABASE_URL}' $$env.DATABASE_URL | str replace -a '$${MESH_EVENTS_URL}' $$env.MESH_EVENTS_URL | save -f $$cfg; let raw = (open --raw $$cfg); let slot = ($$raw | parse -r 'logrepl\\\\.slotName:\\\\s*\"?(?<name>[a-zA-Z0-9_]+)\"?' | get -o 0.name | default ''); let pub = ($$raw | parse -r 'logrepl\\\\.publicationName:\\\\s*\"?(?<name>[a-zA-Z0-9_]+)\"?' | get -o 0.name | default ''); if $$slot != '' { if $$pub == '' { error make { msg: $$'conduit: slot ($$slot) has no logrepl.publicationName' } }; let state = (\"SELECT COALESCE((SELECT '1' FROM pg_replication_slots WHERE slot_name = :'slot' AND wal_status = 'lost'), '0') || ',' || COALESCE((SELECT '1' FROM pg_publication WHERE pubname = :'pub' AND obj_description(oid, 'pg_publication') = 'slot_reset_pending'), '0');\" | ^psql $$env.DATABASE_URL -XAt -v ON_ERROR_STOP=1 -v $$'slot=($$slot)' -v $$'pub=($$pub)' | str trim); if $$state != '0,0' { print -e $$'conduit: slot ($$slot) recovery needed (($$state)); recreating slot and signalling readers to rebuild'; mut ready = false; for _ in 1..30 { if (try { http get $$'($$env.MESH_EVENTS_URL)/v1.0/healthz/outbound'; true } catch { false }) { $$ready = true; break }; sleep 1sec }; if not $$ready { error make { msg: $$'conduit: mesh-events at ($$env.MESH_EVENTS_URL) not ready' } }; ([\"COMMENT ON PUBLICATION :\\\\\"pub\\\\\" IS 'slot_reset_pending';\" \"SELECT pg_drop_replication_slot(slot_name) FROM pg_replication_slots WHERE slot_name = :'slot' AND wal_status = 'lost';\" \"SELECT pg_create_logical_replication_slot(:'slot', 'pgoutput') WHERE NOT EXISTS (SELECT 1 FROM pg_replication_slots WHERE slot_name = :'slot');\"] | str join (char nl)) | ^psql $$env.DATABASE_URL -X -v ON_ERROR_STOP=1 -v $$'slot=($$slot)' -v $$'pub=($$pub)'; http post --content-type text/plain $$'($$env.MESH_EVENTS_URL)/v1.0/publish/redis-streams/cdc-events' '{\"__table\":\"slot_reset\"}'; \"COMMENT ON PUBLICATION :\\\\\"pub\\\\\" IS NULL;\" | ^psql $$env.DATABASE_URL -X -v ON_ERROR_STOP=1 -v $$'pub=($$pub)' } }; exec conduit run --db.type inmemory --pipelines.path ($$dir | path join 'pipelines') --connectors.path ($$dir | path join 'connectors') --api.http.address $$\"127.0.0.1:($$env.CONDUIT_API_HTTP_ADDRESS_PORT)\" --api.grpc.address '127.0.0.1:0'"
-    availability:
-      exit_on_skipped: true
-      restart: on_failure
-      backoff_seconds: 1
-      max_restarts: 15
-    environment:
-    - CONDUIT_API_HTTP_ADDRESS_PORT=${CONDUIT_HTTP_PORT:-10766}
-    - >-
-      DATABASE_URL=postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@127.0.0.1:${DATABASE_PG_PORT:-18548}/${POSTGRES_DB:-snapcards}
-    - MESH_EVENTS_URL=http://127.0.0.1:${MESH_EVENTS_HTTP_PORT:-18802}
-    readiness_probe:
-      exec:
-        command: bayt microcheck httpcheck http://127.0.0.1:${CONDUIT_HTTP_PORT:-10766}/healthz
-      period_seconds: 5
-      timeout_seconds: 5
-      failure_threshold: 44
-    shutdown:
-      timeout_seconds: 10
-  rclone-s3:
-    depends_on:
-      "bayt:portcheck":
-        condition: process_completed_successfully
-    entrypoint:
-    - mise
-    - x
-    - --
-    - nu
-    - -c
-    - >-
-      let base = ($$env.BAYT_LOCAL_WORK_DIR? | default $$nu.temp-dir); let dir =
-      ($$base | path join $$'rclone-s3-($$nu.pid)-(random int 1000..9999)'); mkdir ($$dir |
-      path join $$env.RCLONE_LOCAL_BUCKET); exec rclone serve s3
-      $$"--addr=127.0.0.1:($$env.RCLONE_PORT? | default '3900')" --vfs-cache-mode=off $$dir
-    availability:
-      exit_on_skipped: true
-    environment:
-    - RCLONE_LOCAL_BUCKET=mecha-objects
-    - RCLONE_PORT=${RCLONE_S3_HTTP_PORT:-24298}
-    readiness_probe:
-      exec:
-        command: bayt microcheck portcheck --port ${RCLONE_S3_HTTP_PORT:-24298}
-      period_seconds: 1
-      timeout_seconds: 5
-      failure_threshold: 10
-    shutdown:
-      timeout_seconds: 10
-  imgproxy:
-    depends_on:
-      rclone-s3:
-        condition: process_started
-      "bayt:httpcheck":
-        condition: process_completed_successfully
-    entrypoint:
-    - mise
-    - x
-    - --
-    - nu
-    - -c
-    - "if (which imgproxy | is-not-empty) { with-env { IMGPROXY_BIND: $$\"127.0.0.1:($$env.IMGPROXY_PORT? | default '8081')\" } { exec imgproxy } } else { exec deno eval \"Deno.serve({hostname:'127.0.0.1',port:Number(Deno.env.get('IMGPROXY_PORT')||8081)},async(req)=>{const u=new URL(req.url);if(u.pathname==='/health')return new Response('ok');const k=(u.pathname.split('s3://')[1]||u.pathname.split('s3:/')[1]||'').split('@')[0];if(k){const r=await fetch(Deno.env.get('IMGPROXY_S3_ENDPOINT')+'/'+k);return new Response(r.body,{status:r.status,headers:r.headers});}return new Response('not found',{status:404});})\" }"
-    availability:
-      exit_on_skipped: true
-      restart: on_failure
-      backoff_seconds: 1
-      max_restarts: 15
-    environment:
-    - AWS_ACCESS_KEY_ID=${RCLONE_ACCESS_KEY:-GK000000000000000000000000}
-    - AWS_REGION=rclone
-    - >-
-      AWS_SECRET_ACCESS_KEY=${RCLONE_SECRET_KEY:-0000000000000000000000000000000000000000000000000000000000000000}
-    - IMGPROXY_CACHE_CONTROL_PASSTHROUGH=true
-    - IMGPROXY_MAX_SRC_RESOLUTION=50
-    - IMGPROXY_PORT=${IMGPROXY_HTTP_PORT:-14344}
-    - IMGPROXY_S3_ENDPOINT=http://127.0.0.1:${RCLONE_S3_HTTP_PORT:-24298}
-    - IMGPROXY_SET_CANONICAL_HEADER=false
-    - IMGPROXY_USE_S3=true
-    readiness_probe:
-      exec:
-        command: bayt microcheck httpcheck http://127.0.0.1:${IMGPROXY_HTTP_PORT:-14344}/health
-      period_seconds: 1
-      timeout_seconds: 5
-      failure_threshold: 10
-    shutdown:
-      timeout_seconds: 10
-  transform:
-    depends_on:
-      redis:
-        condition: process_healthy
-      crud:
-        condition: process_healthy
-    entrypoint:
-    - mise
-    - x
-    - --
-    - nu
-    - -c
-    - >-
-      let mecha = (if ('services/transform/cdc-trace.yaml' | path exists) { $$env.PWD
-      } else { (^mise where github:bonisoft3/mecha | str trim) }); let tdir = (if
-      (($$env.MECHA_TRANSFORM_DIR? | default '') != '') { $$env.MECHA_TRANSFORM_DIR } else
-      { ($$mecha | path join 'services/transform') }); let cdir = (if
-      (($$env.COMPUTE_APP_DIR? | default '') != '') { $$env.COMPUTE_APP_DIR } else { ($$mecha | path
-      join 'services/compute') }); exec redpanda-connect streams --set ('http.enabled=' +
-      ((($$env.CDC_REPLAY_PORT? | default '') != '') | into string)) --set
-      ('http.address=127.0.0.1:' + ($$env.CDC_REPLAY_PORT? | default '0')) --no-api -r ($$tdir |
-      path join 'cdc-trace.yaml') ($$tdir | path join 'durable-retry.yaml')
-      'docker/snapcards-favorite-recount.yaml' 'docker/snapcards-deck-cover.yaml'
-      'docker/snapcards-favorite-count.yaml' 'docker/snapcards-deck-level.yaml'
-    availability:
-      exit_on_skipped: true
-      restart: on_failure
-      backoff_seconds: 1
-      max_restarts: 15
-    environment:
-    - >-
-      CDC_GROUPS=["snapcards-deck-cover","snapcards-deck-level","snapcards-favorite-count","snapcards-favorite-recount"]
-    - CRUD_URL=http://127.0.0.1:${CRUD_HTTP_PORT:-13444}
-    - REDIS_URL=redis://127.0.0.1:${REDIS_REDIS_PORT:-10003}
-    - >-
-      SERVICE_JWT=${SERVICE_JWT:-eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJtZWNoYTpzdGFjayIsInJvbGUiOiJzZXJ2aWNlIiwic3ViIjoiMDAwMDAwMDAtMDAwMC0wMDAwLTAwMDAtMDAwMDAwMDAwMDAwIiwiZXhwIjoxOTg4MTUwNDAwfQ.K4ZX9EDs-BwPIh3r_ZOKmO9XfrQrEx18rwlw3siXcxs}
-  vector:
-    depends_on:
-      lake:
-        condition: process_started
-      "bayt:portcheck":
-        condition: process_completed_successfully
-    entrypoint:
-    - mise
-    - x
-    - --
-    - nu
-    - -c
-    - "let pinned = (^mise which vector | complete); if $$pinned.exit_code != 0 { error make {msg: 'mise pins no Vector for this platform, which meta.events needs at /e: launch this app with docker'} }; let vector = ($$pinned.stdout | str trim); let cfg = (($$env.BAYT_LOCAL_WORK_DIR? | default $$nu.temp-dir) | path join $$'vector-($$nu.pid).yaml'); 'c291cmNlczoKICBlOgogICAgdHlwZTogaHR0cF9zZXJ2ZXIKICAgIGFkZHJlc3M6ICIxMjcuMC4wLjE6ODY4NiIKICAgIHBhdGg6IC9lCiAgICBzdHJpY3RfcGF0aDogdHJ1ZQogICAgbWV0aG9kOiBQT1NUCiAgICBsb2dfbmFtZXNwYWNlOiB0cnVlCiAgICBmcmFtaW5nOgogICAgICBtZXRob2Q6IGJ5dGVzCiAgICBkZWNvZGluZzoKICAgICAgY29kZWM6IHZybAogICAgICB2cmw6CiAgICAgICAgc291cmNlOiB8CiAgICAgICAgICBib2R5ID0gcGFyc2VfanNvbiEoc3RyaW5nISguKSkKICAgICAgICAgIGFzc2VydCEoaXNfb2JqZWN0KGJvZHkpICYmIGtleXMob2JqZWN0IShib2R5KSkgPT0gWyJiYXRjaCJdICYmIGlzX2FycmF5KGJvZHkuYmF0Y2gpICYmIGxlbmd0aChhcnJheSEoYm9keS5iYXRjaCkpID4gMCwgImJvZHkgbXVzdCBiZSB7YmF0Y2g6IFtldmVudCwgLi4uXX0gd2l0aCBhdCBsZWFzdCBvbmUgZXZlbnQiKQogICAgICAgICAgYmF0Y2ggPSBhcnJheSEoYm9keS5iYXRjaCkKICAgICAgICAgIGFzc2VydCEobGVuZ3RoKGJhdGNoKSA8PSAxMDAsICJhIGJhdGNoIGhvbGRzIGF0IG1vc3QgMTAwIGV2ZW50cyIpCiAgICAgICAgICBmb3JfZWFjaChiYXRjaCkgLT4gfG4sIHJhd3wgewogICAgICAgICAgICBpID0gdG9fc3RyaW5nKG4pCiAgICAgICAgICAgIGFzc2VydCEoaXNfb2JqZWN0KHJhdyksICJiYXRjaFsiICsgaSArICJdIG11c3QgYmUgYW4gb2JqZWN0IikKICAgICAgICAgICAgZSA9IG9iamVjdCEocmF3KQogICAgICAgICAgICBmb3JfZWFjaChrZXlzKGUpKSAtPiB8Xywga3wgewogICAgICAgICAgICAgIGFzc2VydCEoaW5jbHVkZXMoWyJhbm9ueW1vdXNfaWQiLCJhdCIsIm1lc3NhZ2VfaWQiLCJuYW1lIiwicHJvcGVydGllcyIsInR5cGUiLCJ1c2VyX2lkIl0sIGspLCAiYmF0Y2hbIiArIGkgKyAiXS4iICsgayArICIgaXMgbm90IGEgZmllbGQgb2YgYW4gZXZlbnQiKQogICAgICAgICAgICB9CiAgICAgICAgICAgIGFzc2VydCEoaXNfc3RyaW5nKGUubWVzc2FnZV9pZCkgJiYgbWF0Y2goc3RyaW5nIShlLm1lc3NhZ2VfaWQpLCByJ15bMC05YS1mQS1GXXs4fS1bMC05YS1mQS1GXXs0fS1bMC05YS1mQS1GXXs0fS1bMC05YS1mQS1GXXs0fS1bMC05YS1mQS1GXXsxMn0kJCcpLCAiYmF0Y2hbIiArIGkgKyAiXS5tZXNzYWdlX2lkIG11c3QgYmUgYSBVVUlEIikKICAgICAgICAgICAgYXNzZXJ0IShpbmNsdWRlcyhbInBhZ2UiLCJ0cmFjayJdLCBlLnR5cGUpLCAiYmF0Y2hbIiArIGkgKyAiXS50eXBlIG11c3QgYmUgXCJwYWdlXCIgb3IgXCJ0cmFja1wiIikKICAgICAgICAgICAgYXNzZXJ0IShpc19zdHJpbmcoZS5uYW1lKSAmJiBtYXRjaChzdHJpbmchKGUubmFtZSksIHInXlteXHgwMF0rJCQnKSwgImJhdGNoWyIgKyBpICsgIl0ubmFtZSBtdXN0IGJlIGEgbm9uLWVtcHR5IHN0cmluZyB3aXRob3V0IE5VTCIpCiAgICAgICAgICAgIGFzc2VydCEoaXNfc3RyaW5nKGUuYW5vbnltb3VzX2lkKSAmJiBtYXRjaChzdHJpbmchKGUuYW5vbnltb3VzX2lkKSwgcideW15ceDAwXSskJCcpLCAiYmF0Y2hbIiArIGkgKyAiXS5hbm9ueW1vdXNfaWQgbXVzdCBiZSBhIG5vbi1lbXB0eSBzdHJpbmcgd2l0aG91dCBOVUwiKQogICAgICAgICAgICBhc3NlcnQhKGV4aXN0cyhlLnVzZXJfaWQpICYmIChpc19udWxsKGUudXNlcl9pZCkgfHwgKGlzX3N0cmluZyhlLnVzZXJfaWQpICYmIG1hdGNoKHN0cmluZyEoZS51c2VyX2lkKSwgcideW15ceDAwXSskJCcpKSksICJiYXRjaFsiICsgaSArICJdLnVzZXJfaWQgbXVzdCBiZSBhIG5vbi1lbXB0eSBzdHJpbmcgd2l0aG91dCBOVUwgb3IgbnVsbCIpCiAgICAgICAgICAgIGFzc2VydCEoaXNfc3RyaW5nKGUuYXQpICYmIG1hdGNoKHN0cmluZyEoZS5hdCksIHInXihbMS05XVxkezN9KS0oXGR7Mn0pLShcZHsyfSlUKFxkezJ9KTooXGR7Mn0pOihbMC01XVxkKShcLlxkezEsOX0pPyhafFsrLV0oMFxkfDFbMC01XSk6KFswLTVdXGQpKSQkJykgJiYgIWlzX251bGwocGFyc2VfdGltZXN0YW1wKHN0cmluZyEoZS5hdCksICIlKyIpID8/IG51bGwpLCAiYmF0Y2hbIiArIGkgKyAiXS5hdCBtdXN0IGJlIFJGQyAzMzM5IHdpdGggYW4gb2Zmc2V0IikKICAgICAgICAgICAgYXNzZXJ0IShpc19vYmplY3QoZS5wcm9wZXJ0aWVzKSwgImJhdGNoWyIgKyBpICsgIl0ucHJvcGVydGllcyBtdXN0IGJlIGFuIG9iamVjdCIpCiAgICAgICAgICB9CiAgICAgICAgICAuID0gYmF0Y2gKICAgIGhlYWRlcnM6CiAgICAgIC0gWC1Gb3J3YXJkZWQtRm9yCnRyYW5zZm9ybXM6CiAgY2xpZW50OgogICAgdHlwZTogcmVtYXAKICAgIGlucHV0czoKICAgICAgLSBlCiAgICBzb3VyY2U6IC5jbGllbnQgPSB0b19zdHJpbmcoJWh0dHBfc2VydmVyLmhlYWRlcnMuIlgtRm9yd2FyZGVkLUZvciIpID8/ICIiCiAgdGhyb3R0bGU6CiAgICB0eXBlOiB0aHJvdHRsZQogICAgaW5wdXRzOgogICAgICAtIGNsaWVudAogICAga2V5X2ZpZWxkOiAne3sgY2xpZW50IH19JwogICAgdGhyZXNob2xkOiA2MDAKICAgIHdpbmRvd19zZWNzOiA2MApzaW5rczoKICBsYWtlOgogICAgdHlwZTogaHR0cAogICAgaW5wdXRzOgogICAgICAtIHRocm90dGxlCiAgICB1cmk6IGh0dHA6Ly8xMjcuMC4wLjE6ODcwMC9iYXRjaAogICAgbWV0aG9kOiBwb3N0CiAgICBlbmNvZGluZzoKICAgICAgY29kZWM6IGpzb24KICAgICAgZXhjZXB0X2ZpZWxkczoKICAgICAgICAtIGNsaWVudAogICAgcGF5bG9hZF9wcmVmaXg6ICd7ImJhdGNoIjonCiAgICBwYXlsb2FkX3N1ZmZpeDogJ30nCiAgICByZXF1ZXN0OgogICAgICBoZWFkZXJzOgogICAgICAgIENvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvbgogICAgICByZXRyeV9tYXhfZHVyYXRpb25fc2VjczogMzAKICAgICAgcmV0cnlfYXR0ZW1wdHM6IDIwCiAgICBiYXRjaDoKICAgICAgbWF4X2V2ZW50czogMTAwMAogICAgICB0aW1lb3V0X3NlY3M6IDEKICAgIGJ1ZmZlcjoKICAgICAgdHlwZTogbWVtb3J5CiAgICAgIG1heF9ldmVudHM6IDEwMDAwCiAgICAgIHdoZW5fZnVsbDogZHJvcF9uZXdlc3QKICAgIGhlYWx0aGNoZWNrOgogICAgICB1cmk6IGh0dHA6Ly8xMjcuMC4wLjE6ODcwMC9oZWFsdGgK' | decode base64 | decode utf-8 | save -f $$cfg; exec $$vector --config $$cfg"
-    availability:
-      exit_on_skipped: true
-      restart: on_failure
-      backoff_seconds: 1
-      max_restarts: 15
-    readiness_probe:
-      exec:
-        command: bayt microcheck portcheck --port 8686
-      period_seconds: 5
-      timeout_seconds: 5
-      failure_threshold: 36
-    shutdown:
-      timeout_seconds: 10
-  lake:
-    depends_on:
-      database:
-        condition: process_healthy
-      migrate:
-        condition: process_completed_successfully
-      airlock-upgrade:
-        condition: process_completed_successfully
-      timer-check:
-        condition: process_completed_successfully
-      "bayt:httpcheck":
-        condition: process_completed_successfully
-    entrypoint:
-    - mise
-    - x
-    - --
-    - nu
-    - -c
-    - "let base = ($$env.BAYT_LOCAL_WORK_DIR? | default $$nu.temp-dir); let app = (if (($$env.LAKE_APP_DIR? | default '') != '') { $$env.LAKE_APP_DIR } else if ('services/lake/main.ts' | path exists) { 'services/lake' } else { ((^mise where github:bonisoft3/mecha | str trim) | path join 'services/lake') }); let ext = ($$base | path join 'lake-extensions'); if (not ($$ext | path join '.installed-v1.5.6' | path exists)) { mkdir $$ext; with-env { DUCKDB_EXTENSIONS_DIR: $$ext } { ^deno run --allow-ffi --allow-read --allow-write --allow-net --allow-env --allow-sys=homedir --config ($$app | path join 'deno.json') ($$app | path join 'install.ts') }; '' | save -f ($$ext | path join '.installed-v1.5.6') }; let data = ($$base | path join 'lake-data'); mkdir $$data; with-env { DUCKDB_EXTENSIONS_DIR: $$ext, LAKE_DATA: $$data } { exec deno run --allow-ffi --allow-read --allow-write --allow-net --allow-env --allow-sys --config ($$app | path join 'deno.json') ($$app | path join 'main.ts') }"
-    availability:
-      exit_on_skipped: true
-      restart: on_failure
-      backoff_seconds: 1
-      max_restarts: 15
-    environment:
-    - LAKE_CATALOG=postgresql://lake@127.0.0.1:${DATABASE_PG_PORT:-18548}/lake
-    - LAKE_DATA=/lake/data
-    - LAKE_MAINTAIN_EVERY=300
-    - LAKE_RETAIN_SNAPSHOTS=86400
-    - PGPASSWORD=${LAKE_PASSWORD:-dev-lake-password}
-    readiness_probe:
-      exec:
-        command: bayt microcheck httpcheck http://127.0.0.1:8700/health
-      period_seconds: 10
-      timeout_seconds: 30
-      failure_threshold: 42
-    shutdown:
-      timeout_seconds: 10
-  ticker:
-    depends_on:
-      crud:
-        condition: process_healthy
-    entrypoint:
-    - mise
-    - x
-    - --
-    - nu
-    - -c
-    - >-
-      let app = (if (($$env.TICKER_APP_DIR? | default '') != '') {
-      $$env.TICKER_APP_DIR } else if ('services/ticker/main.ts' | path exists) { 'services/ticker' } else
-      { ((^mise where github:bonisoft3/mecha | str trim) | path join
-      'services/ticker') }); exec deno run --allow-net --allow-env --config ($$app | path join
-      'deno.json') ($$app | path join 'main.ts')
-    availability:
-      exit_on_skipped: true
-      restart: on_failure
-      backoff_seconds: 1
-      max_restarts: 15
-    environment:
-    - CALL_TIMEOUT_MS=35000
-    - CRUD_URL=http://127.0.0.1:${CRUD_HTTP_PORT:-13444}
-    - PORT=${TICKER_HTTP_PORT:-21452}
-    - >-
-      SERVICE_JWT=${SERVICE_JWT:-eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJtZWNoYTpzdGFjayIsInJvbGUiOiJzZXJ2aWNlIiwic3ViIjoiMDAwMDAwMDAtMDAwMC0wMDAwLTAwMDAtMDAwMDAwMDAwMDAwIiwiZXhwIjoxOTg4MTUwNDAwfQ.K4ZX9EDs-BwPIh3r_ZOKmO9XfrQrEx18rwlw3siXcxs}
-    - >-
-      WAKE_URLS=http://127.0.0.1:${MESH_EVENTS_HTTP_PORT:-18802}/v1.0/healthz/outbound,http://127.0.0.1:${AIRLOCK_TCP_PORT:-22221}/healthz
-  clock:
-    depends_on:
-      ticker:
-        condition: process_started
-    entrypoint:
-    - mise
-    - x
-    - --
-    - nu
-    - -c
-    - >-
-      let yml = (if (($$env.CLOCK_YAML? | default '') != '') { $$env.CLOCK_YAML }
-      else if ('services/clock/clock.yaml' | path exists) { 'services/clock/clock.yaml' }
-      else { ((^mise where github:bonisoft3/mecha | str trim) | path join
-      'services/clock/clock.yaml') }); exec redpanda-connect run --set 'http.enabled=false' $$yml
-    availability:
-      exit_on_skipped: true
-      restart: on_failure
-      backoff_seconds: 1
-      max_restarts: 15
-    environment:
-    - POKE_CALLER=compose
-    - POKE_INTERVAL=${POKE_INTERVAL:-60s}
-    - POKE_URL=http://127.0.0.1:${TICKER_HTTP_PORT:-21452}
-    - >-
-      SERVICE_JWT=${SERVICE_JWT:-eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJtZWNoYTpzdGFjayIsInJvbGUiOiJzZXJ2aWNlIiwic3ViIjoiMDAwMDAwMDAtMDAwMC0wMDAwLTAwMDAtMDAwMDAwMDAwMDAwIiwiZXhwIjoxOTg4MTUwNDAwfQ.K4ZX9EDs-BwPIh3r_ZOKmO9XfrQrEx18rwlw3siXcxs}
   airlock-mesh:
     depends_on:
       tsbifrost:
@@ -1301,3 +110,1148 @@ processes:
       failure_threshold: 36
     shutdown:
       timeout_seconds: 10
+  airlock:
+    depends_on:
+      airlock-mesh:
+        condition: process_healthy
+      database:
+        condition: process_healthy
+      migrate:
+        condition: process_completed_successfully
+      timer-check:
+        condition: process_completed_successfully
+      "bayt:portcheck":
+        condition: process_completed_successfully
+    entrypoint:
+    - mise
+    - x
+    - --
+    - nu
+    - -c
+    - "let base = ($$env.BAYT_LOCAL_WORK_DIR? | default $$nu.temp-dir); let dir = ($$base | path join $$'airlock-($$nu.pid)-(random int 1000..9999)'); mkdir ($$dir | path join 'effects'); cp -f '.pronto/airlock/effects.json' ($$dir | path join 'effects.json'); cp -f 'config.json' ($$dir | path join 'config.json'); cp -f 'effects/illustrate-card.js' ($$dir | path join 'effects/illustrate-card.js'); cp -f 'effects/smollm3-draft.js' ($$dir | path join 'effects/smollm3-draft.js'); cp -f 'effects/heavy-draft.js' ($$dir | path join 'effects/heavy-draft.js'); cp -f 'effects/print-quote.js' ($$dir | path join 'effects/print-quote.js'); cp -f 'effects/print-quote-br.js' ($$dir | path join 'effects/print-quote-br.js'); cp -f 'effects/print-fx.js' ($$dir | path join 'effects/print-fx.js'); cp -f 'effects/print-session.js' ($$dir | path join 'effects/print-session.js'); cp -f 'effects/print-check.js' ($$dir | path join 'effects/print-check.js'); cp -f 'effects/print-place.js' ($$dir | path join 'effects/print-place.js'); cp -f 'effects/print-place-br.js' ($$dir | path join 'effects/print-place-br.js'); cp -f 'effects/print-status.js' ($$dir | path join 'effects/print-status.js'); cp -f 'effects/print-status-br.js' ($$dir | path join 'effects/print-status-br.js'); cp -f 'effects/print-confirm.js' ($$dir | path join 'effects/print-confirm.js'); cp -f 'effects/print-record.js' ($$dir | path join 'effects/print-record.js'); cp -f 'effects/print-shipped.js' ($$dir | path join 'effects/print-shipped.js'); cp -f 'effects/print-alert.js' ($$dir | path join 'effects/print-alert.js'); cp -f 'effects/conversion-google-ads.js' ($$dir | path join 'effects/conversion-google-ads.js'); cp -f 'effects/conversion-meta.js' ($$dir | path join 'effects/conversion-meta.js'); let app = (if (($$env.AIRLOCK_APP_DIR? | default '') != '') { $$env.AIRLOCK_APP_DIR } else if ('services/airlock/main.ts' | path exists) { 'services/airlock' } else { ((^mise where github:bonisoft3/mecha | str trim) | path join 'services/airlock') }); with-env { AIRLOCK_DIR: $$dir } { exec deno run --frozen --unstable-worker-options --allow-net --allow-read --allow-env --allow-sys --config ($$app | path join 'deno.json') ($$app | path join 'main.ts') }"
+    availability:
+      exit_on_skipped: true
+      restart: on_failure
+      backoff_seconds: 1
+      max_restarts: 15
+    environment:
+    - BLOB_URL=/img/insecure/plain/s3://mecha-objects/
+    - CLOUDPRINTER_API_KEY=${CLOUDPRINTER_API_KEY:-simulator}
+    - >-
+      DATABASE_URL=postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@127.0.0.1:${DATABASE_PG_PORT:-18548}/${POSTGRES_DB:-snapcards}
+    - GOOGLE_DATA_MANAGER_KEY=${GOOGLE_DATA_MANAGER_KEY:-simulator}
+    - MAIL_ACCOUNT_ID=${MAIL_ACCOUNT_ID:-simulator}
+    - MAIL_API_TOKEN=${MAIL_API_TOKEN:-simulator}
+    - MESH_URL=http://127.0.0.1:${AIRLOCK_MESH_HTTP_PORT:-12812}
+    - META_CAPI_TOKEN=${META_CAPI_TOKEN:-simulator}
+    - ORIGIN=${ORIGIN:-https://localhost:${CADDY_TLS_HOST_PORT:-24469}}
+    - PORT=${AIRLOCK_TCP_PORT:-22221}
+    - PRODIGI_API_KEY=${PRODIGI_API_KEY:-simulator}
+    - PRONTO_DEPLOYMENT=dev
+    - STRIPE_PUBLISHABLE_KEY=${STRIPE_PUBLISHABLE_KEY:-simulator}
+    - STRIPE_SECRET_KEY=${STRIPE_SECRET_KEY:-simulator}
+    readiness_probe:
+      exec:
+        command: bayt microcheck portcheck --port ${AIRLOCK_TCP_PORT:-22221}
+      period_seconds: 5
+      timeout_seconds: 5
+      failure_threshold: 36
+    shutdown:
+      timeout_seconds: 10
+  auth:
+    depends_on:
+      database:
+        condition: process_healthy
+      migrate:
+        condition: process_completed_successfully
+      timer-check:
+        condition: process_completed_successfully
+    entrypoint:
+    - mise
+    - x
+    - --
+    - nu
+    - -c
+    - "let app = (if (($$env.AUTH_APP_DIR? | default '') != '') { $$env.AUTH_APP_DIR } else if ('/app/main.ts' | path exists) { '/app' } else if ('services/auth/main.ts' | path exists) { 'services/auth' } else { ((^mise where github:bonisoft3/mecha | str trim) | path join 'services/auth') }); let config = ('config.json' | path expand); with-env {PRONTO_CONFIG: $$config} { exec deno run --allow-net --allow-env $$\"--allow-read=($$config)\" --config ($$app | path join 'deno.json') ($$app | path join 'main.ts') }"
+    availability:
+      exit_on_skipped: true
+    environment:
+    - >-
+      ADMIN_POLICY={"emails":["davi@davi.eng.br"],"membership":{"table":"pronto_admin_member","group":"group_id","user":"user_id"},"conversions":true,"flags":true}
+    - ANDROID_APK_KEY_HASHES=${ANDROID_APK_KEY_HASHES:-}
+    - AUTH_EVENTS_URL=http://127.0.0.1:8700
+    - AUTH_STATEMENT_TIMEOUT_MS=5000
+    - >-
+      DATABASE_URL=postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@127.0.0.1:${DATABASE_PG_PORT:-18548}/${POSTGRES_DB:-snapcards}
+    - ELECTRIC_SECRET=${ELECTRIC_SECRET:-dev-electric-secret}
+    - ELECTRIC_URL=http://127.0.0.1:${ELECTRIC_HTTP_PORT:-17858}
+    - NATIVE_SCHEMES=${NATIVE_SCHEMES:-}
+    - OIDC_EMAIL_AUTHORIZE_PARAMS=${OIDC_EMAIL_AUTHORIZE_PARAMS:-}
+    - OIDC_EMAIL_CLIENT_ID=${OIDC_EMAIL_CLIENT_ID:-origin}
+    - OIDC_EMAIL_CLIENT_SECRET=${OIDC_EMAIL_CLIENT_SECRET:-}
+    - OIDC_EMAIL_CREDENTIAL=${OIDC_EMAIL_CREDENTIAL:-}
+    - OIDC_EMAIL_INTERNAL=${OIDC_EMAIL_INTERNAL:-}
+    - OIDC_EMAIL_ISSUER=${OIDC_EMAIL_ISSUER:-https://id.bonisoft3.com}
+    - OIDC_EMAIL_SCOPE=${OIDC_EMAIL_SCOPE:-openid profile email}
+    - OIDC_GOOGLE_AUTHORIZE_PARAMS=${OIDC_GOOGLE_AUTHORIZE_PARAMS:-}
+    - >-
+      OIDC_GOOGLE_CLIENT_ID=${OIDC_GOOGLE_CLIENT_ID:-939531096347-r6sd09nil62nff62baq2it13mcbbekjg.apps.googleusercontent.com}
+    - OIDC_GOOGLE_CLIENT_SECRET=${OIDC_GOOGLE_CLIENT_SECRET:-}
+    - OIDC_GOOGLE_CREDENTIAL=${OIDC_GOOGLE_CREDENTIAL:-true}
+    - OIDC_GOOGLE_INTERNAL=${OIDC_GOOGLE_INTERNAL:-}
+    - OIDC_GOOGLE_ISSUER=${OIDC_GOOGLE_ISSUER:-}
+    - OIDC_GOOGLE_SCOPE=${OIDC_GOOGLE_SCOPE:-}
+    - PGRST_JWT_SECRET=${PGRST_JWT_SECRET:-mecha-dev-secret-please-override-32ch}
+    - PORT=${AUTH_HTTP_PORT:-19878}
+    - PRONTO_DEPLOYMENT=dev
+    - WEBAUTHN_ORIGIN=${WEBAUTHN_ORIGIN:-https://localhost:*}
+    - WEBAUTHN_ORIGINS=${WEBAUTHN_ORIGINS:-}
+    - WEBAUTHN_RP_ID=${WEBAUTHN_RP_ID:-localhost}
+  caddy:
+    depends_on:
+      crud:
+        condition: process_healthy
+    entrypoint:
+    - mise
+    - x
+    - --
+    - nu
+    - -c
+    - "let origin = ($$env.ORIGIN? | default \"\"); let h = ($$origin | str replace -r '^https?://' ''); if ($$h == $$origin) or ($$h | is-empty) or ($$h !~ '^[A-Za-z0-9.:-]+$$') { print -e $$\"ORIGIN '($$origin)' is no origin: set it to the scheme and host readers reach the door at, as https://app.example\"; exit 1 }; let p = (if ($$h | str contains \":\") { $$h | split row \":\" | last } else { \"8443\" }); let tls_port = (if (($$env.CADDY_TLS_HOST_PORT? | default \"\") != \"\") { $$env.CADDY_TLS_HOST_PORT } else { $$p }); let work = ($$env.BAYT_LOCAL_WORK_DIR? | default $$nu.temp-dir); let cdir = ($$work | path join $$\"caddy-($$nu.pid)-(random int 1000..9999)\"); mkdir ($$cdir | path join \"data\") ($$cdir | path join \"config\"); let env_file = ($$cdir | path join \"env\"); let certs = (($$env.CADDY_CERT_DIR? | default \".certs\") | path expand | str replace -a (char -u 5c) '/'); let served_dir = ($$env.BAYT_LOCAL_SERVED_DIR? | default \"\"); let is_local = (($$served_dir != \"\") and (($$served_dir | path join \"srv\") | path exists)); let cfg_src = (if $$is_local { '.pronto/docker/Caddyfile' } else { ($$env.CADDY_CONFIG_FILE? | default (if ('.pronto/docker/Caddyfile' | path exists) { '.pronto/docker/Caddyfile' } else { \"/etc/caddy/Caddyfile\" })) }); mut env_lines = [$$\"CADDY_TLS_HOST_PORT=($$tls_port)\"]; mut extra_env = { XDG_DATA_HOME: ($$env.CADDY_DATA_HOME? | default ($$cdir | path join \"data\")), XDG_CONFIG_HOME: ($$cdir | path join \"config\"), CADDY_TLS_HOST_PORT: $$tls_port }; if $$is_local { let served_fwd = ($$served_dir | path expand | str replace -a (char -u 5c) '/'); let srv_root = $$\"($$served_fwd)/srv\"; let omni_root = $$\"($$served_fwd)/omnishell\"; $$env_lines = ($$env_lines | append [$$\"CADDY_DOOR_PORT=($$tls_port)\" $$\"PRONTO_SRV_ROOT=($$srv_root)\" $$\"PRONTO_OMNISHELL_ROOT=($$omni_root)\"]); $$extra_env = ($$extra_env | merge { CADDY_DOOR_PORT: $$tls_port, PRONTO_SRV_ROOT: $$srv_root, PRONTO_OMNISHELL_ROOT: $$omni_root }) }; if (($$certs | path join \"localhost.pem\") | path exists) { let tv = $$\"($$certs)/localhost.pem ($$certs)/localhost-key.pem\"; $$env_lines = ($$env_lines | append $$\"CADDY_TLS=($$tv)\"); $$extra_env = ($$extra_env | merge { CADDY_TLS: $$tv }) }; let sfile = ($$env.CADDY_SCRIPTS_FILE? | default (if (($$env.BAYT_LOCAL_SERVED_DIR? | default \"\") != \"\") { ($$env.BAYT_LOCAL_SERVED_DIR | path join \"caddy/release-scripts\") } else { \"/etc/caddy/release-scripts\" })); let rel = (if ($$sfile | path exists) { open --raw $$sfile | str trim } else { \"\" }); $$env_lines = ($$env_lines | append $$\"PRONTO_RELEASE_SCRIPTS=($$rel)\"); $$extra_env = ($$extra_env | merge { PRONTO_RELEASE_SCRIPTS: $$rel }); ($$env_lines | str join (char nl)) + (char nl) | save -f $$env_file; def roots [v: any] { match ($$v | describe | str replace -r '<.*' '') { \"record\" => { $$v | items {|k, x| if $$k == \"root\" and ($$x | describe) == \"string\" { [$$x] } else { roots $$x } } | flatten }, \"list\" | \"table\" => { $$v | each {|x| roots $$x } | flatten }, _ => [] } }; with-env $$extra_env { let adapted = (^caddy adapt --envfile $$env_file --config $$cfg_src --adapter caddyfile); for r in (roots ($$adapted | from json | get -o apps.http) | uniq) { if ($$r | path exists) { do { cd $$r; glob \"**/*\" --no-dir } | where ($$it | path type) == \"file\" and (not ($$it | str ends-with \".etag\")) | each {|f| let etag = $$\"($$f).etag\"; if (not ($$etag | path exists)) { let d = (open --raw $$f | hash sha256); ((char dquote) + $$d + (char dquote)) | save --raw -f $$etag } } | ignore } }; exec caddy run --envfile $$env_file --config $$cfg_src --adapter caddyfile }"
+    availability:
+      exit_on_skipped: true
+    environment:
+    - ELECTRIC_SECRET=${ELECTRIC_SECRET:-dev-electric-secret}
+    - ORIGIN=${ORIGIN:-https://localhost:${CADDY_TLS_HOST_PORT:-24469}}
+    - PORT=${CADDY_HTTP_PORT:-32669}
+    - PRONTO_UPSTREAM_AUTH=127.0.0.1:${AUTH_HTTP_PORT:-19878}
+    - PRONTO_UPSTREAM_CRUD=127.0.0.1:${CRUD_HTTP_PORT:-13444}
+    - PRONTO_UPSTREAM_ELECTRIC=127.0.0.1:${ELECTRIC_HTTP_PORT:-17858}
+    - PRONTO_UPSTREAM_EVENTS=127.0.0.1:8686
+    - PRONTO_UPSTREAM_IMGPROXY=127.0.0.1:${IMGPROXY_HTTP_PORT:-14344}
+    - PRONTO_UPSTREAM_RCLONE_S3=127.0.0.1:${RCLONE_S3_HTTP_PORT:-24298}
+    - PRONTO_UPSTREAM_RENDER=127.0.0.1:${RENDER_HTTP_PORT:-14156}
+    - PRONTO_UPSTREAM_TICKER=127.0.0.1:${TICKER_HTTP_PORT:-21452}
+    readiness_probe:
+      http_get:
+        scheme: http
+        host: "127.0.0.1"
+        port: ${CADDY_HTTP_PORT:-32669}
+        path: /health
+        status_code: 200
+      period_seconds: 5
+      timeout_seconds: 5
+      failure_threshold: 32
+    shutdown:
+      timeout_seconds: 10
+  check-acceptance:
+    depends_on:
+      launch:
+        condition: process_healthy
+    entrypoint:
+    - mise
+    - x
+    - --
+    - nu
+    - -c
+    - "$$env.LAKE_DATA = (($$env.BAYT_LOCAL_WORK_DIR? | default $$nu.temp-dir) | path join 'lake-data'); $$env.LAKE_EXTENSIONS = (($$env.BAYT_LOCAL_WORK_DIR? | default $$nu.temp-dir) | path join 'lake-extensions'); let pronto = (^mise where github:bonisoft3/pronto | str trim); let omnishell = (^mise where github:bonisoft3/omnishell | str trim); let mecha = (^mise where github:bonisoft3/mecha | str trim); let z3 = (^mise which z3 --tool github:Z3Prover/z3@z3-4.15.4 | str trim); HOST_Z3_EXECUTABLE=$$z3 SNAPCARDS_ACCEPTANCE_IN_CLUSTER=yes deno run --import-map ([([$$pronto deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\\\.' } | transpose --header-row --as-record) ([$$mecha services compute deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\\\.' } | transpose --header-row --as-record) ([$$mecha packages mecha-edge deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\\\.' } | transpose --header-row --as-record) ([$$mecha packages mecha-browser cluster.deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\\\.' } | transpose --header-row --as-record) ([$$mecha packages machine-test deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\\\.' } | transpose --header-row --as-record) ([checkout-ui deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\\\.' } | transpose --header-row --as-record) ([commerce deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\\\.' } | transpose --header-row --as-record) ([tests deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\\\.' } | transpose --header-row --as-record) {'@bonisoft3/pronto/': ($$pronto | str replace --all '\\\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/' | str join) '@bonisoft3/omnishell/': ($$omnishell | str replace --all '\\\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/' | str join) '@bonisoft3/mecha/': ($$mecha | str replace --all '\\\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/' | str join) '@mecha/compute/': ($$mecha | str replace --all '\\\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/services/compute/' | str join) '@mecha/client/types': ($$mecha | str replace --all '\\\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/services/compute/portable-contract.ts' | str join) '@mecha/incremental-views': ($$mecha | str replace --all '\\\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/packages/incremental-views/runtime.ts' | str join) '@mecha/postgrest-js': ($$mecha | str replace --all '\\\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/packages/postgrest-js/src/index.ts' | str join)}] | into record | {imports: $$in} | to json --raw | url encode | prepend 'data:application/json,' | str join) --config tests/deno.json --no-lock --allow-all --unsafely-ignore-certificate-errors=caddy,localhost,127.0.0.1,localhost,mailpit,checkout-simulator,prodigi-simulator,cloudprinter-simulator tests/acceptance.ts ."
+    availability:
+      exit_on_skipped: true
+    environment:
+    - APP_URL=https://localhost:${CADDY_TLS_HOST_PORT:-24469}
+    - >-
+      DATABASE_URL=postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@127.0.0.1:${DATABASE_PG_PORT:-18548}/${POSTGRES_DB:-snapcards}
+    - DOOR=http://127.0.0.1:${CADDY_HTTP_PORT:-32669}
+    - >-
+      LAKE_CATALOG=postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@127.0.0.1:${DATABASE_PG_PORT:-18548}/lake
+    - ORIGIN=${ORIGIN:-https://localhost:${CADDY_TLS_HOST_PORT:-24469}}
+    - PGRST_JWT_SECRET=${PGRST_JWT_SECRET:-mecha-dev-secret-please-override-32ch}
+    - SETTLE_TIMEOUT_MS=50000
+  check-checkout-ui:
+    entrypoint:
+    - mise
+    - x
+    - --
+    - nu
+    - -c
+    - "deno task --config checkout-ui/deno.json --frozen build; let pronto = (^mise where github:bonisoft3/pronto | str trim); let omnishell = (^mise where github:bonisoft3/omnishell | str trim); let mecha = (^mise where github:bonisoft3/mecha | str trim); deno check --import-map ([([$$pronto deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\\\.' } | transpose --header-row --as-record) ([$$mecha services compute deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\\\.' } | transpose --header-row --as-record) ([$$mecha packages mecha-edge deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\\\.' } | transpose --header-row --as-record) ([$$mecha packages mecha-browser cluster.deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\\\.' } | transpose --header-row --as-record) ([$$mecha packages machine-test deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\\\.' } | transpose --header-row --as-record) ([checkout-ui deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\\\.' } | transpose --header-row --as-record) ([commerce deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\\\.' } | transpose --header-row --as-record) ([tests deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\\\.' } | transpose --header-row --as-record) {'@bonisoft3/pronto/': ($$pronto | str replace --all '\\\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/' | str join) '@bonisoft3/omnishell/': ($$omnishell | str replace --all '\\\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/' | str join) '@bonisoft3/mecha/': ($$mecha | str replace --all '\\\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/' | str join) '@mecha/compute/': ($$mecha | str replace --all '\\\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/services/compute/' | str join) '@mecha/client/types': ($$mecha | str replace --all '\\\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/services/compute/portable-contract.ts' | str join) '@mecha/incremental-views': ($$mecha | str replace --all '\\\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/packages/incremental-views/runtime.ts' | str join) '@mecha/postgrest-js': ($$mecha | str replace --all '\\\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/packages/postgrest-js/src/index.ts' | str join)}] | into record | {imports: $$in} | to json --raw | url encode | prepend 'data:application/json,' | str join) --config checkout-ui/deno.json --frozen checkout-ui/checkout.ts checkout-ui/artwork.ts checkout-ui/build.ts checkout-ui/test.ts; deno lint --config checkout-ui/deno.json checkout-ui/checkout.ts checkout-ui/artwork.ts checkout-ui/build.ts checkout-ui/test.ts; let pronto = (^mise where github:bonisoft3/pronto | str trim); let omnishell = (^mise where github:bonisoft3/omnishell | str trim); let mecha = (^mise where github:bonisoft3/mecha | str trim); deno task --config checkout-ui/deno.json --frozen test --import-map ([([$$pronto deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\\\.' } | transpose --header-row --as-record) ([$$mecha services compute deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\\\.' } | transpose --header-row --as-record) ([$$mecha packages mecha-edge deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\\\.' } | transpose --header-row --as-record) ([$$mecha packages mecha-browser cluster.deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\\\.' } | transpose --header-row --as-record) ([$$mecha packages machine-test deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\\\.' } | transpose --header-row --as-record) ([checkout-ui deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\\\.' } | transpose --header-row --as-record) ([commerce deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\\\.' } | transpose --header-row --as-record) ([tests deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\\\.' } | transpose --header-row --as-record) {'@bonisoft3/pronto/': ($$pronto | str replace --all '\\\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/' | str join) '@bonisoft3/omnishell/': ($$omnishell | str replace --all '\\\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/' | str join) '@bonisoft3/mecha/': ($$mecha | str replace --all '\\\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/' | str join) '@mecha/compute/': ($$mecha | str replace --all '\\\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/services/compute/' | str join) '@mecha/client/types': ($$mecha | str replace --all '\\\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/services/compute/portable-contract.ts' | str join) '@mecha/incremental-views': ($$mecha | str replace --all '\\\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/packages/incremental-views/runtime.ts' | str join) '@mecha/postgrest-js': ($$mecha | str replace --all '\\\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/packages/postgrest-js/src/index.ts' | str join)}] | into record | {imports: $$in} | to json --raw | url encode | prepend 'data:application/json,' | str join); let pronto = (^mise where github:bonisoft3/pronto | str trim); let omnishell = (^mise where github:bonisoft3/omnishell | str trim); let mecha = (^mise where github:bonisoft3/mecha | str trim); deno test --config checkout-ui/deno.json --import-map ([([$$pronto deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\\\.' } | transpose --header-row --as-record) ([$$mecha services compute deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\\\.' } | transpose --header-row --as-record) ([$$mecha packages mecha-edge deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\\\.' } | transpose --header-row --as-record) ([$$mecha packages mecha-browser cluster.deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\\\.' } | transpose --header-row --as-record) ([$$mecha packages machine-test deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\\\.' } | transpose --header-row --as-record) ([checkout-ui deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\\\.' } | transpose --header-row --as-record) ([commerce deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\\\.' } | transpose --header-row --as-record) ([tests deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\\\.' } | transpose --header-row --as-record) {'@bonisoft3/pronto/': ($$pronto | str replace --all '\\\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/' | str join) '@bonisoft3/omnishell/': ($$omnishell | str replace --all '\\\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/' | str join) '@bonisoft3/mecha/': ($$mecha | str replace --all '\\\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/' | str join) '@mecha/compute/': ($$mecha | str replace --all '\\\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/services/compute/' | str join) '@mecha/client/types': ($$mecha | str replace --all '\\\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/services/compute/portable-contract.ts' | str join) '@mecha/incremental-views': ($$mecha | str replace --all '\\\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/packages/incremental-views/runtime.ts' | str join) '@mecha/postgrest-js': ($$mecha | str replace --all '\\\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/packages/postgrest-js/src/index.ts' | str join)}] | into record | {imports: $$in} | to json --raw | url encode | prepend 'data:application/json,' | str join) --frozen --allow-all checkout-ui/host-adapter.test.ts"
+    availability:
+      exit_on_skipped: true
+    environment:
+    - SETTLE_TIMEOUT_MS=50000
+  check-commerce:
+    entrypoint:
+    - mise
+    - x
+    - --
+    - nu
+    - -c
+    - "let pronto = (^mise where github:bonisoft3/pronto | str trim); let omnishell = (^mise where github:bonisoft3/omnishell | str trim); let mecha = (^mise where github:bonisoft3/mecha | str trim); deno check --unstable-raw-imports --import-map ([([$$pronto deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\\\.' } | transpose --header-row --as-record) ([$$mecha services compute deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\\\.' } | transpose --header-row --as-record) ([$$mecha packages mecha-edge deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\\\.' } | transpose --header-row --as-record) ([$$mecha packages mecha-browser cluster.deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\\\.' } | transpose --header-row --as-record) ([$$mecha packages machine-test deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\\\.' } | transpose --header-row --as-record) ([checkout-ui deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\\\.' } | transpose --header-row --as-record) ([commerce deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\\\.' } | transpose --header-row --as-record) ([tests deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\\\.' } | transpose --header-row --as-record) {'@bonisoft3/pronto/': ($$pronto | str replace --all '\\\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/' | str join) '@bonisoft3/omnishell/': ($$omnishell | str replace --all '\\\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/' | str join) '@bonisoft3/mecha/': ($$mecha | str replace --all '\\\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/' | str join) '@mecha/compute/': ($$mecha | str replace --all '\\\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/services/compute/' | str join) '@mecha/client/types': ($$mecha | str replace --all '\\\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/services/compute/portable-contract.ts' | str join) '@mecha/incremental-views': ($$mecha | str replace --all '\\\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/packages/incremental-views/runtime.ts' | str join) '@mecha/postgrest-js': ($$mecha | str replace --all '\\\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/packages/postgrest-js/src/index.ts' | str join)}] | into record | {imports: $$in} | to json --raw | url encode | prepend 'data:application/json,' | str join) --config commerce/deno.json commerce/*.ts; deno lint --config commerce/deno.json commerce/*.ts; let pronto = (^mise where github:bonisoft3/pronto | str trim); let omnishell = (^mise where github:bonisoft3/omnishell | str trim); let mecha = (^mise where github:bonisoft3/mecha | str trim); deno task --config commerce/deno.json test --import-map ([([$$pronto deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\\\.' } | transpose --header-row --as-record) ([$$mecha services compute deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\\\.' } | transpose --header-row --as-record) ([$$mecha packages mecha-edge deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\\\.' } | transpose --header-row --as-record) ([$$mecha packages mecha-browser cluster.deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\\\.' } | transpose --header-row --as-record) ([$$mecha packages machine-test deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\\\.' } | transpose --header-row --as-record) ([checkout-ui deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\\\.' } | transpose --header-row --as-record) ([commerce deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\\\.' } | transpose --header-row --as-record) ([tests deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\\\.' } | transpose --header-row --as-record) {'@bonisoft3/pronto/': ($$pronto | str replace --all '\\\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/' | str join) '@bonisoft3/omnishell/': ($$omnishell | str replace --all '\\\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/' | str join) '@bonisoft3/mecha/': ($$mecha | str replace --all '\\\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/' | str join) '@mecha/compute/': ($$mecha | str replace --all '\\\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/services/compute/' | str join) '@mecha/client/types': ($$mecha | str replace --all '\\\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/services/compute/portable-contract.ts' | str join) '@mecha/incremental-views': ($$mecha | str replace --all '\\\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/packages/incremental-views/runtime.ts' | str join) '@mecha/postgrest-js': ($$mecha | str replace --all '\\\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/packages/postgrest-js/src/index.ts' | str join)}] | into record | {imports: $$in} | to json --raw | url encode | prepend 'data:application/json,' | str join)"
+    availability:
+      exit_on_skipped: true
+  check-delivery-map-battery:
+    entrypoint:
+    - mise
+    - x
+    - --
+    - nu
+    - -c
+    - "let pronto = (^mise where github:bonisoft3/pronto | str trim); let omnishell = (^mise where github:bonisoft3/omnishell | str trim); let mecha = (^mise where github:bonisoft3/mecha | str trim); deno test --config checkout-ui/deno.json --import-map ([([$$pronto deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\\\.' } | transpose --header-row --as-record) ([$$mecha services compute deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\\\.' } | transpose --header-row --as-record) ([$$mecha packages mecha-edge deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\\\.' } | transpose --header-row --as-record) ([$$mecha packages mecha-browser cluster.deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\\\.' } | transpose --header-row --as-record) ([$$mecha packages machine-test deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\\\.' } | transpose --header-row --as-record) ([checkout-ui deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\\\.' } | transpose --header-row --as-record) ([commerce deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\\\.' } | transpose --header-row --as-record) ([tests deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\\\.' } | transpose --header-row --as-record) {'@bonisoft3/pronto/': ($$pronto | str replace --all '\\\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/' | str join) '@bonisoft3/omnishell/': ($$omnishell | str replace --all '\\\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/' | str join) '@bonisoft3/mecha/': ($$mecha | str replace --all '\\\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/' | str join) '@mecha/compute/': ($$mecha | str replace --all '\\\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/services/compute/' | str join) '@mecha/client/types': ($$mecha | str replace --all '\\\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/services/compute/portable-contract.ts' | str join) '@mecha/incremental-views': ($$mecha | str replace --all '\\\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/packages/incremental-views/runtime.ts' | str join) '@mecha/postgrest-js': ($$mecha | str replace --all '\\\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/packages/postgrest-js/src/index.ts' | str join)}] | into record | {imports: $$in} | to json --raw | url encode | prepend 'data:application/json,' | str join) --lock checkout-ui/deno.lock --frozen --allow-read --allow-write --allow-env --allow-run --allow-net --allow-sys shell/units/delivery-map/map_test.ts shell/units/delivery-map/host-adapter.test.ts tests/host-clock.test.ts"
+    availability:
+      exit_on_skipped: true
+    environment:
+    - SETTLE_TIMEOUT_MS=50000
+  check-renderer:
+    depends_on:
+      launch:
+        condition: process_healthy
+    entrypoint:
+    - mise
+    - x
+    - --
+    - nu
+    - -c
+    - >-
+      let omnishell = (^mise where github:bonisoft3/omnishell | str trim); deno run
+      --config ($$omnishell | path join test deno.json) --lock ($$omnishell | path join
+      test deno.lock) --frozen --allow-all ($$omnishell | path join test
+      engine-confidence host-snapcards.ts) $$env.APP_URL (($$env.BAYT_LOCAL_WORK_DIR? | default
+      $$nu.temp-dir) | path join renderer-evidence)
+    availability:
+      exit_on_skipped: true
+    environment:
+    - APP_URL=https://localhost:${CADDY_TLS_HOST_PORT:-24469}
+    - DOOR=http://127.0.0.1:${CADDY_HTTP_PORT:-32669}
+    - ORIGIN=${ORIGIN:-https://localhost:${CADDY_TLS_HOST_PORT:-24469}}
+    - SETTLE_TIMEOUT_MS=50000
+  checkout-simulator:
+    depends_on:
+      "bayt:httpcheck":
+        condition: process_completed_successfully
+    entrypoint:
+    - mise
+    - x
+    - --
+    - nu
+    - -c
+    - exec deno run --no-config --allow-env --allow-net commerce/simulator.ts
+    availability:
+      exit_on_skipped: true
+      restart: on_failure
+      backoff_seconds: 1
+      max_restarts: 15
+    environment:
+    - PORT=${CHECKOUT_SIMULATOR_HTTP_PORT:-30826}
+    - STRIPE_SECRET_KEY=simulator
+    - STRIPE_WEBHOOK_SECRET=whsec_simulator
+    - WEBHOOK_URL=http://127.0.0.1:${CADDY_HTTP_PORT:-32669}/signal/stripe
+    readiness_probe:
+      exec:
+        command: >-
+          bayt microcheck httpcheck
+          http://127.0.0.1:${CHECKOUT_SIMULATOR_HTTP_PORT:-30826}/_simulator/health
+      period_seconds: 1
+      timeout_seconds: 5
+      failure_threshold: 60
+    shutdown:
+      timeout_seconds: 10
+  clock:
+    depends_on:
+      ticker:
+        condition: process_started
+    entrypoint:
+    - mise
+    - x
+    - --
+    - nu
+    - -c
+    - >-
+      let yml = (if (($$env.CLOCK_YAML? | default '') != '') { $$env.CLOCK_YAML }
+      else if ('services/clock/clock.yaml' | path exists) { 'services/clock/clock.yaml' }
+      else { ((^mise where github:bonisoft3/mecha | str trim) | path join
+      'services/clock/clock.yaml') }); exec redpanda-connect run --set 'http.enabled=false' $$yml
+    availability:
+      exit_on_skipped: true
+      restart: on_failure
+      backoff_seconds: 1
+      max_restarts: 15
+    environment:
+    - POKE_CALLER=compose
+    - POKE_INTERVAL=${POKE_INTERVAL:-60s}
+    - POKE_URL=http://127.0.0.1:${TICKER_HTTP_PORT:-21452}
+    - >-
+      SERVICE_JWT=${SERVICE_JWT:-eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJtZWNoYTpzdGFjayIsInJvbGUiOiJzZXJ2aWNlIiwic3ViIjoiMDAwMDAwMDAtMDAwMC0wMDAwLTAwMDAtMDAwMDAwMDAwMDAwIiwiZXhwIjoxOTg4MTUwNDAwfQ.K4ZX9EDs-BwPIh3r_ZOKmO9XfrQrEx18rwlw3siXcxs}
+  cloudprinter-simulator:
+    depends_on:
+      "bayt:httpcheck":
+        condition: process_completed_successfully
+    entrypoint:
+    - mise
+    - x
+    - --
+    - nu
+    - -c
+    - >-
+      exec deno run --no-config --allow-env --allow-net
+      commerce/cloudprinter-simulator.ts
+    availability:
+      exit_on_skipped: true
+      restart: on_failure
+      backoff_seconds: 1
+      max_restarts: 15
+    environment:
+    - CLOUDPRINTER_API_KEY=simulator
+    - DOOR_URL=http://127.0.0.1:${CADDY_HTTP_PORT:-32669}
+    - PORT=${CLOUDPRINTER_SIMULATOR_HTTP_PORT:-30828}
+    - WEBHOOK_URL=http://127.0.0.1:${CADDY_HTTP_PORT:-32669}/signal/cloudprinter
+    readiness_probe:
+      exec:
+        command: >-
+          bayt microcheck httpcheck
+          http://127.0.0.1:${CLOUDPRINTER_SIMULATOR_HTTP_PORT:-30828}/_simulator/health
+      period_seconds: 1
+      timeout_seconds: 5
+      failure_threshold: 60
+    shutdown:
+      timeout_seconds: 10
+  conduit:
+    depends_on:
+      database:
+        condition: process_healthy
+      mesh-events:
+        condition: process_started
+      migrate:
+        condition: process_completed_successfully
+      timer-check:
+        condition: process_completed_successfully
+      "bayt:httpcheck":
+        condition: process_completed_successfully
+    entrypoint:
+    - mise
+    - x
+    - --
+    - nu
+    - -c
+    - "let base = ($$env.BAYT_LOCAL_WORK_DIR? | default $$nu.temp-dir); let dir = ($$base | path join $$'conduit-($$nu.pid)-(random int 1000..9999)'); mkdir ($$dir | path join 'pipelines') ($$dir | path join 'connectors'); let conn = (which conduit-connector-http | first | get path); cp -f $$conn ($$dir | path join 'connectors' ($$conn | path basename)); let cfg = ($$dir | path join 'pipelines/cdc-to-bus.yaml'); open --raw '.pronto/docker/conduit-pipeline.yaml' | str replace -a '$${DATABASE_URL}' $$env.DATABASE_URL | str replace -a '$${MESH_EVENTS_URL}' $$env.MESH_EVENTS_URL | save -f $$cfg; let raw = (open --raw $$cfg); let slot = ($$raw | parse -r 'logrepl\\\\.slotName:\\\\s*\"?(?<name>[a-zA-Z0-9_]+)\"?' | get -o 0.name | default ''); let pub = ($$raw | parse -r 'logrepl\\\\.publicationName:\\\\s*\"?(?<name>[a-zA-Z0-9_]+)\"?' | get -o 0.name | default ''); if $$slot != '' { if $$pub == '' { error make { msg: $$'conduit: slot ($$slot) has no logrepl.publicationName' } }; let state = (\"SELECT COALESCE((SELECT '1' FROM pg_replication_slots WHERE slot_name = :'slot' AND wal_status = 'lost'), '0') || ',' || COALESCE((SELECT '1' FROM pg_publication WHERE pubname = :'pub' AND obj_description(oid, 'pg_publication') = 'slot_reset_pending'), '0');\" | ^psql $$env.DATABASE_URL -XAt -v ON_ERROR_STOP=1 -v $$'slot=($$slot)' -v $$'pub=($$pub)' | str trim); if $$state != '0,0' { print -e $$'conduit: slot ($$slot) recovery needed (($$state)); recreating slot and signalling readers to rebuild'; mut ready = false; for _ in 1..30 { if (try { http get $$'($$env.MESH_EVENTS_URL)/v1.0/healthz/outbound'; true } catch { false }) { $$ready = true; break }; sleep 1sec }; if not $$ready { error make { msg: $$'conduit: mesh-events at ($$env.MESH_EVENTS_URL) not ready' } }; ([\"COMMENT ON PUBLICATION :\\\\\"pub\\\\\" IS 'slot_reset_pending';\" \"SELECT pg_drop_replication_slot(slot_name) FROM pg_replication_slots WHERE slot_name = :'slot' AND wal_status = 'lost';\" \"SELECT pg_create_logical_replication_slot(:'slot', 'pgoutput') WHERE NOT EXISTS (SELECT 1 FROM pg_replication_slots WHERE slot_name = :'slot');\"] | str join (char nl)) | ^psql $$env.DATABASE_URL -X -v ON_ERROR_STOP=1 -v $$'slot=($$slot)' -v $$'pub=($$pub)'; http post --content-type text/plain $$'($$env.MESH_EVENTS_URL)/v1.0/publish/redis-streams/cdc-events' '{\"__table\":\"slot_reset\"}'; \"COMMENT ON PUBLICATION :\\\\\"pub\\\\\" IS NULL;\" | ^psql $$env.DATABASE_URL -X -v ON_ERROR_STOP=1 -v $$'pub=($$pub)' } }; exec conduit run --db.type inmemory --pipelines.path ($$dir | path join 'pipelines') --connectors.path ($$dir | path join 'connectors') --api.http.address $$\"127.0.0.1:($$env.CONDUIT_API_HTTP_ADDRESS_PORT)\" --api.grpc.address '127.0.0.1:0'"
+    availability:
+      exit_on_skipped: true
+      restart: on_failure
+      backoff_seconds: 1
+      max_restarts: 15
+    environment:
+    - CONDUIT_API_HTTP_ADDRESS_PORT=${CONDUIT_HTTP_PORT:-10766}
+    - >-
+      DATABASE_URL=postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@127.0.0.1:${DATABASE_PG_PORT:-18548}/${POSTGRES_DB:-snapcards}
+    - MESH_EVENTS_URL=http://127.0.0.1:${MESH_EVENTS_HTTP_PORT:-18802}
+    readiness_probe:
+      exec:
+        command: bayt microcheck httpcheck http://127.0.0.1:${CONDUIT_HTTP_PORT:-10766}/healthz
+      period_seconds: 5
+      timeout_seconds: 5
+      failure_threshold: 44
+    shutdown:
+      timeout_seconds: 10
+  crud:
+    depends_on:
+      database:
+        condition: process_healthy
+      migrate:
+        condition: process_completed_successfully
+      timer-check:
+        condition: process_completed_successfully
+      "bayt:httpcheck":
+        condition: process_completed_successfully
+    entrypoint:
+    - mise
+    - x
+    - --
+    - nu
+    - -c
+    - "with-env { PGRST_SERVER_HOST: '127.0.0.1' } { exec postgrest }"
+    availability:
+      exit_on_skipped: true
+    environment:
+    - PGRST_ADMIN_SERVER_PORT=${CRUD_ADMIN_PORT:-10127}
+    - PGRST_APP_SETTINGS_TOKEN_ROLES=
+    - PGRST_DB_AGGREGATES_ENABLED=true
+    - PGRST_DB_ANON_ROLE=anon
+    - PGRST_DB_PRE_REQUEST=public.app_pre_request
+    - PGRST_DB_SCHEMA=public
+    - >-
+      PGRST_DB_URI=postgres://authenticator:${AUTHENTICATOR_PASSWORD:-dev-authenticator-password}@127.0.0.1:${DATABASE_PG_PORT:-18548}/${POSTGRES_DB:-snapcards}
+    - PGRST_JWT_SECRET=${PGRST_JWT_SECRET:-mecha-dev-secret-please-override-32ch}
+    - PGRST_SERVER_HOST=*
+    - PGRST_SERVER_PORT=${CRUD_HTTP_PORT:-13444}
+    readiness_probe:
+      exec:
+        command: bayt microcheck httpcheck http://127.0.0.1:${CRUD_ADMIN_PORT:-10127}/ready
+      period_seconds: 5
+      timeout_seconds: 5
+      failure_threshold: 36
+    shutdown:
+      timeout_seconds: 10
+  database:
+    entrypoint:
+    - mise
+    - x
+    - --
+    - nu
+    - -c
+    - |-
+      if ('/docker-entrypoint-initdb.d' | path exists) { exec docker-entrypoint.sh postgres -c session_preload_libraries=pg_ivm -c wal_level=logical -c max_replication_slots=128 -c max_wal_senders=128 -c max_slot_wal_keep_size=1GB -c fsync=off -c synchronous_commit=off -c full_page_writes=off -c shared_buffers=32MB -c max_connections=200 }
+      let mecha = (if (($$env.PRONTO_INITDB_SRC_DIR? | default '') != '') { $$env.PRONTO_INITDB_SRC_DIR } else if ('services/database/rls/rls.sql' | path exists) { $$env.PWD } else { (^mise where github:bonisoft3/mecha | str trim) })
+      let initdb = (($$env.BAYT_LOCAL_WORK_DIR? | default $$nu.temp-dir) | path join 'initdb.d')
+      rm -rf $$initdb; mkdir $$initdb
+      cp -f ($$mecha | path join 'services/database/rls/rls.sql') ($$initdb | path join '003_rls.sql')
+      cp -f ($$mecha | path join 'services/database/role_passwords.sh') ($$initdb | path join '899_role_passwords.sh')
+      cp -f ($$mecha | path join 'services/durex/graphile.sql') ($$initdb | path join '011_graphile_worker.sql')
+      [(open --raw ($$mecha | path join 'services/ticker/schedule.sql')) (open --raw ($$mecha | path join 'services/airlock/airlock.sql'))] | str join '' | save --raw -f ($$initdb | path join '012_airlock.sql')
+      cp -f ($$mecha | path join 'services/airlock/job_key.sql') ($$initdb | path join '013_airlock_job_key.sql')
+      open .bayt/bayt.database.json | get dockerfile.copy.0.srcs | each {|s| cp -f $$s ($$initdb | path join ($$s | path basename)) } | ignore
+      exec nu ($$mecha | path join 'services/database/entrypoint.nu') $$initdb postgres -c session_preload_libraries=pg_ivm -c wal_level=logical -c max_replication_slots=128 -c max_wal_senders=128 -c max_slot_wal_keep_size=1GB -c fsync=off -c synchronous_commit=off -c full_page_writes=off -c shared_buffers=32MB -c max_connections=200
+    availability:
+      exit_on_skipped: true
+    environment:
+    - AUTHENTICATOR_PASSWORD=${AUTHENTICATOR_PASSWORD:-dev-authenticator-password}
+    - ELECTRIC_PASSWORD=${ELECTRIC_PASSWORD:-dev-electric-password}
+    - PGPORT=${DATABASE_PG_PORT:-18548}
+    - PGRST_JWT_SECRET=${PGRST_JWT_SECRET:-mecha-dev-secret-please-override-32ch}
+    - POSTGRES_DB=${POSTGRES_DB:-snapcards}
+    - >-
+      POSTGRES_INITDB_ARGS=--no-sync --encoding=UTF8 --auth=trust
+      --locale-provider=icu --icu-locale=und --locale=C
+    - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-postgres}
+    - POSTGRES_USER=${POSTGRES_USER:-postgres}
+    readiness_probe:
+      exec:
+        command: >-
+          mise x -- pg_isready -h localhost -p ${DATABASE_PG_PORT:-18548} -d
+          ${POSTGRES_DB:-snapcards} -U ${POSTGRES_USER:-postgres}
+      period_seconds: 1
+      timeout_seconds: 5
+      failure_threshold: 330
+    shutdown:
+      signal: 2
+      timeout_seconds: 5
+  diffusion:
+    depends_on:
+      "bayt:httpcheck":
+        condition: process_completed_successfully
+    entrypoint:
+    - mise
+    - x
+    - --
+    - nu
+    - -c
+    - "if (($$env.BAYT_LOCAL_MOCK_AI? | default '1') == '0') { if (which sd-server | is-empty) { error make { msg: 'sd-server not found on PATH' } }; ^sd-server --listen-ip 127.0.0.1 --listen-port ($$env.PORT? | default '8000') -m models/sd-turbo-q8_0.gguf --cfg-scale 1.0 --steps 2 -W 256 -H 256 } else { let f = (($$env.BAYT_LOCAL_WORK_DIR? | default $$nu.temp-dir) | path join 'diffusion-mock.ts'); open --raw .bayt/Dockerfile.diffusion | lines | skip until {|l| $$l =~ '^COPY <<.EOF. /srv/diffusion.ts$$' } | skip 1 | take until {|l| $$l == 'EOF' } | str join (char nl) | save -f $$f; with-env { HOST: '127.0.0.1' } { ^deno run --allow-net --allow-env $$f } }"
+    availability:
+      exit_on_skipped: true
+    environment:
+    - PORT=${DIFFUSION_API_PORT:-30201}
+    readiness_probe:
+      exec:
+        command: >-
+          bayt microcheck httpcheck
+          http://127.0.0.1:${DIFFUSION_API_PORT:-30201}/v1/models
+      period_seconds: 1
+      timeout_seconds: 5
+      failure_threshold: 90
+    shutdown:
+      timeout_seconds: 10
+  electric:
+    depends_on:
+      database:
+        condition: process_healthy
+      migrate:
+        condition: process_completed_successfully
+      timer-check:
+        condition: process_completed_successfully
+      "bayt:httpcheck":
+        condition: process_completed_successfully
+    entrypoint:
+    - mise
+    - x
+    - --
+    - nu
+    - -c
+    - >-
+      let mecha = (if ('services/electric/main.ts' | path exists) { $$env.PWD } else
+      { (^mise where github:bonisoft3/mecha | str trim) }); let auth_dir = (if
+      (($$env.AUTH_APP_DIR? | default '') != '') { $$env.AUTH_APP_DIR } else { ($$mecha | path
+      join 'services/auth') }); let elec_dir = (if (($$env.ELECTRIC_APP_DIR? | default
+      '') != '') { $$env.ELECTRIC_APP_DIR } else { ($$mecha | path join
+      'services/electric') }); exec deno run --allow-net --allow-env --allow-read --config ($$auth_dir
+      | path join 'deno.json') ($$elec_dir | path join 'main.ts')
+    availability:
+      exit_on_skipped: true
+      restart: on_failure
+      backoff_seconds: 1
+      max_restarts: 15
+    environment:
+    - >-
+      ADMIN_DATABASE_URL=postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@127.0.0.1:${DATABASE_PG_PORT:-18548}/${POSTGRES_DB:-snapcards}
+    - >-
+      DATABASE_URL=postgresql://electric:${ELECTRIC_PASSWORD:-dev-electric-password}@127.0.0.1:${DATABASE_PG_PORT:-18548}/${POSTGRES_DB:-snapcards}?sslmode=disable
+    - ELECTRIC_MANUAL_TABLE_PUBLISHING=true
+    - ELECTRIC_SECRET=${ELECTRIC_SECRET:-dev-electric-secret}
+    - PGRST_JWT_SECRET=${PGRST_JWT_SECRET:-mecha-dev-secret-please-override-32ch}
+    - PORT=${ELECTRIC_HTTP_PORT:-17858}
+    readiness_probe:
+      exec:
+        command: >-
+          bayt microcheck httpcheck
+          http://127.0.0.1:${ELECTRIC_HTTP_PORT:-17858}/v1/health
+      period_seconds: 1
+      timeout_seconds: 5
+      failure_threshold: 60
+    shutdown:
+      timeout_seconds: 10
+  imgproxy:
+    depends_on:
+      rclone-s3:
+        condition: process_started
+      "bayt:httpcheck":
+        condition: process_completed_successfully
+    entrypoint:
+    - mise
+    - x
+    - --
+    - nu
+    - -c
+    - "if (which imgproxy | is-not-empty) { with-env { IMGPROXY_BIND: $$\"127.0.0.1:($$env.IMGPROXY_PORT? | default '8081')\" } { exec imgproxy } } else { exec deno eval \"Deno.serve({hostname:'127.0.0.1',port:Number(Deno.env.get('IMGPROXY_PORT')||8081)},async(req)=>{const u=new URL(req.url);if(u.pathname==='/health')return new Response('ok');const k=(u.pathname.split('s3://')[1]||u.pathname.split('s3:/')[1]||'').split('@')[0];if(k){const r=await fetch(Deno.env.get('IMGPROXY_S3_ENDPOINT')+'/'+k);return new Response(r.body,{status:r.status,headers:r.headers});}return new Response('not found',{status:404});})\" }"
+    availability:
+      exit_on_skipped: true
+      restart: on_failure
+      backoff_seconds: 1
+      max_restarts: 15
+    environment:
+    - AWS_ACCESS_KEY_ID=${RCLONE_ACCESS_KEY:-GK000000000000000000000000}
+    - AWS_REGION=rclone
+    - >-
+      AWS_SECRET_ACCESS_KEY=${RCLONE_SECRET_KEY:-0000000000000000000000000000000000000000000000000000000000000000}
+    - IMGPROXY_CACHE_CONTROL_PASSTHROUGH=true
+    - IMGPROXY_MAX_SRC_RESOLUTION=50
+    - IMGPROXY_PORT=${IMGPROXY_HTTP_PORT:-14344}
+    - IMGPROXY_S3_ENDPOINT=http://127.0.0.1:${RCLONE_S3_HTTP_PORT:-24298}
+    - IMGPROXY_SET_CANONICAL_HEADER=false
+    - IMGPROXY_USE_S3=true
+    readiness_probe:
+      exec:
+        command: bayt microcheck httpcheck http://127.0.0.1:${IMGPROXY_HTTP_PORT:-14344}/health
+      period_seconds: 1
+      timeout_seconds: 5
+      failure_threshold: 10
+    shutdown:
+      timeout_seconds: 10
+  lake:
+    depends_on:
+      database:
+        condition: process_healthy
+      migrate:
+        condition: process_completed_successfully
+      timer-check:
+        condition: process_completed_successfully
+      "bayt:httpcheck":
+        condition: process_completed_successfully
+    entrypoint:
+    - mise
+    - x
+    - --
+    - nu
+    - -c
+    - "let base = ($$env.BAYT_LOCAL_WORK_DIR? | default $$nu.temp-dir); let app = (if (($$env.LAKE_APP_DIR? | default '') != '') { $$env.LAKE_APP_DIR } else if ('services/lake/main.ts' | path exists) { 'services/lake' } else { ((^mise where github:bonisoft3/mecha | str trim) | path join 'services/lake') }); let ext = ($$base | path join 'lake-extensions'); if (not ($$ext | path join '.installed-v1.5.6' | path exists)) { mkdir $$ext; with-env { DUCKDB_EXTENSIONS_DIR: $$ext } { ^deno run --allow-ffi --allow-read --allow-write --allow-net --allow-env --allow-sys=homedir --config ($$app | path join 'deno.json') ($$app | path join 'install.ts') }; '' | save -f ($$ext | path join '.installed-v1.5.6') }; let data = ($$base | path join 'lake-data'); mkdir $$data; with-env { DUCKDB_EXTENSIONS_DIR: $$ext, LAKE_DATA: $$data } { exec deno run --allow-ffi --allow-read --allow-write --allow-net --allow-env --allow-sys --config ($$app | path join 'deno.json') ($$app | path join 'main.ts') }"
+    availability:
+      exit_on_skipped: true
+      restart: on_failure
+      backoff_seconds: 1
+      max_restarts: 15
+    environment:
+    - LAKE_CATALOG=postgresql://lake@127.0.0.1:${DATABASE_PG_PORT:-18548}/lake
+    - LAKE_DATA=/lake/data
+    - LAKE_MAINTAIN_EVERY=300
+    - LAKE_RETAIN_SNAPSHOTS=86400
+    - PGPASSWORD=${LAKE_PASSWORD:-dev-lake-password}
+    readiness_probe:
+      exec:
+        command: bayt microcheck httpcheck http://127.0.0.1:8700/health
+      period_seconds: 10
+      timeout_seconds: 30
+      failure_threshold: 42
+    shutdown:
+      timeout_seconds: 10
+  launch:
+    depends_on:
+      seed-blobs:
+        condition: process_completed_successfully
+      render:
+        condition: process_healthy
+      smollm3:
+        condition: process_healthy
+      diffusion:
+        condition: process_healthy
+      caddy:
+        condition: process_healthy
+      database:
+        condition: process_healthy
+      crud:
+        condition: process_healthy
+      electric:
+        condition: process_healthy
+      redis:
+        condition: process_healthy
+      mesh-events:
+        condition: process_healthy
+      conduit:
+        condition: process_healthy
+      transform:
+        condition: process_started
+      auth:
+        condition: process_started
+      rclone-s3:
+        condition: process_healthy
+      imgproxy:
+        condition: process_healthy
+      clock:
+        condition: process_started
+      airlock:
+        condition: process_healthy
+      vector:
+        condition: process_healthy
+      lake:
+        condition: process_healthy
+      "launch:build":
+        condition: process_completed_successfully
+    entrypoint:
+    - mise
+    - x
+    - --
+    - nu
+    - -c
+    - loop { sleep 1hr }
+    availability:
+      exit_on_skipped: true
+    readiness_probe:
+      exec:
+        command: mise x -- nu -c exit
+      period_seconds: 1
+      timeout_seconds: 5
+      failure_threshold: 10
+    shutdown:
+      timeout_seconds: 10
+  mail-simulator:
+    depends_on:
+      mailpit:
+        condition: process_healthy
+      "bayt:httpcheck":
+        condition: process_completed_successfully
+    entrypoint:
+    - mise
+    - x
+    - --
+    - nu
+    - -c
+    - exec deno run --no-config --allow-env --allow-net commerce/mail-simulator.ts
+    availability:
+      exit_on_skipped: true
+      restart: on_failure
+      backoff_seconds: 1
+      max_restarts: 15
+    environment:
+    - MAILPIT_URL=http://127.0.0.1:${MAILPIT_INBOX_PORT:-30825}
+    - PORT=${MAIL_SIMULATOR_HTTP_PORT:-30477}
+    readiness_probe:
+      exec:
+        command: >-
+          bayt microcheck httpcheck
+          http://127.0.0.1:${MAIL_SIMULATOR_HTTP_PORT:-30477}/_simulator/health
+      period_seconds: 1
+      timeout_seconds: 5
+      failure_threshold: 60
+    shutdown:
+      timeout_seconds: 10
+  mailpit:
+    depends_on:
+      "bayt:httpcheck":
+        condition: process_completed_successfully
+    entrypoint:
+    - mise
+    - x
+    - --
+    - nu
+    - -c
+    - >-
+      exec mailpit --listen $$'127.0.0.1:($$env.MAILPIT_INBOX_PORT)' --smtp
+      $$'127.0.0.1:($$env.MAILPIT_SMTP_PORT)'
+    availability:
+      exit_on_skipped: true
+    environment:
+    - MAILPIT_INBOX_PORT=${MAILPIT_INBOX_PORT:-30825}
+    - MAILPIT_SMTP_PORT=${MAILPIT_SMTP_PORT:-17043}
+    readiness_probe:
+      exec:
+        command: bayt microcheck httpcheck http://127.0.0.1:${MAILPIT_INBOX_PORT:-30825}/livez
+      period_seconds: 2
+      timeout_seconds: 5
+      failure_threshold: 20
+    shutdown:
+      timeout_seconds: 10
+  mesh-events:
+    depends_on:
+      caddy:
+        condition: process_started
+      redis:
+        condition: process_started
+      "bayt:portcheck":
+        condition: process_completed_successfully
+    entrypoint:
+    - mise
+    - x
+    - --
+    - nu
+    - -c
+    - >-
+      let base = ($$env.BAYT_LOCAL_WORK_DIR? | default $$nu.temp-dir); let dir =
+      ($$base | path join $$'mesh-events-($$nu.pid)-(random int 1000..9999)'); mkdir $$dir;
+      let mdir = (if (($$env.MECHA_MESH_DIR? | default '') != '') {
+      $$env.MECHA_MESH_DIR } else if ('services/mesh/dapr/components/resiliency.yaml' | path exists) {
+      'services/mesh' } else { ((^mise where github:bonisoft3/mecha | str trim) | path
+      join 'services/mesh') }); cp -f ($$mdir | path join
+      'dapr/components/resiliency.yaml') ($$dir | path join 'resiliency.yaml'); cp -f ($$mdir | path join
+      'dapr/components/redis-streams.yaml') ($$dir | path join 'redis-streams.yaml'); if
+      (($$env.MESH_SUBSCRIPTIONS_DIR? | default '') != '') { do { cd
+      $$env.MESH_SUBSCRIPTIONS_DIR; glob '*.yaml' --no-dir } | each {|f| cp -f $$f $$dir } | ignore }; exec daprd
+      --app-id mechaed --dapr-listen-addresses 127.0.0.1
+      --dapr-internal-grpc-listen-address 127.0.0.1 --resources-path $$dir --app-channel-address 127.0.0.1 --app-port
+      ($$env.MESH_APP_PORT? | default $$env.CADDY_PORT) --dapr-http-port
+      $$env.DAPR_HTTP_PORT --dapr-grpc-port 0 --dapr-internal-grpc-port $$env.DAPR_INTERNAL_GRPC_PORT
+      --metrics-port 0 --profile-port 0 --log-level info --enable-api-logging
+    availability:
+      exit_on_skipped: true
+      restart: on_failure
+      backoff_seconds: 1
+      max_restarts: 15
+    environment:
+    - CADDY_PORT=${CADDY_HTTP_PORT:-32669}
+    - DAPR_HTTP_PORT=${MESH_EVENTS_HTTP_PORT:-18802}
+    - DAPR_INTERNAL_GRPC_PORT=${MESH_EVENTS_GRPC_PORT:-15256}
+    - REDIS_HOST=127.0.0.1:${REDIS_REDIS_PORT:-10003}
+    readiness_probe:
+      exec:
+        command: bayt microcheck portcheck --port ${MESH_EVENTS_HTTP_PORT:-18802}
+      period_seconds: 5
+      timeout_seconds: 5
+      failure_threshold: 36
+    shutdown:
+      timeout_seconds: 10
+  migrate:
+    depends_on:
+      database:
+        condition: process_healthy
+    entrypoint:
+    - mise
+    - x
+    - --
+    - nu
+    - -c
+    - >-
+      let os = (match $$nu.os-info.name { 'macos' => 'macos', 'windows' => 'windows',
+      _ => 'linux' }); let dir = (if (($$env.PRONTO_REPLAY_PGROLL_DIR? | default '')
+      != '') { $$env.PRONTO_REPLAY_PGROLL_DIR } else if ('/pgroll' | path exists) {
+      '/pgroll' } else { let d = (($$env.BAYT_LOCAL_WORK_DIR? | default $$nu.temp-dir) |
+      path join 'pgroll'); rm -rf $$d; mkdir $$d; let m = (open .bayt/bayt.migrate.json |
+      get dockerfile); ($$m | get -o copy | default []) | each {|c| cp ($$c.srcs.0)
+      ($$d | path join ($$c.dst | path basename)) } | ignore; ($$m | get -o epilogue |
+      default []) | each {|e| let lines = ($$e | lines); if ($$lines.0 | str starts-with
+      "COPY <<'PGROLL' /tmp/") { let name = ($$lines.0 | parse "COPY <<'PGROLL'
+      /tmp/{name}.parts" | get 0.name); ($$lines | skip 1 | take while {|l| $$l != "PGROLL" }
+      | str join "" | decode base64) | save --raw -f ($$d | path join $$name) } else if
+      ($$lines.0 | str starts-with "COPY <<'PGROLL' /pgroll/") { let name = ($$lines.0
+      | parse "COPY <<'PGROLL' /pgroll/{name}" | get 0.name); $$lines.1 | save --raw
+      -f ($$d | path join $$name) } else if ($$lines.0 | str starts-with "COPY
+      <<'RECONCILE' /pgroll/") { let name = ($$lines.0 | parse "COPY <<'RECONCILE'
+      /pgroll/{name}" | get 0.name); ($$lines | skip 1 | drop 1 | str join "\\n") | save --raw -f
+      ($$d | path join $$name) } } | ignore; $$d }); let script = (if
+      (($$env.PRONTO_MIGRATE_SH? | default '') != '') { $$env.PRONTO_MIGRATE_SH } else if
+      ('services/migrate/migrate.nu' | path exists) { 'services/migrate/migrate.nu' } else if
+      ('/migrate.sh' | path exists) and ($$os != 'windows') { '/migrate.sh' } else { ((^mise
+      where github:bonisoft3/mecha | str trim) | path join 'services/migrate/migrate.nu')
+      }); if ($$script | str ends-with '.nu') { ^nu $$script $$dir 00_initdb } else {
+      ^bash $$script $$dir 00_initdb }
+    availability:
+      exit_on_skipped: true
+    environment:
+    - >-
+      DATABASE_URL=postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@127.0.0.1:${DATABASE_PG_PORT:-18548}/${POSTGRES_DB:-snapcards}?sslmode=disable
+    - LAKE_PASSWORD=${LAKE_PASSWORD:-dev-lake-password}
+    - LAKE_READER_PASSWORD=${LAKE_READER_PASSWORD:-dev-lake-reader-password}
+    - PRONTO_DEPLOYMENT=dev
+  prodigi-simulator:
+    depends_on:
+      "bayt:httpcheck":
+        condition: process_completed_successfully
+    entrypoint:
+    - mise
+    - x
+    - --
+    - nu
+    - -c
+    - exec deno run --no-config --allow-env --allow-net commerce/prodigi-simulator.ts
+    availability:
+      exit_on_skipped: true
+      restart: on_failure
+      backoff_seconds: 1
+      max_restarts: 15
+    environment:
+    - DOOR_URL=http://127.0.0.1:${CADDY_HTTP_PORT:-32669}
+    - PORT=${PRODIGI_SIMULATOR_HTTP_PORT:-30827}
+    - PRODIGI_API_KEY=simulator
+    readiness_probe:
+      exec:
+        command: >-
+          bayt microcheck httpcheck
+          http://127.0.0.1:${PRODIGI_SIMULATOR_HTTP_PORT:-30827}/_simulator/health
+      period_seconds: 1
+      timeout_seconds: 5
+      failure_threshold: 60
+    shutdown:
+      timeout_seconds: 10
+  rclone-s3:
+    depends_on:
+      "bayt:portcheck":
+        condition: process_completed_successfully
+    entrypoint:
+    - mise
+    - x
+    - --
+    - nu
+    - -c
+    - >-
+      let base = ($$env.BAYT_LOCAL_WORK_DIR? | default $$nu.temp-dir); let dir =
+      ($$base | path join $$'rclone-s3-($$nu.pid)-(random int 1000..9999)'); mkdir ($$dir |
+      path join $$env.RCLONE_LOCAL_BUCKET); exec rclone serve s3
+      $$"--addr=127.0.0.1:($$env.RCLONE_PORT? | default '3900')" --vfs-cache-mode=off $$dir
+    availability:
+      exit_on_skipped: true
+    environment:
+    - RCLONE_LOCAL_BUCKET=mecha-objects
+    - RCLONE_PORT=${RCLONE_S3_HTTP_PORT:-24298}
+    readiness_probe:
+      exec:
+        command: bayt microcheck portcheck --port ${RCLONE_S3_HTTP_PORT:-24298}
+      period_seconds: 1
+      timeout_seconds: 5
+      failure_threshold: 10
+    shutdown:
+      timeout_seconds: 10
+  redis:
+    depends_on:
+      "bayt:portcheck":
+        condition: process_completed_successfully
+    entrypoint:
+    - mise
+    - x
+    - --
+    - nu
+    - -c
+    - >-
+      exec redis-server --port ($$env.REDIS_PORT? | default '6379') --save ''
+      --appendonly no --maxmemory ($$env.REDIS_MAXMEMORY? | default '256mb')
+      --maxmemory-policy noeviction
+    availability:
+      exit_on_skipped: true
+    environment:
+    - REDIS_PORT=${REDIS_REDIS_PORT:-10003}
+    readiness_probe:
+      exec:
+        command: bayt microcheck portcheck --port ${REDIS_REDIS_PORT:-10003}
+      period_seconds: 5
+      timeout_seconds: 3
+      failure_threshold: 36
+    shutdown:
+      timeout_seconds: 10
+  render:
+    depends_on:
+      caddy:
+        condition: process_healthy
+      crud:
+        condition: process_healthy
+      electric:
+        condition: process_healthy
+      auth:
+        condition: process_started
+    entrypoint:
+    - mise
+    - x
+    - --
+    - nu
+    - -c
+    - "let omni = (if (($$env.OMNISHELL_DIR? | default '') != '') { $$env.OMNISHELL_DIR } else { (^mise where github:bonisoft3/omnishell | str trim) }); let served = ($$env.BAYT_LOCAL_SERVED_DIR? | default ''); let cfg = ($$env.BAYT_LOCAL_RENDER_ENTRY? | default (if $$served != '' { ($$served | path join 'srv/shell/index.html') } else { 'shell/index.html' })); let entry = (if ($$cfg | path exists) { $$cfg } else { 'shell/index.html' }); with-env { ENTRY: $$entry } { ^deno run --frozen --config ($$omni | path join 'server/deno.json') --allow-net --allow-env --allow-read ($$omni | path join 'server/render.ts') }"
+    availability:
+      exit_on_skipped: true
+      restart: on_failure
+      backoff_seconds: 1
+      max_restarts: 15
+    environment:
+    - DOOR=http://127.0.0.1:${CADDY_HTTP_PORT:-32669}
+    - DOOR_START_MS=90000
+    - DOOR_TIMEOUT_MS=41000
+    - ORIGIN=${ORIGIN:-https://localhost:${CADDY_TLS_HOST_PORT:-24469}}
+    - PORT=${RENDER_HTTP_PORT:-14156}
+    readiness_probe:
+      http_get:
+        scheme: http
+        host: "127.0.0.1"
+        port: ${RENDER_HTTP_PORT:-14156}
+        path: /health
+        status_code: 200
+      period_seconds: 1
+      timeout_seconds: 5
+      failure_threshold: 150
+    shutdown:
+      timeout_seconds: 10
+  replay:
+    depends_on:
+      database:
+        condition: process_healthy
+    entrypoint:
+    - mise
+    - x
+    - --
+    - nu
+    - -c
+    - "let pronto = (if (($$env.PRONTO_DIR? | default '') != '') { $$env.PRONTO_DIR } else { (^mise where github:bonisoft3/pronto | str trim) }); if (($$env.BAYT_LOCAL_WORK_DIR? | default '') != '') { let work = $$env.BAYT_LOCAL_WORK_DIR; let pgroll = ($$work | path join 'pgroll'); if ('.bayt/bayt.migrate.json' | path exists) and (not ($$pgroll | path exists)) { mkdir $$pgroll; let m = (open .bayt/bayt.migrate.json | get dockerfile); ($$m | get -o copy | default []) | each {|c| cp ($$c.srcs.0) ($$pgroll | path join ($$c.dst | path basename)) } | ignore; ($$m | get -o epilogue | default []) | each {|e| let lines = ($$e | lines); if ($$lines.0 | str starts-with \"COPY <<'PGROLL' /tmp/\") { let name = ($$lines.0 | parse \"COPY <<'PGROLL' /tmp/{name}.parts\" | get 0.name); ($$lines | skip 1 | take while {|l| $$l != \"PGROLL\" } | str join \"\" | decode base64) | save --raw -f ($$pgroll | path join $$name) } else if ($$lines.0 | str starts-with \"COPY <<'PGROLL' /pgroll/\") { let name = ($$lines.0 | parse \"COPY <<'PGROLL' /pgroll/{name}\" | get 0.name); $$lines.1 | save --raw -f ($$pgroll | path join $$name) } else if ($$lines.0 | str starts-with \"COPY <<'RECONCILE' /pgroll/\") { let name = ($$lines.0 | parse \"COPY <<'RECONCILE' /pgroll/{name}\" | get 0.name); ($$lines | skip 1 | drop 1 | str join \"\\\\n\") | save --raw -f ($$pgroll | path join $$name) } } | ignore }; let os = (match $$nu.os-info.name { 'macos' => 'macos', 'windows' => 'windows', _ => 'linux' }); let sh = (if ('services/migrate/migrate.nu' | path exists) { 'services/migrate/migrate.nu' } else if ('services/migrate/migrate.sh' | path exists) and ($$os != 'windows') { 'services/migrate/migrate.sh' } else { ((^mise where github:bonisoft3/mecha | str trim) | path join 'services/migrate/migrate.nu') }); with-env { PRONTO_REPLAY_INITDB: ($$work | path join 'initdb.d'), PRONTO_REPLAY_PGROLL_DIR: $$pgroll, PRONTO_MIGRATE_SH: $$sh } { ^deno run --config ($$pronto | path join 'deno.json') --allow-read --allow-write --allow-run --allow-env ($$pronto | path join 'check-replay.ts') . } } else { ^deno run --config ($$pronto | path join 'deno.json') --allow-read --allow-write --allow-run --allow-env ($$pronto | path join 'check-replay.ts') . }"
+    availability:
+      exit_on_skipped: true
+    environment:
+    - AUTHENTICATOR_PASSWORD=${AUTHENTICATOR_PASSWORD:-dev-authenticator-password}
+    - ELECTRIC_PASSWORD=${ELECTRIC_PASSWORD:-dev-electric-password}
+    - LAKE_PASSWORD=${LAKE_PASSWORD:-dev-lake-password}
+    - LAKE_READER_PASSWORD=${LAKE_READER_PASSWORD:-dev-lake-reader-password}
+    - PGHOST=127.0.0.1
+    - PGPORT=${DATABASE_PG_PORT:-18548}
+    - PGRST_JWT_SECRET=${PGRST_JWT_SECRET:-mecha-dev-secret-please-override-32ch}
+    - POSTGRES_DB=${POSTGRES_DB:-snapcards}
+    - >-
+      POSTGRES_INITDB_ARGS=--no-sync --encoding=UTF8 --auth=trust
+      --locale-provider=icu --icu-locale=und --locale=C
+    - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-postgres}
+    - POSTGRES_USER=${POSTGRES_USER:-postgres}
+    - PRONTO_DEPLOYMENT=dev
+  seed-blobs:
+    depends_on:
+      rclone-s3:
+        condition: process_healthy
+    entrypoint:
+    - mise
+    - x
+    - --
+    - nu
+    - -c
+    - >-
+      for f in (do { cd "assets/seed"; glob '*' }) { let ext = ($$f | path parse |
+      get extension); let t = (match $$ext { 'webp' => 'image/webp', 'png' =>
+      'image/png', 'jpg' => 'image/jpeg', _ => { print -e $$'no type for ($$f)'; exit 1 } }); let
+      name = ($$f | path basename); http put --content-type $$t
+      $$'($$env.SEED_BLOBS_URL)/mecha-objects/seed/($$name)' (open --raw $$f | into binary) | ignore }
+    availability:
+      exit_on_skipped: true
+    environment:
+    - SEED_BLOBS_URL=http://127.0.0.1:${RCLONE_S3_HTTP_PORT:-24298}
+  smollm3:
+    depends_on:
+      "bayt:httpcheck":
+        condition: process_completed_successfully
+    entrypoint:
+    - mise
+    - x
+    - --
+    - nu
+    - -c
+    - "if (($$env.BAYT_LOCAL_MOCK_AI? | default '1') == '0') { if (which ollama | is-empty) { error make { msg: 'ollama not found on PATH' } }; with-env { OLLAMA_HOST: $$'127.0.0.1:($$env.PORT? | default \"11434\")' } { ^ollama serve } } else { let f = (($$env.BAYT_LOCAL_WORK_DIR? | default $$nu.temp-dir) | path join 'ollama-mock.ts'); open --raw .bayt/Dockerfile.smollm3 | lines | skip until {|l| $$l =~ '^COPY <<.EOF. /srv/ollama.ts$$' } | skip 1 | take until {|l| $$l == 'EOF' } | str join (char nl) | save -f $$f; with-env { HOST: '127.0.0.1' } { ^deno run --allow-net --allow-env $$f } }"
+    availability:
+      exit_on_skipped: true
+    environment:
+    - PORT=${SMOLLM3_API_PORT:-13058}
+    readiness_probe:
+      exec:
+        command: bayt microcheck httpcheck http://127.0.0.1:${SMOLLM3_API_PORT:-13058}/api/tags
+      period_seconds: 1
+      timeout_seconds: 5
+      failure_threshold: 60
+    shutdown:
+      timeout_seconds: 10
+  ticker:
+    depends_on:
+      crud:
+        condition: process_healthy
+    entrypoint:
+    - mise
+    - x
+    - --
+    - nu
+    - -c
+    - >-
+      let app = (if (($$env.TICKER_APP_DIR? | default '') != '') {
+      $$env.TICKER_APP_DIR } else if ('services/ticker/main.ts' | path exists) { 'services/ticker' } else
+      { ((^mise where github:bonisoft3/mecha | str trim) | path join
+      'services/ticker') }); exec deno run --allow-net --allow-env --config ($$app | path join
+      'deno.json') ($$app | path join 'main.ts')
+    availability:
+      exit_on_skipped: true
+      restart: on_failure
+      backoff_seconds: 1
+      max_restarts: 15
+    environment:
+    - CALL_TIMEOUT_MS=35000
+    - CRUD_URL=http://127.0.0.1:${CRUD_HTTP_PORT:-13444}
+    - PORT=${TICKER_HTTP_PORT:-21452}
+    - >-
+      SERVICE_JWT=${SERVICE_JWT:-eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJtZWNoYTpzdGFjayIsInJvbGUiOiJzZXJ2aWNlIiwic3ViIjoiMDAwMDAwMDAtMDAwMC0wMDAwLTAwMDAtMDAwMDAwMDAwMDAwIiwiZXhwIjoxOTg4MTUwNDAwfQ.K4ZX9EDs-BwPIh3r_ZOKmO9XfrQrEx18rwlw3siXcxs}
+    - >-
+      WAKE_URLS=http://127.0.0.1:${MESH_EVENTS_HTTP_PORT:-18802}/v1.0/healthz/outbound,http://127.0.0.1:${AIRLOCK_TCP_PORT:-22221}/healthz
+  timer-check:
+    depends_on:
+      database:
+        condition: process_healthy
+      migrate:
+        condition: process_completed_successfully
+    entrypoint:
+    - mise
+    - x
+    - --
+    - nu
+    - -c
+    - >-
+      open .bayt/bayt.timer-check.json | get dockerfile.epilogue.0 | lines | skip 1 |
+      drop 1 | str join (char nl) | ^psql -X --set=ON_ERROR_STOP=1 --single-transaction
+    availability:
+      exit_on_skipped: true
+    environment:
+    - PGDATABASE=${POSTGRES_DB:-snapcards}
+    - PGHOST=127.0.0.1
+    - PGPASSWORD=${POSTGRES_PASSWORD:-postgres}
+    - PGPORT=${DATABASE_PG_PORT:-18548}
+    - PGUSER=${POSTGRES_USER:-postgres}
+  transform:
+    depends_on:
+      redis:
+        condition: process_healthy
+      crud:
+        condition: process_healthy
+    entrypoint:
+    - mise
+    - x
+    - --
+    - nu
+    - -c
+    - >-
+      let mecha = (if ('services/transform/cdc-trace.yaml' | path exists) { $$env.PWD
+      } else { (^mise where github:bonisoft3/mecha | str trim) }); let tdir = (if
+      (($$env.MECHA_TRANSFORM_DIR? | default '') != '') { $$env.MECHA_TRANSFORM_DIR } else
+      { ($$mecha | path join 'services/transform') }); let cdir = (if
+      (($$env.COMPUTE_APP_DIR? | default '') != '') { $$env.COMPUTE_APP_DIR } else { ($$mecha | path
+      join 'services/compute') }); exec redpanda-connect streams --set ('http.enabled=' +
+      ((($$env.CDC_REPLAY_PORT? | default '') != '') | into string)) --set
+      ('http.address=127.0.0.1:' + ($$env.CDC_REPLAY_PORT? | default '0')) --no-api -r ($$tdir |
+      path join 'cdc-trace.yaml') ($$tdir | path join 'durable-retry.yaml')
+      '.pronto/docker/snapcards-favorite-recount.yaml' '.pronto/docker/snapcards-deck-cover.yaml'
+      '.pronto/docker/snapcards-favorite-count.yaml'
+      '.pronto/docker/snapcards-deck-level.yaml'
+    availability:
+      exit_on_skipped: true
+      restart: on_failure
+      backoff_seconds: 1
+      max_restarts: 15
+    environment:
+    - >-
+      CDC_GROUPS=["snapcards-deck-cover","snapcards-deck-level","snapcards-favorite-count","snapcards-favorite-recount"]
+    - CRUD_URL=http://127.0.0.1:${CRUD_HTTP_PORT:-13444}
+    - REDIS_URL=redis://127.0.0.1:${REDIS_REDIS_PORT:-10003}
+    - >-
+      SERVICE_JWT=${SERVICE_JWT:-eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJtZWNoYTpzdGFjayIsInJvbGUiOiJzZXJ2aWNlIiwic3ViIjoiMDAwMDAwMDAtMDAwMC0wMDAwLTAwMDAtMDAwMDAwMDAwMDAwIiwiZXhwIjoxOTg4MTUwNDAwfQ.K4ZX9EDs-BwPIh3r_ZOKmO9XfrQrEx18rwlw3siXcxs}
+  tsbifrost:
+    depends_on:
+      "bayt:portcheck":
+        condition: process_completed_successfully
+    entrypoint:
+    - mise
+    - x
+    - --
+    - nu
+    - -c
+    - "let app = (if (($$env.AIRLOCK_APP_DIR? | default '') != '') { $$env.AIRLOCK_APP_DIR } else if ('services/airlock/tsbifrost.ts' | path exists) { 'services/airlock' } else { ((^mise where github:bonisoft3/mecha | str trim) | path join 'services/airlock') }); let config = ('config.json' | path expand); with-env {PRONTO_CONFIG: $$config} { exec deno run --node-modules-dir=auto --allow-net --allow-env $$\"--allow-read=($$config)\" --config ($$app | path join 'deno.json') ($$app | path join 'tsbifrost.ts') }"
+    availability:
+      exit_on_skipped: true
+      restart: on_failure
+      backoff_seconds: 1
+      max_restarts: 15
+    environment:
+    - AI_HOST_IMAGE_CHEAP=${AI_HOST_IMAGE_CHEAP:-}
+    - AI_HOST_IMAGE_HEAVY=${AI_HOST_IMAGE_HEAVY:-}
+    - AI_HOST_TEXT_CHEAP=${AI_HOST_TEXT_CHEAP:-}
+    - AI_HOST_TEXT_HEAVY=${AI_HOST_TEXT_HEAVY:-}
+    - AI_LOCAL_OLLAMA_HOST=http://127.0.0.1:${SMOLLM3_API_PORT:-13058}
+    - AI_LOCAL_SDCPP_HOST=http://127.0.0.1:${DIFFUSION_API_PORT:-30201}
+    - CF_ACCOUNT_ID=${CF_ACCOUNT_ID:-}
+    - CF_API_TOKEN=${CF_API_TOKEN:-}
+    - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+    - GOOGLE_API_KEY=${GOOGLE_API_KEY:-}
+    - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+    - PRONTO_DEPLOYMENT=dev
+    - TSBIFROST_PORT=${TSBIFROST_HTTP_PORT:-16822}
+    readiness_probe:
+      exec:
+        command: bayt microcheck portcheck --port ${TSBIFROST_HTTP_PORT:-16822}
+      period_seconds: 5
+      timeout_seconds: 5
+      failure_threshold: 36
+    shutdown:
+      timeout_seconds: 10
+  vector:
+    depends_on:
+      lake:
+        condition: process_started
+      "bayt:portcheck":
+        condition: process_completed_successfully
+    entrypoint:
+    - mise
+    - x
+    - --
+    - nu
+    - -c
+    - "let pinned = (^mise which vector | complete); if $$pinned.exit_code != 0 { error make {msg: 'mise pins no Vector for this platform, which meta.events needs at /e: launch this app with docker'} }; let vector = ($$pinned.stdout | str trim); let cfg = (($$env.BAYT_LOCAL_WORK_DIR? | default $$nu.temp-dir) | path join $$'vector-($$nu.pid).yaml'); 'c291cmNlczoKICBlOgogICAgdHlwZTogaHR0cF9zZXJ2ZXIKICAgIGFkZHJlc3M6ICIxMjcuMC4wLjE6ODY4NiIKICAgIHBhdGg6IC9lCiAgICBzdHJpY3RfcGF0aDogdHJ1ZQogICAgbWV0aG9kOiBQT1NUCiAgICBsb2dfbmFtZXNwYWNlOiB0cnVlCiAgICBmcmFtaW5nOgogICAgICBtZXRob2Q6IGJ5dGVzCiAgICBkZWNvZGluZzoKICAgICAgY29kZWM6IHZybAogICAgICB2cmw6CiAgICAgICAgc291cmNlOiB8CiAgICAgICAgICBib2R5ID0gcGFyc2VfanNvbiEoc3RyaW5nISguKSkKICAgICAgICAgIGFzc2VydCEoaXNfb2JqZWN0KGJvZHkpICYmIGtleXMob2JqZWN0IShib2R5KSkgPT0gWyJiYXRjaCJdICYmIGlzX2FycmF5KGJvZHkuYmF0Y2gpICYmIGxlbmd0aChhcnJheSEoYm9keS5iYXRjaCkpID4gMCwgImJvZHkgbXVzdCBiZSB7YmF0Y2g6IFtldmVudCwgLi4uXX0gd2l0aCBhdCBsZWFzdCBvbmUgZXZlbnQiKQogICAgICAgICAgYmF0Y2ggPSBhcnJheSEoYm9keS5iYXRjaCkKICAgICAgICAgIGFzc2VydCEobGVuZ3RoKGJhdGNoKSA8PSAxMDAsICJhIGJhdGNoIGhvbGRzIGF0IG1vc3QgMTAwIGV2ZW50cyIpCiAgICAgICAgICBmb3JfZWFjaChiYXRjaCkgLT4gfG4sIHJhd3wgewogICAgICAgICAgICBpID0gdG9fc3RyaW5nKG4pCiAgICAgICAgICAgIGFzc2VydCEoaXNfb2JqZWN0KHJhdyksICJiYXRjaFsiICsgaSArICJdIG11c3QgYmUgYW4gb2JqZWN0IikKICAgICAgICAgICAgZSA9IG9iamVjdCEocmF3KQogICAgICAgICAgICBmb3JfZWFjaChrZXlzKGUpKSAtPiB8Xywga3wgewogICAgICAgICAgICAgIGFzc2VydCEoaW5jbHVkZXMoWyJhbm9ueW1vdXNfaWQiLCJhdCIsImZsYWdzIiwibWVzc2FnZV9pZCIsIm5hbWUiLCJwcm9wZXJ0aWVzIiwidHlwZSIsInVzZXJfaWQiXSwgayksICJiYXRjaFsiICsgaSArICJdLiIgKyBrICsgIiBpcyBub3QgYSBmaWVsZCBvZiBhbiBldmVudCIpCiAgICAgICAgICAgIH0KICAgICAgICAgICAgYXNzZXJ0IShpc19zdHJpbmcoZS5tZXNzYWdlX2lkKSAmJiBtYXRjaChzdHJpbmchKGUubWVzc2FnZV9pZCksIHInXlswLTlhLWZBLUZdezh9LVswLTlhLWZBLUZdezR9LVswLTlhLWZBLUZdezR9LVswLTlhLWZBLUZdezR9LVswLTlhLWZBLUZdezEyfSQkJyksICJiYXRjaFsiICsgaSArICJdLm1lc3NhZ2VfaWQgbXVzdCBiZSBhIFVVSUQiKQogICAgICAgICAgICBhc3NlcnQhKGluY2x1ZGVzKFsicGFnZSIsInRyYWNrIl0sIGUudHlwZSksICJiYXRjaFsiICsgaSArICJdLnR5cGUgbXVzdCBiZSBcInBhZ2VcIiBvciBcInRyYWNrXCIiKQogICAgICAgICAgICBhc3NlcnQhKGlzX3N0cmluZyhlLm5hbWUpICYmIG1hdGNoKHN0cmluZyEoZS5uYW1lKSwgcideW15ceDAwXSskJCcpLCAiYmF0Y2hbIiArIGkgKyAiXS5uYW1lIG11c3QgYmUgYSBub24tZW1wdHkgc3RyaW5nIHdpdGhvdXQgTlVMIikKICAgICAgICAgICAgYXNzZXJ0IShpc19zdHJpbmcoZS5hbm9ueW1vdXNfaWQpICYmIG1hdGNoKHN0cmluZyEoZS5hbm9ueW1vdXNfaWQpLCByJ15bXlx4MDBdKyQkJyksICJiYXRjaFsiICsgaSArICJdLmFub255bW91c19pZCBtdXN0IGJlIGEgbm9uLWVtcHR5IHN0cmluZyB3aXRob3V0IE5VTCIpCiAgICAgICAgICAgIGFzc2VydCEoZXhpc3RzKGUudXNlcl9pZCkgJiYgKGlzX251bGwoZS51c2VyX2lkKSB8fCAoaXNfc3RyaW5nKGUudXNlcl9pZCkgJiYgbWF0Y2goc3RyaW5nIShlLnVzZXJfaWQpLCByJ15bXlx4MDBdKyQkJykpKSwgImJhdGNoWyIgKyBpICsgIl0udXNlcl9pZCBtdXN0IGJlIGEgbm9uLWVtcHR5IHN0cmluZyB3aXRob3V0IE5VTCBvciBudWxsIikKICAgICAgICAgICAgYXNzZXJ0IShpc19zdHJpbmcoZS5hdCkgJiYgbWF0Y2goc3RyaW5nIShlLmF0KSwgcideKFsxLTldXGR7M30pLShcZHsyfSktKFxkezJ9KVQoXGR7Mn0pOihcZHsyfSk6KFswLTVdXGQpKFwuXGR7MSw5fSk/KFp8WystXSgwXGR8MVswLTVdKTooWzAtNV1cZCkpJCQnKSAmJiAhaXNfbnVsbChwYXJzZV90aW1lc3RhbXAoc3RyaW5nIShlLmF0KSwgIiUrIikgPz8gbnVsbCksICJiYXRjaFsiICsgaSArICJdLmF0IG11c3QgYmUgUkZDIDMzMzkgd2l0aCBhbiBvZmZzZXQiKQogICAgICAgICAgICBhc3NlcnQhKGlzX29iamVjdChlLnByb3BlcnRpZXMpLCAiYmF0Y2hbIiArIGkgKyAiXS5wcm9wZXJ0aWVzIG11c3QgYmUgYW4gb2JqZWN0IikKICAgICAgICAgICAgYXNzZXJ0ISghZXhpc3RzKGUuZmxhZ3MpIHx8IGlzX29iamVjdChlLmZsYWdzKSwgImJhdGNoWyIgKyBpICsgIl0uZmxhZ3MgbXVzdCBiZSBhbiBvYmplY3Qgb2YgdmFyaWFudCBuYW1lcyIpCiAgICAgICAgICAgIGFzc2VydCEoZS50eXBlICE9ICJ0cmFjayIgfHwgZS5uYW1lICE9ICJmbGFnX292ZXJyaWRlIiwgImJhdGNoWyIgKyBpICsgIl0ubmFtZSBpcyByZXNlcnZlZCBmb3Igb3BlcmF0b3IgY2hhbmdlcyIpCiAgICAgICAgICAgIGlmIGV4aXN0cyhlLmZsYWdzKSB7IGZvcl9lYWNoKG9iamVjdCEoZS5mbGFncykpIC0+IHxfLCB2YXJpYW50fCB7IGFzc2VydCEoaXNfc3RyaW5nKHZhcmlhbnQpICYmIGxlbmd0aChzdHJpbmchKHZhcmlhbnQpKSA+IDAsICJmbGFncyBtdXN0IGhvbGQgdmFyaWFudCBuYW1lcyIpIH0gfQogICAgICAgICAgfQogICAgICAgICAgLiA9IGJhdGNoCiAgICBoZWFkZXJzOgogICAgICAtIFgtRm9yd2FyZGVkLUZvcgp0cmFuc2Zvcm1zOgogIGNsaWVudDoKICAgIHR5cGU6IHJlbWFwCiAgICBpbnB1dHM6CiAgICAgIC0gZQogICAgc291cmNlOiAuY2xpZW50ID0gdG9fc3RyaW5nKCVodHRwX3NlcnZlci5oZWFkZXJzLiJYLUZvcndhcmRlZC1Gb3IiKSA/PyAiIgogIHRocm90dGxlOgogICAgdHlwZTogdGhyb3R0bGUKICAgIGlucHV0czoKICAgICAgLSBjbGllbnQKICAgIGtleV9maWVsZDogJ3t7IGNsaWVudCB9fScKICAgIHRocmVzaG9sZDogNjAwCiAgICB3aW5kb3dfc2VjczogNjAKc2lua3M6CiAgbGFrZToKICAgIHR5cGU6IGh0dHAKICAgIGlucHV0czoKICAgICAgLSB0aHJvdHRsZQogICAgdXJpOiBodHRwOi8vMTI3LjAuMC4xOjg3MDAvYmF0Y2gKICAgIG1ldGhvZDogcG9zdAogICAgZW5jb2Rpbmc6CiAgICAgIGNvZGVjOiBqc29uCiAgICAgIGV4Y2VwdF9maWVsZHM6CiAgICAgICAgLSBjbGllbnQKICAgIHBheWxvYWRfcHJlZml4OiAneyJiYXRjaCI6JwogICAgcGF5bG9hZF9zdWZmaXg6ICd9JwogICAgcmVxdWVzdDoKICAgICAgaGVhZGVyczoKICAgICAgICBDb250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb24KICAgICAgcmV0cnlfbWF4X2R1cmF0aW9uX3NlY3M6IDMwCiAgICAgIHJldHJ5X2F0dGVtcHRzOiAyMAogICAgYmF0Y2g6CiAgICAgIG1heF9ldmVudHM6IDEwMDAKICAgICAgdGltZW91dF9zZWNzOiAxCiAgICBidWZmZXI6CiAgICAgIHR5cGU6IG1lbW9yeQogICAgICBtYXhfZXZlbnRzOiAxMDAwMAogICAgICB3aGVuX2Z1bGw6IGRyb3BfbmV3ZXN0CiAgICBoZWFsdGhjaGVjazoKICAgICAgdXJpOiBodHRwOi8vMTI3LjAuMC4xOjg3MDAvaGVhbHRoCg==' | decode base64 | decode utf-8 | save -f $$cfg; exec $$vector --config $$cfg"
+    availability:
+      exit_on_skipped: true
+      restart: on_failure
+      backoff_seconds: 1
+      max_restarts: 15
+    readiness_probe:
+      exec:
+        command: bayt microcheck portcheck --port 8686
+      period_seconds: 5
+      timeout_seconds: 5
+      failure_threshold: 36
+    shutdown:
+      timeout_seconds: 10
+  visual:
+    depends_on:
+      launch:
+        condition: process_healthy
+    entrypoint:
+    - mise
+    - x
+    - --
+    - nu
+    - -c
+    - >-
+      if ('tests/visual-fixture.ts' | path exists) { ^deno run --no-lock --allow-env
+      --allow-net --unsafely-ignore-certificate-errors=caddy,localhost,127.0.0.1
+      tests/visual-fixture.ts }; let omni = (if (($$env.OMNISHELL_DIR? | default '') != '') {
+      $$env.OMNISHELL_DIR } else { (^mise where github:bonisoft3/omnishell | str trim)
+      }); ^deno run --node-modules-dir=auto --allow-all
+      --unsafely-ignore-certificate-errors=caddy,localhost,127.0.0.1 ($$omni | path join 'check-visual.ts') .
+    availability:
+      exit_on_skipped: true
+    environment:
+    - APP_URL=https://localhost:${CADDY_TLS_HOST_PORT:-24469}
+    - SETTLE_TIMEOUT_MS=50000

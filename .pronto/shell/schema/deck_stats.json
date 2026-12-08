@@ -1,0 +1,41 @@
+{
+  "durability": "live",
+  "fields": [
+    {
+      "name": "deck_id",
+      "pk": true,
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "intMin": 0
+      },
+      "default": 0,
+      "defaulted": true,
+      "name": "favorite_count",
+      "type": "int32",
+      "required": true
+    },
+    {
+      "bounds": {
+        "intMin": 0
+      },
+      "default": "0",
+      "defaulted": true,
+      "name": "counted_txid",
+      "type": "int64",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMin": 0
+      },
+      "default": "",
+      "defaulted": true,
+      "name": "cover",
+      "type": "string",
+      "required": true
+    }
+  ]
+}

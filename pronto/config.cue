@@ -7,6 +7,11 @@ pronto: distribution.#Project
 // Stripe's CLI forwards signed test-mode webhooks to the local commerce hatch.
 pronto: tools: "github:stripe/stripe-cli": "v1.55.3"
 
+pronto: tools: "github:Z3Prover/z3": {
+    version: "z3-4.15.4"
+    matching_regex: "^z3-.*\\.zip$"
+}
+
 // release@k8s on kind (pronto's k8s/release.nu): ctlptl makes the cluster
 // with kind, kubectl applies, helm renders the operators' charts.
 pronto: tools: {

@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Snapcards — managed PGlite pool</title><body><article>
+<time datetime="2026-11-23">23 November 2026</time>
+<h2>Cortex coverage runs across managed PGlite workers</h2>
+<p>Snapcards retains all 36 generated cases and 44 of 183 declared Cortex arrows. Full histories, scenario assertions and coverage match serial execution for one, two and four workers, twice per pool. Two workers are wired into the normal coverage check; four are available through the same API.</p>
+<table><thead><tr><th>Execution mode</th><th>Execution seconds</th></tr></thead><tbody>
+<tr><td>Previous shared-prefix runner</td><td>21.91</td></tr>
+<tr><td>Serial with first-child engine reuse</td><td>13.97</td></tr>
+<tr><td>One managed worker (mean of two)</td><td>14.41</td></tr>
+<tr><td>Two managed workers (mean of two)</td><td>7.25</td></tr>
+<tr><td>Four managed workers (mean of two)</td><td>4.41</td></tr>
+</tbody></table>
+<p>The clean benchmark ran without concurrent validation jobs on macOS arm64 with Deno 2.9.7. Compilation/preparation took 7.90 seconds once. Pool startup took 1.56, 1.61 and 2.06 seconds for one, two and four workers, respectively, separately from execution. Timing is advisory and never changes case selection. See <a href="2026-11-23-pglite-pool.json">raw measurements and code identity</a>.</p>
+<p>The four-worker execution is about five times faster than the previous generated runner. The earlier warm authored baseline was 17 cases in 7.67 seconds; its provider, retry and other independent checks differ, so the speed comparison does not justify deleting those tests.</p>
+<p>At each branch, one child retains the live engine and siblings reopen immutable filesystem checkpoints. This lowers opens from 60 to 35. Eight first-input subtrees preserve prefix sharing and execute 157 deliveries instead of 319 independent deliveries. Each worker owns at most one live engine; idle workers retain only pristine images. Explicit close drains work; failure or cancellation terminates the pool and discards isolated state. No live WebAssembly heap is cloned.</p>
+<p>Recurring framework checks compare selected branching subtrees with serial histories and repeat them on the existing pool, avoiding a second fixture setup. Generic tests cover bounded concurrency, stable order, initialization/job/worker/clone failures, cancellation and close. The full worker-count parity matrix is an explicit benchmark, not an extra recurring test battery.</p>
+<p>Engineer review found no resource-lifetime defects and requested exhaustive recurring parity; the smaller gated regression plus explicit full benchmark was retained to avoid redundant execution. QA found no actionable issues. Implementation used Terra high and reviews Terra medium through the Pronto-turn skill. No rendered behavior changed.</p>
+<p data-gates>Validation: doctor, final generate, lint, build and test exited 0. The final Cortex coverage check, including framework regressions, completed in 32 seconds. Type checks and focused lint passed; the clean full-catalog benchmark passed. Browser integration was not rerun because only internal test drivers changed.</p>
+</article></body></html>

@@ -1,3 +1,6 @@
+import { suite } from "./battery.ts";
+const testCase = suite({ id: "pictures-same-origin-migration", host: "pglite", origin: "authored", worker: { module: import.meta.url, size: 2 } });
+
 import { fileURLToPath } from "node:url";
 // Cards imported from the app that served snapcards.fun before this one could
 // name their pictures by its address, and the page's CSP let every deployment
@@ -13,14 +16,15 @@ const app = fileURLToPath(new URL("..", import.meta.url));
 const mecha = fileURLToPath(import.meta.resolve("@bonisoft3/mecha/"));
 const read = (path: string) => Deno.readTextFile(new URL(`../${path}`, import.meta.url));
 const pgroll: Record<string, { operations: Record<string, unknown>[] }> = {};
-for await (const file of Deno.readDir(new URL("../services/database/pgroll", import.meta.url))) {
-  pgroll[file.name.replace(/\.json$/, "")] = JSON.parse(await read(`services/database/pgroll/${file.name}`));
+for await (const file of Deno.readDir(new URL("../.pronto/database/pgroll", import.meta.url))) {
+  if (!file.name.endsWith(".json")) continue;
+  pgroll[file.name.replace(/\.json$/, "")] = JSON.parse(await read(`.pronto/database/pgroll/${file.name}`));
 }
 const name = "20261115_pictures_same_origin";
 const object = "/img/insecure/plain/s3://mecha-objects/imported/a.webp";
 
-Deno.test("a picture named by snapcards.fun's address is named by its path, and a rerun changes nothing", async () => {
-  const files = await releaseFiles(app, mecha, JSON.parse(await read("shell/shell.json")).migrations);
+testCase("a picture named by snapcards.fun's address is named by its path, and a rerun changes nothing", async () => {
+  const files = await releaseFiles(app, mecha, JSON.parse(await read(".pronto/shell/index.json")).migrations);
   const scripts = pgrollScripts(pgroll);
   const db = await createDatabase({});
   try {

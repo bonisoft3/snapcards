@@ -1,0 +1,88 @@
+{
+  "durability": "live",
+  "fields": [
+    {
+      "bounds": {
+        "regex": "^[0-9a-f]{16}:draft-(cheap|heavy)$"
+      },
+      "name": "id",
+      "pk": true,
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMin": 0
+      },
+      "name": "topic",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMin": 0
+      },
+      "name": "category",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMin": 0
+      },
+      "name": "locale",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMin": 0
+      },
+      "name": "region",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "intMin": 0,
+        "intMax": 20
+      },
+      "name": "card_count",
+      "type": "int32",
+      "required": true
+    },
+    {
+      "defaulted": true,
+      "default": "idle",
+      "enum": [
+        "idle",
+        "drafting",
+        "illustrating",
+        "done",
+        "failed"
+      ],
+      "machine": true,
+      "name": "status",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMin": 0
+      },
+      "name": "set_id",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMin": 0
+      },
+      "default": "",
+      "defaulted": true,
+      "name": "details",
+      "type": "string",
+      "required": true
+    }
+  ]
+}

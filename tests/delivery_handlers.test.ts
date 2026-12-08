@@ -1,3 +1,6 @@
+import { suite } from "./battery.ts";
+const testCase = suite({ id: "delivery_handlers", host: "reducer", origin: "authored" });
+
 // The assertions below state a leaf's world and its event side by side; the
 // leaf itself takes them as XState's one argument.
 // deno-lint-ignore no-explicit-any
@@ -46,7 +49,7 @@ const answer = (kind: string, q: string, places: Row[]) => ({
 
 // Regression: a delete of a row the store does not hold throws, and aborts
 // the batch it rides in, which left the old list on screen.
-Deno.test("a search answer becomes s0..s4, deleting only offers still shown", () => {
+testCase("a search answer becomes s0..s4, deleting only offers still shown", () => {
   const { updates } = found(
     { rows: { delivery_draft: [draft()], place_suggestion: [{ id: "s3", ...place() }], place_answer: [answer("search", "rua augusta 150", [place(), place({ line1: "Rua Augusta, 150" })])] } },
     { type: "found", detail: { kind: "search", q: "rua augusta 150", lang: "pt" } },
@@ -55,7 +58,7 @@ Deno.test("a search answer becomes s0..s4, deleting only offers still shown", ()
   assertEquals(updates[1].row!.line1, "Rua Augusta, 150");
 });
 
-Deno.test("an answer to a search the reader has submitted past is dropped", () => {
+testCase("an answer to a search the reader has submitted past is dropped", () => {
   const { updates } = found(
     { rows: { delivery_draft: [draft({ search_q: "rua augusta 1508" })], place_answer: [answer("search", "rua augusta 150", [place()])] } },
     { type: "found", detail: { kind: "search", q: "rua augusta 150", lang: "pt" } },
@@ -63,11 +66,11 @@ Deno.test("an answer to a search the reader has submitted past is dropped", () =
   assertEquals(updates, []);
 });
 
-Deno.test("an answer the memo does not hold is the app's bug", () => {
+testCase("an answer the memo does not hold is the app's bug", () => {
   assertThrows(() => found({ rows: { delivery_draft: [draft()], place_answer: [] } }, { type: "found", detail: { kind: "search", q: "rua augusta 150", lang: "pt" } }));
 });
 
-Deno.test("the pin's street is offered only where it is not the street in the fields", () => {
+testCase("the pin's street is offered only where it is not the street in the fields", () => {
   const at = draft({ pin_latitude: "-23.556100", pin_longitude: "-46.659200", pin_q: "-23.556100,-46.659200" });
   const ask = (line1: string, shown: Row[] = []) =>
     offers(
@@ -88,7 +91,7 @@ Deno.test("the pin's street is offered only where it is not the street in the fi
 
 // Regression: the street-address offer was weighed only when its answer
 // arrived, so a pin dragged away afterwards was never offered back.
-Deno.test("the fields' street is offered whenever it lies more than 50 m from the pin, however late the pin moved", () => {
+testCase("the fields' street is offered whenever it lies more than 50 m from the pin, however late the pin moved", () => {
   const fields = { line1: "Rua Augusta, 1508", postal_code: "01305-000", city: "São Paulo", region: "SP", country: "BR" };
   const q = "Rua Augusta, 1508 01305-000 São Paulo SP BR";
   const ask = (lat: string) =>
@@ -100,7 +103,7 @@ Deno.test("the fields' street is offered whenever it lies more than 50 m from th
   assertEquals(ask("-23.560100"), [["put", "address"]]);
 });
 
-Deno.test("an offer already shown as it should be is not written again", () => {
+testCase("an offer already shown as it should be is not written again", () => {
   const at = draft({ pin_latitude: "-23.556100", pin_longitude: "-46.659200", pin_q: "-23.556100,-46.659200", line1: "Rua Augusta, 1508" });
   const near = place({ line1: "Rua Haddock Lobo, 595" });
   const { updates } = offers({ rows: { delivery_draft: [at], place_suggestion: [{ id: "pin", ...near }], place_answer: [answer("reverse", at.pin_q, [near])] } }, { type: "mutation" });
@@ -109,17 +112,17 @@ Deno.test("an offer already shown as it should be is not written again", () => {
 
 // Regression: "Use my location" as the first act patched a draft no keystroke
 // had written yet, and the store refused it.
-Deno.test("the reader's position starts the draft when it is their first act", () => {
+testCase("the reader's position starts the draft when it is their first act", () => {
   const { updates } = pin({ rows: { delivery_draft: [] } }, { type: "pin", detail: { latitude: "-23.1", longitude: "-46.2", source: "gps" } });
   assertEquals([updates[0].op, updates[0].row!.pin_q, updates[0].row!.text], ["put", "-23.1,-46.2", ""]);
 });
 
-Deno.test("a pin from the map or the reader's position moves the pin alone", () => {
+testCase("a pin from the map or the reader's position moves the pin alone", () => {
   const { updates } = pin({ rows: { delivery_draft: [draft()] } }, { type: "pin", detail: { latitude: "-23.1", longitude: "-46.2", source: "gps" } });
   assertEquals(updates[0].row, { pin_latitude: "-23.1", pin_longitude: "-46.2", pin_source: "gps", pin_q: "-23.1,-46.2", step: "details", near: "-23.1,-46.2", text: "" });
 });
 
-Deno.test("a search suggestion places the pin, fills the postal fields, and completes the search box minimally", () => {
+testCase("a search suggestion places the pin, fills the postal fields, and completes the search box minimally", () => {
   const { updates } = accept({ rows: { delivery_draft: [draft()], place_suggestion: [{ id: "s0", ...place() }] } }, { type: "click", id: "s0" });
   const row = updates[0].row!;
   assertEquals(row.line1, "Rua Augusta, 1508");
@@ -132,7 +135,7 @@ Deno.test("a search suggestion places the pin, fills the postal fields, and comp
   assertEquals(updates.slice(2), []);
 });
 
-Deno.test("accepting a suggestion disambiguates the search box against sibling suggestions and covers a typed house number", () => {
+testCase("accepting a suggestion disambiguates the search box against sibling suggestions and covers a typed house number", () => {
   const s0 = { id: "s0", ...place({ line1: "Rua Augusta", district: "Consolação", city: "São Paulo" }) };
   const s1 = { id: "s1", ...place({ line1: "Rua Augusta", district: "Cerqueira César", city: "São Paulo" }) };
   const disambiguated = accept(
@@ -149,7 +152,7 @@ Deno.test("accepting a suggestion disambiguates the search box against sibling s
   assertEquals(withTypedNum.text, "Rua Augusta, 1508");
 });
 
-Deno.test("the reader's position, once its street is known, is written in the search box and searched near them", () => {
+testCase("the reader's position, once its street is known, is written in the search box and searched near them", () => {
   const here = draft({ text: "", search_q: "", pin_latitude: "-23.1", pin_longitude: "-46.2", pin_source: "gps", pin_q: "-23.1,-46.2" });
   const street = answer("reverse", "-23.1,-46.2", [place({ line1: "Rua Vergueiro, 3000", city: "São Paulo" })]);
   const arrived = found({ rows: { delivery_draft: [here], place_answer: [street] } }, { type: "found", detail: { kind: "reverse", q: "-23.1,-46.2", lang: "pt" } });
@@ -170,7 +173,7 @@ Deno.test("the reader's position, once its street is known, is written in the se
 
 // Regression: the toggle read the pin's source, so picking a suggestion
 // turned the reader's position off and pressing it again turned it back on.
-Deno.test("the reader's position stays on, wherever the pin goes, until they turn it off", () => {
+testCase("the reader's position stays on, wherever the pin goes, until they turn it off", () => {
   const on = pin({ rows: { delivery_draft: [draft()] } }, { type: "pin", detail: { latitude: "-23.1", longitude: "-46.2", source: "gps" } });
   assertEquals(on.updates[0].row!.near, "-23.1,-46.2");
   const picked = accept({ rows: { delivery_draft: [draft({ near: "-23.1,-46.2" })], place_suggestion: [{ id: "s0", ...place() }] } }, { type: "click", id: "s0" });
@@ -179,7 +182,7 @@ Deno.test("the reader's position stays on, wherever the pin goes, until they tur
   assertEquals("near" in dropped.updates[0].row!, false);
 });
 
-Deno.test("turning the position off forgets it, takes away a pin that was it, and leaves every word", () => {
+testCase("turning the position off forgets it, takes away a pin that was it, and leaves every word", () => {
   const off = { type: "pin", detail: { latitude: "", longitude: "", source: "" } };
   const atHome = pin({ rows: { delivery_draft: [draft({ near: "-23.1,-46.2", pin_source: "gps", pin_q: "-23.1,-46.2" })] } }, off);
   assertEquals(atHome.updates, [{ op: "patch", entity: "delivery_draft", id: "draft", row: { near: "", pin_latitude: "", pin_longitude: "", pin_source: "", pin_q: "" } }]);
@@ -204,13 +207,13 @@ Deno.test("turning the position off forgets it, takes away a pin that was it, an
   assertEquals(elsewhere.updates, [{ op: "patch", entity: "delivery_draft", id: "draft", row: { near: "" } }]);
 });
 
-Deno.test("a search asked with the position on carries it, after a tab", async () => {
+testCase("a search asked with the position on carries it, after a tab", async () => {
   const submitted = positional((0, eval)(await Deno.readTextFile(new URL("../shell/handlers/delivery_submitted.js", import.meta.url)))) as (state: { items: Row[] }) => string;
   assertEquals(submitted({ items: [draft({ text: "rua augusta", near: "-23.1,-46.2" })] }), "rua augusta\t-23.1,-46.2");
   assertEquals(submitted({ items: [draft({ text: "rua augusta", near: "" })] }), "rua augusta");
 });
 
-Deno.test("the pin's offer fills the fields and leaves the pin; the fields' offer moves the pin and leaves the fields", () => {
+testCase("the pin's offer fills the fields and leaves the pin; the fields' offer moves the pin and leaves the fields", () => {
   const rows = { delivery_draft: [draft()], place_suggestion: [{ id: "pin", ...place() }, { id: "address", ...place() }] };
   const fromPin = accept({ rows }, { type: "click", id: "pin" }).updates;
   assertEquals("pin_latitude" in fromPin[0].row!, false);
@@ -220,7 +223,7 @@ Deno.test("the pin's offer fills the fields and leaves the pin; the fields' offe
   assertEquals(toAddress.pin_q, "-23.556100,-46.659200");
 });
 
-Deno.test("applied offers are kept to the eight the order carries, oldest dropped", () => {
+testCase("applied offers are kept to the eight the order carries, oldest dropped", () => {
   const many = Array.from({ length: 8 }, (_, i) => ({ id: `a${i}`, source: "search", label: `old ${i}` }));
   const { updates } = accept({ rows: { delivery_draft: [draft()], delivery_choice: many.reverse(), place_suggestion: [{ id: "s0", ...place() }] } }, { type: "click", id: "s0" });
   const kept = updates.filter((u) => u.entity === "delivery_choice");
@@ -229,14 +232,14 @@ Deno.test("applied offers are kept to the eight the order carries, oldest droppe
   assertEquals(kept[7].row!.label, place().label);
 });
 
-Deno.test("an event that is not the handler's writes nothing", () => {
+testCase("an event that is not the handler's writes nothing", () => {
   assertEquals(found({ rows: {} }, { type: "click", id: "x" }).updates, []);
   assertEquals(offers({ rows: {} }, { type: "click", id: "x" }).updates, []);
   assertEquals(pin({ rows: {} }, { type: "click", id: "x" }).updates, []);
   assertEquals(accept({ rows: {} }, { type: "mutation" }).updates, []);
 });
 
-Deno.test("an offer writes only what it names: a place with no postcode leaves the reader's", () => {
+testCase("an offer writes only what it names: a place with no postcode leaves the reader's", () => {
   const row = accept(
     { rows: { delivery_draft: [draft({ postal_code: "01305-000" })], place_suggestion: [{ id: "s0", ...place({ postal_code: "" }) }] } },
     { type: "click", id: "s0" },
@@ -248,7 +251,7 @@ Deno.test("an offer writes only what it names: a place with no postcode leaves t
 // Regression: a place with no bairro left the last street's, so a new street
 // went out beside an old neighbourhood; changing from one street to another also
 // clears the old apartment line.
-Deno.test("a new street replaces the bairro, named or not, and clears a prior street's apartment", () => {
+testCase("a new street replaces the bairro, named or not, and clears a prior street's apartment", () => {
   const row = accept(
     { rows: { delivery_draft: [draft({ line1: "Rua Haddock Lobo, 595", line2: "Apto 72", district: "Consolação" })], place_suggestion: [{ id: "s0", ...place({ district: "" }) }] } },
     { type: "click", id: "s0" },
@@ -257,13 +260,13 @@ Deno.test("a new street replaces the bairro, named or not, and clears a prior st
   assertEquals(row.line2, "");
 });
 
-Deno.test("a pin over a park, with no street, offers nothing to fill", () => {
+testCase("a pin over a park, with no street, offers nothing to fill", () => {
   const at = draft({ pin_latitude: "-23.5", pin_longitude: "-46.6", pin_q: "-23.5,-46.6", line1: "Rua Augusta, 1508" });
   const { updates } = offers({ rows: { delivery_draft: [at], place_answer: [answer("reverse", at.pin_q, [place({ line1: "" })])] } }, { type: "mutation" });
   assertEquals(updates, []);
 });
 
-Deno.test("a search list answers its own search: a newer or cleared one takes it off the screen", () => {
+testCase("a search list answers its own search: a newer or cleared one takes it off the screen", () => {
   const shown = [{ id: "s0", ...place(), q: "rua augusta 150" }, { id: "s1", ...place(), q: "rua augusta 150" }];
   const ask = (search_q: string) =>
     offers({ rows: { delivery_draft: [draft({ search_q })], place_suggestion: shown } }, { type: "mutation" }).updates.map((u) => [u.op, u.id]);
@@ -277,7 +280,7 @@ Deno.test("a search list answers its own search: a newer or cleared one takes it
   assertEquals(put.row!.q, "rua augusta 150");
 });
 
-Deno.test("the address question is the committed fields, the changing one read from its event", async () => {
+testCase("the address question is the committed fields, the changing one read from its event", async () => {
   const addressQ = await load("delivery_address_q") as unknown as (s: unknown, e: unknown, p: unknown) => string;
   const row = { line1: "Rua Augusta, 1508", line2: "Apto 42", district: "Consolação", postal_code: "", city: "São Paulo", region: "SP", country: "" };
   assertEquals(addressQ({ items: [row] }, { value: "BR" }, { field: "country" }), "Rua Augusta, 1508 Consolação São Paulo SP BR");
@@ -292,7 +295,7 @@ Deno.test("the address question is the committed fields, the changing one read f
   assertEquals(addressQ({ items: [{ ...row, order_id: "ord-123" }] }, { value: "" }, { what: "order_id" }), "");
 });
 
-Deno.test("staleness columns on the draft track street changes and pin refreshes across offers and pins", () => {
+testCase("staleness columns on the draft track street changes and pin refreshes across offers and pins", () => {
   const fullDraft = draft({
     line1: "Rua Augusta, 1508",
     line2: "Apto 42",
@@ -319,7 +322,7 @@ Deno.test("staleness columns on the draft track street changes and pin refreshes
   assertEquals(pinned.pin_stale, "false");
 });
 
-Deno.test("applying the pin's offer withdraws the question about the fields it replaced", async () => {
+testCase("applying the pin's offer withdraws the question about the fields it replaced", async () => {
   const offer = { id: "pin", ...place({ line1: "Rua Haddock Lobo, 595" }) };
   const out = await accept(
     { rows: { place_suggestion: [offer], delivery_draft: [draft({ address_q: "rua augusta 1508", line1: "Rua Augusta, 1508" })], delivery_choice: [] } },
@@ -336,7 +339,7 @@ Deno.test("applying the pin's offer withdraws the question about the fields it r
   );
   if (!fold.updates.some((u) => u.op === "delete" && u.id === "address")) throw new Error("The stale address offer stayed on screen");
 });
-Deno.test("applying the address offer moves only the pin, and keeps the question", async () => {
+testCase("applying the address offer moves only the pin, and keeps the question", async () => {
   const out = await accept(
     { rows: { place_suggestion: [{ id: "address", ...place() }], delivery_draft: [draft({ address_q: "rua augusta 1508" })], delivery_choice: [] } },
     { type: "click", id: "address" },

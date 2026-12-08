@@ -1,12 +1,15 @@
+import { suite } from "./battery.ts";
+const testCase = suite({ id: "cortex", host: "reducer", origin: "authored" });
+
 import { machineAttribute, screenMarkup } from "./screen-markup.js";
 import assert from "node:assert/strict";
 
 const inputs = JSON.parse(await Deno.readTextFile(new URL("../.pronto/check-inputs.json", import.meta.url)));
-const shell = JSON.parse(await Deno.readTextFile(new URL("../shell/shell.json", import.meta.url)));
+const shell = JSON.parse(await Deno.readTextFile(new URL("../.pronto/shell/index.json", import.meta.url)));
 const markup = await screenMarkup("generate");
 const chart = machineAttribute(markup.match(/id="generation-form"[^>]*data-machine='([^']+)'/)![1]);
 
-Deno.test("every deck progress outcome reaches the attached generation form", () => {
+testCase("every deck progress outcome reaches the attached generation form", () => {
   const progress = shell.actors.generationProgress;
   assert.deepEqual(progress.match, { id: "set_id", run: "run" });
   assert.equal(chart.states.idle.invoke, undefined);
@@ -23,7 +26,7 @@ Deno.test("every deck progress outcome reaches the attached generation form", ()
   }
 });
 
-Deno.test("deletion follows only an accepted deck and Create belongs to its tab", () => {
+testCase("deletion follows only an accepted deck and Create belongs to its tab", () => {
   assert.deepEqual(shell.actors.generationDeck.match, { id: "set_id" });
   assert.deepEqual(shell.actors.generationDeck.require, ["run"]);
   assert.equal(shell.actors.generationDeck.missing, "signal:deck.removed");
@@ -36,7 +39,7 @@ Deno.test("deletion follows only an accepted deck and Create belongs to its tab"
   assert.match(markup, /id="generation-asks"[^>]*data-on-mutation="create_set"/);
 });
 
-Deno.test("print attachment retains the commerce and layout controls", async () => {
+testCase("print attachment retains the commerce and layout controls", async () => {
   const print = await screenMarkup("print");
   assert.match(print, /data-screen="print" data-commerce-mode="mock"/);
   const settings = machineAttribute(print.match(/class="print-container"[^>]*data-cortex="printRows"[^>]*data-machine='([^']+)'/)![1]);

@@ -3,51 +3,73 @@ FROM libraries_mecha-database-image AS migrate
 ARG BAYT_DIR
 WORKDIR /monorepo
 WORKDIR ./${BAYT_DIR}
-COPY services/database/pgroll/20261028_deck_press_actor_locks.json /pgroll/20261028_deck_press_actor_locks.json
-COPY services/database/pgroll/20261105_mecha_engines.json /pgroll/20261105_mecha_engines.json
-COPY services/database/pgroll/20261113_rule_argument_engines.json /pgroll/20261113_rule_argument_engines.json
-COPY services/database/pgroll/20261120_transition_engines.json /pgroll/20261120_transition_engines.json
-COPY services/database/pgroll/20261121_after_engines.json /pgroll/20261121_after_engines.json
-COPY services/database/pgroll/20261130_ses_engines.json /pgroll/20261130_ses_engines.json
-COPY services/database/pgroll/20261205_cached_engines.json /pgroll/20261205_cached_engines.json
-COPY services/database/pgroll/20261129_strict_engines.json /pgroll/20261129_strict_engines.json
-COPY services/database/pgroll/20261105_cortex_generation.json /pgroll/20261105_cortex_generation.json
-COPY services/database/pgroll/20261113_origin_reducers.json /pgroll/20261113_origin_reducers.json
-COPY services/database/pgroll/20261113_trigger_origin_reducers.json /pgroll/20261113_trigger_origin_reducers.json
-COPY services/database/pgroll/20261121_seed_restore_machines.json /pgroll/20261121_seed_restore_machines.json
-COPY services/database/pgroll/20261103_deck_takes_its_cards.json /pgroll/20261103_deck_takes_its_cards.json
-COPY services/database/pgroll/20261103_orphan_cards_gone.json /pgroll/20261103_orphan_cards_gone.json
-COPY services/database/pgroll/20261103_deck_takes_its_translations.json /pgroll/20261103_deck_takes_its_translations.json
-COPY services/database/pgroll/20261028_bounded_effect_jobs.json /pgroll/20261028_bounded_effect_jobs.json
-COPY services/database/pgroll/20261108_deck_cover.json /pgroll/20261108_deck_cover.json
-COPY services/database/pgroll/20261114_card_count_bound.json /pgroll/20261114_card_count_bound.json
-COPY services/database/pgroll/20261125_translation_lang_hi.json /pgroll/20261125_translation_lang_hi.json
-COPY services/database/pgroll/20261129_deck_created_at.json /pgroll/20261129_deck_created_at.json
-COPY services/database/pgroll/20261201_portable_json_aggregates.json /pgroll/20261201_portable_json_aggregates.json
-COPY services/database/pgroll/20261127_conversion.json /pgroll/20261127_conversion.json
-COPY services/database/pgroll/20261201_pronto_admin_member.json /pgroll/20261201_pronto_admin_member.json
-COPY services/database/pgroll/20261202_anon_public_select.json /pgroll/20261202_anon_public_select.json
-COPY services/database/pgroll/20261106_print_order.json /pgroll/20261106_print_order.json
-COPY services/database/pgroll/20261106_print_order_guards.json /pgroll/20261106_print_order_guards.json
-COPY services/database/pgroll/20261106_print_order_payments.json /pgroll/20261106_print_order_payments.json
-COPY services/database/pgroll/20261107_print_order_file.json /pgroll/20261107_print_order_file.json
-COPY services/database/pgroll/20261113_bounded_job_keys.json /pgroll/20261113_bounded_job_keys.json
-COPY services/database/pgroll/20261113_job_key_once.json /pgroll/20261113_job_key_once.json
-COPY services/database/pgroll/20261115_session_mode.json /pgroll/20261115_session_mode.json
-COPY services/database/pgroll/20261118_br_spiral_flip_deck.json /pgroll/20261118_br_spiral_flip_deck.json
-COPY services/database/pgroll/20261119_order_confirmation_thread.json /pgroll/20261119_order_confirmation_thread.json
-COPY services/database/pgroll/20261119_order_tracking_and_ship_mail.json /pgroll/20261119_order_tracking_and_ship_mail.json
-COPY services/database/pgroll/20261121_machine_clock.json /pgroll/20261121_machine_clock.json
-COPY services/database/pgroll/20261123_br_textbook_min_pages.json /pgroll/20261123_br_textbook_min_pages.json
-COPY services/database/pgroll/20261125_print_country_in.json /pgroll/20261125_print_country_in.json
-COPY services/database/pgroll/20261127_conversion_reducers.json /pgroll/20261127_conversion_reducers.json
-COPY services/database/pgroll/20261203_conversion_google_login.json /pgroll/20261203_conversion_google_login.json
-COPY services/database/pgroll/20261102_pictures_are_objects.json /pgroll/20261102_pictures_are_objects.json
-COPY services/database/pgroll/20261115_pictures_same_origin.json /pgroll/20261115_pictures_same_origin.json
-COPY --parents services/database/pgroll/20261028_deck_press_actor_locks.json services/database/pgroll/20261105_mecha_engines.json services/database/pgroll/20261113_rule_argument_engines.json services/database/pgroll/20261120_transition_engines.json services/database/pgroll/20261121_after_engines.json services/database/pgroll/20261130_ses_engines.json services/database/pgroll/20261205_cached_engines.json services/database/pgroll/20261129_strict_engines.json services/database/pgroll/20261105_cortex_generation.json services/database/pgroll/20261113_origin_reducers.json services/database/pgroll/20261113_trigger_origin_reducers.json services/database/pgroll/20261121_seed_restore_machines.json services/database/pgroll/20261103_deck_takes_its_cards.json services/database/pgroll/20261103_orphan_cards_gone.json services/database/pgroll/20261103_deck_takes_its_translations.json services/database/pgroll/20261028_bounded_effect_jobs.json services/database/pgroll/20261108_deck_cover.json services/database/pgroll/20261114_card_count_bound.json services/database/pgroll/20261125_translation_lang_hi.json services/database/pgroll/20261129_deck_created_at.json services/database/pgroll/20261201_portable_json_aggregates.json services/database/pgroll/20261127_conversion.json services/database/pgroll/20261201_pronto_admin_member.json services/database/pgroll/20261202_anon_public_select.json services/database/pgroll/20261106_print_order.json services/database/pgroll/20261106_print_order_guards.json services/database/pgroll/20261106_print_order_payments.json services/database/pgroll/20261107_print_order_file.json services/database/pgroll/20261113_bounded_job_keys.json services/database/pgroll/20261113_job_key_once.json services/database/pgroll/20261115_session_mode.json services/database/pgroll/20261118_br_spiral_flip_deck.json services/database/pgroll/20261119_order_confirmation_thread.json services/database/pgroll/20261119_order_tracking_and_ship_mail.json services/database/pgroll/20261121_machine_clock.json services/database/pgroll/20261123_br_textbook_min_pages.json services/database/pgroll/20261125_print_country_in.json services/database/pgroll/20261127_conversion_reducers.json services/database/pgroll/20261203_conversion_google_login.json services/database/pgroll/20261102_pictures_are_objects.json services/database/pgroll/20261115_pictures_same_origin.json ./
+COPY .pronto/database/pgroll/20261028_deck_press_actor_locks.json /pgroll/20261028_deck_press_actor_locks.json
+COPY .pronto/database/pgroll/20261105_mecha_engines.json /pgroll/20261105_mecha_engines.json
+COPY .pronto/database/pgroll/20261113_rule_argument_engines.json /pgroll/20261113_rule_argument_engines.json
+COPY .pronto/database/pgroll/20261120_transition_engines.json /pgroll/20261120_transition_engines.json
+COPY .pronto/database/pgroll/20261121_after_engines.json /pgroll/20261121_after_engines.json
+COPY .pronto/database/pgroll/20261129_strict_engines.json /pgroll/20261129_strict_engines.json
+COPY .pronto/database/pgroll/20261130_ses_engines.json /pgroll/20261130_ses_engines.json
+COPY .pronto/database/pgroll/20261205_cached_engines.json /pgroll/20261205_cached_engines.json
+COPY .pronto/database/pgroll/20261105_cortex_generation.json /pgroll/20261105_cortex_generation.json
+COPY .pronto/database/pgroll/20261113_origin_reducers.json /pgroll/20261113_origin_reducers.json
+COPY .pronto/database/pgroll/20261113_trigger_origin_reducers.json /pgroll/20261113_trigger_origin_reducers.json
+COPY .pronto/database/pgroll/20261121_seed_restore_machines.json /pgroll/20261121_seed_restore_machines.json
+COPY .pronto/database/pgroll/20261103_deck_takes_its_cards.json /pgroll/20261103_deck_takes_its_cards.json
+COPY .pronto/database/pgroll/20261103_orphan_cards_gone.json /pgroll/20261103_orphan_cards_gone.json
+COPY .pronto/database/pgroll/20261103_deck_takes_its_translations.json /pgroll/20261103_deck_takes_its_translations.json
+COPY .pronto/database/pgroll/20261028_bounded_effect_jobs.json /pgroll/20261028_bounded_effect_jobs.json
+COPY .pronto/database/pgroll/20261108_deck_cover.json /pgroll/20261108_deck_cover.json
+COPY .pronto/database/pgroll/20261114_card_count_bound.json /pgroll/20261114_card_count_bound.json
+COPY .pronto/database/pgroll/20261125_translation_lang_hi.json /pgroll/20261125_translation_lang_hi.json
+COPY .pronto/database/pgroll/20261129_deck_created_at.json /pgroll/20261129_deck_created_at.json
+COPY .pronto/database/pgroll/20261201_portable_json_aggregates.json /pgroll/20261201_portable_json_aggregates.json
+COPY .pronto/database/pgroll/20261127_conversion.json /pgroll/20261127_conversion.json
+COPY .pronto/database/pgroll/20261201_pronto_admin_member.json /pgroll/20261201_pronto_admin_member.json
+COPY .pronto/database/pgroll/20261202_anon_public_select.json /pgroll/20261202_anon_public_select.json
+COPY .pronto/database/pgroll/20261106_print_order.json /pgroll/20261106_print_order.json
+COPY .pronto/database/pgroll/20261106_print_order_guards.json /pgroll/20261106_print_order_guards.json
+COPY .pronto/database/pgroll/20261106_print_order_payments.json /pgroll/20261106_print_order_payments.json
+COPY .pronto/database/pgroll/20261107_print_order_file.json /pgroll/20261107_print_order_file.json
+COPY .pronto/database/pgroll/20261113_bounded_job_keys.json /pgroll/20261113_bounded_job_keys.json
+COPY .pronto/database/pgroll/20261113_job_key_once.json /pgroll/20261113_job_key_once.json
+COPY .pronto/database/pgroll/20261115_session_mode.json /pgroll/20261115_session_mode.json
+COPY .pronto/database/pgroll/20261118_br_spiral_flip_deck.json /pgroll/20261118_br_spiral_flip_deck.json
+COPY .pronto/database/pgroll/20261119_order_confirmation_thread.json /pgroll/20261119_order_confirmation_thread.json
+COPY .pronto/database/pgroll/20261119_order_tracking_and_ship_mail.json /pgroll/20261119_order_tracking_and_ship_mail.json
+COPY .pronto/database/pgroll/20261121_machine_clock.json /pgroll/20261121_machine_clock.json
+COPY .pronto/database/pgroll/20261123_br_textbook_min_pages.json /pgroll/20261123_br_textbook_min_pages.json
+COPY .pronto/database/pgroll/20261125_print_country_in.json /pgroll/20261125_print_country_in.json
+COPY .pronto/database/pgroll/20261127_conversion_reducers.json /pgroll/20261127_conversion_reducers.json
+COPY .pronto/database/pgroll/20261203_conversion_google_login.json /pgroll/20261203_conversion_google_login.json
+COPY .pronto/database/pgroll/20261102_pictures_are_objects.json /pgroll/20261102_pictures_are_objects.json
+COPY .pronto/database/pgroll/20261115_pictures_same_origin.json /pgroll/20261115_pictures_same_origin.json
+COPY .pronto/flags-release /pgroll/flags.release
+COPY config.json /pgroll/flags.config
+COPY flags.flagd.json /pgroll/flags.document
+COPY .pronto/flags.schema.sql /pgroll/flags.schema
+COPY .pronto/database/pgroll/engines.sql /pgroll/engines.sql
+COPY --parents .pronto/database/pgroll/20261028_deck_press_actor_locks.json .pronto/database/pgroll/20261105_mecha_engines.json .pronto/database/pgroll/20261113_rule_argument_engines.json .pronto/database/pgroll/20261120_transition_engines.json .pronto/database/pgroll/20261121_after_engines.json .pronto/database/pgroll/20261129_strict_engines.json .pronto/database/pgroll/20261130_ses_engines.json .pronto/database/pgroll/20261205_cached_engines.json .pronto/database/pgroll/20261105_cortex_generation.json .pronto/database/pgroll/20261113_origin_reducers.json .pronto/database/pgroll/20261113_trigger_origin_reducers.json .pronto/database/pgroll/20261121_seed_restore_machines.json .pronto/database/pgroll/20261103_deck_takes_its_cards.json .pronto/database/pgroll/20261103_orphan_cards_gone.json .pronto/database/pgroll/20261103_deck_takes_its_translations.json .pronto/database/pgroll/20261028_bounded_effect_jobs.json .pronto/database/pgroll/20261108_deck_cover.json .pronto/database/pgroll/20261114_card_count_bound.json .pronto/database/pgroll/20261125_translation_lang_hi.json .pronto/database/pgroll/20261129_deck_created_at.json .pronto/database/pgroll/20261201_portable_json_aggregates.json .pronto/database/pgroll/20261127_conversion.json .pronto/database/pgroll/20261201_pronto_admin_member.json .pronto/database/pgroll/20261202_anon_public_select.json .pronto/database/pgroll/20261106_print_order.json .pronto/database/pgroll/20261106_print_order_guards.json .pronto/database/pgroll/20261106_print_order_payments.json .pronto/database/pgroll/20261107_print_order_file.json .pronto/database/pgroll/20261113_bounded_job_keys.json .pronto/database/pgroll/20261113_job_key_once.json .pronto/database/pgroll/20261115_session_mode.json .pronto/database/pgroll/20261118_br_spiral_flip_deck.json .pronto/database/pgroll/20261119_order_confirmation_thread.json .pronto/database/pgroll/20261119_order_tracking_and_ship_mail.json .pronto/database/pgroll/20261121_machine_clock.json .pronto/database/pgroll/20261123_br_textbook_min_pages.json .pronto/database/pgroll/20261125_print_country_in.json .pronto/database/pgroll/20261127_conversion_reducers.json .pronto/database/pgroll/20261203_conversion_google_login.json .pronto/database/pgroll/20261102_pictures_are_objects.json .pronto/database/pgroll/20261115_pictures_same_origin.json .pronto/flags-release config.json flags.flagd.json .pronto/flags.schema.sql .pronto/database/pgroll/engines.sql ./
 COPY .bayt/Taskfile.yml .bayt/Taskfile.bayt.yml .bayt/bayt.migrate.json ./.bayt/
 ENTRYPOINT ["/migrate.sh"]
 CMD ["/pgroll", "00_initdb"]
+COPY <<'RECONCILE' /pgroll/flags.sql
+\ir flags.schema
+\getenv deployment PRONTO_DEPLOYMENT
+CREATE TEMP TABLE flag_input (line_number bigint GENERATED ALWAYS AS IDENTITY, line text) ON COMMIT DROP;
+\copy flag_input(line) FROM 'flags.config' WITH (FORMAT csv, QUOTE E'\x01', DELIMITER E'\x02')
+CREATE TEMP TABLE flag_defaults ON COMMIT DROP AS
+  SELECT (string_agg(line, E'\n' ORDER BY line_number)::jsonb)->'deployments'->:'deployment'->'flags' AS defaults
+  FROM flag_input;
+TRUNCATE flag_input;
+\copy flag_input(line) FROM 'flags.document' WITH (FORMAT csv, QUOTE E'\x01', DELIMITER E'\x02')
+CREATE TEMP TABLE flag_document ON COMMIT DROP AS
+  SELECT string_agg(line, E'\n' ORDER BY line_number)::jsonb AS document FROM flag_input;
+TRUNCATE flag_input;
+\copy flag_input(line) FROM 'flags.release'
+SELECT pronto_flags.seed(line, document, defaults) FROM flag_input, flag_document, flag_defaults;
+
+RECONCILE
 COPY <<'RECONCILE' /pgroll/databases.sql
 \getenv lake_password LAKE_PASSWORD
 \if :{?lake_password}
@@ -685,7 +707,7 @@ FROM busybox:musl@sha256:03db190ed4c1ceb1c55d179a0940e2d71d42130636a780272629735
 ARG BAYT_DIR
 WORKDIR /monorepo
 WORKDIR ./${BAYT_DIR}
-COPY --parents services/database/pgroll/20261028_deck_press_actor_locks.json services/database/pgroll/20261105_mecha_engines.json services/database/pgroll/20261113_rule_argument_engines.json services/database/pgroll/20261120_transition_engines.json services/database/pgroll/20261121_after_engines.json services/database/pgroll/20261130_ses_engines.json services/database/pgroll/20261205_cached_engines.json services/database/pgroll/20261129_strict_engines.json services/database/pgroll/20261105_cortex_generation.json services/database/pgroll/20261113_origin_reducers.json services/database/pgroll/20261113_trigger_origin_reducers.json services/database/pgroll/20261121_seed_restore_machines.json services/database/pgroll/20261103_deck_takes_its_cards.json services/database/pgroll/20261103_orphan_cards_gone.json services/database/pgroll/20261103_deck_takes_its_translations.json services/database/pgroll/20261028_bounded_effect_jobs.json services/database/pgroll/20261108_deck_cover.json services/database/pgroll/20261114_card_count_bound.json services/database/pgroll/20261125_translation_lang_hi.json services/database/pgroll/20261129_deck_created_at.json services/database/pgroll/20261201_portable_json_aggregates.json services/database/pgroll/20261127_conversion.json services/database/pgroll/20261201_pronto_admin_member.json services/database/pgroll/20261202_anon_public_select.json services/database/pgroll/20261106_print_order.json services/database/pgroll/20261106_print_order_guards.json services/database/pgroll/20261106_print_order_payments.json services/database/pgroll/20261107_print_order_file.json services/database/pgroll/20261113_bounded_job_keys.json services/database/pgroll/20261113_job_key_once.json services/database/pgroll/20261115_session_mode.json services/database/pgroll/20261118_br_spiral_flip_deck.json services/database/pgroll/20261119_order_confirmation_thread.json services/database/pgroll/20261119_order_tracking_and_ship_mail.json services/database/pgroll/20261121_machine_clock.json services/database/pgroll/20261123_br_textbook_min_pages.json services/database/pgroll/20261125_print_country_in.json services/database/pgroll/20261127_conversion_reducers.json services/database/pgroll/20261203_conversion_google_login.json services/database/pgroll/20261102_pictures_are_objects.json services/database/pgroll/20261115_pictures_same_origin.json ./
+COPY --parents .pronto/database/pgroll/20261028_deck_press_actor_locks.json .pronto/database/pgroll/20261105_mecha_engines.json .pronto/database/pgroll/20261113_rule_argument_engines.json .pronto/database/pgroll/20261120_transition_engines.json .pronto/database/pgroll/20261121_after_engines.json .pronto/database/pgroll/20261129_strict_engines.json .pronto/database/pgroll/20261130_ses_engines.json .pronto/database/pgroll/20261205_cached_engines.json .pronto/database/pgroll/20261105_cortex_generation.json .pronto/database/pgroll/20261113_origin_reducers.json .pronto/database/pgroll/20261113_trigger_origin_reducers.json .pronto/database/pgroll/20261121_seed_restore_machines.json .pronto/database/pgroll/20261103_deck_takes_its_cards.json .pronto/database/pgroll/20261103_orphan_cards_gone.json .pronto/database/pgroll/20261103_deck_takes_its_translations.json .pronto/database/pgroll/20261028_bounded_effect_jobs.json .pronto/database/pgroll/20261108_deck_cover.json .pronto/database/pgroll/20261114_card_count_bound.json .pronto/database/pgroll/20261125_translation_lang_hi.json .pronto/database/pgroll/20261129_deck_created_at.json .pronto/database/pgroll/20261201_portable_json_aggregates.json .pronto/database/pgroll/20261127_conversion.json .pronto/database/pgroll/20261201_pronto_admin_member.json .pronto/database/pgroll/20261202_anon_public_select.json .pronto/database/pgroll/20261106_print_order.json .pronto/database/pgroll/20261106_print_order_guards.json .pronto/database/pgroll/20261106_print_order_payments.json .pronto/database/pgroll/20261107_print_order_file.json .pronto/database/pgroll/20261113_bounded_job_keys.json .pronto/database/pgroll/20261113_job_key_once.json .pronto/database/pgroll/20261115_session_mode.json .pronto/database/pgroll/20261118_br_spiral_flip_deck.json .pronto/database/pgroll/20261119_order_confirmation_thread.json .pronto/database/pgroll/20261119_order_tracking_and_ship_mail.json .pronto/database/pgroll/20261121_machine_clock.json .pronto/database/pgroll/20261123_br_textbook_min_pages.json .pronto/database/pgroll/20261125_print_country_in.json .pronto/database/pgroll/20261127_conversion_reducers.json .pronto/database/pgroll/20261203_conversion_google_login.json .pronto/database/pgroll/20261102_pictures_are_objects.json .pronto/database/pgroll/20261115_pictures_same_origin.json .pronto/flags-release config.json flags.flagd.json .pronto/flags.schema.sql .pronto/database/pgroll/engines.sql ./
 ARG SOURCE_DATE_EPOCH
 ARG BAYT_CLAMP=1
 RUN if [ "${BAYT_CLAMP:-1}" != 0 ]; then { w=$(pwd); mkdir -p /.bayt-clamp && find "$w" -exec getfattr -dh {} + > /.bayt-clamp/x && if [ ! -s /.bayt-clamp/x ]; then cd / && cp -a "$w" /.bayt-clamp/w && rm -rf "$w" && mv /.bayt-clamp/w "$w"; fi && rm -rf /.bayt-clamp; } && find /monorepo/${BAYT_DIR} -exec touch -hd @${SOURCE_DATE_EPOCH:-0} {} + && { d=$(dirname /monorepo/${BAYT_DIR}); while [ "$d" != / ]; do touch -hd @${SOURCE_DATE_EPOCH:-0} "$d" || exit; d=$(dirname "$d"); done; }; fi
@@ -703,4 +725,3 @@ RUN if [ "${BAYT_CLAMP:-1}" != 0 ]; then { w=$(pwd); mkdir -p /.bayt-clamp && fi
 FROM scratch AS migrate_bayt
 COPY --from=migrate_bayt_ctxs /monorepo /monorepo
 COPY --from=snapcards-database_bayt /monorepo /monorepo
-COPY --from=snapcards-airlock-upgrade_bayt /monorepo /monorepo

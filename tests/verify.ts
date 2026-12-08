@@ -27,7 +27,19 @@ const screenIs = (page: Page, screen: string, timeout: number) =>
 
 // A read-only journey: nothing to undo.
 const deckEntry = {
-  spec: { screen: "deck", accepts: "accept-explore-deck", replaces: true },
+  spec: {
+    screen: "deck",
+    accepts: "accept-explore-deck",
+    replaces: true,
+    battery: {
+      id: "snapcards/verify/deck-entry",
+      planningCost: 1,
+      obligations: ["accept-explore-deck"],
+      host: "deployed-playwright",
+      isolation: "shared",
+      reuse: "opaque",
+    },
+  },
   async run(page: Page, ctx?: Ctx) {
     const base = `${ctx?.baseUrl ?? ctx?.targetUrl ?? ""}/en`;
     await page.goto(base, { waitUntil: "domcontentloaded" });
@@ -63,7 +75,18 @@ async function deleteDeck(page: Page, base: string, setId: string | null) {
 }
 
 const generate = {
-  spec: { screen: "generate", accepts: "accept-generate" },
+  spec: {
+    screen: "generate",
+    accepts: "accept-generate",
+    battery: {
+      id: "snapcards/verify/generate",
+      planningCost: 1,
+      obligations: ["accept-generate"],
+      host: "deployed-playwright",
+      isolation: "shared",
+      reuse: "opaque",
+    },
+  },
   async run(page: Page, ctx?: Ctx) {
     const base = `${ctx?.baseUrl ?? ctx?.targetUrl ?? ""}/en`;
     let setId: string | null = null;
@@ -182,7 +205,18 @@ const deleteOrder = (page: Page, id: string) => page.evaluate(async (order: stri
 // place, so a refusal by Stripe itself (ui_mode custom, 2026-11-14) passed acceptance.
 // Nothing is paid: the form mounting on a test-mode client secret is the claim.
 const printCheckout = {
-  spec: { screen: "print", accepts: "accept-print-live-session" },
+  spec: {
+    screen: "print",
+    accepts: "accept-print-live-session",
+    battery: {
+      id: "snapcards/verify/print-checkout",
+      planningCost: 1,
+      obligations: ["accept-print-live-session"],
+      host: "deployed-playwright",
+      isolation: "shared",
+      reuse: "opaque",
+    },
+  },
   async run(page: Page, ctx?: Ctx) {
     const base = `${ctx?.baseUrl ?? ctx?.targetUrl ?? ""}/en`;
     const statusIs = (state: string, timeout: number) =>
@@ -264,7 +298,18 @@ function deployedIdentity(ctx?: { deployment?: unknown }): { providers: string[]
 // a deployment with a broker redirects the providers it offers through the
 // broker instead.
 const googleSignIn = {
-  spec: { screen: "cards", accepts: "accept-signin-google" },
+  spec: {
+    screen: "cards",
+    accepts: "accept-signin-google",
+    battery: {
+      id: "snapcards/verify/google-sign-in",
+      planningCost: 1,
+      obligations: ["accept-signin-google"],
+      host: "deployed-playwright",
+      isolation: "shared",
+      reuse: "opaque",
+    },
+  },
   async run(page: Page, ctx?: Ctx) {
     const origin = new URL(ctx?.baseUrl ?? ctx?.targetUrl ?? "").origin;
     await page.goto(`${origin}/auth/oidc`, { waitUntil: "domcontentloaded" });

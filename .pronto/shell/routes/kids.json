@@ -1,0 +1,25 @@
+{
+  "path": "/kids",
+  "prerender": true,
+  "screen": "kids",
+  "nav": {
+    "label": "Picture Flashcards for Kids",
+    "strip": false
+  },
+  "files": {
+    "adapters": [],
+    "handlers": [],
+    "shared": [
+      "shell/shared/chrome-ready.css",
+      "shell/shared/chrome.css",
+      "shell/shared/nav.css",
+      "shell/shared/landing.css"
+    ],
+    "html": "shell/screens/kids.html",
+    "css": "shell/screens/kids.css"
+  },
+  "ssr": "ssg",
+  "states": [
+    "reading"
+  ]
+}

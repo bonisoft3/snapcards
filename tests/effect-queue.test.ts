@@ -1,3 +1,6 @@
+import { suite } from "./battery.ts";
+const testCase = suite({ id: "effect-queue", host: "pglite", origin: "authored", worker: { module: import.meta.url, size: 2 } });
+
 import assert from "node:assert/strict";
 import { PGlite } from "npm:@electric-sql/pglite@0.5.17";
 
@@ -32,7 +35,7 @@ const machines = async () => `
 // A device's key, which names its two text slots.
 const KEY = "0123456789abcdef";
 
-Deno.test("long heavy-text topics enqueue with bounded keys and intact ledger inputs", async () => {
+testCase("long heavy-text topics enqueue with bounded keys and intact ledger inputs", async () => {
   const db = new PGlite();
   try {
     await db.exec(await readMecha("services/durex/graphile.sql"));
@@ -57,7 +60,7 @@ Deno.test("long heavy-text topics enqueue with bounded keys and intact ledger in
   }
 });
 
-Deno.test("translation attempts share a committed revision and survive region resets", async () => {
+testCase("translation attempts share a committed revision and survive region resets", async () => {
   const db = new PGlite();
   const select = composed((0, eval)(await readApp("machines/play_select.js")));
   try {

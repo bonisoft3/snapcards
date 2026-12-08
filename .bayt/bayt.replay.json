@@ -25,6 +25,7 @@
       "AUTHENTICATOR_PASSWORD": "${AUTHENTICATOR_PASSWORD:-dev-authenticator-password}",
       "PGRST_JWT_SECRET": "${PGRST_JWT_SECRET:-mecha-dev-secret-please-override-32ch}",
       "POSTGRES_INITDB_ARGS": "--no-sync --encoding=UTF8 --auth=trust --locale-provider=icu --icu-locale=und --locale=C",
+      "PRONTO_DEPLOYMENT": "dev",
       "LAKE_PASSWORD": "${LAKE_PASSWORD:-dev-lake-password}",
       "LAKE_READER_PASSWORD": "${LAKE_READER_PASSWORD:-dev-lake-reader-password}"
     },

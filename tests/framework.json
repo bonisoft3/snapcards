@@ -1,0 +1,15 @@
+[
+  "tests/cortex-framework.test.ts",
+  "tests/cortex-root-image.test.ts",
+  "tests/cortex-authored-framework.test.ts",
+  "tests/cortex-provider-framework.test.ts",
+  "tests/cortex-rejections.test.ts",
+  "tests/cortex-oracles-framework.test.ts",
+  "tests/cortex-generated-oracles.test.ts",
+  "tests/cortex-planning.test.ts",
+  "tests/cortex-effects.test.ts",
+  "tests/cortex-incremental.test.ts",
+  "tests/host-machines.test.ts",
+  "tests/host-machine-report.test.ts",
+  "tests/host-browser-adapter.test.ts"
+]

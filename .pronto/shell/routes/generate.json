@@ -1,0 +1,35 @@
+{
+  "hatches": [
+    "window-print"
+  ],
+  "path": "/generate",
+  "screen": "generate",
+  "nav": {
+    "key": "nav_generate",
+    "label": "Generate"
+  },
+  "files": {
+    "adapters": [],
+    "handlers": [
+      "shell/handlers/count-step.js",
+      "shell/handlers/create_set.js",
+      "shell/handlers/generation-input.js",
+      "shell/handlers/legacy-generation-run.js",
+      "shell/handlers/localize_content.js",
+      "shell/handlers/play_select.js",
+      "shell/handlers/row-is.js",
+      "shell/handlers/tab-fill.js"
+    ],
+    "shared": [
+      "shell/shared/chrome-ready.css",
+      "shell/shared/chrome.css",
+      "shell/shared/nav.css"
+    ],
+    "html": "screens/generate.html",
+    "css": "shell/screens/generate.css"
+  },
+  "ssr": "ssr",
+  "states": [
+    "form"
+  ]
+}

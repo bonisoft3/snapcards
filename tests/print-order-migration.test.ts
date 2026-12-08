@@ -1,3 +1,6 @@
+import { suite } from "./battery.ts";
+const testCase = suite({ id: "print-order-migration", host: "pglite", origin: "authored", worker: { module: import.meta.url, size: 2 } });
+
 import { fileURLToPath } from "node:url";
 // Production's database ran print_order's own migration as release v0.21.0
 // (b485b2a5d4) generated it, and the payments migration as v0.22.0 did. An edge
@@ -13,11 +16,12 @@ const app = fileURLToPath(new URL("..", import.meta.url));
 const mecha = fileURLToPath(import.meta.resolve("@bonisoft3/mecha/"));
 const read = (path: string) => Deno.readTextFile(new URL(`../${path}`, import.meta.url));
 const pgroll: Record<string, { operations: Record<string, unknown>[] }> = {};
-for await (const file of Deno.readDir(new URL("../services/database/pgroll", import.meta.url))) {
-  pgroll[file.name.replace(/\.json$/, "")] = JSON.parse(await read(`services/database/pgroll/${file.name}`));
+for await (const file of Deno.readDir(new URL("../.pronto/database/pgroll", import.meta.url))) {
+  if (!file.name.endsWith(".json")) continue;
+  pgroll[file.name.replace(/\.json$/, "")] = JSON.parse(await read(`.pronto/database/pgroll/${file.name}`));
 }
 
-Deno.test("the order's own migration is the released bytes", async () => {
+testCase("the order's own migration is the released bytes", async () => {
   const kept = JSON.parse(await read("migrations/20261106_print_order.json"));
   assert.equal(await digest(kept.operations[0].sql.up), "a73b68c2e4a134fa8be101b3c42aa1d4bd8e80bc00a42f7a93ee5db0c28079d6");
   assert.deepEqual(pgroll["20261106_print_order"], kept);
@@ -34,8 +38,8 @@ Deno.test("the order's own migration is the released bytes", async () => {
   assert.equal(await digest(await read("migrations/baseline/802_signals.sql")), "591d0514da22592c3d52c3f4e2b07a3b73da2607b22fa57763cf0391cace3151");
 });
 
-Deno.test("an edge database that ran v0.21.0 takes the order's later migrations alone, and a fresh one builds the same", async () => {
-  const files = await releaseFiles(app, mecha, JSON.parse(await read("shell/shell.json")).migrations);
+testCase("an edge database that ran v0.21.0 takes the order's later migrations alone, and a fresh one builds the same", async () => {
+  const files = await releaseFiles(app, mecha, JSON.parse(await read(".pronto/shell/index.json")).migrations);
   const scripts = pgrollScripts(pgroll);
   const later = ["20261106_print_order_payments", "20261107_print_order_file"];
   // Releases carry their migrations in turn: a directory takes the order's two
@@ -148,7 +152,7 @@ Deno.test("an edge database that ran v0.21.0 takes the order's later migrations 
     }
     // The stamp timer-check compares against the program's: a carried machine
     // that drifts from the emitter's text fails here, not at the cluster's gate.
-    const [, signature] = /trg_print_order_status_timer_arm.{0,60}?IS DISTINCT FROM '+([0-9a-f]{64})/.exec(await read("bayt.json")) ?? [];
+    const [, signature] = /trg_print_order_status_timer_arm.{0,60}?IS DISTINCT FROM '+([0-9a-f]{64})/.exec(await read(".pronto/bayt/targets/timer-check.json")) ?? [];
     assert.equal((moved.timer[0] as { signature: string | null }).signature, signature, "the re-check timer is the program's interpreter");
     assert.deepEqual(moved.enqueue, [{ proname: "trg_card_art_status_machine", bounded: true }, { proname: "trg_print_order_status_machine", bounded: true }], "jobs are keyed by the ledger key's digest");
 

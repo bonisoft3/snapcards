@@ -1,0 +1,40 @@
+{
+  "hatches": [
+    "window-print",
+    "print-checkout"
+  ],
+  "path": "/print",
+  "screen": "print",
+  "nav": {
+    "key": "nav_print",
+    "label": "Print Studio"
+  },
+  "files": {
+    "adapters": [],
+    "handlers": [
+      "shell/handlers/create_set.js",
+      "shell/handlers/delivery_accept.js",
+      "shell/handlers/delivery_address_q.js",
+      "shell/handlers/delivery_found.js",
+      "shell/handlers/delivery_offers.js",
+      "shell/handlers/delivery_pin.js",
+      "shell/handlers/delivery_submitted.js",
+      "shell/handlers/is_key.js",
+      "shell/handlers/localize_content.js",
+      "shell/handlers/print_select.js",
+      "shell/handlers/row-is.js"
+    ],
+    "shared": [
+      "shell/shared/chrome-ready.css",
+      "shell/shared/chrome.css",
+      "shell/shared/nav.css",
+      "shell/shared/address-formats.css"
+    ],
+    "html": "screens/print.html",
+    "css": "shell/screens/print.css"
+  },
+  "ssr": "ssr",
+  "states": [
+    "ready"
+  ]
+}

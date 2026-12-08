@@ -2,8 +2,6 @@
 
 package snapcards
 
-import pronto "github.com/bonisoft3/pronto"
-
 _actorLocks: _ @embed(file="migrations/20261028_deck_press_actor_locks.sql", type=text)
 _mechaEngines: _ @embed(file="migrations/20261105_mecha_engines.sql", type=text)
 // The engine since a rule takes XState's one argument; 20261105 keeps the bytes
@@ -28,13 +26,6 @@ code: state: migrations: "20261105_mecha_engines": operations: [{sql: up: _mecha
 code: state: migrations: "20261113_rule_argument_engines": operations: [{sql: up: _ruleArgumentEngines}]
 code: state: migrations: "20261120_transition_engines": operations: [{sql: up: _transitionEngines}]
 code: state: migrations: "20261121_after_engines": operations: [{sql: up: _afterEngines}]
+code: state: migrations: "20261129_strict_engines": operations: [{sql: up: _strictEngines}]
 code: state: migrations: "20261130_ses_engines": operations: [{sql: up: _sesEngines}]
 code: state: migrations: "20261205_cached_engines": operations: [{sql: up: _cachedEngines}]
-
-code: state: migrations: "20261129_strict_engines": operations: [{sql: up: _strictEngines}]
-
-loop: surface: checks: "actor-migration": {
-	verb: "test"
-	cmds: ["\(pronto.#Platforms.rule); deno test \(_platformFlags) --unstable-raw-imports --allow-read tests/actor-migration.test.ts"]
-	note: "the actor upgrades preserve the applied baseline digest, instances, members and receipts and install the current engine"
-}

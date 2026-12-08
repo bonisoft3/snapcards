@@ -91,6 +91,9 @@
           "url": "${BRIDGE_ADS_URL:-http://ads-simulator:8080}"
         }
       },
+      "flags": {
+        "illustrationModel": "local"
+      },
       "identity": {
         "providers": []
       },
@@ -102,7 +105,7 @@
         "models": {
           "image": {
             "heavy": {
-              "secret": "AI_IMAGE_HEAVY",
+              "requestRoute": "google",
               "routes": {
                 "google": {
                   "provider": "google",
@@ -200,6 +203,9 @@
           "origin": "https://graph.facebook.com"
         }
       },
+      "flags": {
+        "illustrationModel": "google"
+      },
       "identity": {
         "providers": [
           "google",
@@ -215,7 +221,7 @@
         "models": {
           "image": {
             "heavy": {
-              "secret": "AI_IMAGE_HEAVY",
+              "requestRoute": "cloudflare",
               "routes": {
                 "google": {
                   "provider": "google",
@@ -308,6 +314,9 @@
         },
         "conversion-google-ads": null,
         "conversion-meta": null
+      },
+      "flags": {
+        "illustrationModel": "cloudflare"
       },
       "identity": {
         "broker": "https://id.bonisoft3.com",
@@ -411,6 +420,9 @@
           "bridge": "ads",
           "url": "${BRIDGE_ADS_URL:-http://ads-simulator:8080}"
         }
+      },
+      "flags": {
+        "illustrationModel": "local"
       },
       "identity": {
         "providers": []

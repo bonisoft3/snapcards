@@ -1,0 +1,221 @@
+{
+  "scope": "Mandatory authored work and budgeted generated exploration in one execution plan",
+  "fundedHostRun": {
+    "seconds": 210.171374958,
+    "exitCode": 0,
+    "log": "/tmp/snapcards-joint-host.log"
+  },
+  "host": {
+    "budget": {
+      "mandatoryFuel": 119,
+      "generatedFuel": 6,
+      "totalFuel": 125,
+      "generatedFuelBudget": 8
+    },
+    "mandatoryIndependentFuel": 138,
+    "operations": {
+      "opens": 26,
+      "deliveries": 60,
+      "checkpoints": 0,
+      "assertions": 29
+    },
+    "selected": [
+      "play-screen-controls",
+      "play-next-progress",
+      "play-complete-and-progress",
+      "mobile-library-navigation",
+      "mobile-header-controls-fit",
+      "initial-chrome-waits-for-screen",
+      "strip-one-selection",
+      "responsive-navigation",
+      "library-filters-persist",
+      "language-feedback-styles",
+      "mobile-featured-hero-link",
+      "deck-entry-history-fallback",
+      "served-title-stays",
+      "reopening-a-deck-asks-little",
+      "card-navigation-address",
+      "browse-collections",
+      "toggle-favorite",
+      "generate-set",
+      "deck-title-and-details",
+      "generate-preview-follows-generation",
+      "draft-per-device",
+      "edit-card-sheet",
+      "play-flip-card",
+      "print-checkout-demo",
+      "print-delivery",
+      "print-shop",
+      "print-vendor",
+      "print-studio-layout",
+      "generated:[\"phone\",[\"english\",\"english-deck\"]]"
+    ],
+    "omitted": [
+      "generated:[\"study\",[\"load\"]]",
+      "generated:[\"study\",[\"load\",\"remember-index\"]]",
+      "generated:[\"study\",[\"load\",\"remember-index\",\"next\"]]",
+      "generated:[\"study\",[\"load\",\"remember-index\",\"next\",\"dark\"]]",
+      "generated:[\"study\",[\"load\",\"remember-index\",\"next\",\"dark\",\"light\"]]",
+      "generated:[\"study\",[\"load\",\"remember-index\",\"next\",\"dark\",\"dark-to-auto\"]]",
+      "generated:[\"study\",[\"load\",\"remember-index\",\"next\",\"dark\",\"light\",\"auto\"]]",
+      "generated:[\"phone\",[\"english\"]]",
+      "generated:[\"phone\",[\"english\",\"hebrew\"]]",
+      "generated:[\"phone\",[\"english\",\"hebrew\",\"deck\"]]"
+    ],
+    "opaqueCases": [
+      "initial-chrome-waits-for-screen",
+      "strip-one-selection",
+      "responsive-navigation",
+      "library-filters-persist",
+      "language-feedback-styles",
+      "mobile-featured-hero-link",
+      "deck-entry-history-fallback",
+      "served-title-stays",
+      "reopening-a-deck-asks-little",
+      "card-navigation-address",
+      "browse-collections",
+      "toggle-favorite",
+      "generate-set",
+      "deck-title-and-details",
+      "generate-preview-follows-generation",
+      "draft-per-device",
+      "edit-card-sheet",
+      "play-flip-card",
+      "print-checkout-demo",
+      "print-delivery",
+      "print-shop",
+      "print-vendor",
+      "print-studio-layout"
+    ],
+    "advisory": {
+      "planningMs": 199.80958299999998,
+      "totalMs": 110014.572542
+    },
+    "statuses": {
+      "passed": 29,
+      "failed": 0,
+      "blocked": 0,
+      "skipped": 10
+    },
+    "bounds": {
+      "maxDepth": 6,
+      "maxCasesPerMachine": 32
+    }
+  },
+  "cortex": {
+    "authoredCases": 13,
+    "assertions": 41,
+    "arrows": 33,
+    "declaredArrows": 183,
+    "mandatoryFuel": 607,
+    "generatedFuel": 0,
+    "generatedFuelBudget": 0
+  },
+  "validation": {
+    "doctor": 0,
+    "generate": 0,
+    "lint": 0,
+    "build": 0,
+    "test": 0,
+    "integrateHost": 0,
+    "focusedPlannerAndMachineTests": "passed, including native/WASM parity and zero generated budget",
+    "review": "Terra engineer review found incorrect failure attribution; fixed and regression passed",
+    "framework": {
+      "exitCode": 0,
+      "testsPassed": 61,
+      "stepsPassed": 25,
+      "log": "/tmp/snapcards-joint-framework.log"
+    },
+    "zeroBudgetFullHost": 0
+  },
+  "limitations": [
+    "Only acceptance participates in this host plan; checkout, commerce, map and visual remain separate suites.",
+    "Two browser scenarios are declarative machines with five authored checkpoints; 23 existing acceptance bodies remain mandatory opaque operations.",
+    "Browser snapshots are unsupported; one worker continues shared prefixes with zero snapshot storage.",
+    "Opaque cost is one indivisible invocation; wall time is advisory and not a selection budget.",
+    "The 210.17-second host run is one observation, not evidence of a substantial speedup over the previous215.64-second run.",
+    "No manual browser playtest claimed; existing acceptance driver generated browser evidence.",
+    "Prepared test took9.616s; prepared zero-generated-fuel host took223.295s. Different budgets and single samples do not establish a wall-time improvement."
+  ],
+  "preparedRuns": [
+    {
+      "command": "./saytw test",
+      "environment": {},
+      "seconds": 9.616451875,
+      "exitCode": 0,
+      "log": "/tmp/snapcards-joint-prepared-test.log"
+    },
+    {
+      "command": "./saytw integrate@host",
+      "environment": {
+        "HOST_GENERATED_FUEL": "0",
+        "HOST_BATTERY_PROFILE": "planned"
+      },
+      "seconds": 223.29458375,
+      "exitCode": 0,
+      "log": "/tmp/snapcards-joint-prepared-host-zero.log"
+    }
+  ],
+  "zeroBudgetHost": {
+    "budget": {
+      "mandatoryFuel": 119,
+      "generatedFuel": 0,
+      "totalFuel": 119,
+      "generatedFuelBudget": 0
+    },
+    "selected": [
+      "play-screen-controls",
+      "play-next-progress",
+      "play-complete-and-progress",
+      "mobile-library-navigation",
+      "mobile-header-controls-fit",
+      "initial-chrome-waits-for-screen",
+      "strip-one-selection",
+      "responsive-navigation",
+      "library-filters-persist",
+      "language-feedback-styles",
+      "mobile-featured-hero-link",
+      "deck-entry-history-fallback",
+      "served-title-stays",
+      "reopening-a-deck-asks-little",
+      "card-navigation-address",
+      "browse-collections",
+      "toggle-favorite",
+      "generate-set",
+      "deck-title-and-details",
+      "generate-preview-follows-generation",
+      "draft-per-device",
+      "edit-card-sheet",
+      "play-flip-card",
+      "print-checkout-demo",
+      "print-delivery",
+      "print-shop",
+      "print-vendor",
+      "print-studio-layout"
+    ],
+    "omitted": [
+      "generated:[\"study\",[\"load\"]]",
+      "generated:[\"study\",[\"load\",\"remember-index\"]]",
+      "generated:[\"study\",[\"load\",\"remember-index\",\"next\"]]",
+      "generated:[\"study\",[\"load\",\"remember-index\",\"next\",\"dark\"]]",
+      "generated:[\"study\",[\"load\",\"remember-index\",\"next\",\"dark\",\"light\"]]",
+      "generated:[\"study\",[\"load\",\"remember-index\",\"next\",\"dark\",\"dark-to-auto\"]]",
+      "generated:[\"study\",[\"load\",\"remember-index\",\"next\",\"dark\",\"light\",\"auto\"]]",
+      "generated:[\"phone\",[\"english\"]]",
+      "generated:[\"phone\",[\"english\",\"hebrew\"]]",
+      "generated:[\"phone\",[\"english\",\"english-deck\"]]",
+      "generated:[\"phone\",[\"english\",\"hebrew\",\"deck\"]]"
+    ],
+    "statuses": {
+      "passed": 28,
+      "failed": 0,
+      "blocked": 0,
+      "skipped": 11
+    },
+    "advisory": {
+      "planningMs": 226.59937499999995,
+      "totalMs": 122323.468459
+    },
+    "allOriginalCaseIdentitiesRetained": true
+  }
+}

@@ -1,7 +1,10 @@
+import { suite } from "./battery.ts";
+const testCase = suite({ id: "smollm3-draft", host: "reducer", origin: "authored" });
+
 import assert from "node:assert/strict";
 import { issue } from "../effects/smollm3-draft.js";
 
-Deno.test("translation requests structured JSON and validates a full fifteen-card Hebrew result", async () => {
+testCase("translation requests structured JSON and validates a full fifteen-card Hebrew result", async () => {
   const cards = ["דוב קוטב", "אווז ים", "זאב ארקטי", "ארנבת ארקטית", "לווייתן בלוגה", "יונת הים", "גירית", "וולרוס", "תנשמת שלג", "פוקה", "אורקה", "שועל ארקטי", "נרוואל", "אייל הצפון", "בקר המושק"];
   const result = { name: "בעלי חיים של הקוטב הצפוני", category: "מדעי הטבע", cards };
   const topic = `north-pole :: [TRANSLATE:he] :: ${JSON.stringify({ name: "North Pole Animals", category: "Ciência Natural", cards: Array.from({ length: 15 }, (_, i) => `animal ${i}`) })}`;

@@ -1,10 +1,13 @@
+import { suite } from "../tests/battery.ts";
+const testCase = suite({ id: "checkout-ui", host: "playwright", origin: "authored" });
+
 import { strict as assert } from "node:assert";
 import { chromium } from "playwright";
 import { PDFDocument } from "@pdfme/pdf-lib";
 import { jpegSize } from "../commerce/catalogue.ts";
 
-const shell = JSON.parse(await Deno.readTextFile(new URL("../shell/shell.json", import.meta.url)));
-const printPath = new URL(`../${shell.routes.find((route: { screen: string }) => route.screen === "print").files.html}`, import.meta.url);
+const printRoute = JSON.parse(await Deno.readTextFile(new URL("../.pronto/shell/routes/print.json", import.meta.url)));
+const printPath = new URL(`../${printRoute.files.html}`, import.meta.url);
 
 // The static screen has no chart to bind these; the interpreter's are in acceptance.
 const asProdigi = `{
@@ -26,7 +29,7 @@ const fillAddress = async (page: any) => {
   await page.fill("#delivery-cpf", "12345678909");
 };
 
-Deno.test("Print checkout freezes one 3708×1263 file per card, in every script, and simulates without live calls", async () => {
+testCase("Print checkout freezes one 3708×1263 file per card, in every script, and simulates without live calls", async () => {
   const html = await Deno.readTextFile(printPath);
   // The screen's @import of the country shapes has no server here: inlined.
   const css = await Deno.readTextFile("../shell/shared/address-formats.css") + await Deno.readTextFile("../shell/screens/print.css");
@@ -359,7 +362,7 @@ Deno.test("Print checkout freezes one 3708×1263 file per card, in every script,
   }
 });
 
-Deno.test("Stripe charge units preserve zero-decimal currencies and ISK compatibility", async () => {
+testCase("Stripe charge units preserve zero-decimal currencies and ISK compatibility", async () => {
   const { currencyScale } = await import("./checkout.ts");
   for (
     const [currency, scale] of [["BRL", 100], ["JPY", 1], ["ISK", 100], [
@@ -486,7 +489,7 @@ const mountLive = async (page: any, messages: unknown, origin: string, path: str
   await page.locator('[data-screen="print"][data-commerce-mode="live"]').waitFor({ state: "attached" });
 };
 
-Deno.test("an order runs on its row: the price is quoted once a country is known, a cancelled session resumes, an expired one starts anew", async () => {
+testCase("an order runs on its row: the price is quoted once a country is known, a cancelled session resumes, an expired one starts anew", async () => {
   const messages = JSON.parse(await Deno.readTextFile("../messages/en.json"));
   const cluster = fakeCluster(await Deno.readTextFile("../shell/hatches/print-checkout.js"), await screenPage());
   const browser = await chromium.launch({ headless: true });
@@ -803,7 +806,7 @@ Deno.test("an order runs on its row: the price is quoted once a country is known
   }
 });
 
-Deno.test("a changed deck or stock is a new order with its own price", async () => {
+testCase("a changed deck or stock is a new order with its own price", async () => {
   const messages = JSON.parse(await Deno.readTextFile("../messages/en.json"));
   const cluster = fakeCluster(await Deno.readTextFile("../shell/hatches/print-checkout.js"), await screenPage());
   const browser = await chromium.launch({ headless: true });
@@ -936,7 +939,7 @@ Deno.test("a changed deck or stock is a new order with its own price", async () 
   }
 });
 
-Deno.test("the phone picker owns the calling code; the box keeps the national number however it arrives", async () => {
+testCase("the phone picker owns the calling code; the box keeps the national number however it arrives", async () => {
   const messages = JSON.parse(await Deno.readTextFile("../messages/en.json"));
   const cluster = fakeCluster(await Deno.readTextFile("../shell/hatches/print-checkout.js"), await screenPage());
   const browser = await chromium.launch({ headless: true });
@@ -1051,7 +1054,7 @@ Deno.test("the phone picker owns the calling code; the box keeps the national nu
   }
 });
 
-Deno.test("Print shop opens one print dialog for one A6 face per page, and never a partial deck", async () => {
+testCase("Print shop opens one print dialog for one A6 face per page, and never a partial deck", async () => {
   const messages = JSON.parse(await Deno.readTextFile("../messages/en.json"));
   const cluster = fakeCluster(await Deno.readTextFile("../shell/hatches/print-checkout.js"), await screenPage());
   const browser = await chromium.launch({ headless: true });
@@ -1169,7 +1172,7 @@ Deno.test("Print shop opens one print dialog for one A6 face per page, and never
   }
 });
 
-Deno.test("Order tracking page loads across devices from print_order_tracking and updates reactively through shipment and delivery", async () => {
+testCase("Order tracking page loads across devices from print_order_tracking and updates reactively through shipment and delivery", async () => {
   const messages = JSON.parse(await Deno.readTextFile("../messages/en.json"));
   const cluster = fakeCluster(await Deno.readTextFile("../shell/hatches/print-checkout.js"), await screenPage());
   const browser = await chromium.launch({ headless: true });

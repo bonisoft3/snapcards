@@ -41,6 +41,7 @@ export interface SimulatorOptions {
 	webhookUrl: string;
 	checkoutOrigin: string;
 	now?: () => number;
+	webhookFetch?: (request: Request) => Promise<Response>;
 }
 
 const encoder = new TextEncoder();
@@ -219,7 +220,7 @@ export function createSimulator(options: SimulatorOptions) {
 			const at = now();
 			const delivery: Delivery = { at, status: 0, error: null };
 			try {
-				const response = await fetch(options.webhookUrl, {
+				const response = await (options.webhookFetch ?? fetch)(new Request(options.webhookUrl, {
 					method: "POST",
 					headers: {
 						"Content-Type": "application/json; charset=utf-8",
@@ -228,7 +229,7 @@ export function createSimulator(options: SimulatorOptions) {
 					},
 					body: sent.payload,
 					signal: AbortSignal.timeout(10000),
-				});
+				}));
 				delivery.status = response.status;
 				await response.body?.cancel();
 			} catch (error) {

@@ -1,0 +1,22 @@
+{
+  "durability": "tab",
+  "fields": [
+    {
+      "enum": [
+        "next"
+      ],
+      "name": "id",
+      "pk": true,
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMin": 0
+      },
+      "name": "back",
+      "type": "string",
+      "required": true
+    }
+  ]
+}

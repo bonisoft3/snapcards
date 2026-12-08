@@ -3,11 +3,11 @@ FROM redpandadata/connect:4.114.0@sha256:481e8df48ed733f080623ae67f0dccc82d29ae5
 ARG BAYT_DIR
 WORKDIR /monorepo
 WORKDIR ./${BAYT_DIR}
-COPY docker/snapcards-favorite-recount.yaml /pipelines/snapcards-favorite-recount.yaml
-COPY docker/snapcards-deck-cover.yaml /pipelines/snapcards-deck-cover.yaml
-COPY docker/snapcards-favorite-count.yaml /pipelines/snapcards-favorite-count.yaml
-COPY docker/snapcards-deck-level.yaml /pipelines/snapcards-deck-level.yaml
-COPY --parents docker/snapcards-favorite-recount.yaml docker/snapcards-deck-cover.yaml docker/snapcards-favorite-count.yaml docker/snapcards-deck-level.yaml ./
+COPY .pronto/docker/snapcards-favorite-recount.yaml /pipelines/snapcards-favorite-recount.yaml
+COPY .pronto/docker/snapcards-deck-cover.yaml /pipelines/snapcards-deck-cover.yaml
+COPY .pronto/docker/snapcards-favorite-count.yaml /pipelines/snapcards-favorite-count.yaml
+COPY .pronto/docker/snapcards-deck-level.yaml /pipelines/snapcards-deck-level.yaml
+COPY --parents .pronto/docker/snapcards-favorite-recount.yaml .pronto/docker/snapcards-deck-cover.yaml .pronto/docker/snapcards-favorite-count.yaml .pronto/docker/snapcards-deck-level.yaml ./
 COPY .bayt/Taskfile.yml .bayt/Taskfile.bayt.yml .bayt/bayt.transform.json ./.bayt/
 CMD ["streams", "--no-api", "-r", "/cdc-trace.yaml", "/durable-retry.yaml", "/pipelines/snapcards-favorite-recount.yaml", "/pipelines/snapcards-deck-cover.yaml", "/pipelines/snapcards-favorite-count.yaml", "/pipelines/snapcards-deck-level.yaml"]
 COPY <<'CDCTRACE' /cdc-trace.yaml
@@ -273,7 +273,7 @@ FROM busybox:musl@sha256:03db190ed4c1ceb1c55d179a0940e2d71d42130636a780272629735
 ARG BAYT_DIR
 WORKDIR /monorepo
 WORKDIR ./${BAYT_DIR}
-COPY --parents docker/snapcards-favorite-recount.yaml docker/snapcards-deck-cover.yaml docker/snapcards-favorite-count.yaml docker/snapcards-deck-level.yaml ./
+COPY --parents .pronto/docker/snapcards-favorite-recount.yaml .pronto/docker/snapcards-deck-cover.yaml .pronto/docker/snapcards-favorite-count.yaml .pronto/docker/snapcards-deck-level.yaml ./
 ARG SOURCE_DATE_EPOCH
 ARG BAYT_CLAMP=1
 RUN if [ "${BAYT_CLAMP:-1}" != 0 ]; then { w=$(pwd); mkdir -p /.bayt-clamp && find "$w" -exec getfattr -dh {} + > /.bayt-clamp/x && if [ ! -s /.bayt-clamp/x ]; then cd / && cp -a "$w" /.bayt-clamp/w && rm -rf "$w" && mv /.bayt-clamp/w "$w"; fi && rm -rf /.bayt-clamp; } && find /monorepo/${BAYT_DIR} -exec touch -hd @${SOURCE_DATE_EPOCH:-0} {} + && { d=$(dirname /monorepo/${BAYT_DIR}); while [ "$d" != / ]; do touch -hd @${SOURCE_DATE_EPOCH:-0} "$d" || exit; d=$(dirname "$d"); done; }; fi

@@ -1,7 +1,11 @@
+import { suite } from "./battery.ts";
+const testCase = suite({ id: "card-art", host: "pglite", origin: "authored", worker: { module: import.meta.url, size: 2 } });
+
 import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
 import { createEdgeAirlock, type EdgeEffects } from "@bonisoft3/mecha/packages/mecha-edge/src/airlock.ts";
 import { type DispatchedRun, dispatchRun, edgeDeployment } from "@bonisoft3/mecha/packages/mecha-edge/src/dispatch.ts";
+import { flagHost } from "@bonisoft3/mecha/packages/flagd/host.ts";
 import { parseConfig } from "@bonisoft3/mecha/services/airlock/config.ts";
 import { cluster as cortexCluster } from "./cortex-cluster.ts";
 import * as illustrate from "../effects/illustrate-card.js";
@@ -10,8 +14,8 @@ import * as illustrate from "../effects/illustrate-card.js";
 // tier, the bounded enqueue migration, the edge airlock with the real
 // illustrate-card handler, a Workers AI binding that answers level 2's images by
 // prompt and translates by echoing (a redraw's description marked as English),
-// and a Gemini endpoint that answers level 3's on production's AI_IMAGE_HEAVY
-// route. Each image's prompt reaches the test as "<tier> <subject>…". The two
+// and a Gemini endpoint that answers level 3's on production's default flag
+// variant. Each image's prompt reaches the test as "<tier> <subject>…". The two
 // text effects answer what each test hands them.
 const app = fileURLToPath(new URL("../", import.meta.url));
 const mecha = fileURLToPath(import.meta.resolve("@bonisoft3/mecha/"));
@@ -40,10 +44,24 @@ type Images = (prompt: string) => string | Error;
 
 async function cluster() {
   const db = await cortexCluster();
-  const declarations = JSON.parse(await Deno.readTextFile(new URL("../services/airlock/effects.json", import.meta.url))).effects;
+  const declarations = JSON.parse(await Deno.readTextFile(new URL("../.pronto/airlock/effects.json", import.meta.url))).effects;
   const config = new URL("../config.json", import.meta.url);
   const deployment = edgeDeployment(parseConfig(await Deno.readTextFile(config), config.pathname), { PRONTO_DEPLOYMENT: "production" });
-  return { db, declarations, deployment };
+  const flags = JSON.parse(await Deno.readTextFile(new URL("../flags.flagd.json", import.meta.url)));
+  await db.query("SELECT pronto_flags.seed($1, $2, $3)", ["test-release", flags, deployment.section.flags]);
+  const host = flagHost();
+  // Browser PGlite has no pgl_step. Feed the stored definitions to the edge's flagd host in process.
+  const effectFlags = async () => {
+    const { rows } = await db.query<{ key: string; definition: unknown; evaluators: unknown }>(
+      "SELECT key, pronto_flags.effective(d) AS definition, evaluators FROM pronto_flags.definitions d WHERE definition #>> '{metadata,flagSetId}' IS NULL",
+    );
+    return Object.fromEntries(rows.map(({ key, definition, evaluators }) => {
+      const doc = { flags: { [key]: definition }, $evaluators: evaluators };
+      const { value } = host.execute({ doc, key, subject: null }) as { value: unknown };
+      return [key, value];
+    }));
+  };
+  return { db, declarations, deployment, effectFlags };
 }
 
 /** A device's two idle text slots, as create_set puts them when it mints the key. */
@@ -107,8 +125,8 @@ async function run(ctx: Awaited<ReturnType<typeof cluster>>, text: Record<string
     const queued: DispatchedRun[] = [];
     const airlock = createEdgeAirlock({ db: ctx.db, serialize: (fn) => fn(), effects, deployment: ctx.deployment, dispatch: (run) => Promise.resolve(void queued.push(run)), log: () => {} });
     await airlock.drain();
-    const object = { effectClaim: airlock.claim, effectAnswer: airlock.answer };
-    for (const run of queued) await dispatchRun(object, effects, run, ctx.deployment, {}, { env: { AI, AI_IMAGE_HEAVY: "google", GEMINI_API_KEY: "test" }, fetcher: gemini as never, log: () => {}, blobs });
+    const object = { effectClaim: airlock.claim, effectAnswer: airlock.answer, effectFlags: ctx.effectFlags };
+    for (const run of queued) await dispatchRun(object, effects, run, ctx.deployment, {}, { env: { AI, GEMINI_API_KEY: "test" }, fetcher: gemini as never, log: () => {}, blobs });
   }
   throw new Error("effects still owed after twelve passes");
 }
@@ -129,7 +147,7 @@ const done = (prefix: string) => ({ done: { topic: "frutas", cards_json: cards(p
 
 // One effect drew the whole deck: a capacity refusal on one card retried all
 // twenty through the backoff, and an NSFW refusal on another failed them all.
-Deno.test("a refused card fails alone, a capacity retry re-runs only its own card, and the deck settles partial", async () => {
+testCase("a refused card fails alone, a capacity retry re-runs only its own card, and the deck settles partial", async () => {
   const ctx = await cluster();
   try {
     await deck(ctx.db);
@@ -173,7 +191,7 @@ Deno.test("a refused card fails alone, a capacity retry re-runs only its own car
   }
 });
 
-Deno.test("a card's level 3 starts when its own level 2 settles, and every card drawn settles the deck done", async () => {
+testCase("a card's level 3 starts when its own level 2 settles, and every card drawn settles the deck done", async () => {
   const ctx = await cluster();
   try {
     await deck(ctx.db);
@@ -212,7 +230,7 @@ Deno.test("a card's level 3 starts when its own level 2 settles, and every card 
   }
 });
 
-Deno.test("a refused text fails its level's cards, attempts run out as unknown, and a deck nothing drew settles failed", async () => {
+testCase("a refused text fails its level's cards, attempts run out as unknown, and a deck nothing drew settles failed", async () => {
   const ctx = await cluster();
   try {
     await deck(ctx.db);
@@ -230,7 +248,7 @@ Deno.test("a refused text fails its level's cards, attempts run out as unknown, 
   }
 });
 
-Deno.test("counting art closes its facts read before deck-level actions change art", async () => {
+testCase("counting art closes its facts read before deck-level actions change art", async () => {
   const ctx = await cluster();
   try {
     await deck(ctx.db);
@@ -246,7 +264,7 @@ Deno.test("counting art closes its facts read before deck-level actions change a
   }
 });
 
-Deno.test("a deleted card leaves the counts and its settled art goes; the next call writes nothing", async () => {
+testCase("a deleted card leaves the counts and its settled art goes; the next call writes nothing", async () => {
   const ctx = await cluster();
   try {
     await deck(ctx.db);
@@ -274,7 +292,7 @@ const redraw = (db: Awaited<ReturnType<typeof cluster>>["db"], id: string, descr
 
 // A tab started each level from what it saw of deck_level, so a deck stalled whenever no
 // tab of its author stayed open; the levels now start from the rows themselves.
-Deno.test("deck-advance starts the cheap text once every card reached the server and the heavy text as the cheap one settles", async () => {
+testCase("deck-advance starts the cheap text once every card reached the server and the heavy text as the cheap one settles", async () => {
   const ctx = await cluster();
   try {
     await slots(ctx.db, KEY);
@@ -305,7 +323,7 @@ Deno.test("deck-advance starts the cheap text once every card reached the server
   }
 });
 
-Deno.test("a deck waiting for the heavy slot starts once it frees", async () => {
+testCase("a deck waiting for the heavy slot starts once it frees", async () => {
   const ctx = await cluster();
   try {
     await deck(ctx.db);
@@ -326,7 +344,7 @@ Deno.test("a deck waiting for the heavy slot starts once it frees", async () => 
 
 // Every visitor shared one cheap and one heavy slot: one device's deck waited on, and its
 // translations rewrote, another's. Each device's decks now run on that device's own slots.
-Deno.test("two devices generating the same title at once run on their own slots, never touch each other's rows, and both decks settle", async () => {
+testCase("two devices generating the same title at once run on their own slots, never touch each other's rows, and both decks settle", async () => {
   const ctx = await cluster();
   try {
     const keys = [KEY, "fedcba9876543210"];
@@ -373,7 +391,7 @@ Deno.test("two devices generating the same title at once run on their own slots,
 });
 
 // A tab's DB reset left its device holding a key whose slots were gone, so its decks never started.
-Deno.test("a deck whose device's slots the database lost puts them back and starts", async () => {
+testCase("a deck whose device's slots the database lost puts them back and starts", async () => {
   const ctx = await cluster();
   try {
     await deck(ctx.db, false);
@@ -390,7 +408,7 @@ Deno.test("a deck whose device's slots the database lost puts them back and star
 
 // The edit sheet's "Gerar de novo": a new run of the card's level-3 effect from the reader's
 // description, drawn as written; the card's art changes only when it is drawn.
-Deno.test("a redraw draws the reader's description as a new run of the card's level 3 and replaces its art; a refusal keeps the art", async () => {
+testCase("a redraw draws the reader's description as a new run of the card's level 3 and replaces its art; a refusal keeps the art", async () => {
   const ctx = await cluster();
   try {
     await deck(ctx.db);
@@ -434,7 +452,40 @@ Deno.test("a redraw draws the reader's description as a new run of the card's le
   }
 });
 
-Deno.test("a redraw is refused while the card's level 3 has not settled", async () => {
+testCase("a redraw uses the live illustration model and clearing its value restores the release model", async () => {
+  const ctx = await cluster();
+  try {
+    const card = `card-frutas-${KEY}-1`;
+    await deck(ctx.db);
+    await startCheap(ctx.db);
+    await run(ctx, { "smollm3-draft": done("cheap"), "heavy-draft": done("heavy") }, () => PNG, []);
+    const models: Array<[string, unknown]> = [];
+    async function draw() {
+      await redraw(ctx.db, card, "Um caju ao luar");
+      await run(ctx, {}, () => PNG, [], models);
+      assert.equal((await art3(ctx.db, card)).status, "drawn");
+    }
+    const flag = "illustrationModel";
+    await ctx.db.query(`UPDATE pronto_flags.definitions SET value_overrides =
+      jsonb_build_object('google', (definition->'variants'->'google') || jsonb_build_object('model', $2::text)) WHERE key = $1`,
+      [flag, "gemini-candidate-image"]);
+    await draw();
+    await ctx.db.query("UPDATE pronto_flags.definitions SET override_variant = 'cloudflare' WHERE key = $1", [flag]);
+    await draw();
+    await ctx.db.query("UPDATE pronto_flags.definitions SET value_overrides = value_overrides - 'google' WHERE key = $1", [flag]);
+    await draw();
+    await ctx.db.query("UPDATE pronto_flags.definitions SET override_variant = NULL WHERE key = $1", [flag]);
+    await draw();
+    assert.deepEqual(models, [
+      ["gemini-candidate-image", "1:1"], ["@cf/black-forest-labs/flux-1-schnell", undefined],
+      ["@cf/black-forest-labs/flux-1-schnell", undefined], ["gemini-3.1-flash-lite-image", "1:1"],
+    ]);
+  } finally {
+    await ctx.db.close();
+  }
+});
+
+testCase("a redraw is refused while the card's level 3 has not settled", async () => {
   const ctx = await cluster();
   try {
     await deck(ctx.db);
@@ -455,7 +506,7 @@ Deno.test("a redraw is refused while the card's level 3 has not settled", async 
 
 // A slot's set_id is any reader's to write, and generated ids look like curated ones, so the
 // shape of an id could not keep a slot's outcome off a curated deck's words.
-Deno.test("a curated deck takes no fan-out", async () => {
+testCase("a curated deck takes no fan-out", async () => {
   const ctx = await cluster();
   try {
     await ctx.db.exec(`INSERT INTO card_set (id, name, category, locale, region, count, cover_emoji)
@@ -471,7 +522,7 @@ Deno.test("a curated deck takes no fan-out", async () => {
 
 // The number was a browser's count over the decks it could see, so two tabs took the same
 // one and every reader's first deck continued someone else's sequence.
-Deno.test("a deck's number counts its owner's decks alone, and a deck with no owner has none", async () => {
+testCase("a deck's number counts its owner's decks alone, and a deck with no owner has none", async () => {
   const ctx = await cluster();
   try {
     const [ann, bob] = ["7c9e6679-7425-40de-944b-e07fc1f90ae7", "16fd2706-8baf-433b-82eb-8c7fada847da"];
@@ -490,7 +541,7 @@ Deno.test("a deck's number counts its owner's decks alone, and a deck with no ow
   }
 });
 
-Deno.test("Cortex starts and completes generation from stored cards without a browser wake", async () => {
+testCase("Cortex starts and completes generation from stored cards without a browser wake", async () => {
   const ctx = await cluster();
   try {
     await deck(ctx.db);

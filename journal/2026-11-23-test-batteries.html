@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Snapcards battery validation</title>
+<h1>Snapcards battery validation</h1>
+<p>2026-11-23. Internal testing change; no new visual design oracle was needed.</p>
+<ul>
+<li>Sayt doctor and generate passed. After the simplify and review fixes, build, lint, test and integrate@host all exited 0.</li>
+<li>Final battery reports contain 255 passing cases across 27 Deno suites and the 25-case acceptance suite; none failed, blocked or skipped.</li>
+<li>Generated SQL integration passed on PGlite and native PostgreSQL; the retained native pgroll upgrade also passed.</li>
+<li>Shared machine-test, database fixture, journey and virtual-clock regressions: 19 passed. Existing Pronto verifier tests: 10 passed.</li>
+<li>Docker composed-app integration failed before browser execution because Docker exhausted its predefined network subnets. The supported host profile passed all 25 acceptance journeys, seven checkout cases, 18 commerce cases, delivery-map, replay, and visual checks. Visual checks reported no critical findings and 2,826 advisories. The host run used LC_ALL=en_US.UTF-8 and LANG=en_US.UTF-8 because the inherited C.UTF-8 locale was unavailable on this Mac.</li>
+<li>Deployment journeys were adapted and type-checked, but no live deployment was verified.</li>
+</ul>
+<p>The architect and QA reviews found no actionable issues. Engineer review found stale fired timers and premature microtask acknowledgements in the new virtual clock; those received focused regressions. Integration exposed missing Nushell module search paths in build checks and a locale assertion racing its database-backed update; platform discovery now uses the existing check contract and the assertion waits for the expected state. Review routes were Astra/high for architecture and Terra/medium for engineer and QA; implementation used Terra/high and inventory Luna/medium, as prescribed by pronto-turn.</p>
+<p>The simplify pass retained a single execution kernel, used a set for selected case identities, and wired its regressions into Mecha’s test task. Case costs default to one indivisible authored case; this is not a calibrated runtime estimate. Opaque callbacks cannot reuse results across edits.</p>
+<p>The live local playtest opened the library and Winter Bloom Tracking on Bare Tree after hydration. The inspected screenshots are linked from the journal entry. It used a fresh browser context against the isolated host stack.</p>
+<p><a href="../journal.html#turn-2026-11-23-test-batteries">Journal entry</a></p>
+</html>

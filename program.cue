@@ -46,15 +46,12 @@ _anonPublicSelectSql: """
 	NOTIFY pgrst, 'reload schema';
 	"""
 
-// Level 3 is each edge deployment's AI_IMAGE_HEAVY. `google` is Gemini, for
-// production: Phoenix drew a paca as an alpaca and a giant anteater as a
-// mongoose whatever the prompt said, and invented every coin but the US
-// quarter; Flash Lite drew them all as they are, at the lowest price of
-// Gemini's image models, keyed by the dispatcher's GEMINI_API_KEY.
-// `cloudflare` is level 2's free Workers AI model at twice its steps, for
-// staging, which holds no Gemini key.
+// Level 3's operator-selected model uses the deployment's credentials. The
+// production preset draws pacas, anteaters and coins accurately; the sandbox
+// preset uses its Workers AI binding without a Gemini key.
+_productionIllustration: "google"
+_sandboxIllustration: "cloudflare"
 _edgeAi: image: heavy: {
-	secret: "AI_IMAGE_HEAVY"
 	routes: {
 		google: {provider: "google", model: "gemini-3.1-flash-lite-image", params: generationConfig: imageConfig: aspectRatio: "1:1"}
 		cloudflare: {provider: "cloudflare", model: "@cf/black-forest-labs/flux-1-schnell", size: "512x512", steps: 4}
@@ -1115,7 +1112,7 @@ code: pronto.#App & {
 		// Google or Meta; `release@production` snapcards.fun, its Worker
 		// keeping the name its data lives under.
 		deployments: {
-			production: {target: "cloudflare", tier: "production", domain: "snapcards.fun", ssrOrigin: "https://snapcards.fun", name: "snapcards", with: ai: _edgeAi}
+			production: {target: "cloudflare", tier: "production", domain: "snapcards.fun", ssrOrigin: "https://snapcards.fun", name: "snapcards", with: {ai: _edgeAi & {image: heavy: requestRoute: _productionIllustration}, flags: illustrationModel: _productionIllustration}}
 			cloudflare: {
 				target:    "cloudflare"
 				tier:      "sandbox"
@@ -1125,7 +1122,8 @@ code: pronto.#App & {
 				// Showcase Passkey and the broker's More options; production
 				// keeps Snapcards' own Google client beside them.
 				with: identity: {broker: "https://id.bonisoft3.com", providers: ["email"]}
-				with: ai: _edgeAi
+				with: ai: _edgeAi & {image: heavy: requestRoute: _sandboxIllustration}
+				with: flags: illustrationModel: _sandboxIllustration
 			}
 			// The local stack on a cluster (pronto's k8s/README.md): its
 			// effects reach the stack's own simulators, released to kind in
@@ -1605,7 +1603,7 @@ loop: surface: sayYaml: say: launch: {
 
 loop: surface: checks: "unit": {
 	verb: "test"
-	cmds: ["\(pronto.#Platforms.rule); deno test \(_platformFlags) --allow-read tests/handlers.test.ts tests/delivery_handlers.test.ts tests/address_format.test.ts tests/acceptance-readiness.test.ts tests/localize_content.test.ts tests/smollm3-draft.test.ts tests/airlock-answers.test.ts tests/cortex.test.ts"]
+	cmds: ["\(pronto.#Platforms.rule); deno test \(_platformFlags) --allow-read --allow-env=BATTERY_REPORT_DIR,BATTERY_SEED,GITHUB_SHA tests/handlers.test.ts tests/delivery_handlers.test.ts tests/address_format.test.ts tests/acceptance-readiness.test.ts tests/localize_content.test.ts tests/smollm3-draft.test.ts tests/airlock-answers.test.ts tests/cortex.test.ts"]
 	note: "each handler file is a value: evaluated, called with rows and an event, and its updates compared; the delivery handlers move only what an applied offer names"
 }
 
@@ -1615,9 +1613,23 @@ build: checks: "acceptance": {
 	browser:  true
 	database: true
 	lake:     true
-	srcs: ["tests/**", "messages/*.json"]
+	srcs: [
+		"tests/**",
+		"messages/*.json",
+		"checkout-ui/deno.json",
+		"checkout-ui/host-adapter.ts",
+		"checkout-ui/host-machines.ts",
+		"commerce/deno.json",
+		"commerce/catalogue.ts",
+		"shell/units/delivery-map/**",
+		".pronto/shell/**",
+		"screens/print.html",
+		"shell/shared/address-formats.css",
+		"shell/screens/print.css",
+		"shell/hatches/print-checkout.js",
+	]
 	cmds: [
-		"SNAPCARDS_ACCEPTANCE_IN_CLUSTER=yes deno run --config tests/deno.json --no-lock --allow-all --unsafely-ignore-certificate-errors=caddy,localhost,mailpit,checkout-simulator,prodigi-simulator,cloudprinter-simulator tests/acceptance.ts .",
+		"\(_batteryPlatforms); let z3 = (^mise which z3 --tool github:Z3Prover/z3@z3-4.15.4 | str trim); HOST_Z3_EXECUTABLE=$z3 SNAPCARDS_ACCEPTANCE_IN_CLUSTER=yes deno run --import-map \(_batteryImports) --config tests/deno.json --no-lock --allow-all --unsafely-ignore-certificate-errors=caddy,localhost,mailpit,checkout-simulator,prodigi-simulator,cloudprinter-simulator tests/acceptance.ts .",
 	]
 	note: "walks the brief acceptance checklist against the running app via Playwright"
 }

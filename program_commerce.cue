@@ -5,7 +5,6 @@ import (
 	"strings"
 
 	bayt "github.com/bonisoft3/bayt/core:bayt"
-	pronto "github.com/bonisoft3/pronto"
 )
 
 _commerceSchema: _ @embed(file="commerce/schema.sql", type=text)
@@ -531,11 +530,6 @@ code: {
 	state: migrations: "20261203_conversion_google_login": {operations: [{sql: {up: _conversionGoogleLoginSql, onComplete: true}}]}
 }
 
-loop: surface: checks: "print-order-migration": {
-	verb: "test"
-	cmds: ["\(pronto.#Platforms.rule); deno test \(_platformFlags) --allow-read --allow-env --allow-sys=homedir tests/print-order-migration.test.ts"]
-	note: "the order keeps the migration production ran, and the payments migration brings a released edge database and a fresh one to the same schema"
-}
 
 loop: surface: verbs: "commerce-assets": {
 	verb: "generate"

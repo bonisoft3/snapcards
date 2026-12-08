@@ -1,3 +1,6 @@
+import { suite } from "../../../tests/battery.ts";
+const testCase = suite({ id: "unit-delivery-map", host: "playwright", origin: "authored" });
+
 import { strict as assert } from "node:assert";
 import { type Browser, type BrowserContext, chromium, type Frame, type Page } from "playwright";
 
@@ -127,7 +130,7 @@ async function quiet(page: Page, before: number) {
   assert.equal((await events(page)).length, before, "re-delivered props must post nothing");
 }
 
-Deno.test("delivery-map realm unit speaks the seat's wire", async (t) => {
+testCase("delivery-map realm unit speaks the seat's wire", async (t) => {
   const server = serve();
   const origin = `http://127.0.0.1:${server.addr.port}/`;
   const browser = await chromium.launch({ headless: true });

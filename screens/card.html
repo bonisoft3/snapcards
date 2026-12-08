@@ -27,7 +27,7 @@
     <template data-item><span></span></template>
   </div>
   </div></template></div>
-  <div id="card-delete-sync" class="generated-drafts-sync" hidden data-live="card_delete" data-filter="state=eq.confirmed" data-reads="card_delete,card_set,play_session,print_config,device,me" data-read-flashcard="flashcard?set_id=eq.{param.deck}" data-read-card_translation="card_translation?set_id=eq.{param.deck}" data-on-mutation="create_set">
+  <div id="card-delete-sync" class="generated-drafts-sync" hidden data-live="card_delete" data-filter="state=eq.confirmed" data-reads="card_delete,card_set,play_session,device,me" data-read-flashcard="flashcard?set_id=eq.{param.deck}" data-read-card_translation="card_translation?set_id=eq.{param.deck}" data-on-mutation="create_set">
     <template data-item><span></span></template>
   </div>
   <div class="play-container" data-live="play_session" data-filter="id=eq.session" data-empty-row='{"id":"session","set_id":"{param.deck}","card_index":0,"card_id":"","flipped":"no","mastered":0,"total":20,"status":"playing","finished":"","front":"","back":"","hint":"","emoji":""}' data-reads="play_session,card_set,localized_card,device,me,deck_translation" data-read-draft_cheap="generation_draft?id=eq.{device.key}:draft-cheap" data-read-draft_heavy="generation_draft?id=eq.{device.key}:draft-heavy" data-read-flashcard="flashcard?set_id=eq.{param.deck}" data-read-card_translation="card_translation?set_id=eq.{param.deck}" data-read-route_deck="card_set?id=eq.{param.deck}" data-read-route_cards="flashcard?set_id=eq.{param.deck}&amp;order=id.asc" data-on-mutation="play_select" data-cortex="cardRows" data-machine-ref="study" data-status="{status}" data-index="{card_index}" data-translation-failed="{translation_failed_topic}">

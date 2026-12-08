@@ -1,0 +1,48 @@
+{
+  "hatches": [
+    "window-print"
+  ],
+  "path": "/:shelf?",
+  "screen": "cards",
+  "nav": {
+    "entries": [
+      {
+        "key": "nav_my_cards",
+        "label": "My Cards",
+        "params": {
+          "shelf": "mine"
+        }
+      },
+      {
+        "key": "nav_gallery",
+        "label": "Gallery",
+        "params": {
+          "shelf": "gallery"
+        }
+      }
+    ],
+    "key": "nav_cards",
+    "label": "Cards"
+  },
+  "files": {
+    "adapters": [],
+    "handlers": [
+      "shell/handlers/create_set.js",
+      "shell/handlers/localize_content.js",
+      "shell/handlers/play_select.js",
+      "shell/handlers/print_select.js",
+      "shell/handlers/row-is.js"
+    ],
+    "shared": [
+      "shell/shared/chrome-ready.css",
+      "shell/shared/chrome.css",
+      "shell/shared/nav.css"
+    ],
+    "html": "screens/cards.html",
+    "css": "shell/screens/cards.css"
+  },
+  "ssr": "ssr",
+  "states": [
+    "browse"
+  ]
+}

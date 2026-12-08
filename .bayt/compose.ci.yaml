@@ -50,6 +50,7 @@ services:
         snapcards-ci-acceptance_bayt: service:snapcards-ci-acceptance_bayt
         snapcards-ci-checkout-ui_bayt: service:snapcards-ci-checkout-ui_bayt
         snapcards-ci-commerce_bayt: service:snapcards-ci-commerce_bayt
+        snapcards-ci-delivery-map-battery_bayt: service:snapcards-ci-delivery-map-battery_bayt
         snapcards-ci-renderer_bayt: service:snapcards-ci-renderer_bayt
         snapcards-integrate_srcs: service:snapcards-integrate_srcs
         snapcards-checkout-simulator_srcs: service:snapcards-checkout-simulator_srcs
@@ -75,6 +76,7 @@ services:
         snapcards-browser_srcs: service:snapcards-browser_srcs
         snapcards-check-checkout-ui_srcs: service:snapcards-check-checkout-ui_srcs
         snapcards-check-commerce_srcs: service:snapcards-check-commerce_srcs
+        snapcards-check-delivery-map-battery_srcs: service:snapcards-check-delivery-map-battery_srcs
         snapcards-check-renderer_srcs: service:snapcards-check-renderer_srcs
         bayt: >-
           ${BAYT_RUNTIME:-docker-image://bonitao/bayt-runtime:1.5.5@sha256:62216c5abe99583fccaf1976446ba6cb59619fea047b6109a72dc7195a8e62fe}
@@ -191,6 +193,7 @@ services:
         snapcards-ci-acceptance_bayt: service:snapcards-ci-acceptance_bayt
         snapcards-ci-checkout-ui_bayt: service:snapcards-ci-checkout-ui_bayt
         snapcards-ci-commerce_bayt: service:snapcards-ci-commerce_bayt
+        snapcards-ci-delivery-map-battery_bayt: service:snapcards-ci-delivery-map-battery_bayt
         snapcards-ci-renderer_bayt: service:snapcards-ci-renderer_bayt
         snapcards-integrate_bayt: service:snapcards-integrate_bayt
         snapcards-checkout-simulator_bayt: service:snapcards-checkout-simulator_bayt
@@ -216,6 +219,7 @@ services:
         snapcards-browser_bayt: service:snapcards-browser_bayt
         snapcards-check-checkout-ui_bayt: service:snapcards-check-checkout-ui_bayt
         snapcards-check-commerce_bayt: service:snapcards-check-commerce_bayt
+        snapcards-check-delivery-map-battery_bayt: service:snapcards-check-delivery-map-battery_bayt
         snapcards-check-renderer_bayt: service:snapcards-check-renderer_bayt
       context: ".."
       dockerfile: .bayt/Dockerfile.ci

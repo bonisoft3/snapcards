@@ -1,0 +1,31 @@
+{
+  "hatches": [
+    "window-print",
+    "library-return"
+  ],
+  "keep": 0,
+  "path": "/explore/:deck",
+  "screen": "deck",
+  "nav": {
+    "label": "Explore Deck",
+    "strip": false
+  },
+  "files": {
+    "adapters": [],
+    "handlers": [
+      "shell/handlers/play_select.js"
+    ],
+    "shared": [
+      "shell/shared/chrome-ready.css",
+      "shell/shared/chrome.css",
+      "shell/shared/nav.css"
+    ],
+    "html": "shell/screens/deck.html",
+    "css": "shell/screens/deck.css"
+  },
+  "ssr": "ssr",
+  "states": [
+    "playing",
+    "completed"
+  ]
+}

@@ -1,8 +1,11 @@
+import { suite } from "./battery.ts";
+const testCase = suite({ id: "cortex-upgrade", host: "pglite", origin: "authored", worker: { module: import.meta.url, size: 2 } });
+
 import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
 import { baselineCluster, upgrade } from "./cortex-cluster.ts";
 
-Deno.test("the Cortex cutover preserves existing decks, active effects, and their jobs", async () => {
+testCase("the Cortex cutover preserves existing decks, active effects, and their jobs", async () => {
   const db = await baselineCluster();
   try {
     await db.exec(`INSERT INTO card_set (id, name, category, locale, region, count, cover_emoji, device, audience_key)
@@ -46,7 +49,7 @@ Deno.test("the Cortex cutover preserves existing decks, active effects, and thei
   }
 });
 
-Deno.test("a failed Cortex cutover rolls back without changing retained data", async () => {
+testCase("a failed Cortex cutover rolls back without changing retained data", async () => {
   const db = await baselineCluster();
   try {
     await db.exec(`INSERT INTO card_set (id, name, category, locale, region, count, cover_emoji, device, audience_key)
@@ -63,7 +66,7 @@ Deno.test("a failed Cortex cutover rolls back without changing retained data", a
   }
 });
 
-Deno.test("a kept edge directory accepts the cutover and records a no-op replay", async () => {
+testCase("a kept edge directory accepts the cutover and records a no-op replay", async () => {
   const { baselineScripts, boundedSql } = await import("./cortex-cluster.ts");
   const { applyScripts, recordScripts } = await import("@bonisoft3/mecha/packages/pglite-workerd/scripts.ts");
   const db = await baselineCluster();
@@ -101,11 +104,11 @@ Deno.test("a kept edge directory accepts the cutover and records a no-op replay"
   }
 });
 
-Deno.test("edge release selects the retained bootstrap bytes", async () => {
+testCase("edge release selects the retained bootstrap bytes", async () => {
   const { releaseFiles } = await import("@bonisoft3/pronto/bundle/edge-scripts.ts");
   const app = fileURLToPath(new URL("../", import.meta.url));
   const mecha = fileURLToPath(import.meta.resolve("@bonisoft3/mecha/"));
-  const shell = JSON.parse(await Deno.readTextFile(new URL("../shell/shell.json", import.meta.url)));
+  const shell = JSON.parse(await Deno.readTextFile(new URL("../.pronto/shell/index.json", import.meta.url)));
   const files = await releaseFiles(app, mecha, shell.migrations);
   for (const name of ["003_rls.sql", "010_machines.sql", "017_card_art_fan_out.sql", "018_deck_level.sql", "019_deck_advance.sql"]) {
     const matches = files.filter((file) => file.name === name);

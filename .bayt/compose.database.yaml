@@ -4,7 +4,7 @@ services:
     build:
       additional_contexts:
         libraries_mecha-database-image: >-
-          ${MONOREPO_COMPOSE_MODE:-docker-image://bonitao/mecha-database:0.47.0@sha256:b3f42791f415a83142f226212c2e60da826601a392b59b79a826e7437f1b20df}${MONOREPO_COMPOSE_MODE:+:libraries_mecha-database-image}
+          ${MONOREPO_COMPOSE_MODE:-docker-image://bonitao/mecha-database:0.51.0@sha256:d07c2397d48d828f73f19688ed73f7b52e08c240959e18b8733686e6f2315cd2}${MONOREPO_COMPOSE_MODE:+:libraries_mecha-database-image}
       context: ".."
       dockerfile: .bayt/Dockerfile.database
       target: database
@@ -18,73 +18,76 @@ services:
     develop:
       watch:
       - action: rebuild
-        path: ../services/database/migrations/000_extensions.sql
+        path: ../.pronto/database/migrations/000_extensions.sql
         target: /docker-entrypoint-initdb.d
       - action: rebuild
-        path: ../services/database/migrations/001_roles.sql
+        path: ../.pronto/database/migrations/001_roles.sql
         target: /docker-entrypoint-initdb.d
       - action: rebuild
-        path: ../services/database/migrations/002_grants.sql
+        path: ../.pronto/database/migrations/002_grants.sql
         target: /docker-entrypoint-initdb.d
       - action: rebuild
-        path: ../services/database/migrations/007_txid.sql
+        path: ../.pronto/database/migrations/007_txid.sql
         target: /docker-entrypoint-initdb.d
       - action: rebuild
-        path: ../services/database/migrations/803_blob_claims.sql
+        path: ../.pronto/database/migrations/009_flags.sql
         target: /docker-entrypoint-initdb.d
       - action: rebuild
-        path: ../services/database/migrations/804_telemetry.sql
+        path: ../.pronto/database/migrations/803_blob_claims.sql
         target: /docker-entrypoint-initdb.d
       - action: rebuild
-        path: ../services/database/migrations/805_type_aggregates.sql
+        path: ../.pronto/database/migrations/804_telemetry.sql
         target: /docker-entrypoint-initdb.d
       - action: rebuild
-        path: ../services/database/migrations/003_rls.sql
+        path: ../.pronto/database/migrations/805_type_aggregates.sql
         target: /docker-entrypoint-initdb.d
       - action: rebuild
-        path: ../services/database/migrations/004_types.sql
+        path: ../migrations/baseline/003_rls.sql
         target: /docker-entrypoint-initdb.d
       - action: rebuild
-        path: ../services/database/migrations/005_create_tables.sql
+        path: ../migrations/baseline/004_types.sql
         target: /docker-entrypoint-initdb.d
       - action: rebuild
-        path: ../services/database/migrations/006_policies.sql
+        path: ../migrations/baseline/005_create_tables.sql
         target: /docker-entrypoint-initdb.d
       - action: rebuild
-        path: ../services/database/migrations/008_publication.sql
+        path: ../migrations/baseline/006_policies.sql
         target: /docker-entrypoint-initdb.d
       - action: rebuild
-        path: ../services/database/migrations/010_machines.sql
+        path: ../migrations/baseline/008_publication.sql
         target: /docker-entrypoint-initdb.d
       - action: rebuild
-        path: ../services/database/migrations/802_signals.sql
+        path: ../migrations/baseline/010_machines.sql
         target: /docker-entrypoint-initdb.d
       - action: rebuild
-        path: ../services/database/migrations/016_mecha_actors.sql
+        path: ../migrations/baseline/802_signals.sql
         target: /docker-entrypoint-initdb.d
       - action: rebuild
-        path: ../services/database/migrations/017_card_art_fan_out.sql
+        path: ../migrations/baseline/016_mecha_actors.sql
         target: /docker-entrypoint-initdb.d
       - action: rebuild
-        path: ../services/database/migrations/018_deck_level.sql
+        path: ../migrations/baseline/017_card_art_fan_out.sql
         target: /docker-entrypoint-initdb.d
       - action: rebuild
-        path: ../services/database/migrations/019_deck_advance.sql
+        path: ../migrations/baseline/018_deck_level.sql
         target: /docker-entrypoint-initdb.d
       - action: rebuild
-        path: ../services/database/migrations/020_owner_writes.sql
+        path: ../migrations/baseline/019_deck_advance.sql
         target: /docker-entrypoint-initdb.d
       - action: rebuild
-        path: ../services/database/migrations/021_me_provision.sql
+        path: ../services/database/sql/020_owner_writes.sql
         target: /docker-entrypoint-initdb.d
       - action: rebuild
-        path: ../services/database/migrations/022_deck_favorites.sql
+        path: ../services/database/sql/021_me_provision.sql
         target: /docker-entrypoint-initdb.d
       - action: rebuild
-        path: ../services/database/migrations/023_deck_number.sql
+        path: ../services/database/sql/022_deck_favorites.sql
         target: /docker-entrypoint-initdb.d
       - action: rebuild
-        path: ../services/database/migrations/900_seed.sql
+        path: ../services/database/sql/023_deck_number.sql
+        target: /docker-entrypoint-initdb.d
+      - action: rebuild
+        path: ../.pronto/database/migrations/900_seed.sql
         target: /docker-entrypoint-initdb.d
     environment:
       PGPORT: "5432"

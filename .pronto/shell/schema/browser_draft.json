@@ -1,0 +1,119 @@
+{
+  "durability": "tab",
+  "fields": [
+    {
+      "bounds": {
+        "sizeMin": 1,
+        "sizeMax": 128
+      },
+      "name": "id",
+      "pk": true,
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMin": 1,
+        "sizeMax": 128
+      },
+      "name": "topic",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMin": 1,
+        "sizeMax": 32
+      },
+      "name": "locale",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMin": 1,
+        "sizeMax": 32
+      },
+      "name": "status",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMin": 1,
+        "sizeMax": 128
+      },
+      "name": "w0",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMin": 1,
+        "sizeMax": 128
+      },
+      "name": "w1",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMin": 1,
+        "sizeMax": 128
+      },
+      "name": "w2",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMin": 1,
+        "sizeMax": 128
+      },
+      "name": "w3",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMin": 1,
+        "sizeMax": 128
+      },
+      "name": "w4",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMax": 128
+      },
+      "default": "",
+      "defaulted": true,
+      "name": "set_id",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMax": 128
+      },
+      "default": "",
+      "defaulted": true,
+      "name": "run",
+      "type": "string",
+      "required": true
+    }
+  ],
+  "uniques": [
+    {
+      "name": "uq_browser_draft_question",
+      "cols": [
+        "topic",
+        "locale",
+        "status",
+        "set_id",
+        "run"
+      ]
+    }
+  ]
+}

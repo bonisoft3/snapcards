@@ -4,14 +4,14 @@ ARG BAYT_DIR
 WORKDIR /monorepo
 WORKDIR ./${BAYT_DIR}
 COPY --from=plugins_omnishell-runtime-image / /omnishell
-COPY --parents tests/** .pronto/cluster.json commerce/*.ts commerce/deno.json commerce/deno.lock effects/print-*.js ./
+COPY --parents tests/** .pronto/cluster.json checkout-ui/deno.json commerce/*.ts commerce/deno.json commerce/deno.lock effects/print-*.js ./
 COPY .bayt/Taskfile.yml .bayt/Taskfile.bayt.yml .bayt/bayt.check-commerce.json ./.bayt/
 
 FROM busybox:musl@sha256:03db190ed4c1ceb1c55d179a0940e2d71d42130636a780272629735893292223 AS check-commerce_ctxs
 ARG BAYT_DIR
 WORKDIR /monorepo
 WORKDIR ./${BAYT_DIR}
-COPY --parents tests/** .pronto/cluster.json commerce/*.ts commerce/deno.json commerce/deno.lock effects/print-*.js ./
+COPY --parents tests/** .pronto/cluster.json checkout-ui/deno.json commerce/*.ts commerce/deno.json commerce/deno.lock effects/print-*.js ./
 ARG SOURCE_DATE_EPOCH
 ARG BAYT_CLAMP=1
 RUN if [ "${BAYT_CLAMP:-1}" != 0 ]; then { w=$(pwd); mkdir -p /.bayt-clamp && find "$w" -exec getfattr -dh {} + > /.bayt-clamp/x && if [ ! -s /.bayt-clamp/x ]; then cd / && cp -a "$w" /.bayt-clamp/w && rm -rf "$w" && mv /.bayt-clamp/w "$w"; fi && rm -rf /.bayt-clamp; } && find /monorepo/${BAYT_DIR} -exec touch -hd @${SOURCE_DATE_EPOCH:-0} {} + && { d=$(dirname /monorepo/${BAYT_DIR}); while [ "$d" != / ]; do touch -hd @${SOURCE_DATE_EPOCH:-0} "$d" || exit; d=$(dirname "$d"); done; }; fi

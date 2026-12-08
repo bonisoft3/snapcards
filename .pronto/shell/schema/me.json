@@ -1,0 +1,12 @@
+{
+  "durability": "live",
+  "fields": [
+    {
+      "name": "id",
+      "pk": true,
+      "ref": "app_user",
+      "type": "uuid",
+      "required": true
+    }
+  ]
+}

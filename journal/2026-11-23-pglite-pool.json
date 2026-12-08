@@ -1,0 +1,124 @@
+{
+  "preparationMs": 7898.02175,
+  "code": "7731ed74dfd36a81ff80000d8b5215d2671ccc1f8a35581105c3890beb5b9d14",
+  "runtime": {
+    "deno": "2.9.7",
+    "v8": "15.0.245.2-rusty",
+    "typescript": "6.0.3"
+  },
+  "platform": {
+    "target": "aarch64-apple-darwin",
+    "arch": "aarch64",
+    "os": "darwin",
+    "vendor": "apple",
+    "standalone": false
+  },
+  "cases": 36,
+  "covered": 44,
+  "results": [
+    {
+      "mode": "serial",
+      "setupMs": 1637.8876250000003,
+      "elapsedMs": 13968.115292,
+      "deliveries": 157,
+      "forks": 34,
+      "opens": 35,
+      "independentDeliveries": 319
+    },
+    {
+      "mode": "pool",
+      "iteration": 0,
+      "setupMs": 1555.6604579999985,
+      "elapsedMs": 14618.480666,
+      "deliveries": 157,
+      "forks": 27,
+      "opens": 35,
+      "independentDeliveries": 319,
+      "workerExecutionMs": 14603.406080999997,
+      "workers": 1,
+      "jobs": 8
+    },
+    {
+      "mode": "pool",
+      "iteration": 1,
+      "setupMs": 1555.6604579999985,
+      "elapsedMs": 14202.581707999998,
+      "deliveries": 157,
+      "forks": 27,
+      "opens": 35,
+      "independentDeliveries": 319,
+      "workerExecutionMs": 14183.248376000003,
+      "workers": 1,
+      "jobs": 8
+    },
+    {
+      "mode": "pool",
+      "iteration": 0,
+      "setupMs": 1609.082709000002,
+      "elapsedMs": 7186.8790420000005,
+      "deliveries": 157,
+      "forks": 27,
+      "opens": 35,
+      "independentDeliveries": 319,
+      "workerExecutionMs": 13916.578540000002,
+      "workers": 2,
+      "jobs": 8
+    },
+    {
+      "mode": "pool",
+      "iteration": 1,
+      "setupMs": 1609.082709000002,
+      "elapsedMs": 7312.092874999995,
+      "deliveries": 157,
+      "forks": 27,
+      "opens": 35,
+      "independentDeliveries": 319,
+      "workerExecutionMs": 14158.011874000002,
+      "workers": 2,
+      "jobs": 8
+    },
+    {
+      "mode": "pool",
+      "iteration": 0,
+      "setupMs": 2056.3637080000044,
+      "elapsedMs": 4475.873291999989,
+      "deliveries": 157,
+      "forks": 27,
+      "opens": 35,
+      "independentDeliveries": 319,
+      "workerExecutionMs": 15726.290289999999,
+      "workers": 4,
+      "jobs": 8
+    },
+    {
+      "mode": "pool",
+      "iteration": 1,
+      "setupMs": 2056.3637080000044,
+      "elapsedMs": 4338.724667000002,
+      "deliveries": 157,
+      "forks": 27,
+      "opens": 35,
+      "independentDeliveries": 319,
+      "workerExecutionMs": 15202.036874,
+      "workers": 4,
+      "jobs": 8
+    }
+  ],
+  "comparison": {
+    "previousGeneratedExecutionMs": 21913.0334375,
+    "previousWarmAuthoredExecutionMs": 7673.83,
+    "authoredCases": 17,
+    "note": "Authored cases have different oracles and boundary coverage; not a replacement claim."
+  },
+  "validation": {
+    "doctor": 0,
+    "generate": 0,
+    "lint": 0,
+    "build": 0,
+    "test": 0,
+    "typeCheck": 0,
+    "fullCatalogParityBenchmark": 0,
+    "cortexCheckSeconds": 32,
+    "browserIntegration": "not rerun: internal test drivers only"
+  }
+}

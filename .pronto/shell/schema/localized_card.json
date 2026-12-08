@@ -1,0 +1,31 @@
+{
+  "durability": "tab",
+  "fields": [
+    {
+      "name": "id",
+      "pk": true,
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "set_id",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "front",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "original_front",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "emoji",
+      "type": "string",
+      "required": true
+    }
+  ]
+}

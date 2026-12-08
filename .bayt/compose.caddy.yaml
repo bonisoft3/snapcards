@@ -23,7 +23,7 @@ services:
     develop:
       watch:
       - action: sync+restart
-        path: ../docker/Caddyfile
+        path: ../.pronto/docker/Caddyfile
         target: /etc/caddy/Caddyfile
       - action: sync+restart
         path: ../.certs
@@ -41,11 +41,122 @@ services:
         path: ../offline-first-sw.js
         target: /srv/offline-first-sw.js
       - action: rebuild
-        path: ../shell/shell.yaml
-        target: /srv/shell/shell.yaml
+        path: ../.pronto/shell/index.json
+        target: /srv/.pronto/shell/index.json
       - action: rebuild
-        path: ../shell/shell.json
-        target: /srv/shell/shell.json
+        path: ../.pronto/shell/schema/browser_draft.json
+        target: /srv/.pronto/shell/schema/browser_draft.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/card_art.json
+        target: /srv/.pronto/shell/schema/card_art.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/card_delete.json
+        target: /srv/.pronto/shell/schema/card_delete.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/card_set.json
+        target: /srv/.pronto/shell/schema/card_set.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/card_translation.json
+        target: /srv/.pronto/shell/schema/card_translation.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/deck_level.json
+        target: /srv/.pronto/shell/schema/deck_level.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/deck_progress.json
+        target: /srv/.pronto/shell/schema/deck_progress.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/deck_stats.json
+        target: /srv/.pronto/shell/schema/deck_stats.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/deck_translation.json
+        target: /srv/.pronto/shell/schema/deck_translation.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/delivery_choice.json
+        target: /srv/.pronto/shell/schema/delivery_choice.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/delivery_draft.json
+        target: /srv/.pronto/shell/schema/delivery_draft.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/device.json
+        target: /srv/.pronto/shell/schema/device.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/favorite.json
+        target: /srv/.pronto/shell/schema/favorite.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/favorite_count.json
+        target: /srv/.pronto/shell/schema/favorite_count.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/flashcard.json
+        target: /srv/.pronto/shell/schema/flashcard.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/generation_ask.json
+        target: /srv/.pronto/shell/schema/generation_ask.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/generation_draft.json
+        target: /srv/.pronto/shell/schema/generation_draft.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/generation_form.json
+        target: /srv/.pronto/shell/schema/generation_form.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/localized_card.json
+        target: /srv/.pronto/shell/schema/localized_card.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/localized_deck.json
+        target: /srv/.pronto/shell/schema/localized_deck.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/me.json
+        target: /srv/.pronto/shell/schema/me.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/next_picture.json
+        target: /srv/.pronto/shell/schema/next_picture.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/place_answer.json
+        target: /srv/.pronto/shell/schema/place_answer.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/place_suggestion.json
+        target: /srv/.pronto/shell/schema/place_suggestion.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/play_session.json
+        target: /srv/.pronto/shell/schema/play_session.json
+      - action: rebuild
+        path: ../.pronto/shell/schema/print_config.json
+        target: /srv/.pronto/shell/schema/print_config.json
+      - action: rebuild
+        path: ../.pronto/shell/routes/cards.json
+        target: /srv/.pronto/shell/routes/cards.json
+      - action: rebuild
+        path: ../.pronto/shell/routes/generate.json
+        target: /srv/.pronto/shell/routes/generate.json
+      - action: rebuild
+        path: ../.pronto/shell/routes/explore.json
+        target: /srv/.pronto/shell/routes/explore.json
+      - action: rebuild
+        path: ../.pronto/shell/routes/deck.json
+        target: /srv/.pronto/shell/routes/deck.json
+      - action: rebuild
+        path: ../.pronto/shell/routes/card.json
+        target: /srv/.pronto/shell/routes/card.json
+      - action: rebuild
+        path: ../.pronto/shell/routes/print.json
+        target: /srv/.pronto/shell/routes/print.json
+      - action: rebuild
+        path: ../.pronto/shell/routes/about.json
+        target: /srv/.pronto/shell/routes/about.json
+      - action: rebuild
+        path: ../.pronto/shell/routes/kids.json
+        target: /srv/.pronto/shell/routes/kids.json
+      - action: rebuild
+        path: ../.pronto/shell/routes/printed.json
+        target: /srv/.pronto/shell/routes/printed.json
+      - action: rebuild
+        path: ../.pronto/shell/routes/teachers.json
+        target: /srv/.pronto/shell/routes/teachers.json
+      - action: rebuild
+        path: ../.pronto/shell/seed/play_session.jsonl
+        target: /srv/shell/seed/play_session.jsonl
+      - action: rebuild
+        path: ../.pronto/shell/seed/print_config.jsonl
+        target: /srv/shell/seed/print_config.jsonl
       - action: rebuild
         path: ../shell/design.css
         target: /srv/shell/design.css
@@ -224,76 +335,76 @@ services:
         path: ../messages/hi.json
         target: /srv/messages/hi.json
       - action: rebuild
-        path: ../documents/about/index.html
+        path: ../.pronto/documents/about/index.html
         target: /srv/about/index.html
       - action: rebuild
-        path: ../documents/en/about/index.html
+        path: ../.pronto/documents/en/about/index.html
         target: /srv/en/about/index.html
       - action: rebuild
-        path: ../documents/en/kids/index.html
+        path: ../.pronto/documents/en/kids/index.html
         target: /srv/en/kids/index.html
       - action: rebuild
-        path: ../documents/en/printed/index.html
+        path: ../.pronto/documents/en/printed/index.html
         target: /srv/en/printed/index.html
       - action: rebuild
-        path: ../documents/en/teachers/index.html
+        path: ../.pronto/documents/en/teachers/index.html
         target: /srv/en/teachers/index.html
       - action: rebuild
-        path: ../documents/es/about/index.html
+        path: ../.pronto/documents/es/about/index.html
         target: /srv/es/about/index.html
       - action: rebuild
-        path: ../documents/es/kids/index.html
+        path: ../.pronto/documents/es/kids/index.html
         target: /srv/es/kids/index.html
       - action: rebuild
-        path: ../documents/es/printed/index.html
+        path: ../.pronto/documents/es/printed/index.html
         target: /srv/es/printed/index.html
       - action: rebuild
-        path: ../documents/es/teachers/index.html
+        path: ../.pronto/documents/es/teachers/index.html
         target: /srv/es/teachers/index.html
       - action: rebuild
-        path: ../documents/he/about/index.html
+        path: ../.pronto/documents/he/about/index.html
         target: /srv/he/about/index.html
       - action: rebuild
-        path: ../documents/he/kids/index.html
+        path: ../.pronto/documents/he/kids/index.html
         target: /srv/he/kids/index.html
       - action: rebuild
-        path: ../documents/he/printed/index.html
+        path: ../.pronto/documents/he/printed/index.html
         target: /srv/he/printed/index.html
       - action: rebuild
-        path: ../documents/he/teachers/index.html
+        path: ../.pronto/documents/he/teachers/index.html
         target: /srv/he/teachers/index.html
       - action: rebuild
-        path: ../documents/hi/about/index.html
+        path: ../.pronto/documents/hi/about/index.html
         target: /srv/hi/about/index.html
       - action: rebuild
-        path: ../documents/hi/kids/index.html
+        path: ../.pronto/documents/hi/kids/index.html
         target: /srv/hi/kids/index.html
       - action: rebuild
-        path: ../documents/hi/printed/index.html
+        path: ../.pronto/documents/hi/printed/index.html
         target: /srv/hi/printed/index.html
       - action: rebuild
-        path: ../documents/hi/teachers/index.html
+        path: ../.pronto/documents/hi/teachers/index.html
         target: /srv/hi/teachers/index.html
       - action: rebuild
-        path: ../documents/kids/index.html
+        path: ../.pronto/documents/kids/index.html
         target: /srv/kids/index.html
       - action: rebuild
-        path: ../documents/printed/index.html
+        path: ../.pronto/documents/printed/index.html
         target: /srv/printed/index.html
       - action: rebuild
-        path: ../documents/teachers/index.html
+        path: ../.pronto/documents/teachers/index.html
         target: /srv/teachers/index.html
       - action: rebuild
-        path: ../documents/zh/about/index.html
+        path: ../.pronto/documents/zh/about/index.html
         target: /srv/zh/about/index.html
       - action: rebuild
-        path: ../documents/zh/kids/index.html
+        path: ../.pronto/documents/zh/kids/index.html
         target: /srv/zh/kids/index.html
       - action: rebuild
-        path: ../documents/zh/printed/index.html
+        path: ../.pronto/documents/zh/printed/index.html
         target: /srv/zh/printed/index.html
       - action: rebuild
-        path: ../documents/zh/teachers/index.html
+        path: ../.pronto/documents/zh/teachers/index.html
         target: /srv/zh/teachers/index.html
       - action: rebuild
         path: ../shell/shared/fonts/nunito-latin-wght-normal.woff2
@@ -335,8 +446,14 @@ services:
         path: ../ir.html
         target: /srv/docs/ir.html
       - action: rebuild
-        path: ../ir/card.css
-        target: /srv/docs/ir/card.css
+        path: ../.pronto/ir/card.css
+        target: /srv/docs/.pronto/ir/card.css
+      - action: rebuild
+        path: ../.pronto/ir/cards.js
+        target: /srv/docs/.pronto/ir/cards.js
+      - action: rebuild
+        path: ../.pronto/ir/cards.json
+        target: /srv/docs/.pronto/ir/cards.json
       - action: rebuild
         path: ../acceptance.md
         target: /srv/docs/acceptance.md
@@ -344,38 +461,38 @@ services:
         path: ../DESIGN.md
         target: /srv/docs/DESIGN.md
       - action: rebuild
-        path: ../ir/neighbourhood-about.svg
-        target: /srv/docs/ir/neighbourhood-about.svg
+        path: ../.pronto/ir/neighbourhood-about.svg
+        target: /srv/docs/.pronto/ir/neighbourhood-about.svg
       - action: rebuild
-        path: ../ir/neighbourhood-app.svg
-        target: /srv/docs/ir/neighbourhood-app.svg
+        path: ../.pronto/ir/neighbourhood-app.svg
+        target: /srv/docs/.pronto/ir/neighbourhood-app.svg
       - action: rebuild
-        path: ../ir/neighbourhood-card.svg
-        target: /srv/docs/ir/neighbourhood-card.svg
+        path: ../.pronto/ir/neighbourhood-card.svg
+        target: /srv/docs/.pronto/ir/neighbourhood-card.svg
       - action: rebuild
-        path: ../ir/neighbourhood-cards.svg
-        target: /srv/docs/ir/neighbourhood-cards.svg
+        path: ../.pronto/ir/neighbourhood-cards.svg
+        target: /srv/docs/.pronto/ir/neighbourhood-cards.svg
       - action: rebuild
-        path: ../ir/neighbourhood-deck.svg
-        target: /srv/docs/ir/neighbourhood-deck.svg
+        path: ../.pronto/ir/neighbourhood-deck.svg
+        target: /srv/docs/.pronto/ir/neighbourhood-deck.svg
       - action: rebuild
-        path: ../ir/neighbourhood-explore.svg
-        target: /srv/docs/ir/neighbourhood-explore.svg
+        path: ../.pronto/ir/neighbourhood-explore.svg
+        target: /srv/docs/.pronto/ir/neighbourhood-explore.svg
       - action: rebuild
-        path: ../ir/neighbourhood-generate.svg
-        target: /srv/docs/ir/neighbourhood-generate.svg
+        path: ../.pronto/ir/neighbourhood-generate.svg
+        target: /srv/docs/.pronto/ir/neighbourhood-generate.svg
       - action: rebuild
-        path: ../ir/neighbourhood-kids.svg
-        target: /srv/docs/ir/neighbourhood-kids.svg
+        path: ../.pronto/ir/neighbourhood-kids.svg
+        target: /srv/docs/.pronto/ir/neighbourhood-kids.svg
       - action: rebuild
-        path: ../ir/neighbourhood-print.svg
-        target: /srv/docs/ir/neighbourhood-print.svg
+        path: ../.pronto/ir/neighbourhood-print.svg
+        target: /srv/docs/.pronto/ir/neighbourhood-print.svg
       - action: rebuild
-        path: ../ir/neighbourhood-printed.svg
-        target: /srv/docs/ir/neighbourhood-printed.svg
+        path: ../.pronto/ir/neighbourhood-printed.svg
+        target: /srv/docs/.pronto/ir/neighbourhood-printed.svg
       - action: rebuild
-        path: ../ir/neighbourhood-teachers.svg
-        target: /srv/docs/ir/neighbourhood-teachers.svg
+        path: ../.pronto/ir/neighbourhood-teachers.svg
+        target: /srv/docs/.pronto/ir/neighbourhood-teachers.svg
       - action: rebuild
         path: ../journal/2026-10-28-audience-en.png
         target: /srv/docs/journal/2026-10-28-audience-en.png
@@ -503,6 +620,174 @@ services:
         path: ../journal/2026-11-22-consent-bar-reopened-en.png
         target: /srv/docs/journal/2026-11-22-consent-bar-reopened-en.png
       - action: rebuild
+        path: ../journal/2026-11-23-battery-checkout.png
+        target: /srv/docs/journal/2026-11-23-battery-checkout.png
+      - action: rebuild
+        path: ../journal/2026-11-23-battery-deck.png
+        target: /srv/docs/journal/2026-11-23-battery-deck.png
+      - action: rebuild
+        path: ../journal/2026-11-23-battery-library.png
+        target: /srv/docs/journal/2026-11-23-battery-library.png
+      - action: rebuild
+        path: ../journal/2026-11-23-cortex-checkout.png
+        target: /srv/docs/journal/2026-11-23-cortex-checkout.png
+      - action: rebuild
+        path: ../journal/2026-11-23-cortex-coverage.html
+        target: /srv/docs/journal/2026-11-23-cortex-coverage.html
+      - action: rebuild
+        path: ../journal/2026-11-23-cortex-coverage.json
+        target: /srv/docs/journal/2026-11-23-cortex-coverage.json
+      - action: rebuild
+        path: ../journal/2026-11-23-declarative-oracles.html
+        target: /srv/docs/journal/2026-11-23-declarative-oracles.html
+      - action: rebuild
+        path: ../journal/2026-11-23-declarative-oracles.json
+        target: /srv/docs/journal/2026-11-23-declarative-oracles.json
+      - action: rebuild
+        path: ../journal/2026-11-23-execution-deck.png
+        target: /srv/docs/journal/2026-11-23-execution-deck.png
+      - action: rebuild
+        path: ../journal/2026-11-23-execution-library.png
+        target: /srv/docs/journal/2026-11-23-execution-library.png
+      - action: rebuild
+        path: ../journal/2026-11-23-execution-mobile.png
+        target: /srv/docs/journal/2026-11-23-execution-mobile.png
+      - action: rebuild
+        path: ../journal/2026-11-23-payment-faults.html
+        target: /srv/docs/journal/2026-11-23-payment-faults.html
+      - action: rebuild
+        path: ../journal/2026-11-23-payment-faults.json
+        target: /srv/docs/journal/2026-11-23-payment-faults.json
+      - action: rebuild
+        path: ../journal/2026-11-23-pglite-pool.html
+        target: /srv/docs/journal/2026-11-23-pglite-pool.html
+      - action: rebuild
+        path: ../journal/2026-11-23-pglite-pool.json
+        target: /srv/docs/journal/2026-11-23-pglite-pool.json
+      - action: rebuild
+        path: ../journal/2026-11-23-test-batteries.html
+        target: /srv/docs/journal/2026-11-23-test-batteries.html
+      - action: rebuild
+        path: ../journal/2026-11-23-test-execution.html
+        target: /srv/docs/journal/2026-11-23-test-execution.html
+      - action: rebuild
+        path: ../journal/2026-11-23-test-execution.json
+        target: /srv/docs/journal/2026-11-23-test-execution.json
+      - action: rebuild
+        path: ../journal/2026-11-24-direct-test-contracts-mobile.png
+        target: /srv/docs/journal/2026-11-24-direct-test-contracts-mobile.png
+      - action: rebuild
+        path: ../journal/2026-11-24-direct-test-contracts-print.png
+        target: /srv/docs/journal/2026-11-24-direct-test-contracts-print.png
+      - action: rebuild
+        path: ../journal/2026-11-24-direct-test-contracts.html
+        target: /srv/docs/journal/2026-11-24-direct-test-contracts.html
+      - action: rebuild
+        path: ../journal/2026-11-24-direct-test-contracts.json
+        target: /srv/docs/journal/2026-11-24-direct-test-contracts.json
+      - action: rebuild
+        path: ../journal/2026-11-24-fast-test.html
+        target: /srv/docs/journal/2026-11-24-fast-test.html
+      - action: rebuild
+        path: ../journal/2026-11-24-fast-test.json
+        target: /srv/docs/journal/2026-11-24-fast-test.json
+      - action: rebuild
+        path: ../journal/2026-11-24-host-machines.html
+        target: /srv/docs/journal/2026-11-24-host-machines.html
+      - action: rebuild
+        path: ../journal/2026-11-24-host-machines.json
+        target: /srv/docs/journal/2026-11-24-host-machines.json
+      - action: rebuild
+        path: ../journal/2026-11-24-host-profile.html
+        target: /srv/docs/journal/2026-11-24-host-profile.html
+      - action: rebuild
+        path: ../journal/2026-11-24-host-profile.json
+        target: /srv/docs/journal/2026-11-24-host-profile.json
+      - action: rebuild
+        path: ../journal/2026-11-24-joint-planning.html
+        target: /srv/docs/journal/2026-11-24-joint-planning.html
+      - action: rebuild
+        path: ../journal/2026-11-24-joint-planning.json
+        target: /srv/docs/journal/2026-11-24-joint-planning.json
+      - action: rebuild
+        path: ../journal/2026-11-24-manual-clock-0.png
+        target: /srv/docs/journal/2026-11-24-manual-clock-0.png
+      - action: rebuild
+        path: ../journal/2026-11-24-manual-clock-3.png
+        target: /srv/docs/journal/2026-11-24-manual-clock-3.png
+      - action: rebuild
+        path: ../journal/2026-11-24-manual-clock-4.png
+        target: /srv/docs/journal/2026-11-24-manual-clock-4.png
+      - action: rebuild
+        path: ../journal/2026-11-24-manual-clock.html
+        target: /srv/docs/journal/2026-11-24-manual-clock.html
+      - action: rebuild
+        path: ../journal/2026-11-24-manual-clock.json
+        target: /srv/docs/journal/2026-11-24-manual-clock.json
+      - action: rebuild
+        path: ../journal/2026-11-24-native-planner-simplification.html
+        target: /srv/docs/journal/2026-11-24-native-planner-simplification.html
+      - action: rebuild
+        path: ../journal/2026-11-24-native-planner-simplification.json
+        target: /srv/docs/journal/2026-11-24-native-planner-simplification.json
+      - action: rebuild
+        path: ../journal/2026-11-24-native-test-planner.html
+        target: /srv/docs/journal/2026-11-24-native-test-planner.html
+      - action: rebuild
+        path: ../journal/2026-11-24-native-test-planner.json
+        target: /srv/docs/journal/2026-11-24-native-test-planner.json
+      - action: rebuild
+        path: ../journal/2026-11-24-shared-host-cycle-0.png
+        target: /srv/docs/journal/2026-11-24-shared-host-cycle-0.png
+      - action: rebuild
+        path: ../journal/2026-11-24-shared-host-cycle-1.png
+        target: /srv/docs/journal/2026-11-24-shared-host-cycle-1.png
+      - action: rebuild
+        path: ../journal/2026-11-24-shared-host-cycle-2.png
+        target: /srv/docs/journal/2026-11-24-shared-host-cycle-2.png
+      - action: rebuild
+        path: ../journal/2026-11-24-shared-host-cycle-3.png
+        target: /srv/docs/journal/2026-11-24-shared-host-cycle-3.png
+      - action: rebuild
+        path: ../journal/2026-11-24-shared-host-cycle-4.png
+        target: /srv/docs/journal/2026-11-24-shared-host-cycle-4.png
+      - action: rebuild
+        path: ../journal/2026-11-24-shared-host-cycle.html
+        target: /srv/docs/journal/2026-11-24-shared-host-cycle.html
+      - action: rebuild
+        path: ../journal/2026-11-24-shared-host-cycle.json
+        target: /srv/docs/journal/2026-11-24-shared-host-cycle.json
+      - action: rebuild
+        path: ../journal/2026-11-24-test-consolidation-0.png
+        target: /srv/docs/journal/2026-11-24-test-consolidation-0.png
+      - action: rebuild
+        path: ../journal/2026-11-24-test-consolidation-3.png
+        target: /srv/docs/journal/2026-11-24-test-consolidation-3.png
+      - action: rebuild
+        path: ../journal/2026-11-24-test-consolidation.html
+        target: /srv/docs/journal/2026-11-24-test-consolidation.html
+      - action: rebuild
+        path: ../journal/2026-11-24-test-consolidation.json
+        target: /srv/docs/journal/2026-11-24-test-consolidation.json
+      - action: rebuild
+        path: ../journal/2026-11-24-unified-test-runtime-mobile.png
+        target: /srv/docs/journal/2026-11-24-unified-test-runtime-mobile.png
+      - action: rebuild
+        path: ../journal/2026-11-24-unified-test-runtime-print.png
+        target: /srv/docs/journal/2026-11-24-unified-test-runtime-print.png
+      - action: rebuild
+        path: ../journal/2026-11-24-unified-test-runtime.html
+        target: /srv/docs/journal/2026-11-24-unified-test-runtime.html
+      - action: rebuild
+        path: ../journal/2026-11-24-unified-test-runtime.json
+        target: /srv/docs/journal/2026-11-24-unified-test-runtime.json
+      - action: rebuild
+        path: ../journal/2026-11-24-whole-cycle.html
+        target: /srv/docs/journal/2026-11-24-whole-cycle.html
+      - action: rebuild
+        path: ../journal/2026-11-24-whole-cycle.json
+        target: /srv/docs/journal/2026-11-24-whole-cycle.json
+      - action: rebuild
         path: ../journal/2026-11-25-hindi-about-dark.png
         target: /srv/docs/journal/2026-11-25-hindi-about-dark.png
       - action: rebuild
@@ -568,6 +853,9 @@ services:
       - action: rebuild
         path: ../journal/2026-11-29-deck-created-at-library-phone.png
         target: /srv/docs/journal/2026-11-29-deck-created-at-library-phone.png
+      - action: rebuild
+        path: ../journal/2026-12-06-model-override.png
+        target: /srv/docs/journal/2026-12-06-model-override.png
       - action: rebuild
         path: ../robots.txt
         target: /srv/robots.txt

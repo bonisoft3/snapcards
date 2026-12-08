@@ -1,0 +1,462 @@
+{
+  "status": "verified",
+  "scope": [
+    "Direct SMT-LIB replaces solver API emulation and local expression evaluation.",
+    "One joint model replaces per-group solver decomposition.",
+    "No global plan cache.",
+    "Changed oracles replay their cases; unchanged explicit inputs still reuse results.",
+    "Pool and incremental execution share plan-operation reconciliation.",
+    "Cortex consistently maximizes coverage, minimizes total fuel, then balances worker fuel."
+  ],
+  "planning": {
+    "cortex-fast": {
+      "beforeMs": [
+        142.051458,
+        129.508375,
+        121.97920900000003
+      ],
+      "afterMs": [
+        136.071125,
+        52.039999999999964,
+        51.56016699999998
+      ],
+      "beforePolicy": "fuel-first mandatory budget",
+      "afterPolicy": "fuel-first mandatory budget",
+      "before": {
+        "score": 110,
+        "fuel": 607,
+        "storage": 3,
+        "workerFuel": [
+          218,
+          251,
+          138
+        ],
+        "operations": {
+          "opens": 13,
+          "deliveries": 87,
+          "checkpoints": 3,
+          "assertions": 13
+        },
+        "budget": {
+          "mandatoryFuel": 607,
+          "generatedFuel": 0,
+          "totalFuel": 607,
+          "generatedFuelBudget": 0
+        }
+      },
+      "after": {
+        "score": 110,
+        "fuel": 607,
+        "storage": 3,
+        "workerFuel": [
+          218,
+          251,
+          138
+        ],
+        "operations": {
+          "opens": 13,
+          "deliveries": 87,
+          "checkpoints": 3,
+          "assertions": 13
+        },
+        "budget": {
+          "mandatoryFuel": 607,
+          "generatedFuel": 0,
+          "totalFuel": 607,
+          "generatedFuelBudget": 0
+        }
+      },
+      "beforeMedianMs": 129.508375,
+      "afterMedianMs": 52.039999999999964,
+      "ratio": 0.4018272949529323
+    },
+    "host": {
+      "beforeMs": [
+        652.0720410000001,
+        638.2527499999999,
+        660.0979590000002
+      ],
+      "afterMs": [
+        1009.1796670000001,
+        952.307458,
+        944.745042
+      ],
+      "beforePolicy": "fuel-first mandatory budget",
+      "afterPolicy": "fuel-first mandatory budget",
+      "before": {
+        "score": 173,
+        "fuel": 503,
+        "storage": 0,
+        "workerFuel": [
+          503
+        ],
+        "operations": {
+          "opens": 16,
+          "deliveries": 184,
+          "checkpoints": 0,
+          "assertions": 58
+        },
+        "budget": {
+          "mandatoryFuel": 495,
+          "generatedFuel": 8,
+          "totalFuel": 503,
+          "generatedFuelBudget": 8
+        }
+      },
+      "after": {
+        "score": 173,
+        "fuel": 503,
+        "storage": 0,
+        "workerFuel": [
+          503
+        ],
+        "operations": {
+          "opens": 16,
+          "deliveries": 184,
+          "checkpoints": 0,
+          "assertions": 58
+        },
+        "budget": {
+          "mandatoryFuel": 495,
+          "generatedFuel": 8,
+          "totalFuel": 503,
+          "generatedFuelBudget": 8
+        }
+      },
+      "beforeMedianMs": 652.0720410000001,
+      "afterMedianMs": 952.307458,
+      "ratio": 1.4604328941010367
+    },
+    "cortex-full": {
+      "beforeMs": [
+        1312.1097499999998,
+        1305.9713749999992,
+        1279.4615830000002
+      ],
+      "afterMs": [
+        4946.347916000001,
+        4956.009625,
+        4922.115707999999
+      ],
+      "beforePolicy": "makespan-first with per-group optimization",
+      "afterPolicy": "fuel-first joint model",
+      "exactPlanParity": true,
+      "planSha256": "29472b2ebcad748c059c1dbb426a39b8612eaf37715c7ac8b8be89d388d0815a",
+      "operations": {
+        "opens": 60,
+        "deliveries": 374,
+        "checkpoints": 30,
+        "assertions": 135
+      },
+      "fuel": 2520,
+      "score": 1176,
+      "workerFuel": [
+        1260,
+        1260
+      ],
+      "beforeMedianMs": 1305.9713749999992,
+      "afterMedianMs": 4946.347916000001,
+      "ratio": 3.787485706568418
+    }
+  },
+  "oracleEdit": {
+    "before": [
+      {
+        "phase": "initial",
+        "totalMs": 2228.163542,
+        "executionMs": 395.91920900000014,
+        "setupMs": 1804.846541,
+        "deliveries": 3,
+        "opens": 1,
+        "rerun": 1,
+        "rechecked": 0
+      },
+      {
+        "phase": "edit-1",
+        "totalMs": 9.29275000000007,
+        "executionMs": 1.2991250000000036,
+        "setupMs": 0,
+        "deliveries": 0,
+        "opens": 0,
+        "rerun": 0,
+        "rechecked": 1
+      },
+      {
+        "phase": "edit-2",
+        "totalMs": 11.925874999999905,
+        "executionMs": 1.0962500000000546,
+        "setupMs": 0,
+        "deliveries": 0,
+        "opens": 0,
+        "rerun": 0,
+        "rechecked": 1
+      },
+      {
+        "phase": "edit-3",
+        "totalMs": 8.754374999999982,
+        "executionMs": 0.9264580000003662,
+        "setupMs": 0,
+        "deliveries": 0,
+        "opens": 0,
+        "rerun": 0,
+        "rechecked": 1
+      }
+    ],
+    "after": [
+      {
+        "phase": "initial",
+        "totalMs": 2468.864084,
+        "executionMs": 434.06308400000034,
+        "setupMs": 1981.4592500000003,
+        "deliveries": 3,
+        "opens": 1,
+        "rerun": 1,
+        "reused": 0
+      },
+      {
+        "phase": "edit-1",
+        "totalMs": 1857.8176250000001,
+        "executionMs": 387.5470000000005,
+        "setupMs": 1453.1869170000004,
+        "deliveries": 3,
+        "opens": 1,
+        "rerun": 1,
+        "reused": 0
+      },
+      {
+        "phase": "edit-2",
+        "totalMs": 1806.270958,
+        "executionMs": 379.3311250000006,
+        "setupMs": 1406.6513340000001,
+        "deliveries": 3,
+        "opens": 1,
+        "rerun": 1,
+        "reused": 0
+      },
+      {
+        "phase": "edit-3",
+        "totalMs": 1827.487415999999,
+        "executionMs": 374.13487499999974,
+        "setupMs": 1433.6895419999992,
+        "deliveries": 3,
+        "opens": 1,
+        "rerun": 1,
+        "reused": 0
+      }
+    ],
+    "beforeMedianMs": 9.29275000000007,
+    "afterMedianMs": 1827.487415999999,
+    "earlierAfterSamples": [
+      {
+        "phase": "initial",
+        "totalMs": 2180.748416,
+        "executionMs": 392.06158300000016,
+        "setupMs": 1737.9337919999998,
+        "deliveries": 3,
+        "opens": 1,
+        "rerun": 1,
+        "reused": 0
+      },
+      {
+        "phase": "edit-1",
+        "totalMs": 2082.418625,
+        "executionMs": 658.6201249999995,
+        "setupMs": 1406.9087920000002,
+        "deliveries": 3,
+        "opens": 1,
+        "rerun": 1,
+        "reused": 0
+      },
+      {
+        "phase": "edit-2",
+        "totalMs": 2091.8451670000004,
+        "executionMs": 482.6052500000005,
+        "setupMs": 1589.551375,
+        "deliveries": 3,
+        "opens": 1,
+        "rerun": 1,
+        "reused": 0
+      },
+      {
+        "phase": "edit-3",
+        "totalMs": 1794.7730839999995,
+        "executionMs": 411.21712500000103,
+        "setupMs": 1362.0238339999996,
+        "deliveries": 3,
+        "opens": 1,
+        "rerun": 1,
+        "reused": 0
+      }
+    ]
+  },
+  "gates": {
+    "build": {
+      "command": "./saytw build",
+      "exit": 0,
+      "elapsedSeconds": 37.969433625,
+      "logSha256": "ba3f5ea4b27c9b7b289b4650794533aa236483b894f664ae98b2bdf9fda09fe4"
+    },
+    "framework": {
+      "command": "./saytw framework",
+      "exit": 0,
+      "elapsedSeconds": 213.074111833,
+      "logSha256": "fdc68fca3ce2cccdb66c0d987b1e2e30024ccce2a43860db3723391d9975c4f4"
+    },
+    "catalog": {
+      "command": "./saytw catalog",
+      "exit": 0,
+      "elapsedSeconds": 32.280678291,
+      "logSha256": "546cccdf8f0e7fc6f9c03da05d4b5faaedbd24e3ad5dd3d0fccc69df378f16a1"
+    },
+    "test": {
+      "command": "./saytw test",
+      "exit": 0,
+      "elapsedSeconds": 10.584309667,
+      "logSha256": "2b55bd730aaf81b1a74dae9aa1a8238090a85f7e4fbc2dcb35ea97d6ca425b66"
+    },
+    "host": {
+      "command": "./saytw integrate@host",
+      "exit": 0,
+      "elapsedSeconds": 50.777563583,
+      "logSha256": "66f8acc16e4dae5ca2577a226c21268895e8b16ccb1fbb44963d407d1dd4a20a"
+    }
+  },
+  "frameworkTests": {
+    "passed": 78,
+    "steps": 24,
+    "failed": 0
+  },
+  "normalCycle": {
+    "beforeTest": {
+      "command": "./saytw test",
+      "exit": 0,
+      "elapsedSeconds": 9.763546958,
+      "logSha256": "151940f3592b61e51d7e04b4196dc1acd2952f96e37a2d2c4b74578f88d96fc3"
+    },
+    "afterTest": {
+      "command": "./saytw test",
+      "exit": 0,
+      "elapsedSeconds": 10.584309667,
+      "logSha256": "2b55bd730aaf81b1a74dae9aa1a8238090a85f7e4fbc2dcb35ea97d6ca425b66"
+    },
+    "beforeHost": {
+      "command": "./saytw integrate@host",
+      "exit": 0,
+      "elapsedSeconds": 49.063982042,
+      "logSha256": "774bc526bb40ae373df35ed41434682d83b6eb9c1e00b7bd202eaac620229ada"
+    },
+    "afterHostFirst": {
+      "command": "./saytw integrate@host",
+      "exit": 0,
+      "elapsedSeconds": 57.850289916,
+      "logSha256": "a48191fe3129e7affa29c17e17f62934cad3d7248d25071ec463030ad3f934eb"
+    },
+    "afterHost": {
+      "command": "./saytw integrate@host",
+      "exit": 0,
+      "elapsedSeconds": 50.777563583,
+      "logSha256": "66f8acc16e4dae5ca2577a226c21268895e8b16ccb1fbb44963d407d1dd4a20a"
+    }
+  },
+  "host": {
+    "mandatory": 56,
+    "selected": 58,
+    "omittedAuthored": [],
+    "operations": {
+      "opens": 16,
+      "deliveries": 184,
+      "checkpoints": 0,
+      "assertions": 58
+    },
+    "beforeAdvisory": {
+      "planningMs": 810.1635839999999,
+      "totalMs": 24839.372166999998
+    },
+    "afterAdvisory": {
+      "planningMs": 1164.027666,
+      "totalMs": 24597.249458
+    },
+    "optionalTieChange": {
+      "before": "visual:seeded-card-navigation-and-fullscreen",
+      "after": "visual:play-complete-and-progress",
+      "reason": "Equal score/fuel/operations; index 58 is preferred to index 63 by canonical selection order."
+    }
+  },
+  "sourceLines": {
+    "libraries/mecha/packages/machine-test/execution-planner.ts": {
+      "before": 666,
+      "after": 397
+    },
+    "libraries/mecha/packages/machine-test/native-execution-planner.ts": {
+      "before": 421,
+      "after": 418
+    },
+    "libraries/mecha/packages/machine-test/solver-execution-planner.ts": {
+      "before": 113,
+      "after": 98
+    },
+    "apps/snapcards/tests/cortex-incremental.ts": {
+      "before": 394,
+      "after": 335
+    },
+    "apps/snapcards/tests/cortex-pool.ts": {
+      "before": 128,
+      "after": 116
+    },
+    "apps/snapcards/tests/cortex-plan-execution.ts": {
+      "before": 61,
+      "after": 61
+    },
+    "apps/snapcards/tests/cortex-report.ts": {
+      "before": 0,
+      "after": 26
+    },
+    "apps/snapcards/tests/host-machine-runner.ts": {
+      "before": 259,
+      "after": 256
+    },
+    "apps/snapcards/tests/cortex-planning.ts": {
+      "before": 136,
+      "after": 137
+    }
+  },
+  "removedImplementationLines": 334,
+  "sources": {
+    "libraries/mecha/packages/machine-test/execution-planner.ts": "97c12dd80ab170891365b1df286f5f01e1a8d6f4ede9ed509207198d92c12188",
+    "libraries/mecha/packages/machine-test/native-execution-planner.ts": "1b7b57ae7aac0e506023f4c06dcc735fe72c262b286eb2e13cc830b9b2fa5a0b",
+    "libraries/mecha/packages/machine-test/solver-execution-planner.ts": "8a6ed1d86df57693ac3ecfdc44203393e71867138ffe67998ec3acba4266e1fc",
+    "apps/snapcards/tests/cortex-incremental.ts": "b7f63da872ddbff8ed8b91ea8953d045f0d5220d641381d1e1d5a09e6a54d3b4",
+    "apps/snapcards/tests/cortex-pool.ts": "cc91ab8f1b4e159c262f76e8e2c8f95dbef8a6b26abcd023ddd7508db0c1c497",
+    "apps/snapcards/tests/cortex-plan-execution.ts": "760cf2951a38f7abf48c79e6cb36be3cf7ff08844ba6848fdd1668785857602c",
+    "apps/snapcards/tests/cortex-report.ts": "cedb9d508504401845d6bb104f9560df89752bca927aa02cbf3c0cc7118e769f",
+    "apps/snapcards/tests/host-machine-runner.ts": "f803d009a9012c7baff3bf42d1b71c92fa0e3a4db9d36644decfa41557fda21e",
+    "apps/snapcards/tests/cortex-planning.ts": "0ff9679d0b802a46b5f712a6d5564fe3e6c28507bf48265229b850602ae6944c",
+    "libraries/mecha/packages/machine-test/native-execution-planner.test.ts": "3e4fda7b4f550ceb0931bcd766c79b100bb1d8cff6d1103b5292f4e4e3028fc1",
+    "apps/snapcards/tests/cortex-planning.test.ts": "97829dd45171c478f6a1072bf251a8ca36adf766c407347be6f734f9a355e32e",
+    "apps/snapcards/tests/cortex-incremental.test.ts": "68278c7c8842311f6cecae89db9b6dee0b19f54ac16e61c473348b0871847328",
+    "apps/snapcards/tests/cortex-authored-framework.test.ts": "203fa9c5f7d1f3872d49164c4ea3d3b98776dabc8bee737d75778653ac029a3e"
+  },
+  "baselineArchiveSha256": "a7b0dbff051a21c0ec8110ad5d1ac285007c674644e1ef502e44dfd7fd0819ba",
+  "diagnosticLimits": [
+    "The initial direct makespan-first full-catalog probe was stopped after more than 120s; score-only solved quickly and first makespan optimization was the bottleneck.",
+    "Fuel-first and makespan-first are not generally equivalent under competing resource constraints. They produce exactly the same plan for this 135-case fixture.",
+    "Whole-command wall times are individual machine observations including setup; host has one changed optional visual check. They do not establish a causal percentage slowdown.",
+    "An intermediate prepared-test measurement included regeneration after a regression-test edit; it is excluded from the prepared-cycle comparison."
+  ],
+  "review": {
+    "implementation": "gpt-5.6-terra high",
+    "engineerQa": "gpt-5.6-terra medium",
+    "findingsResolved": [
+      "Assignment symmetry uses only preceding groups.",
+      "Zero-fuel oracle edits assert planner unsat.",
+      "After replay, the next unchanged CEL-only update reuses its result.",
+      "Large-portfolio test name describes canonical ordering without overclaiming Number-precision coverage."
+    ]
+  },
+  "focusedAfterFormatting": {
+    "passed": 13,
+    "steps": 17,
+    "failed": 0,
+    "logSha256": "b4be95ee433977c49a530626cf93b27f8e06b87c10ba9b37681fc1b16401e396"
+  }
+}

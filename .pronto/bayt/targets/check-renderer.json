@@ -1,0 +1,152 @@
+{
+  "name": "check-renderer",
+  "project": "snapcards",
+  "dir": ".",
+  "cmd": {
+    "builtin": null
+  },
+  "compose": {
+    "up": true,
+    "manual": true,
+    "build": {
+      "additional_contexts": {
+        "plugins_omnishell-runtime-image": "${MONOREPO_COMPOSE_MODE:-docker-image://bonitao/omnishell:0.51.0@sha256:2b3c5dba2bac713891c796e60294fd1f8a380c8f153f4720971098d764f2a486}${MONOREPO_COMPOSE_MODE:+:plugins_omnishell-runtime-image}"
+      },
+      "secrets": [],
+      "args": {}
+    },
+    "command": [
+      "mise",
+      "x",
+      "--",
+      "nu",
+      "-c",
+      "let omnishell = (^mise where github:bonisoft3/omnishell | str trim); deno run --config ($$omnishell | path join test deno.json) --lock ($$omnishell | path join test deno.lock) --frozen --allow-all ($$omnishell | path join test engine-confidence host-snapcards.ts) $$env.APP_URL (($$env.BAYT_LOCAL_WORK_DIR? | default $$nu.temp-dir) | path join renderer-evidence)"
+    ],
+    "environment": {
+      "APP_URL": "https://caddy:8443",
+      "DOOR": "http://caddy:8080",
+      "ORIGIN": "${ORIGIN:-https://localhost:${CADDY_TLS_HOST_PORT}}",
+      "SETTLE_TIMEOUT_MS": "50000"
+    },
+    "ports": [],
+    "volumes": [],
+    "depends_on": {
+      "snapcards-launch": {
+        "condition": "service_healthy"
+      }
+    }
+  },
+  "deps": [
+    ":browser",
+    ":launch:outs"
+  ],
+  "dockerfile": {
+    "from": {
+      "ref": ":browser",
+      "name": "snapcards-browser"
+    },
+    "preamble": [],
+    "defaultPreamble": null,
+    "add": [],
+    "mounts": [],
+    "secrets": {},
+    "extra_hosts": [],
+    "epilogue": [],
+    "copy": [
+      {
+        "from": {
+          "name": "plugins_omnishell-runtime-image"
+        },
+        "srcs": [
+          "/"
+        ],
+        "dst": "/omnishell",
+        "link": true,
+        "parents": false,
+        "exclude": []
+      }
+    ],
+    "defaultCopy": null,
+    "healthcheck": null,
+    "expose": [],
+    "entrypoint": null,
+    "incremental": false,
+    "cmd": null
+  },
+  "entrypoint": {
+    "name": "entrypoint",
+    "do": "let omnishell = (^mise where github:bonisoft3/omnishell | str trim); deno run --config ($omnishell | path join test deno.json) --lock ($omnishell | path join test deno.lock) --frozen --allow-all ($omnishell | path join test engine-confidence host-snapcards.ts) $env.APP_URL (($env.BAYT_LOCAL_WORK_DIR? | default $nu.temp-dir) | path join renderer-evidence)",
+    "priority": 0,
+    "shell": "nu",
+    "stop": false,
+    "srcs": {
+      "globs": [],
+      "defaultGlobs": null,
+      "exclude": [],
+      "defaultExclude": null
+    },
+    "env": {
+      "APP_URL": {
+        "peer": "caddy",
+        "port": "door",
+        "part": "addr",
+        "host": "localhost",
+        "prefix": "https://",
+        "suffix": ""
+      },
+      "DOOR": {
+        "peer": "caddy",
+        "port": "http",
+        "part": "addr",
+        "prefix": "http://",
+        "suffix": ""
+      },
+      "ORIGIN": [
+        "${ORIGIN:-https://",
+        {
+          "peer": "caddy",
+          "port": "door",
+          "part": "addr",
+          "host": "localhost",
+          "prefix": "",
+          "suffix": ""
+        },
+        "}"
+      ],
+      "SETTLE_TIMEOUT_MS": "50000"
+    },
+    "after": {
+      "launch": "healthy"
+    },
+    "host": true
+  },
+  "env": {},
+  "outs": {
+    "globs": [],
+    "exclude": []
+  },
+  "process-compose": {
+    "activate": "mise x --"
+  },
+  "srcs": {
+    "globs": [
+      "tests/**",
+      ".pronto/cluster.json",
+      "shell/**",
+      "tests/**"
+    ],
+    "defaultGlobs": null,
+    "exclude": [],
+    "defaultExclude": null
+  },
+  "state": {
+    "globs": []
+  },
+  "visibility": "internal",
+  "cmds": [],
+  "cache": {
+    "full": false,
+    "similar": false
+  }
+}

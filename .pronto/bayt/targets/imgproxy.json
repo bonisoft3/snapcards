@@ -1,0 +1,155 @@
+{
+  "name": "imgproxy",
+  "project": "snapcards",
+  "dir": ".",
+  "srcs": {
+    "globs": [],
+    "defaultGlobs": null,
+    "exclude": [],
+    "defaultExclude": null
+  },
+  "outs": {
+    "globs": [],
+    "exclude": []
+  },
+  "state": {
+    "globs": []
+  },
+  "visibility": "internal",
+  "activate": "",
+  "cmd": {
+    "builtin": null
+  },
+  "env": {},
+  "deps": [
+    ":rclone-s3:outs"
+  ],
+  "dockerfile": {
+    "from": {
+      "name": "ghcr.io/imgproxy/imgproxy:v3.31.1@sha256:2b7a56dbf9c8a8e12e7109a5bdd27d31a8c1aa49f2116c927c6aedc37e18db98"
+    },
+    "preamble": [],
+    "defaultPreamble": null,
+    "add": [],
+    "mounts": [],
+    "secrets": {},
+    "extra_hosts": [],
+    "epilogue": [],
+    "copy": [],
+    "defaultCopy": null,
+    "healthcheck": null,
+    "expose": [],
+    "entrypoint": null,
+    "incremental": false,
+    "cmd": null
+  },
+  "compose": {
+    "up": false,
+    "manual": false,
+    "environment": {
+      "IMGPROXY_BIND": ":8081",
+      "IMGPROXY_USE_S3": "true",
+      "IMGPROXY_S3_ENDPOINT": "http://rclone-s3:3900",
+      "AWS_ACCESS_KEY_ID": "${RCLONE_ACCESS_KEY:-GK000000000000000000000000}",
+      "AWS_SECRET_ACCESS_KEY": "${RCLONE_SECRET_KEY:-0000000000000000000000000000000000000000000000000000000000000000}",
+      "AWS_REGION": "rclone",
+      "IMGPROXY_MAX_SRC_RESOLUTION": "50",
+      "IMGPROXY_SET_CANONICAL_HEADER": "false",
+      "IMGPROXY_CACHE_CONTROL_PASSTHROUGH": "true"
+    },
+    "ports": [],
+    "volumes": [],
+    "depends_on": {
+      "snapcards-rclone-s3": {
+        "condition": "service_started"
+      }
+    },
+    "networks": {
+      "default": {
+        "aliases": [
+          "imgproxy"
+        ]
+      }
+    },
+    "restart": "on-failure",
+    "healthcheck": {
+      "test": [
+        "CMD-SHELL",
+        "bash -c 'echo -e \"GET /health HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n\" > /dev/tcp/127.0.0.1/8081'"
+      ],
+      "interval": "5s",
+      "timeout": "5s",
+      "retries": 6,
+      "start_period": "10s",
+      "start_interval": "500ms"
+    }
+  },
+  "process-compose": {
+    "activate": "mise x --",
+    "availability": {
+      "restart": "on_failure",
+      "backoff_seconds": 1,
+      "max_restarts": 15
+    }
+  },
+  "healthcheck": {
+    "template": "http",
+    "scheme": "http",
+    "host": "127.0.0.1",
+    "port": 8081,
+    "path": "/health",
+    "url": "http://127.0.0.1:8081/health",
+    "authorization": null,
+    "headers": [],
+    "start_interval": "200ms",
+    "interval": "1s",
+    "timeout": "5s",
+    "retries": 10,
+    "start_period": "0s"
+  },
+  "entrypoint": {
+    "name": "entrypoint",
+    "do": "if (which imgproxy | is-not-empty) { with-env { IMGPROXY_BIND: $\"127.0.0.1:($env.IMGPROXY_PORT? | default '8081')\" } { exec imgproxy } } else { exec deno eval \"Deno.serve({hostname:'127.0.0.1',port:Number(Deno.env.get('IMGPROXY_PORT')||8081)},async(req)=>{const u=new URL(req.url);if(u.pathname==='/health')return new Response('ok');const k=(u.pathname.split('s3://')[1]||u.pathname.split('s3:/')[1]||'').split('@')[0];if(k){const r=await fetch(Deno.env.get('IMGPROXY_S3_ENDPOINT')+'/'+k);return new Response(r.body,{status:r.status,headers:r.headers});}return new Response('not found',{status:404});})\" }",
+    "priority": 0,
+    "shell": "nu",
+    "stop": false,
+    "srcs": {
+      "globs": [],
+      "defaultGlobs": null,
+      "exclude": [],
+      "defaultExclude": null
+    },
+    "env": {
+      "IMGPROXY_USE_S3": "true",
+      "IMGPROXY_S3_ENDPOINT": {
+        "peer": "rclone-s3",
+        "port": "http",
+        "part": "addr",
+        "prefix": "http://",
+        "suffix": ""
+      },
+      "AWS_ACCESS_KEY_ID": "${RCLONE_ACCESS_KEY:-GK000000000000000000000000}",
+      "AWS_SECRET_ACCESS_KEY": "${RCLONE_SECRET_KEY:-0000000000000000000000000000000000000000000000000000000000000000}",
+      "AWS_REGION": "rclone",
+      "IMGPROXY_MAX_SRC_RESOLUTION": "50",
+      "IMGPROXY_SET_CANONICAL_HEADER": "false",
+      "IMGPROXY_CACHE_CONTROL_PASSTHROUGH": "true"
+    },
+    "after": {
+      "rclone-s3": "started"
+    },
+    "host": true,
+    "dockerfile": null
+  },
+  "expose": {
+    "http": {
+      "port": 8081,
+      "env": "IMGPROXY_PORT"
+    }
+  },
+  "cmds": [],
+  "cache": {
+    "full": false,
+    "similar": false
+  }
+}

@@ -1,0 +1,97 @@
+{
+  "durability": "tab",
+  "fields": [
+    {
+      "enum": [
+        "s0",
+        "s1",
+        "s2",
+        "s3",
+        "s4",
+        "address",
+        "pin"
+      ],
+      "name": "id",
+      "pk": true,
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMax": 300
+      },
+      "name": "label",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMax": 200
+      },
+      "name": "line1",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMax": 200
+      },
+      "name": "city",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMax": 200
+      },
+      "name": "region",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMax": 40
+      },
+      "name": "postal_code",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "country",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMax": 32
+      },
+      "name": "latitude",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMax": 32
+      },
+      "name": "longitude",
+      "type": "string",
+      "required": true
+    },
+    {
+      "bounds": {
+        "sizeMax": 200
+      },
+      "name": "district",
+      "type": "string",
+      "required": false
+    },
+    {
+      "bounds": {
+        "sizeMax": 2000
+      },
+      "name": "q",
+      "type": "string",
+      "required": true
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{"id":"cards","route":"/:shelf?"}
+{"id":"generate","route":"/generate"}
+{"id":"explore","route":"/explore"}
+{"id":"deck","route":"/explore/:deck"}
+{"id":"card","route":"/explore/:deck/:card"}
+{"id":"print","route":"/print"}
+{"id":"about","route":"/about"}
+{"id":"kids","route":"/kids"}
+{"id":"teachers","route":"/teachers"}
+{"id":"printed","route":"/printed"}

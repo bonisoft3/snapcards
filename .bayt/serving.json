@@ -43,6 +43,11 @@
       "watch": true
     },
     {
+      "file": "interpreter/time.js",
+      "target": "/omnishell/interpreter/time.js",
+      "watch": true
+    },
+    {
       "file": "interpreter/fragment.js",
       "target": "/omnishell/interpreter/fragment.js",
       "watch": true
@@ -50,6 +55,11 @@
     {
       "file": "interpreter/data-sync.js",
       "target": "/omnishell/interpreter/data-sync.js",
+      "watch": true
+    },
+    {
+      "file": "interpreter/feature-flags.js",
+      "target": "/omnishell/interpreter/feature-flags.js",
       "watch": true
     },
     {
@@ -238,6 +248,16 @@
       "watch": true
     },
     {
+      "file": "interpreter/vendor/flagd.js",
+      "target": "/omnishell/interpreter/vendor/flagd.js",
+      "watch": true
+    },
+    {
+      "file": "interpreter/vendor/openfeature.js",
+      "target": "/omnishell/interpreter/vendor/openfeature.js",
+      "watch": true
+    },
+    {
       "file": "interpreter/vendor/xstate.js",
       "target": "/omnishell/interpreter/vendor/xstate.js",
       "watch": true
@@ -303,13 +323,198 @@
       "watch": true
     },
     {
-      "file": "shell/shell.yaml",
-      "target": "/srv/shell/shell.yaml",
+      "file": ".pronto/shell/index.json",
+      "target": "/srv/.pronto/shell/index.json",
       "watch": true
     },
     {
-      "file": "shell/shell.json",
-      "target": "/srv/shell/shell.json",
+      "file": ".pronto/shell/schema/browser_draft.json",
+      "target": "/srv/.pronto/shell/schema/browser_draft.json",
+      "watch": true
+    },
+    {
+      "file": ".pronto/shell/schema/card_art.json",
+      "target": "/srv/.pronto/shell/schema/card_art.json",
+      "watch": true
+    },
+    {
+      "file": ".pronto/shell/schema/card_delete.json",
+      "target": "/srv/.pronto/shell/schema/card_delete.json",
+      "watch": true
+    },
+    {
+      "file": ".pronto/shell/schema/card_set.json",
+      "target": "/srv/.pronto/shell/schema/card_set.json",
+      "watch": true
+    },
+    {
+      "file": ".pronto/shell/schema/card_translation.json",
+      "target": "/srv/.pronto/shell/schema/card_translation.json",
+      "watch": true
+    },
+    {
+      "file": ".pronto/shell/schema/deck_level.json",
+      "target": "/srv/.pronto/shell/schema/deck_level.json",
+      "watch": true
+    },
+    {
+      "file": ".pronto/shell/schema/deck_progress.json",
+      "target": "/srv/.pronto/shell/schema/deck_progress.json",
+      "watch": true
+    },
+    {
+      "file": ".pronto/shell/schema/deck_stats.json",
+      "target": "/srv/.pronto/shell/schema/deck_stats.json",
+      "watch": true
+    },
+    {
+      "file": ".pronto/shell/schema/deck_translation.json",
+      "target": "/srv/.pronto/shell/schema/deck_translation.json",
+      "watch": true
+    },
+    {
+      "file": ".pronto/shell/schema/delivery_choice.json",
+      "target": "/srv/.pronto/shell/schema/delivery_choice.json",
+      "watch": true
+    },
+    {
+      "file": ".pronto/shell/schema/delivery_draft.json",
+      "target": "/srv/.pronto/shell/schema/delivery_draft.json",
+      "watch": true
+    },
+    {
+      "file": ".pronto/shell/schema/device.json",
+      "target": "/srv/.pronto/shell/schema/device.json",
+      "watch": true
+    },
+    {
+      "file": ".pronto/shell/schema/favorite.json",
+      "target": "/srv/.pronto/shell/schema/favorite.json",
+      "watch": true
+    },
+    {
+      "file": ".pronto/shell/schema/favorite_count.json",
+      "target": "/srv/.pronto/shell/schema/favorite_count.json",
+      "watch": true
+    },
+    {
+      "file": ".pronto/shell/schema/flashcard.json",
+      "target": "/srv/.pronto/shell/schema/flashcard.json",
+      "watch": true
+    },
+    {
+      "file": ".pronto/shell/schema/generation_ask.json",
+      "target": "/srv/.pronto/shell/schema/generation_ask.json",
+      "watch": true
+    },
+    {
+      "file": ".pronto/shell/schema/generation_draft.json",
+      "target": "/srv/.pronto/shell/schema/generation_draft.json",
+      "watch": true
+    },
+    {
+      "file": ".pronto/shell/schema/generation_form.json",
+      "target": "/srv/.pronto/shell/schema/generation_form.json",
+      "watch": true
+    },
+    {
+      "file": ".pronto/shell/schema/localized_card.json",
+      "target": "/srv/.pronto/shell/schema/localized_card.json",
+      "watch": true
+    },
+    {
+      "file": ".pronto/shell/schema/localized_deck.json",
+      "target": "/srv/.pronto/shell/schema/localized_deck.json",
+      "watch": true
+    },
+    {
+      "file": ".pronto/shell/schema/me.json",
+      "target": "/srv/.pronto/shell/schema/me.json",
+      "watch": true
+    },
+    {
+      "file": ".pronto/shell/schema/next_picture.json",
+      "target": "/srv/.pronto/shell/schema/next_picture.json",
+      "watch": true
+    },
+    {
+      "file": ".pronto/shell/schema/place_answer.json",
+      "target": "/srv/.pronto/shell/schema/place_answer.json",
+      "watch": true
+    },
+    {
+      "file": ".pronto/shell/schema/place_suggestion.json",
+      "target": "/srv/.pronto/shell/schema/place_suggestion.json",
+      "watch": true
+    },
+    {
+      "file": ".pronto/shell/schema/play_session.json",
+      "target": "/srv/.pronto/shell/schema/play_session.json",
+      "watch": true
+    },
+    {
+      "file": ".pronto/shell/schema/print_config.json",
+      "target": "/srv/.pronto/shell/schema/print_config.json",
+      "watch": true
+    },
+    {
+      "file": ".pronto/shell/routes/cards.json",
+      "target": "/srv/.pronto/shell/routes/cards.json",
+      "watch": true
+    },
+    {
+      "file": ".pronto/shell/routes/generate.json",
+      "target": "/srv/.pronto/shell/routes/generate.json",
+      "watch": true
+    },
+    {
+      "file": ".pronto/shell/routes/explore.json",
+      "target": "/srv/.pronto/shell/routes/explore.json",
+      "watch": true
+    },
+    {
+      "file": ".pronto/shell/routes/deck.json",
+      "target": "/srv/.pronto/shell/routes/deck.json",
+      "watch": true
+    },
+    {
+      "file": ".pronto/shell/routes/card.json",
+      "target": "/srv/.pronto/shell/routes/card.json",
+      "watch": true
+    },
+    {
+      "file": ".pronto/shell/routes/print.json",
+      "target": "/srv/.pronto/shell/routes/print.json",
+      "watch": true
+    },
+    {
+      "file": ".pronto/shell/routes/about.json",
+      "target": "/srv/.pronto/shell/routes/about.json",
+      "watch": true
+    },
+    {
+      "file": ".pronto/shell/routes/kids.json",
+      "target": "/srv/.pronto/shell/routes/kids.json",
+      "watch": true
+    },
+    {
+      "file": ".pronto/shell/routes/printed.json",
+      "target": "/srv/.pronto/shell/routes/printed.json",
+      "watch": true
+    },
+    {
+      "file": ".pronto/shell/routes/teachers.json",
+      "target": "/srv/.pronto/shell/routes/teachers.json",
+      "watch": true
+    },
+    {
+      "file": ".pronto/shell/seed/play_session.jsonl",
+      "target": "/srv/.pronto/shell/seed/play_session.jsonl",
+      "watch": true
+    },
+    {
+      "file": ".pronto/shell/seed/print_config.jsonl",
+      "target": "/srv/.pronto/shell/seed/print_config.jsonl",
       "watch": true
     },
     {
@@ -638,122 +843,122 @@
       "watch": true
     },
     {
-      "file": "documents/about/index.html",
+      "file": ".pronto/documents/about/index.html",
       "target": "/srv/about/index.html",
       "watch": true
     },
     {
-      "file": "documents/en/about/index.html",
+      "file": ".pronto/documents/en/about/index.html",
       "target": "/srv/en/about/index.html",
       "watch": true
     },
     {
-      "file": "documents/en/kids/index.html",
+      "file": ".pronto/documents/en/kids/index.html",
       "target": "/srv/en/kids/index.html",
       "watch": true
     },
     {
-      "file": "documents/en/printed/index.html",
+      "file": ".pronto/documents/en/printed/index.html",
       "target": "/srv/en/printed/index.html",
       "watch": true
     },
     {
-      "file": "documents/en/teachers/index.html",
+      "file": ".pronto/documents/en/teachers/index.html",
       "target": "/srv/en/teachers/index.html",
       "watch": true
     },
     {
-      "file": "documents/es/about/index.html",
+      "file": ".pronto/documents/es/about/index.html",
       "target": "/srv/es/about/index.html",
       "watch": true
     },
     {
-      "file": "documents/es/kids/index.html",
+      "file": ".pronto/documents/es/kids/index.html",
       "target": "/srv/es/kids/index.html",
       "watch": true
     },
     {
-      "file": "documents/es/printed/index.html",
+      "file": ".pronto/documents/es/printed/index.html",
       "target": "/srv/es/printed/index.html",
       "watch": true
     },
     {
-      "file": "documents/es/teachers/index.html",
+      "file": ".pronto/documents/es/teachers/index.html",
       "target": "/srv/es/teachers/index.html",
       "watch": true
     },
     {
-      "file": "documents/he/about/index.html",
+      "file": ".pronto/documents/he/about/index.html",
       "target": "/srv/he/about/index.html",
       "watch": true
     },
     {
-      "file": "documents/he/kids/index.html",
+      "file": ".pronto/documents/he/kids/index.html",
       "target": "/srv/he/kids/index.html",
       "watch": true
     },
     {
-      "file": "documents/he/printed/index.html",
+      "file": ".pronto/documents/he/printed/index.html",
       "target": "/srv/he/printed/index.html",
       "watch": true
     },
     {
-      "file": "documents/he/teachers/index.html",
+      "file": ".pronto/documents/he/teachers/index.html",
       "target": "/srv/he/teachers/index.html",
       "watch": true
     },
     {
-      "file": "documents/hi/about/index.html",
+      "file": ".pronto/documents/hi/about/index.html",
       "target": "/srv/hi/about/index.html",
       "watch": true
     },
     {
-      "file": "documents/hi/kids/index.html",
+      "file": ".pronto/documents/hi/kids/index.html",
       "target": "/srv/hi/kids/index.html",
       "watch": true
     },
     {
-      "file": "documents/hi/printed/index.html",
+      "file": ".pronto/documents/hi/printed/index.html",
       "target": "/srv/hi/printed/index.html",
       "watch": true
     },
     {
-      "file": "documents/hi/teachers/index.html",
+      "file": ".pronto/documents/hi/teachers/index.html",
       "target": "/srv/hi/teachers/index.html",
       "watch": true
     },
     {
-      "file": "documents/kids/index.html",
+      "file": ".pronto/documents/kids/index.html",
       "target": "/srv/kids/index.html",
       "watch": true
     },
     {
-      "file": "documents/printed/index.html",
+      "file": ".pronto/documents/printed/index.html",
       "target": "/srv/printed/index.html",
       "watch": true
     },
     {
-      "file": "documents/teachers/index.html",
+      "file": ".pronto/documents/teachers/index.html",
       "target": "/srv/teachers/index.html",
       "watch": true
     },
     {
-      "file": "documents/zh/about/index.html",
+      "file": ".pronto/documents/zh/about/index.html",
       "target": "/srv/zh/about/index.html",
       "watch": true
     },
     {
-      "file": "documents/zh/kids/index.html",
+      "file": ".pronto/documents/zh/kids/index.html",
       "target": "/srv/zh/kids/index.html",
       "watch": true
     },
     {
-      "file": "documents/zh/printed/index.html",
+      "file": ".pronto/documents/zh/printed/index.html",
       "target": "/srv/zh/printed/index.html",
       "watch": true
     },
     {
-      "file": "documents/zh/teachers/index.html",
+      "file": ".pronto/documents/zh/teachers/index.html",
       "target": "/srv/zh/teachers/index.html",
       "watch": true
     },
@@ -823,8 +1028,18 @@
       "watch": true
     },
     {
-      "file": "ir/card.css",
-      "target": "/srv/docs/ir/card.css",
+      "file": ".pronto/ir/card.css",
+      "target": "/srv/docs/.pronto/ir/card.css",
+      "watch": true
+    },
+    {
+      "file": ".pronto/ir/cards.js",
+      "target": "/srv/docs/.pronto/ir/cards.js",
+      "watch": true
+    },
+    {
+      "file": ".pronto/ir/cards.json",
+      "target": "/srv/docs/.pronto/ir/cards.json",
       "watch": true
     },
     {
@@ -838,58 +1053,58 @@
       "watch": true
     },
     {
-      "file": "ir/neighbourhood-about.svg",
-      "target": "/srv/docs/ir/neighbourhood-about.svg",
+      "file": ".pronto/ir/neighbourhood-about.svg",
+      "target": "/srv/docs/.pronto/ir/neighbourhood-about.svg",
       "watch": true
     },
     {
-      "file": "ir/neighbourhood-app.svg",
-      "target": "/srv/docs/ir/neighbourhood-app.svg",
+      "file": ".pronto/ir/neighbourhood-app.svg",
+      "target": "/srv/docs/.pronto/ir/neighbourhood-app.svg",
       "watch": true
     },
     {
-      "file": "ir/neighbourhood-card.svg",
-      "target": "/srv/docs/ir/neighbourhood-card.svg",
+      "file": ".pronto/ir/neighbourhood-card.svg",
+      "target": "/srv/docs/.pronto/ir/neighbourhood-card.svg",
       "watch": true
     },
     {
-      "file": "ir/neighbourhood-cards.svg",
-      "target": "/srv/docs/ir/neighbourhood-cards.svg",
+      "file": ".pronto/ir/neighbourhood-cards.svg",
+      "target": "/srv/docs/.pronto/ir/neighbourhood-cards.svg",
       "watch": true
     },
     {
-      "file": "ir/neighbourhood-deck.svg",
-      "target": "/srv/docs/ir/neighbourhood-deck.svg",
+      "file": ".pronto/ir/neighbourhood-deck.svg",
+      "target": "/srv/docs/.pronto/ir/neighbourhood-deck.svg",
       "watch": true
     },
     {
-      "file": "ir/neighbourhood-explore.svg",
-      "target": "/srv/docs/ir/neighbourhood-explore.svg",
+      "file": ".pronto/ir/neighbourhood-explore.svg",
+      "target": "/srv/docs/.pronto/ir/neighbourhood-explore.svg",
       "watch": true
     },
     {
-      "file": "ir/neighbourhood-generate.svg",
-      "target": "/srv/docs/ir/neighbourhood-generate.svg",
+      "file": ".pronto/ir/neighbourhood-generate.svg",
+      "target": "/srv/docs/.pronto/ir/neighbourhood-generate.svg",
       "watch": true
     },
     {
-      "file": "ir/neighbourhood-kids.svg",
-      "target": "/srv/docs/ir/neighbourhood-kids.svg",
+      "file": ".pronto/ir/neighbourhood-kids.svg",
+      "target": "/srv/docs/.pronto/ir/neighbourhood-kids.svg",
       "watch": true
     },
     {
-      "file": "ir/neighbourhood-print.svg",
-      "target": "/srv/docs/ir/neighbourhood-print.svg",
+      "file": ".pronto/ir/neighbourhood-print.svg",
+      "target": "/srv/docs/.pronto/ir/neighbourhood-print.svg",
       "watch": true
     },
     {
-      "file": "ir/neighbourhood-printed.svg",
-      "target": "/srv/docs/ir/neighbourhood-printed.svg",
+      "file": ".pronto/ir/neighbourhood-printed.svg",
+      "target": "/srv/docs/.pronto/ir/neighbourhood-printed.svg",
       "watch": true
     },
     {
-      "file": "ir/neighbourhood-teachers.svg",
-      "target": "/srv/docs/ir/neighbourhood-teachers.svg",
+      "file": ".pronto/ir/neighbourhood-teachers.svg",
+      "target": "/srv/docs/.pronto/ir/neighbourhood-teachers.svg",
       "watch": true
     },
     {
@@ -1103,6 +1318,286 @@
       "watch": true
     },
     {
+      "file": "journal/2026-11-23-battery-checkout.png",
+      "target": "/srv/docs/journal/2026-11-23-battery-checkout.png",
+      "watch": true
+    },
+    {
+      "file": "journal/2026-11-23-battery-deck.png",
+      "target": "/srv/docs/journal/2026-11-23-battery-deck.png",
+      "watch": true
+    },
+    {
+      "file": "journal/2026-11-23-battery-library.png",
+      "target": "/srv/docs/journal/2026-11-23-battery-library.png",
+      "watch": true
+    },
+    {
+      "file": "journal/2026-11-23-cortex-checkout.png",
+      "target": "/srv/docs/journal/2026-11-23-cortex-checkout.png",
+      "watch": true
+    },
+    {
+      "file": "journal/2026-11-23-cortex-coverage.html",
+      "target": "/srv/docs/journal/2026-11-23-cortex-coverage.html",
+      "watch": true
+    },
+    {
+      "file": "journal/2026-11-23-cortex-coverage.json",
+      "target": "/srv/docs/journal/2026-11-23-cortex-coverage.json",
+      "watch": true
+    },
+    {
+      "file": "journal/2026-11-23-declarative-oracles.html",
+      "target": "/srv/docs/journal/2026-11-23-declarative-oracles.html",
+      "watch": true
+    },
+    {
+      "file": "journal/2026-11-23-declarative-oracles.json",
+      "target": "/srv/docs/journal/2026-11-23-declarative-oracles.json",
+      "watch": true
+    },
+    {
+      "file": "journal/2026-11-23-execution-deck.png",
+      "target": "/srv/docs/journal/2026-11-23-execution-deck.png",
+      "watch": true
+    },
+    {
+      "file": "journal/2026-11-23-execution-library.png",
+      "target": "/srv/docs/journal/2026-11-23-execution-library.png",
+      "watch": true
+    },
+    {
+      "file": "journal/2026-11-23-execution-mobile.png",
+      "target": "/srv/docs/journal/2026-11-23-execution-mobile.png",
+      "watch": true
+    },
+    {
+      "file": "journal/2026-11-23-payment-faults.html",
+      "target": "/srv/docs/journal/2026-11-23-payment-faults.html",
+      "watch": true
+    },
+    {
+      "file": "journal/2026-11-23-payment-faults.json",
+      "target": "/srv/docs/journal/2026-11-23-payment-faults.json",
+      "watch": true
+    },
+    {
+      "file": "journal/2026-11-23-pglite-pool.html",
+      "target": "/srv/docs/journal/2026-11-23-pglite-pool.html",
+      "watch": true
+    },
+    {
+      "file": "journal/2026-11-23-pglite-pool.json",
+      "target": "/srv/docs/journal/2026-11-23-pglite-pool.json",
+      "watch": true
+    },
+    {
+      "file": "journal/2026-11-23-test-batteries.html",
+      "target": "/srv/docs/journal/2026-11-23-test-batteries.html",
+      "watch": true
+    },
+    {
+      "file": "journal/2026-11-23-test-execution.html",
+      "target": "/srv/docs/journal/2026-11-23-test-execution.html",
+      "watch": true
+    },
+    {
+      "file": "journal/2026-11-23-test-execution.json",
+      "target": "/srv/docs/journal/2026-11-23-test-execution.json",
+      "watch": true
+    },
+    {
+      "file": "journal/2026-11-24-direct-test-contracts-mobile.png",
+      "target": "/srv/docs/journal/2026-11-24-direct-test-contracts-mobile.png",
+      "watch": true
+    },
+    {
+      "file": "journal/2026-11-24-direct-test-contracts-print.png",
+      "target": "/srv/docs/journal/2026-11-24-direct-test-contracts-print.png",
+      "watch": true
+    },
+    {
+      "file": "journal/2026-11-24-direct-test-contracts.html",
+      "target": "/srv/docs/journal/2026-11-24-direct-test-contracts.html",
+      "watch": true
+    },
+    {
+      "file": "journal/2026-11-24-direct-test-contracts.json",
+      "target": "/srv/docs/journal/2026-11-24-direct-test-contracts.json",
+      "watch": true
+    },
+    {
+      "file": "journal/2026-11-24-fast-test.html",
+      "target": "/srv/docs/journal/2026-11-24-fast-test.html",
+      "watch": true
+    },
+    {
+      "file": "journal/2026-11-24-fast-test.json",
+      "target": "/srv/docs/journal/2026-11-24-fast-test.json",
+      "watch": true
+    },
+    {
+      "file": "journal/2026-11-24-host-machines.html",
+      "target": "/srv/docs/journal/2026-11-24-host-machines.html",
+      "watch": true
+    },
+    {
+      "file": "journal/2026-11-24-host-machines.json",
+      "target": "/srv/docs/journal/2026-11-24-host-machines.json",
+      "watch": true
+    },
+    {
+      "file": "journal/2026-11-24-host-profile.html",
+      "target": "/srv/docs/journal/2026-11-24-host-profile.html",
+      "watch": true
+    },
+    {
+      "file": "journal/2026-11-24-host-profile.json",
+      "target": "/srv/docs/journal/2026-11-24-host-profile.json",
+      "watch": true
+    },
+    {
+      "file": "journal/2026-11-24-joint-planning.html",
+      "target": "/srv/docs/journal/2026-11-24-joint-planning.html",
+      "watch": true
+    },
+    {
+      "file": "journal/2026-11-24-joint-planning.json",
+      "target": "/srv/docs/journal/2026-11-24-joint-planning.json",
+      "watch": true
+    },
+    {
+      "file": "journal/2026-11-24-manual-clock-0.png",
+      "target": "/srv/docs/journal/2026-11-24-manual-clock-0.png",
+      "watch": true
+    },
+    {
+      "file": "journal/2026-11-24-manual-clock-3.png",
+      "target": "/srv/docs/journal/2026-11-24-manual-clock-3.png",
+      "watch": true
+    },
+    {
+      "file": "journal/2026-11-24-manual-clock-4.png",
+      "target": "/srv/docs/journal/2026-11-24-manual-clock-4.png",
+      "watch": true
+    },
+    {
+      "file": "journal/2026-11-24-manual-clock.html",
+      "target": "/srv/docs/journal/2026-11-24-manual-clock.html",
+      "watch": true
+    },
+    {
+      "file": "journal/2026-11-24-manual-clock.json",
+      "target": "/srv/docs/journal/2026-11-24-manual-clock.json",
+      "watch": true
+    },
+    {
+      "file": "journal/2026-11-24-native-planner-simplification.html",
+      "target": "/srv/docs/journal/2026-11-24-native-planner-simplification.html",
+      "watch": true
+    },
+    {
+      "file": "journal/2026-11-24-native-planner-simplification.json",
+      "target": "/srv/docs/journal/2026-11-24-native-planner-simplification.json",
+      "watch": true
+    },
+    {
+      "file": "journal/2026-11-24-native-test-planner.html",
+      "target": "/srv/docs/journal/2026-11-24-native-test-planner.html",
+      "watch": true
+    },
+    {
+      "file": "journal/2026-11-24-native-test-planner.json",
+      "target": "/srv/docs/journal/2026-11-24-native-test-planner.json",
+      "watch": true
+    },
+    {
+      "file": "journal/2026-11-24-shared-host-cycle-0.png",
+      "target": "/srv/docs/journal/2026-11-24-shared-host-cycle-0.png",
+      "watch": true
+    },
+    {
+      "file": "journal/2026-11-24-shared-host-cycle-1.png",
+      "target": "/srv/docs/journal/2026-11-24-shared-host-cycle-1.png",
+      "watch": true
+    },
+    {
+      "file": "journal/2026-11-24-shared-host-cycle-2.png",
+      "target": "/srv/docs/journal/2026-11-24-shared-host-cycle-2.png",
+      "watch": true
+    },
+    {
+      "file": "journal/2026-11-24-shared-host-cycle-3.png",
+      "target": "/srv/docs/journal/2026-11-24-shared-host-cycle-3.png",
+      "watch": true
+    },
+    {
+      "file": "journal/2026-11-24-shared-host-cycle-4.png",
+      "target": "/srv/docs/journal/2026-11-24-shared-host-cycle-4.png",
+      "watch": true
+    },
+    {
+      "file": "journal/2026-11-24-shared-host-cycle.html",
+      "target": "/srv/docs/journal/2026-11-24-shared-host-cycle.html",
+      "watch": true
+    },
+    {
+      "file": "journal/2026-11-24-shared-host-cycle.json",
+      "target": "/srv/docs/journal/2026-11-24-shared-host-cycle.json",
+      "watch": true
+    },
+    {
+      "file": "journal/2026-11-24-test-consolidation-0.png",
+      "target": "/srv/docs/journal/2026-11-24-test-consolidation-0.png",
+      "watch": true
+    },
+    {
+      "file": "journal/2026-11-24-test-consolidation-3.png",
+      "target": "/srv/docs/journal/2026-11-24-test-consolidation-3.png",
+      "watch": true
+    },
+    {
+      "file": "journal/2026-11-24-test-consolidation.html",
+      "target": "/srv/docs/journal/2026-11-24-test-consolidation.html",
+      "watch": true
+    },
+    {
+      "file": "journal/2026-11-24-test-consolidation.json",
+      "target": "/srv/docs/journal/2026-11-24-test-consolidation.json",
+      "watch": true
+    },
+    {
+      "file": "journal/2026-11-24-unified-test-runtime-mobile.png",
+      "target": "/srv/docs/journal/2026-11-24-unified-test-runtime-mobile.png",
+      "watch": true
+    },
+    {
+      "file": "journal/2026-11-24-unified-test-runtime-print.png",
+      "target": "/srv/docs/journal/2026-11-24-unified-test-runtime-print.png",
+      "watch": true
+    },
+    {
+      "file": "journal/2026-11-24-unified-test-runtime.html",
+      "target": "/srv/docs/journal/2026-11-24-unified-test-runtime.html",
+      "watch": true
+    },
+    {
+      "file": "journal/2026-11-24-unified-test-runtime.json",
+      "target": "/srv/docs/journal/2026-11-24-unified-test-runtime.json",
+      "watch": true
+    },
+    {
+      "file": "journal/2026-11-24-whole-cycle.html",
+      "target": "/srv/docs/journal/2026-11-24-whole-cycle.html",
+      "watch": true
+    },
+    {
+      "file": "journal/2026-11-24-whole-cycle.json",
+      "target": "/srv/docs/journal/2026-11-24-whole-cycle.json",
+      "watch": true
+    },
+    {
       "file": "journal/2026-11-25-hindi-about-dark.png",
       "target": "/srv/docs/journal/2026-11-25-hindi-about-dark.png",
       "watch": true
@@ -1210,6 +1705,11 @@
     {
       "file": "journal/2026-11-29-deck-created-at-library-phone.png",
       "target": "/srv/docs/journal/2026-11-29-deck-created-at-library-phone.png",
+      "watch": true
+    },
+    {
+      "file": "journal/2026-12-06-model-override.png",
+      "target": "/srv/docs/journal/2026-12-06-model-override.png",
       "watch": true
     },
     {

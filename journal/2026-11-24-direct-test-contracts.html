@@ -1,0 +1,25 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Snapcards — direct test contracts</title><style>body{max-width:1050px;margin:auto;padding:32px;background:#faf8f5;color:#181d25;font:17px/1.6 system-ui}table{border-collapse:collapse;width:100%}td,th{padding:10px;border-bottom:1px solid #ddd;text-align:left}img{max-width:100%;max-height:600px;object-fit:contain}.gallery{display:grid;grid-template-columns:1fr 1fr}figure{margin:16px 0}@media(max-width:600px){.gallery{grid-template-columns:1fr}}</style></head><body><header><h1>Snapcards — Cultural Flashcard Press &amp; Study Desk</h1><p>A multilingual illustrated flashcard library for study, generation and printing.</p></header><article id="direct-test-contracts">
+<time datetime="2026-11-24">24 November 2026</time>
+<h2>Direct test contracts and one execution record</h2>
+<p>Snapcards keeps its declared browser and Cortex coverage while the test infrastructure becomes easier to author and inspect. The mobile study card and print studio were exercised against the native host stack and visually inspected.</p>
+<p>Before: authored SQL-shaped declarations were rewritten into CEL, incremental SQL checks retained and rebased final database images, and adapters maintained separate execution bookkeeping. After: authored cases declare CEL directly; independent SQL expectations live in framework checks; incremental CEL checks reuse observations while SQL checks rerun current code. Prefix snapshots and static exploration budgets remain.</p>
+<p>The shared executor records actual actions and failures. Worker jobs carry only their assigned cases; checkout and browser assertions use the same DOM evaluator. Mecha owns its framework roster as data, with separate Deno test modules to isolate solver globals. Explicit <code>saytw catalog</code> and <code>saytw framework</code> profiles replace generated-command rewriting. Retired solver implementations were removed; their measurements and fixtures remain archived.</p>
+<table><thead><tr><th>Measured command</th><th>Wall time</th><th>Result</th></tr></thead><tbody>
+<tr><td><code>saytw test</code>, including regeneration</td><td>37.98s</td><td>Pass</td></tr>
+<tr><td><code>saytw test</code>, prerequisites up to date</td><td>10.18s</td><td>Pass</td></tr>
+<tr><td><code>saytw integrate@host</code></td><td>54.56s</td><td>Pass</td></tr>
+<tr><td><code>saytw framework</code></td><td>208.78s</td><td>79 tests, 25 steps, no failures</td></tr>
+<tr><td><code>saytw catalog</code>, extended coverage</td><td>29.06s</td><td>Pass</td></tr>
+</tbody></table>
+<p>Generation, lint and build passed. The host and Cortex catalogs are byte-for-byte identical to the pre-simplification serialization: 185 host candidates, 135 Cortex candidates, and 32 authored Cortex cases with 77 assertions. The fast portfolio executes 13 histories with 41 assertions. Host selection remains 58 cases, all 56 mandatory cases, 503 fuel, 16 opens and 184 deliveries; all 274 recorded operations passed. Browser battery wall time was 24.55s, including 0.74s planning. SQL/CEL mutation probes are selected examples, not exhaustive per-assertion mutation coverage. These are coverage-preservation checks, not a claim that generated cases replace every legacy assertion or achieve a 10× speedup.</p>
+<p>A bounded SMT-LIB spike confirmed native/WASM agreement for shared prefixes, constrained budgets and an infeasible target. It did not establish a smaller equivalent production planner, so the current verified backends remain.</p>
+<div class="gallery">
+<figure><img src="2026-11-24-unified-test-runtime-mobile.png" alt="Earlier verification of the mobile study card"><figcaption>Earlier verification: mobile study view.</figcaption></figure>
+<figure><img src="2026-11-24-direct-test-contracts-mobile.png" alt="Current mobile study card showing titan arum"><figcaption>Current verification: the illustrated card, navigation and print control remain coherent.</figcaption></figure>
+</div>
+<figure><img src="2026-11-24-direct-test-contracts-print.png" alt="Print studio with Letter landscape settings and card preview"><figcaption>Current print verification: selected deck, print configuration and card preview are visible.</figcaption></figure>
+<p>Visual checks reported 0 critical, 8 major and 37 minor findings. Existing small touch targets and image-container findings remain; this infrastructure turn does not claim visual cleanup. Native PostgreSQL upgrade validation was not rerun. Static fuel continues to guide selection; wall time is reporting only.</p>
+<p><a href="2026-11-24-direct-test-contracts.json">Gate results, source hashes, catalog parity, solver evidence and timing details</a>.</p>
+
+<p>Engineer and QA review completed; no consolidation-introduced findings remain. The setup-failure attribution finding was fixed and covered by a regression test.</p>
+</article></body></html>

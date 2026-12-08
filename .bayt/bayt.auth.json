@@ -5,7 +5,7 @@
     "manual": false,
     "build": {
       "additional_contexts": {
-        "libraries_mecha-auth-image": "${MONOREPO_COMPOSE_MODE:-docker-image://bonitao/mecha-auth:0.47.0@sha256:bfd55428b9af8e7f1edc0c85146e68453d33121098c764974c1ac99d085f3be9}${MONOREPO_COMPOSE_MODE:+:libraries_mecha-auth-image}"
+        "libraries_mecha-auth-image": "${MONOREPO_COMPOSE_MODE:-docker-image://bonitao/mecha-auth:0.51.0@sha256:8c6f9a6d72d83721286082704a0175b2df8b80a9739baf9d7cb10dabf814c4cd}${MONOREPO_COMPOSE_MODE:+:libraries_mecha-auth-image}"
       },
       "secrets": [],
       "args": {}
@@ -15,11 +15,13 @@
       "DATABASE_URL": "postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@database:5432/${POSTGRES_DB:-snapcards}",
       "ELECTRIC_URL": "http://electric:3000",
       "ELECTRIC_SECRET": "${ELECTRIC_SECRET:-dev-electric-secret}",
-      "ADMIN_POLICY": "{\"emails\":[\"davi@davi.eng.br\"],\"membership\":{\"table\":\"pronto_admin_member\",\"group\":\"group_id\",\"user\":\"user_id\"},\"conversions\":true}",
+      "ADMIN_POLICY": "{\"emails\":[\"davi@davi.eng.br\"],\"membership\":{\"table\":\"pronto_admin_member\",\"group\":\"group_id\",\"user\":\"user_id\"},\"conversions\":true,\"flags\":true}",
+      "AUTH_EVENTS_URL": "http://lake:8700",
       "AUTH_STATEMENT_TIMEOUT_MS": "5000",
       "PGRST_JWT_SECRET": "${PGRST_JWT_SECRET:-mecha-dev-secret-please-override-32ch}",
       "WEBAUTHN_RP_ID": "${WEBAUTHN_RP_ID:-localhost}",
       "WEBAUTHN_ORIGIN": "${WEBAUTHN_ORIGIN:-https://localhost:*}",
+      "WEBAUTHN_ORIGINS": "${WEBAUTHN_ORIGINS:-}",
       "ANDROID_APK_KEY_HASHES": "${ANDROID_APK_KEY_HASHES:-}",
       "NATIVE_SCHEMES": "${NATIVE_SCHEMES:-}",
       "PRONTO_DEPLOYMENT": "dev",
@@ -45,9 +47,6 @@
         "condition": "service_healthy"
       },
       "snapcards-migrate": {
-        "condition": "service_completed_successfully"
-      },
-      "snapcards-airlock-upgrade": {
         "condition": "service_completed_successfully"
       },
       "snapcards-timer-check": {
@@ -111,7 +110,14 @@
     },
     "shell": "nu",
     "env": {
-      "ADMIN_POLICY": "{\"emails\":[\"davi@davi.eng.br\"],\"membership\":{\"table\":\"pronto_admin_member\",\"group\":\"group_id\",\"user\":\"user_id\"},\"conversions\":true}",
+      "ADMIN_POLICY": "{\"emails\":[\"davi@davi.eng.br\"],\"membership\":{\"table\":\"pronto_admin_member\",\"group\":\"group_id\",\"user\":\"user_id\"},\"conversions\":true,\"flags\":true}",
+      "AUTH_EVENTS_URL": {
+        "peer": "lake",
+        "port": "http",
+        "part": "addr",
+        "prefix": "http://",
+        "suffix": ""
+      },
       "DATABASE_URL": [
         "postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@",
         {
@@ -135,6 +141,7 @@
       "PGRST_JWT_SECRET": "${PGRST_JWT_SECRET:-mecha-dev-secret-please-override-32ch}",
       "WEBAUTHN_RP_ID": "${WEBAUTHN_RP_ID:-localhost}",
       "WEBAUTHN_ORIGIN": "${WEBAUTHN_ORIGIN:-https://localhost:*}",
+      "WEBAUTHN_ORIGINS": "${WEBAUTHN_ORIGINS:-}",
       "ANDROID_APK_KEY_HASHES": "${ANDROID_APK_KEY_HASHES:-}",
       "NATIVE_SCHEMES": "${NATIVE_SCHEMES:-}",
       "PRONTO_DEPLOYMENT": "dev",
@@ -156,7 +163,6 @@
     "after": {
       "database": "healthy",
       "migrate": "completed",
-      "airlock-upgrade": "completed",
       "timer-check": "completed"
     },
     "host": true
@@ -224,7 +230,6 @@
         "./.bayt/compose.auth.yaml",
         "./.bayt/compose.database.yaml",
         "./.bayt/compose.migrate.yaml",
-        "./.bayt/compose.airlock-upgrade.yaml",
         "./.bayt/compose.timer-check.yaml"
       ]
     },
@@ -256,7 +261,6 @@
         "./.bayt/compose.auth.yaml",
         "./.bayt/compose.database.yaml",
         "./.bayt/compose.migrate.yaml",
-        "./.bayt/compose.airlock-upgrade.yaml",
         "./.bayt/compose.timer-check.yaml"
       ]
     },
@@ -290,7 +294,6 @@
         "./.bayt/compose.auth.yaml",
         "./.bayt/compose.database.yaml",
         "./.bayt/compose.migrate.yaml",
-        "./.bayt/compose.airlock-upgrade.yaml",
         "./.bayt/compose.timer-check.yaml"
       ]
     }
@@ -300,19 +303,16 @@
   "deps": [
     "database_outs",
     "migrate_outs",
-    "airlock-upgrade_outs",
     "timer-check_outs"
   ],
   "sameProjectDeps": [
     "database_outs",
     "migrate_outs",
-    "airlock-upgrade_outs",
     "timer-check_outs"
   ],
   "transitiveDeps": [
     "database_outs",
     "migrate_outs",
-    "airlock-upgrade_outs",
     "timer-check_outs"
   ],
   "transitiveCrossDeps": [],
@@ -320,7 +320,6 @@
     "./.bayt/compose.auth.yaml",
     "./.bayt/compose.database.yaml",
     "./.bayt/compose.migrate.yaml",
-    "./.bayt/compose.airlock-upgrade.yaml",
     "./.bayt/compose.timer-check.yaml"
   ],
   "chainedDeps": [
@@ -335,15 +334,6 @@
     },
     {
       "name": "migrate_outs",
-      "project": "snapcards",
-      "dir": ".",
-      "outs": {
-        "globs": [],
-        "exclude": []
-      }
-    },
-    {
-      "name": "airlock-upgrade_outs",
       "project": "snapcards",
       "dir": ".",
       "outs": {

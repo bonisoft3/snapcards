@@ -1,0 +1,25 @@
+{
+  "path": "/teachers",
+  "prerender": true,
+  "screen": "teachers",
+  "nav": {
+    "label": "Classroom Flashcards",
+    "strip": false
+  },
+  "files": {
+    "adapters": [],
+    "handlers": [],
+    "shared": [
+      "shell/shared/chrome-ready.css",
+      "shell/shared/chrome.css",
+      "shell/shared/nav.css",
+      "shell/shared/landing.css"
+    ],
+    "html": "shell/screens/teachers.html",
+    "css": "shell/screens/teachers.css"
+  },
+  "ssr": "ssg",
+  "states": [
+    "reading"
+  ]
+}
