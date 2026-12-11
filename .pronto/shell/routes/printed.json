@@ -2,6 +2,7 @@
   "path": "/printed",
   "prerender": true,
   "screen": "printed",
+  "offlineReads": "local",
   "nav": {
     "label": "Printed Picture Cards",
     "strip": false

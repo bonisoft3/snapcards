@@ -37,6 +37,7 @@ export interface ProdigiSimulatorOptions {
 	// reader's browser sees, which only the host resolves.
 	door?: string;
 	now?: () => number;
+	fetch?: typeof fetch;
 }
 type Failure = "refuse" | "lost_answer" | "server_error" | "fulfilment_issue";
 
@@ -167,14 +168,14 @@ export function createProdigiSimulator(options: ProdigiSimulatorOptions) {
 	};
 	async function deliver(id: string) {
 		const { url, payload } = sent.get(id)!;
-		const response = await fetch(reachable(url), {
+		const response = await (options.fetch ?? fetch)(reachable(url), {
 			method: "POST",
 			headers: {
 				"Content-Type": "application/json",
 				"User-Agent": "Prodigi-Fulfilment/1.0 (+https://www.prodigi.com)",
 			},
 			body: payload,
-			signal: AbortSignal.timeout(15000),
+			...(options.fetch ? {} : { signal: AbortSignal.timeout(15000) }),
 		});
 		await response.body?.cancel();
 		deliveries.push({
@@ -205,7 +206,10 @@ export function createProdigiSimulator(options: ProdigiSimulatorOptions) {
 	async function measure(order: SimOrder, asset: Asset) {
 		let response: Response;
 		try {
-			response = await fetch(reachable(asset.url), { signal: AbortSignal.timeout(10000) });
+			response = await (options.fetch ?? fetch)(
+				reachable(asset.url),
+				options.fetch ? undefined : { signal: AbortSignal.timeout(10000) },
+			);
 		} catch (error) {
 			return `Could not download ${asset.url}: ${error}`;
 		}
@@ -460,6 +464,20 @@ export function createProdigiSimulator(options: ProdigiSimulatorOptions) {
 			return await api(req, url.pathname);
 		},
 	};
+}
+
+export function createLocalSimulator(env: {
+	origin: string;
+	at: string;
+	now: () => number;
+	doorFetch: (req: Request) => Promise<Response>;
+}) {
+	return createProdigiSimulator({
+		apiKey: "simulator",
+		door: "http://door",
+		now: env.now,
+		fetch: (u, init) => env.doorFetch(u instanceof Request ? u : new Request(u, init)),
+	});
 }
 
 if (import.meta.main) {

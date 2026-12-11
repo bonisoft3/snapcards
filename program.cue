@@ -660,6 +660,73 @@ code: pronto.#App & {
 	}
 
 	state: effects: {
+		let _draftWords = {status: 200, body: {choices: [{message: {content: "{\"cards\":[{\"front_text\":\"Caju\",\"emoji\":\"🍎\"},{\"front_text\":\"Goiaba\",\"emoji\":\"🍎\"},{\"front_text\":\"Manga\",\"emoji\":\"🍎\"}]}"}}]}}
+		let _draftEnsures = {
+			"never throws on sink faults":          "thrown == ''"
+			"only calls chat completions":          "calls.all(c, c.path == '/v1/chat/completions')"
+			"retries rate limits, 5xx, lost calls": "!calls.exists(c, has(c.thrown) || (has(c.status) && (c.status == 429 || c.status >= 500))) || has(result.retry)"
+			"fails 4xx refusals with status":       "!calls.exists(c, !has(c.thrown) && has(c.status) && c.status >= 400 && c.status < 500 && c.status != 429) || (has(result.failed) && result.failed.status == calls[0].status)"
+			"asks for words alone":                 #"calls.all(c, !has(c.body) || !has(c.body.messages) || c.body.messages.all(m, !m.content.contains('image_description') && !m.content.contains('frame_percent') && !m.content.contains('"description"')))"#
+		}
+		let _draftCommonExamples = [
+			{
+				input:   {topic: "frutas", locale: "pt-BR", card_count: 3}
+				answers: [{status: 429, body: {error: "slow down"}}]
+				expect:  "result.retry == '429 rate limited'"
+			},
+			{
+				input:   {topic: "frutas", locale: "pt-BR", card_count: 3}
+				answers: [{status: 503, body: "busy"}]
+				expect:  "result.retry == '503 provider error'"
+			},
+			{
+				input:   {topic: "frutas", locale: "pt-BR", card_count: 3}
+				answers: [{throw: "connection reset"}]
+				expect:  "result.retry == 'network connection reset'"
+			},
+			{
+				input:   {topic: "frutas", locale: "pt-BR", card_count: 3}
+				answers: [{status: 400, body: {error: "bad prompt"}}]
+				expect:  "result.failed.status == 400 && result.failed.topic == 'frutas' && result.failed.detail.error == 'bad prompt'"
+			},
+			{
+				input:   {topic: "frutas", locale: "pt-BR", card_count: 3}
+				answers: [_draftWords]
+				expect:  ##"size(calls) == 1 && result.done.cards_json.matches('^\\[(\\{"word":"(Caju|Goiaba|Manga)","emoji":"[^"]+"(,"color":"#[0-9A-F]{6}")?\\},?){3}\\]$') && result.done.cards_json.contains('"word":"Caju"') && result.done.cards_json.contains('"word":"Goiaba"') && result.done.cards_json.contains('"word":"Manga"')"##
+			},
+			{
+				input:   {topic: "Bichos", details: "só da Mata Atlântica", locale: "pt-BR", card_count: 3, audience_key: "diff_teens"}
+				answers: [_draftWords]
+				expect:  #"has(result.done) && calls[0].body.messages[0].content.contains('teenagers and adults') && calls[0].body.messages[0].content.contains('Português do Brasil') && calls[0].body.messages[size(calls[0].body.messages) - 1].content.contains('Topic: "Bichos" Details: "só da Mata Atlântica"') && calls[0].body.messages.all(m, !m.content.contains('frutas') && !m.content.contains('Caju') && !m.content.contains('Goiaba') && !m.content.contains('quadrinhos'))"#
+			},
+			{
+				input:   {topic: "Bichos", details: "só da Mata Atlântica", locale: "pt-BR", card_count: 3, audience_key: "diff_toddler"}
+				answers: [_draftWords]
+				expect:  "has(result.done) && calls[0].body.messages[0].content.contains('toddlers in early childhood')"
+			},
+			{
+				input:   {topic: "Bichos", details: "só da Mata Atlântica", locale: "pt-BR", card_count: 3, audience_key: "", audience: "adultos aprendendo português"}
+				answers: [_draftWords]
+				expect:  "has(result.done) && calls[0].body.messages[0].content.contains('adultos aprendendo português')"
+			},
+			{
+				input:   {topic: "Bichos", details: "só da Mata Atlântica", locale: "pt-BR", card_count: 3}
+				answers: [_draftWords]
+				expect:  "has(result.done) && calls[0].body.messages[0].content.contains('learners of any age')"
+			},
+			{
+				input:   {topic: "Bichos", locale: "pt-BR", card_count: 3}
+				answers: [_draftWords]
+				expect:  "has(result.done) && !calls[0].body.messages[size(calls[0].body.messages) - 1].content.contains('Details:')"
+			},
+			{
+				input:  {topic: "Bichos", details: "só da Mata Atlântica", locale: "pt-BR", card_count: 3, audience_key: "diff_babies"}
+				throws: "knows no audience"
+			},
+		]
+		let _hebrewSrc = "{\"name\":\"North Pole Animals\",\"category\":\"Ciência Natural\",\"cards\":[\"animal 0\",\"animal 1\",\"animal 2\",\"animal 3\",\"animal 4\",\"animal 5\",\"animal 6\",\"animal 7\",\"animal 8\",\"animal 9\",\"animal 10\",\"animal 11\",\"animal 12\",\"animal 13\",\"animal 14\"]}"
+		let _hebrewTopic = "north-pole :: [TRANSLATE:he] :: \(_hebrewSrc)"
+		let _hebrewCardsJson = "{\"name\":\"בעלי חיים של הקוטב הצפוני\",\"category\":\"מדעי הטבע\",\"cards\":[\"דוב קוטב\",\"אווז ים\",\"זאב ארקטי\",\"ארנבת ארקטית\",\"לווייתן בלוגה\",\"יונת הים\",\"גירית\",\"וולרוס\",\"תנשמת שלג\",\"פוקה\",\"אורקה\",\"שועל ארקטי\",\"נרוואל\",\"אייל הצפון\",\"בקר המושק\"]}"
 		"smollm3-draft": {
 			key: ["id", "topic", "locale", "region"]
 			input: {
@@ -676,7 +743,20 @@ code: pronto.#App & {
 				tier:       "cheap"
 				idempotent: true
 			}
-			note: "tsbifrost AI gateway text drafting is deterministic for a given (id, topic, locale, region) key; the id names the device's slot, so two devices never share a key"
+			note:     "tsbifrost AI gateway text drafting is deterministic for a given (id, topic, locale, region) key; the id names the device's slot, so two devices never share a key"
+			ensures:  _draftEnsures
+			examples: list.Concat([_draftCommonExamples, [
+				{
+					input:   {topic: _hebrewTopic, locale: "he", card_count: 15}
+					answers: [{status: 200, body: {choices: [{finish_reason: "stop", message: {content: _hebrewCardsJson}}]}}]
+					expect:  #"size(calls) == 1 && calls[0].body.max_tokens == 2048 && calls[0].body.response_format.type == 'json_schema' && !has(calls[0].body.response_format.json_schema.schema) && !has(calls[0].body.response_format.json_schema.json_schema) && calls[0].body.response_format.json_schema.required == ['name', 'category', 'cards'] && calls[0].body.response_format.json_schema.additionalProperties == false && calls[0].body.response_format.json_schema.properties.cards.minItems == 15 && calls[0].body.response_format.json_schema.properties.cards.maxItems == 15 && result.done.cards_json.contains('"name":"בעלי חיים של הקוטב הצפוני"') && result.done.cards_json.contains('"word":"דוב קוטב"') && result.done.cards_json.contains('"word":"בקר המושק"')"#
+				},
+				{
+					input:   {topic: _hebrewTopic, locale: "he", card_count: 15}
+					answers: [{status: 200, body: {choices: [{finish_reason: "stop", message: {content: "{\"name\":\"בעלי חיים של הקוטב הצפוני\",\"category\":\"מדעי הטבע\",\"cards\":[\"a\"}"}}]}}]
+					expect:  "size(calls) == 1 && result.failed.status == 422 && result.failed.topic == input.topic"
+				},
+			]])
 		}
 		"heavy-draft": {
 			key: ["id", "topic", "locale", "region"]
@@ -694,7 +774,15 @@ code: pronto.#App & {
 				tier:       "heavy"
 				idempotent: true
 			}
-			note: "tsbifrost AI gateway heavy text drafting is deterministic for a given (id, topic, locale, region) key; the id names the device's slot, so two devices never share a key"
+			note:     "tsbifrost AI gateway heavy text drafting is deterministic for a given (id, topic, locale, region) key; the id names the device's slot, so two devices never share a key"
+			ensures:  _draftEnsures
+			examples: list.Concat([_draftCommonExamples, [
+				{
+					input:   {topic: "frutas", locale: "pt-BR", card_count: 3}
+					answers: [{status: 200, body: {choices: [{message: {content: "{\"cards\":[]}"}}]}}]
+					expect:  "result.failed.status == 422 && result.failed.topic == 'frutas' && result.failed.detail == 'the heavy text named no cards'"
+				},
+			]])
 		}
 	}
 
@@ -986,12 +1074,294 @@ code: pronto.#App & {
 			"legacy-generation-run": {ir: "handler-legacy-generation-run", of: "generate", src: "shell/handlers/legacy-generation-run.js", note: "adopt a confirmed run for a retained form"}
 			"row-is": {ir: "handler-row-is", of: "generate", src: "shell/handlers/row-is.js", note: "a chart's always arrow for a column a fold wrote"}
 			"tab-fill": {ir: "handler-tab-fill", of: "generate", src: "shell/handlers/tab-fill.js", note: "an unmodified Tab on an empty field takes its ghost value"}
-			delivery_found: {of: "print", src: "shell/handlers/delivery_found.js", note: "a search answer still asked for becomes the list of places the screen offers"}
+			delivery_found: {
+				of:   "print"
+				src:  "shell/handlers/delivery_found.js"
+				note: "a search answer still asked for becomes the list of places the screen offers"
+				reads: ["delivery_draft", "place_answer", "place_suggestion"]
+				writes: ["delivery_draft.text", "delivery_draft.search_q", "place_suggestion.*"]
+				ensures: {
+					"drops non-found events":        "event.type == 'found' || result.updates.size() == 0"
+					"drops stale search":            "event.type != 'found' || event.detail.kind != 'search' || (before.delivery_draft.size() > 0 && before.delivery_draft[0].search_q == event.detail.q) || result.updates.size() == 0"
+					"only deletes shown":            "result.updates.filter(u, u.op == 'delete').all(u, before.place_suggestion.exists(r, r.id == u.id))"
+					"keeps postal fields untouched": "after.delivery_draft.size() == before.delivery_draft.size() && (before.delivery_draft.size() == 0 || ((!has(before.delivery_draft[0].line1) ? !has(after.delivery_draft[0].line1) : after.delivery_draft[0].line1 == before.delivery_draft[0].line1) && (!has(before.delivery_draft[0].postal_code) ? !has(after.delivery_draft[0].postal_code) : after.delivery_draft[0].postal_code == before.delivery_draft[0].postal_code)))"
+				}
+				examples: [
+					{
+						state: rows: {
+							delivery_draft: [{id: "draft", search_q: "rua augusta 150", text: "rua augusta 150", pin_source: "", pin_q: "", line1: "Rua X", postal_code: "01000-000"}]
+							place_suggestion: [{id: "s3", label: "old", line1: "Old", city: "SP", region: "SP", postal_code: "01000-000", country: "BR", latitude: "0", longitude: "0", district: "", q: "old"}]
+							place_answer: [{
+								id: "a", kind: "search", q: "rua augusta 150", lang: "pt"
+								p0: "A\tRua Augusta, 1508\tSão Paulo\tSP\t01305-000\tBR\t-23.55\t-46.65\tConsolação"
+								p1: "B\tRua Augusta, 150\tSão Paulo\tSP\t01305-000\tBR\t-23.55\t-46.65\tConsolação"
+								p2: "", p3: "", p4: ""
+							}]
+						}
+						event: {type: "found", detail: {kind: "search", q: "rua augusta 150", lang: "pt"}}
+						expect: "result.updates.map(u, u.op + ':' + u.id) == ['put:s0', 'put:s1', 'delete:s3'] && after.place_suggestion.exists(r, r.id == 's1' && r.line1 == 'Rua Augusta, 150' && r.q == 'rua augusta 150')"
+					},
+					{
+						state: rows: {
+							delivery_draft: [{id: "draft", search_q: "rua augusta 1508", text: "rua augusta 1508", pin_source: "", pin_q: "", line1: "", postal_code: ""}]
+							place_suggestion: []
+							place_answer: [{id: "a", kind: "search", q: "rua augusta 150", lang: "pt", p0: "A\tRua A\tSP\tSP\t01305-000\tBR\t0\t0\tC", p1: "", p2: "", p3: "", p4: ""}]
+						}
+						event: {type: "found", detail: {kind: "search", q: "rua augusta 150", lang: "pt"}}
+						expect: "result.updates.size() == 0"
+					},
+					{
+						state: rows: {
+							delivery_draft: [{id: "draft", search_q: "rua augusta 150", text: "rua augusta 150", pin_source: "", pin_q: ""}]
+							place_answer: []
+						}
+						event: {type: "found", detail: {kind: "search", q: "rua augusta 150", lang: "pt"}}
+						throws: "no place_answer row for search"
+					},
+					{
+						state: rows: {
+							delivery_draft: [{id: "draft", text: "", search_q: "", pin_source: "gps", pin_q: "-23.1,-46.2"}]
+							place_answer: [{id: "a", kind: "reverse", q: "-23.1,-46.2", lang: "pt", p0: "Rua Vergueiro, 3000\tRua Vergueiro, 3000\tSão Paulo\tSP\t04102-000\tBR\t-23.1\t-46.2\tVila Mariana", p1: "", p2: "", p3: "", p4: ""}]
+						}
+						event: {type: "found", detail: {kind: "reverse", q: "-23.1,-46.2", lang: "pt"}}
+						expect: "result.updates.size() == 1 && after.delivery_draft[0].text == 'Rua Vergueiro, 3000, São Paulo' && after.delivery_draft[0].search_q == 'Rua Vergueiro, 3000, São Paulo\\t-23.1,-46.2'"
+					},
+					{
+						state: rows: {
+							delivery_draft: [{id: "draft", text: "av paulista 10", search_q: "", pin_source: "gps", pin_q: "-23.1,-46.2"}]
+							place_answer: [{id: "a", kind: "reverse", q: "-23.1,-46.2", lang: "pt", p0: "Rua Vergueiro, 3000\tRua Vergueiro, 3000\tSão Paulo\tSP\t04102-000\tBR\t-23.1\t-46.2\tVila Mariana", p1: "", p2: "", p3: "", p4: ""}]
+						}
+						event: {type: "found", detail: {kind: "reverse", q: "-23.1,-46.2", lang: "pt"}}
+						expect: "result.updates.size() == 0"
+					},
+					{
+						state: rows: {
+							delivery_draft: [{id: "draft", text: "", search_q: "", pin_source: "map", pin_q: "-23.1,-46.2"}]
+							place_answer: [{id: "a", kind: "reverse", q: "-23.1,-46.2", lang: "pt", p0: "Rua Vergueiro, 3000\tRua Vergueiro, 3000\tSão Paulo\tSP\t04102-000\tBR\t-23.1\t-46.2\tVila Mariana", p1: "", p2: "", p3: "", p4: ""}]
+						}
+						event: {type: "found", detail: {kind: "reverse", q: "-23.1,-46.2", lang: "pt"}}
+						expect: "result.updates.size() == 0"
+					},
+				]
+			}
 			delivery_pin: {of: "print", src: "shell/handlers/delivery_pin.js", note: "the map's or the reader's position becomes the draft's pin"}
 			is_key: {of: "print", src: "shell/handlers/is_key.js", note: "a keydown guard: whether it carried the arrow's key"}
-			delivery_address_q: {of: "print", src: "shell/handlers/delivery_address_q.js", note: "the postal fields as one question, taken when a field is committed"}
-			delivery_submitted: {of: "print", src: "shell/handlers/delivery_submitted.js", note: "the free text, copied to the search question only when the reader submits it"}
-			delivery_offers: {of: "print", src: "shell/handlers/delivery_offers.js", note: "the fold keeping the pin and street-address offers to where the draft's statements disagree"}
+			delivery_address_q: {
+				of:   "print"
+				src:  "shell/handlers/delivery_address_q.js"
+				note: "the postal fields as one question, taken when a field is committed"
+				examples: [
+					{
+						state: items: [{line1: "Rua Augusta, 1508", line2: "Apto 42", district: "Consolação", postal_code: "", city: "São Paulo", region: "SP", country: ""}]
+						event: {value: "BR"}
+						params: {field: "country"}
+						expect: "result == 'Rua Augusta, 1508 Consolação São Paulo SP BR'"
+					},
+					{
+						state: items: [{line1: "Rua Augusta, 1508", line2: "Apto 42", line2_stale: "", line2_ghost: ""}]
+						event: {value: "Rua Augusta, 2000"}
+						params: {what: "line2"}
+						expect: "result == 'Apto 42'"
+					},
+					{
+						state: items: [{line1: "Rua Augusta, 1508", line2: "Apto 42", line2_stale: "", line2_ghost: ""}]
+						event: {value: "Rua Augusta, 2000"}
+						params: {what: "line2_stale"}
+						expect: "result == ''"
+					},
+					{
+						state: items: [{line1: "Rua Augusta, 1508", line2: "Apto 42", line2_stale: "", line2_ghost: ""}]
+						event: {value: "Av. Atlântica, 1702"}
+						params: {what: "line2"}
+						expect: "result == ''"
+					},
+					{
+						state: items: [{line1: "Rua Augusta, 1508", line2: "Apto 42", line2_stale: "", line2_ghost: ""}]
+						event: {value: "Av. Atlântica, 1702"}
+						params: {what: "line2_stale"}
+						expect: "result == 'true'"
+					},
+					{
+						state: items: [{line1: "Rua Augusta, 1508", line2: "Apto 42", line2_stale: "", line2_ghost: ""}]
+						event: {value: "Av. Atlântica, 1702"}
+						params: {what: "line2_ghost"}
+						expect: "result == 'Apto 42'"
+					},
+					{
+						state: items: [{line1: "Rua Augusta, 1508", line2: "Apto 42", line2_stale: "", line2_ghost: "Apto 42"}]
+						event: {value: "Casa 3"}
+						params: {what: "line2_ghost_from_line2"}
+						expect: "result == 'Casa 3'"
+					},
+					{
+						state: items: [{line1: "Rua Augusta, 1508"}]
+						event: {value: "ord-123"}
+						params: {what: "order_id"}
+						expect: "result == 'ord-123'"
+					},
+					{
+						state: items: [{line1: "Rua Augusta, 1508", order_id: "ord-123"}]
+						event: {}
+						params: {what: "order_id"}
+						expect: "result == 'ord-123'"
+					},
+					{
+						state: items: [{line1: "Rua Augusta, 1508", order_id: "ord-123"}]
+						event: {value: ""}
+						params: {what: "order_id"}
+						expect: "result == ''"
+					},
+				]
+			}
+			delivery_submitted: {
+				of:   "print"
+				src:  "shell/handlers/delivery_submitted.js"
+				note: "the free text, copied to the search question only when the reader submits it"
+				examples: [
+					{
+						state: items: [{text: "rua augusta", near: "-23.1,-46.2"}]
+						event: {}
+						expect: "result == 'rua augusta\\t-23.1,-46.2'"
+					},
+					{
+						state: items: [{text: "rua augusta", near: ""}]
+						event: {}
+						expect: "result == 'rua augusta'"
+					},
+				]
+			}
+			delivery_offers: {
+				of:   "print"
+				src:  "shell/handlers/delivery_offers.js"
+				note: "the fold keeping the pin and street-address offers to where the draft's statements disagree"
+				reads: ["delivery_draft", "place_answer", "place_suggestion"]
+				writes: ["place_suggestion.*"]
+				ensures: {
+					"drops non-mutation events": "event.type == 'mutation' || result.updates.size() == 0"
+					"only deletes shown":        "result.updates.filter(u, u.op == 'delete').all(u, before.place_suggestion.exists(r, r.id == u.id))"
+					"never mutates draft":       "after.delivery_draft == before.delivery_draft"
+				}
+				examples: [
+					{
+						state: rows: {
+							delivery_draft: [{id: "draft", pin_latitude: "-23.556100", pin_longitude: "-46.659200", pin_q: "-23.556100,-46.659200", address_q: "", search_q: "", line1: "Rua Augusta, 1508"}]
+							place_suggestion: []
+							place_answer: [{
+								id: "a", kind: "reverse", q: "-23.556100,-46.659200", lang: "pt"
+								p0: "Rua Haddock Lobo, 595\tRua Haddock Lobo, 595\tSão Paulo\tSP\t01414-001\tBR\t-23.5561\t-46.6592\tCerqueira César"
+								p1: "", p2: "", p3: "", p4: ""
+							}]
+						}
+						event: {type: "mutation"}
+						expect: "result.updates.map(u, u.op + ':' + u.id) == ['put:pin']"
+					},
+					{
+						state: rows: {
+							delivery_draft: [{id: "draft", pin_latitude: "-23.556100", pin_longitude: "-46.659200", pin_q: "-23.556100,-46.659200", address_q: "", search_q: "", line1: "rua  haddock lobo, 595"}]
+							place_suggestion: [{id: "pin", label: "x", line1: "Rua Haddock Lobo, 595", city: "São Paulo", region: "SP", postal_code: "01414-001", country: "BR", latitude: "-23.5561", longitude: "-46.6592", district: "Cerqueira César"}]
+							place_answer: [{
+								id: "a", kind: "reverse", q: "-23.556100,-46.659200", lang: "pt"
+								p0: "Rua Haddock Lobo, 595\tRua Haddock Lobo, 595\tSão Paulo\tSP\t01414-001\tBR\t-23.5561\t-46.6592\tCerqueira César"
+								p1: "", p2: "", p3: "", p4: ""
+							}]
+						}
+						event: {type: "mutation"}
+						expect: "result.updates.map(u, u.op + ':' + u.id) == ['delete:pin']"
+					},
+					{
+						state: rows: {
+							delivery_draft: [{id: "draft", pin_latitude: "-23.556100", pin_longitude: "-46.659200", pin_q: "-23.556100,-46.659200", address_q: "", search_q: "", line1: "Rua Augusta, 1508"}]
+							place_suggestion: [{id: "pin", label: "Rua Haddock Lobo, 595 - Cerqueira César", line1: "Rua Haddock Lobo, 595", city: "São Paulo", region: "SP", postal_code: "01414-001", country: "BR", latitude: "-23.5561", longitude: "-46.6592", district: "Cerqueira César"}]
+							place_answer: [{
+								id: "a", kind: "reverse", q: "-23.556100,-46.659200", lang: "pt"
+								p0: "Rua Haddock Lobo, 595 - Cerqueira César\tRua Haddock Lobo, 595\tSão Paulo\tSP\t01414-001\tBR\t-23.5561\t-46.6592\tCerqueira César"
+								p1: "", p2: "", p3: "", p4: ""
+							}]
+						}
+						event: {type: "mutation"}
+						expect: "result.updates.size() == 0"
+					},
+					{
+						state: rows: {
+							delivery_draft: [{id: "draft", pin_latitude: "-23.556100", pin_longitude: "-46.659200", pin_q: "-23.556100,-46.659200", address_q: "", search_q: "", line1: "Rua Augusta, 1508"}]
+							place_suggestion: []
+							place_answer: [{
+								id: "a", kind: "reverse", q: "-23.556100,-46.659200", lang: "pt"
+								p0: "Rua Augusta\tRua Augusta\tSão Paulo\tSP\t01305-000\tBR\t-23.5561\t-46.6592\tConsolação"
+								p1: "", p2: "", p3: "", p4: ""
+							}]
+						}
+						event: {type: "mutation"}
+						expect: "result.updates.size() == 0"
+					},
+					{
+						state: rows: {
+							delivery_draft: [{id: "draft", pin_latitude: "-23.5", pin_longitude: "-46.6", pin_q: "-23.5,-46.6", address_q: "", search_q: "", line1: "Rua Augusta, 1508"}]
+							place_suggestion: []
+							place_answer: [{
+								id: "a", kind: "reverse", q: "-23.5,-46.6", lang: "pt"
+								p0: "Parque\t\tSão Paulo\tSP\t01305-000\tBR\t-23.5\t-46.6\tConsolação"
+								p1: "", p2: "", p3: "", p4: ""
+							}]
+						}
+						event: {type: "mutation"}
+						expect: "result.updates.size() == 0"
+					},
+					{
+						state: rows: {
+							delivery_draft: [{id: "draft", pin_latitude: "-23.556300", pin_longitude: "-46.659200", pin_q: "", address_q: "Rua Augusta, 1508 01305-000 São Paulo SP BR", search_q: "", line1: "Rua Augusta, 1508", postal_code: "01305-000", city: "São Paulo", region: "SP", country: "BR"}]
+							place_suggestion: []
+							place_answer: [{
+								id: "a", kind: "address", q: "Rua Augusta, 1508 01305-000 São Paulo SP BR", lang: "pt"
+								p0: "Rua Augusta, 1508\tRua Augusta, 1508\tSão Paulo\tSP\t01305-000\tBR\t-23.556100\t-46.659200\tConsolação"
+								p1: "", p2: "", p3: "", p4: ""
+							}]
+						}
+						event: {type: "mutation"}
+						expect: "result.updates.size() == 0"
+					},
+					{
+						state: rows: {
+							delivery_draft: [{id: "draft", pin_latitude: "-23.560100", pin_longitude: "-46.659200", pin_q: "", address_q: "Rua Augusta, 1508 01305-000 São Paulo SP BR", search_q: "", line1: "Rua Augusta, 1508", postal_code: "01305-000", city: "São Paulo", region: "SP", country: "BR"}]
+							place_suggestion: []
+							place_answer: [{
+								id: "a", kind: "address", q: "Rua Augusta, 1508 01305-000 São Paulo SP BR", lang: "pt"
+								p0: "Rua Augusta, 1508\tRua Augusta, 1508\tSão Paulo\tSP\t01305-000\tBR\t-23.556100\t-46.659200\tConsolação"
+								p1: "", p2: "", p3: "", p4: ""
+							}]
+						}
+						event: {type: "mutation"}
+						expect: "result.updates.map(u, u.op + ':' + u.id) == ['put:address']"
+					},
+					{
+						state: rows: {
+							delivery_draft: [{id: "draft", search_q: "rua augusta 150", address_q: "", pin_latitude: "", pin_longitude: "", pin_q: "", line1: ""}]
+							place_suggestion: [{id: "s0", label: "a", q: "rua augusta 150"}, {id: "s1", label: "b", q: "rua augusta 150"}]
+							place_answer: []
+						}
+						event: {type: "mutation"}
+						expect: "result.updates.size() == 0"
+					},
+					{
+						state: rows: {
+							delivery_draft: [{id: "draft", search_q: "", address_q: "", pin_latitude: "", pin_longitude: "", pin_q: "", line1: ""}]
+							place_suggestion: [{id: "s0", label: "a", q: "rua augusta 150"}, {id: "s1", label: "b", q: "rua augusta 150"}]
+							place_answer: []
+						}
+						event: {type: "mutation"}
+						expect: "result.updates.map(u, u.op + ':' + u.id) == ['delete:s0', 'delete:s1']"
+					},
+					{
+						state: rows: {
+							delivery_draft: [{id: "draft", search_q: "rua augusta 1508", address_q: "", pin_latitude: "", pin_longitude: "", pin_q: "", line1: ""}]
+							place_suggestion: [{id: "s0", label: "a", q: "rua augusta 150"}, {id: "s1", label: "b", q: "rua augusta 150"}]
+							place_answer: []
+						}
+						event: {type: "mutation"}
+						expect: "result.updates.map(u, u.op + ':' + u.id) == ['delete:s0', 'delete:s1']"
+					},
+				]
+			}
 			delivery_accept: {of: "print", src: "shell/handlers/delivery_accept.js", note: "an offer the reader applies writes the pin or the postal fields it names, never the free text"}
 			localize_content_cards: {ir: "handler-localize-content-cards", of: "cards", src: "shell/handlers/localize_content.js", note: "Derive tab-local labels from original content and the selected locale cache."}
 			localize_content_generate: {ir: "handler-localize-content-generate", of: "generate", src: "shell/handlers/localize_content.js", note: "Derive tab-local labels from original content and the selected locale cache."}
@@ -1603,8 +1973,14 @@ loop: surface: sayYaml: say: launch: {
 
 loop: surface: checks: "unit": {
 	verb: "test"
-	cmds: ["\(pronto.#Platforms.rule); deno test \(_platformFlags) --allow-read --allow-env=BATTERY_REPORT_DIR,BATTERY_SEED,GITHUB_SHA tests/handlers.test.ts tests/delivery_handlers.test.ts tests/address_format.test.ts tests/acceptance-readiness.test.ts tests/localize_content.test.ts tests/smollm3-draft.test.ts tests/airlock-answers.test.ts tests/cortex.test.ts"]
+	cmds: ["\(pronto.#Platforms.rule); deno test \(_platformFlags) --allow-read --allow-env=BATTERY_REPORT_DIR,BATTERY_SEED,GITHUB_SHA tests/handlers.test.ts tests/delivery_handlers.test.ts tests/address_format.test.ts tests/acceptance-readiness.test.ts tests/localize_content.test.ts tests/cortex.test.ts"]
 	note: "each handler file is a value: evaluated, called with rows and an event, and its updates compared; the delivery handlers move only what an applied offer names"
+}
+
+loop: surface: checks: "effects": {
+	verb: "test"
+	cmds: ["\(pronto.#Platforms.rule); deno run --config ($pronto | path join deno.json) --frozen --allow-read --allow-env ($pronto | path join check-effects.ts) . --mecha $mecha"]
+	note: "every declared Airlock effect contract and bridge simulator scenario holds under deterministic examples and fault fuzzing"
 }
 
 build: (pronto.#DefaultBuild & {"code": code, "loop": loop, "cluster": cluster, "terminal": terminal}).out
@@ -1623,7 +1999,8 @@ build: checks: "acceptance": {
 		"commerce/catalogue.ts",
 		"shell/units/delivery-map/**",
 		".pronto/shell/**",
-		"screens/print.html",
+		"screens/*.html",
+		"shell/screens/*.html",
 		"shell/shared/address-formats.css",
 		"shell/screens/print.css",
 		"shell/hatches/print-checkout.js",
@@ -1663,12 +2040,183 @@ _snapcardsRoot: {
 	setup: actors: _rowActors & {
 		for name, chart in _backendCharts {(name): {via: "mecha", lifetime: "row", machine: chart}}
 		navigate: {via: "navigation"}
-		create_set: {machine: "deck_press", via: "local", handler: "machines/create_set.js"}
-		play_select: {machine: "deck_press", via: "local", handler: "machines/play_select.js"}
-		play_next: {machine: "deck_press", via: "local", handler: "machines/play_next.js"}
-		play_prev: {machine: "deck_press", via: "local", handler: "machines/play_prev.js"}
-		play_master: {machine: "deck_press", via: "local", handler: "machines/play_master.js"}
-		play_restart: {machine: "deck_press", via: "local", handler: "machines/play_restart.js"}
-		print_select: {machine: "deck_press", via: "local", handler: "machines/print_select.js"}
+		create_set:   {machine: "deck_press", via: "local", handler: "machines/create_set.js"}
+		play_select:  {machine: "deck_press", via: "local", handler: "machines/play_select.js"}
+		play_next: {
+			machine: "deck_press"
+			via:     "local"
+			handler: "machines/play_next.js"
+			ensures: "drops non-click": "event.type == 'click' || result.updates.size() == 0"
+			examples: [
+				{
+					state: {
+						items: [{id: "session", set_id: "69618be6-9206-f9c7-59eb-b5e4b072cf3d", card_index: 0, total: 3, status: "playing"}]
+						rows: flashcard: [
+							{id: "c1", set_id: "69618be6-9206-f9c7-59eb-b5e4b072cf3d", front: "capybara", emoji: "🦫", hint: "", back: ""},
+							{id: "c2", set_id: "69618be6-9206-f9c7-59eb-b5e4b072cf3d", front: "giant river otter", emoji: "🦦", hint: "", back: ""},
+							{id: "c3", set_id: "69618be6-9206-f9c7-59eb-b5e4b072cf3d", front: "harpy eagle", emoji: "🦅", hint: "", back: ""},
+						]
+					}
+					event: {type: "click"}
+					expect: "result.updates[0].row.card_index == 1 && result.updates[0].row.front == 'giant river otter' && result.updates[0].row.emoji == '🦦'"
+				},
+				{
+					state: {
+						items: [{id: "session", set_id: "2de92aa5-10ce-1167-feb2-40cf161917f2", card_index: 0, total: 2, status: "playing"}]
+						params: {deck: "2de92aa5-10ce-1167-feb2-40cf161917f2", card: "Pikachu"}
+						rows: flashcard: [
+							{id: "3829f39c-e19b-4703-ad81-55394fac7195", set_id: "2de92aa5-10ce-1167-feb2-40cf161917f2", front: "Pikachu", hint: "", back: "", emoji: "✨"},
+							{id: "3a6ad7b7-2410-46d3-b931-70c6d8f78473", set_id: "2de92aa5-10ce-1167-feb2-40cf161917f2", front: "Charmander", hint: "", back: "", emoji: "✨"},
+						]
+					}
+					event: {type: "click"}
+					expect: "result.updates[0].row.front == 'Charmander' && result.then.type == 'intent:navigate' && result.then.with.params.card == 'Charmander'"
+				},
+				{
+					state: {
+						items: [{id: "session", set_id: "deck-real", card_index: 1, total: 5, status: "playing"}]
+						rows: flashcard: [
+							{id: "c2", set_id: "deck-real", front: "Two", emoji: "2️⃣", hint: "", back: ""},
+							{id: "c1", set_id: "deck-real", front: "One", emoji: "1️⃣", hint: "", back: ""},
+						]
+					}
+					event: {type: "click"}
+					expect: "result.updates.size() == 1 && result.updates[0].op == 'patch' && result.updates[0].row.finished == 'yes'"
+				},
+			]
+		}
+		play_prev: {
+			machine: "deck_press"
+			via:     "local"
+			handler: "machines/play_prev.js"
+			ensures: "drops non-click": "event.type == 'click' || result.updates.size() == 0"
+			examples: [
+				{
+					state: {
+						items: [{id: "session", set_id: "69618be6-9206-f9c7-59eb-b5e4b072cf3d", card_index: 1, total: 3, status: "playing"}]
+						rows: flashcard: [
+							{id: "c1", set_id: "69618be6-9206-f9c7-59eb-b5e4b072cf3d", front: "capybara", emoji: "🦫", hint: "", back: ""},
+							{id: "c2", set_id: "69618be6-9206-f9c7-59eb-b5e4b072cf3d", front: "giant river otter", emoji: "🦦", hint: "", back: ""},
+							{id: "c3", set_id: "69618be6-9206-f9c7-59eb-b5e4b072cf3d", front: "harpy eagle", emoji: "🦅", hint: "", back: ""},
+						]
+					}
+					event: {type: "click"}
+					expect: "result.updates[0].row.card_index == 0 && result.updates[0].row.front == 'capybara' && result.updates[0].row.emoji == '🦫'"
+				},
+				{
+					state: {
+						items: [{id: "session", set_id: "2de92aa5-10ce-1167-feb2-40cf161917f2", card_index: 0, total: 2, status: "playing"}]
+						params: {deck: "2de92aa5-10ce-1167-feb2-40cf161917f2", card: "Pikachu"}
+						rows: flashcard: [
+							{id: "3829f39c-e19b-4703-ad81-55394fac7195", set_id: "2de92aa5-10ce-1167-feb2-40cf161917f2", front: "Pikachu", hint: "", back: "", emoji: "✨"},
+							{id: "3a6ad7b7-2410-46d3-b931-70c6d8f78473", set_id: "2de92aa5-10ce-1167-feb2-40cf161917f2", front: "Charmander", hint: "", back: "", emoji: "✨"},
+						]
+					}
+					event: {type: "click"}
+					expect: "result.updates.size() == 0"
+				},
+				{
+					state: {
+						items: [{id: "session", set_id: "2de92aa5-10ce-1167-feb2-40cf161917f2", card_index: 1, total: 2, status: "playing"}]
+						params: {deck: "2de92aa5-10ce-1167-feb2-40cf161917f2", card: "Charmander"}
+						rows: flashcard: [
+							{id: "3829f39c-e19b-4703-ad81-55394fac7195", set_id: "2de92aa5-10ce-1167-feb2-40cf161917f2", front: "Pikachu", hint: "", back: "", emoji: "✨"},
+							{id: "3a6ad7b7-2410-46d3-b931-70c6d8f78473", set_id: "2de92aa5-10ce-1167-feb2-40cf161917f2", front: "Charmander", hint: "", back: "", emoji: "✨"},
+						]
+					}
+					event: {type: "click"}
+					expect: "result.then.type == 'intent:navigate' && result.then.with.params.card == 'Pikachu'"
+				},
+			]
+		}
+		play_master: {
+			machine: "deck_press"
+			via:     "local"
+			handler: "machines/play_master.js"
+			ensures: "drops non-click": "event.type == 'click' || result.updates.size() == 0"
+			examples: [
+				{
+					state: {
+						items: [{id: "session", set_id: "69618be6-9206-f9c7-59eb-b5e4b072cf3d", card_index: 0, mastered: 1, total: 3, status: "playing"}]
+						rows: flashcard: [
+							{id: "c1", set_id: "69618be6-9206-f9c7-59eb-b5e4b072cf3d", front: "capybara", emoji: "🦫", hint: "", back: ""},
+							{id: "c2", set_id: "69618be6-9206-f9c7-59eb-b5e4b072cf3d", front: "giant river otter", emoji: "🦦", hint: "", back: ""},
+							{id: "c3", set_id: "69618be6-9206-f9c7-59eb-b5e4b072cf3d", front: "harpy eagle", emoji: "🦅", hint: "", back: ""},
+						]
+					}
+					event: {type: "click"}
+					expect: "result.updates[0].row.mastered == 2 && result.updates[0].row.card_index == 1 && result.updates[0].row.front == 'giant river otter'"
+				},
+				{
+					state: {
+						items: [{id: "session", set_id: "deck-real", card_index: 1, mastered: 2, total: 5, status: "playing"}]
+						rows: flashcard: [
+							{id: "c2", set_id: "deck-real", front: "Two", emoji: "2️⃣", hint: "", back: ""},
+							{id: "c1", set_id: "deck-real", front: "One", emoji: "1️⃣", hint: "", back: ""},
+						]
+					}
+					event: {type: "click"}
+					expect: "result.updates[0].row.mastered == 2 && result.updates[0].row.finished == 'yes' && result.updates[0].row.front == 'Two' && result.updates[0].row.emoji == '2️⃣'"
+				},
+			]
+		}
+		play_restart: {
+			machine: "deck_press"
+			via:     "local"
+			handler: "machines/play_restart.js"
+			ensures: "drops non-click": "event.type == 'click' || result.updates.size() == 0"
+			examples: [
+				{
+					state: {
+						items: [{id: "session", set_id: "69618be6-9206-f9c7-59eb-b5e4b072cf3d", card_index: 3, mastered: 3, status: "completed"}]
+						rows: flashcard: [
+							{id: "c1", set_id: "69618be6-9206-f9c7-59eb-b5e4b072cf3d", front: "capybara", emoji: "🦫", hint: "", back: ""},
+						]
+					}
+					event: {type: "click"}
+					expect: "result.updates[0].row.card_index == 0 && result.updates[0].row.mastered == 0 && result.updates[0].row.flipped == 'no' && result.updates[0].row.front == 'capybara'"
+				},
+				{
+					state: {
+						items: [{id: "session", set_id: "deck-1", card_index: 1, hint: "deck-1:puma", status: "playing"}]
+						rows: route_cards: [
+							{id: "c1", set_id: "deck-1", front: "capybara", back: "", hint: "", emoji: "🦫"},
+							{id: "c2", set_id: "deck-1", front: "puma", back: "", hint: "", emoji: "🐆"},
+						]
+					}
+					event: {type: "click"}
+					expect: "result.updates[0].row.card_index == 0 && result.updates[0].row.front == 'capybara' && result.updates[0].row.hint == 'deck-1:puma'"
+				},
+			]
+		}
+		print_select: {
+			machine:  "deck_press"
+			via:      "local"
+			handler:  "machines/print_select.js"
+			writes: ["print_config.set_id"]
+			requires: "state.rows.print_config.exists(r, r.id == 'config')"
+			ensures: "drops non-click": "event.type == 'click' || result.updates.size() == 0"
+			examples: [
+				{
+					state: {
+						items: [{id: "session", set_id: "69618be6-9206-f9c7-59eb-b5e4b072cf3d", front: "puma"}]
+						rows: print_config: [{id: "config", set_id: ""}]
+					}
+					event: {type: "click", from: "btn-header-print"}
+					expect: "result.updates.size() == 1 && result.updates[0].op == 'patch' && result.updates[0].entity == 'print_config' && result.updates[0].row.set_id == '69618be6-9206-f9c7-59eb-b5e4b072cf3d'"
+				},
+				{
+					state: {
+						items: [{id: "set-fruits"}]
+						rows: {
+							print_config: [{id: "config", set_id: ""}]
+							generation_draft: [{id: "k:draft-cheap", topic: "Animals", status: "generating"}]
+						}
+					}
+					event: {type: "click", id: "set-fruits"}
+					expect: "after.print_config[0].set_id == 'set-fruits' && after.generation_draft[0].status == 'generating'"
+				},
+			]
+		}
 	}
 }

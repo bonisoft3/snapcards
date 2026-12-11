@@ -5,6 +5,7 @@
   ],
   "path": "/explore",
   "screen": "explore",
+  "offlineReads": "replicated",
   "nav": {
     "key": "nav_explore",
     "label": "Explore"

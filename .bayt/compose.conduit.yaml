@@ -8,7 +8,7 @@ services:
         snapcards-migrate: service:snapcards-migrate
         snapcards-timer-check: service:snapcards-timer-check
         libraries_mecha-conduit-image: >-
-          ${MONOREPO_COMPOSE_MODE:-docker-image://bonitao/mecha-conduit:0.51.0@sha256:740c42808aab1f816e15565204fc8cda64a73d14cea5217dfc6171868cd30716}${MONOREPO_COMPOSE_MODE:+:libraries_mecha-conduit-image}
+          ${MONOREPO_COMPOSE_MODE:-docker-image://bonitao/mecha-conduit:0.55.0@sha256:4882dcba1d5e9965ff8d5aaf2c142a425565a51f90b766cc646e142f3cd721ae}${MONOREPO_COMPOSE_MODE:+:libraries_mecha-conduit-image}
       context: ".."
       dockerfile: .bayt/Dockerfile.conduit
       target: conduit
@@ -57,6 +57,17 @@ services:
         aliases:
         - conduit
     restart: on-failure
+  snapcards-conduit_srcs:
+    build:
+      context: ".."
+      dockerfile: .bayt/Dockerfile.conduit
+      target: conduit_srcs
+      args:
+        BAYT_DIR: ${MONOREPO_COMPOSE_MODE:+apps/snapcards}
+        BUILDKIT_SYNTAX: >-
+          docker/dockerfile:1.27@sha256:4edf897a3ffa55b89f906fc8cc78afdb3f1834cc9c7083565e611a8a7d5fe99e
+    image: bayt-snapcards-conduit_srcs:latest
+    scale: 0
   snapcards-conduit_bayt:
     build:
       additional_contexts:
@@ -72,15 +83,4 @@ services:
         BUILDKIT_SYNTAX: >-
           docker/dockerfile:1.27@sha256:4edf897a3ffa55b89f906fc8cc78afdb3f1834cc9c7083565e611a8a7d5fe99e
     image: bayt-snapcards-conduit_bayt:latest
-    scale: 0
-  snapcards-conduit_srcs:
-    build:
-      context: ".."
-      dockerfile: .bayt/Dockerfile.conduit
-      target: conduit_srcs
-      args:
-        BAYT_DIR: ${MONOREPO_COMPOSE_MODE:+apps/snapcards}
-        BUILDKIT_SYNTAX: >-
-          docker/dockerfile:1.27@sha256:4edf897a3ffa55b89f906fc8cc78afdb3f1834cc9c7083565e611a8a7d5fe99e
-    image: bayt-snapcards-conduit_srcs:latest
     scale: 0

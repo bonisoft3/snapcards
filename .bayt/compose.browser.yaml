@@ -16,17 +16,6 @@ services:
         BUILDKIT_SYNTAX: >-
           docker/dockerfile:1.27@sha256:4edf897a3ffa55b89f906fc8cc78afdb3f1834cc9c7083565e611a8a7d5fe99e
     image: bayt-snapcards-browser:${BAYT_IMAGE_TAG:-${COMPOSE_PROJECT_NAME}}
-  snapcards-browser_bayt:
-    build:
-      context: ".."
-      dockerfile: .bayt/Dockerfile.browser
-      target: browser_bayt
-      args:
-        BAYT_DIR: ${MONOREPO_COMPOSE_MODE:+apps/snapcards}
-        BUILDKIT_SYNTAX: >-
-          docker/dockerfile:1.27@sha256:4edf897a3ffa55b89f906fc8cc78afdb3f1834cc9c7083565e611a8a7d5fe99e
-    image: bayt-snapcards-browser_bayt:latest
-    scale: 0
   snapcards-browser_srcs:
     build:
       context: ".."
@@ -37,4 +26,15 @@ services:
         BUILDKIT_SYNTAX: >-
           docker/dockerfile:1.27@sha256:4edf897a3ffa55b89f906fc8cc78afdb3f1834cc9c7083565e611a8a7d5fe99e
     image: bayt-snapcards-browser_srcs:latest
+    scale: 0
+  snapcards-browser_bayt:
+    build:
+      context: ".."
+      dockerfile: .bayt/Dockerfile.browser
+      target: browser_bayt
+      args:
+        BAYT_DIR: ${MONOREPO_COMPOSE_MODE:+apps/snapcards}
+        BUILDKIT_SYNTAX: >-
+          docker/dockerfile:1.27@sha256:4edf897a3ffa55b89f906fc8cc78afdb3f1834cc9c7083565e611a8a7d5fe99e
+    image: bayt-snapcards-browser_bayt:latest
     scale: 0

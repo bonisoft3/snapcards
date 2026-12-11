@@ -64,14 +64,14 @@ code: surface: screens: {
 			{table: "deck_level", kind: "live", nested: true, lists: [44], route: "view", clauses: [{"col":"set_id","op":"eq"},{"col":"status","op":"eq"}], embeds: [], orders: ["level"]},
 			{table: "generation_draft", kind: "live", nested: true, lists: [], route: "snapshot", clauses: [{"col":"status","op":"eq"},{"col":"topic","op":"like"}], embeds: [], orders: []},
 			{table: "next_picture", kind: "live", nested: true, lists: [], route: "view", clauses: [{"col":"id","op":"eq"}], embeds: [], orders: []},
-			{table: "flashcard", kind: "live", nested: true, lists: [], route: "view", clauses: [{"col":"id","op":"eq"}], embeds: [], orders: []},
+			{table: "flashcard", kind: "live", nested: true, lists: [], route: "view", clauses: [{"col":"set_id","op":"eq"},{"col":"id","op":"eq"}], embeds: [], orders: []},
 			{table: "card_art", kind: "reads", nested: true, lists: [], route: "whole", clauses: [], embeds: [], orders: []},
 			{table: "card_art", kind: "live", nested: true, lists: [49], route: "view", clauses: [{"col":"id","op":"eq"}], embeds: [], orders: []},
 			{table: "card_set", kind: "live", nested: true, lists: [], route: "view", clauses: [{"col":"id","op":"eq"}], embeds: [], orders: []},
 			{table: "me", kind: "live", nested: true, lists: [52], route: "view", clauses: [{"col":"id","op":"eq"}], embeds: [], orders: []},
 			{table: "localized_card", kind: "live", nested: true, lists: [], route: "view", clauses: [{"col":"set_id","op":"eq"}], embeds: [], orders: ["id"]},
 			{table: "print_config", kind: "reads", nested: true, lists: [], route: "whole", clauses: [], embeds: [], orders: []},
-			{table: "flashcard", kind: "live", nested: true, lists: [54], route: "view", clauses: [{"col":"id","op":"eq"}], embeds: [], orders: []},
+			{table: "flashcard", kind: "live", nested: true, lists: [54], route: "view", clauses: [{"col":"set_id","op":"eq"},{"col":"id","op":"eq"}], embeds: [], orders: []},
 			{table: "card_delete", kind: "live", nested: true, lists: [54], route: "view", clauses: [{"col":"id","op":"eq"}], embeds: [], orders: []},
 		]
 		writes: [

@@ -18,7 +18,7 @@ build: checks: "delivery-map-battery": {
 	browser: true
 	application: false
 	srcs: ["shell/units/delivery-map/**", "checkout-ui/deno.json", "checkout-ui/deno.lock", "commerce/deno.json"]
-	cmds: ["\(_batteryPlatforms); deno test --config checkout-ui/deno.json --import-map \(_batteryImports) --lock checkout-ui/deno.lock --frozen --allow-read --allow-write --allow-env --allow-run --allow-net --allow-sys shell/units/delivery-map/map_test.ts shell/units/delivery-map/host-adapter.test.ts tests/host-clock.test.ts"]
+	cmds: ["\(_batteryPlatforms); deno test --config checkout-ui/deno.json --import-map \(_batteryImports) --lock checkout-ui/deno.lock --frozen --allow-all shell/units/delivery-map/map_test.ts shell/units/delivery-map/host-adapter.test.ts tests/host-clock.test.ts"]
 	note: "map and geolocation controls preserve the realm protocol and only emit intentional pin changes"
 }
 

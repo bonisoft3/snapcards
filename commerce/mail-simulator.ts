@@ -36,6 +36,20 @@ export function createMailSimulator(options: { mailpit: string; fetch?: typeof f
 	};
 }
 
+export function createLocalSimulator(env: {
+	origin: string;
+	at: string;
+	now: () => number;
+	doorFetch: (req: Request) => Promise<Response>;
+}) {
+	return {
+		fetch: createMailSimulator({
+			mailpit: "http://door/mailpit",
+			fetch: (u, init) => env.doorFetch(u instanceof Request ? u : new Request(u, init)),
+		}),
+	};
+}
+
 if (import.meta.main) {
 	const mailpit = Deno.env.get("MAILPIT_URL");
 	if (!mailpit) throw new Error("Missing simulator setting: MAILPIT_URL");

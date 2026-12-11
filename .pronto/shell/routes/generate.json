@@ -4,6 +4,7 @@
   ],
   "path": "/generate",
   "screen": "generate",
+  "offlineReads": "replicated",
   "nav": {
     "key": "nav_generate",
     "label": "Generate"

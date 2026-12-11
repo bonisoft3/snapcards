@@ -2,6 +2,7 @@
   "path": "/kids",
   "prerender": true,
   "screen": "kids",
+  "offlineReads": "local",
   "nav": {
     "label": "Picture Flashcards for Kids",
     "strip": false

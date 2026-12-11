@@ -799,13 +799,14 @@ const JOURNEYS: Journey[] = [
 		async run(page, api) {
 			const base = readerOrigin(api);
 			// Nunito and DM Sans ship Latin alone: Hindi fell to whatever face the phone had.
-			const served = await (await fetch(`${base}/hi/about`)).text();
+			// The browser's own request: in the cluster only it resolves the reader's host.
+			const response = await page.goto(`${base}/hi/about`, { waitUntil: "domcontentloaded" });
+			const served = await response!.text();
 			if (
 				!/<html[^>]*\blang="hi"/.test(served) || /<html[^>]*\bdir="rtl"/.test(served)
 			) {
 				throw new Error("/hi/about is not served as left-to-right Hindi");
 			}
-			await page.goto(`${base}/hi/about`, { waitUntil: "domcontentloaded" });
 			await waitForPronto(page);
 			const face = await page.evaluate(async () => {
 				const heading = document.querySelector(".shell-screen:not([hidden]) h1")!;

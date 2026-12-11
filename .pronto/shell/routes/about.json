@@ -5,6 +5,7 @@
   "path": "/about",
   "prerender": true,
   "screen": "about",
+  "offlineReads": "local",
   "nav": {
     "key": "nav_about",
     "label": "About"

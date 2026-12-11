@@ -10,9 +10,9 @@ services:
         snapcards-mail-simulator: service:snapcards-mail-simulator
         snapcards-ads-simulator: service:snapcards-ads-simulator
         libraries_mecha-airlock-image: >-
-          ${MONOREPO_COMPOSE_MODE:-docker-image://bonitao/mecha-airlock:0.51.0@sha256:21e413a074f9bf6f05ce9562c54baeda6dfb9d79e1cb853d9f6d45c74574eb5b}${MONOREPO_COMPOSE_MODE:+:libraries_mecha-airlock-image}
+          ${MONOREPO_COMPOSE_MODE:-docker-image://bonitao/mecha-airlock:0.55.0@sha256:5bb278ac531ead52f6b1ca5b32546acd14ba544e9ea018da7dd6305eaa9b375e}${MONOREPO_COMPOSE_MODE:+:libraries_mecha-airlock-image}
         libraries_mecha-mesh-image: >-
-          ${MONOREPO_COMPOSE_MODE:-docker-image://bonitao/mecha-mesh:0.51.0@sha256:741e59654afdbf1e90005fca733db281e341815230c74b319a6dd72e4ebeecd4}${MONOREPO_COMPOSE_MODE:+:libraries_mecha-mesh-image}
+          ${MONOREPO_COMPOSE_MODE:-docker-image://bonitao/mecha-mesh:0.55.0@sha256:741e59654afdbf1e90005fca733db281e341815230c74b319a6dd72e4ebeecd4}${MONOREPO_COMPOSE_MODE:+:libraries_mecha-mesh-image}
       context: ".."
       dockerfile: .bayt/Dockerfile.airlock-mesh
       target: airlock-mesh
@@ -78,6 +78,17 @@ services:
         aliases:
         - airlock-mesh
     restart: on-failure
+  snapcards-airlock-mesh_srcs:
+    build:
+      context: ".."
+      dockerfile: .bayt/Dockerfile.airlock-mesh
+      target: airlock-mesh_srcs
+      args:
+        BAYT_DIR: ${MONOREPO_COMPOSE_MODE:+apps/snapcards}
+        BUILDKIT_SYNTAX: >-
+          docker/dockerfile:1.27@sha256:4edf897a3ffa55b89f906fc8cc78afdb3f1834cc9c7083565e611a8a7d5fe99e
+    image: bayt-snapcards-airlock-mesh_srcs:latest
+    scale: 0
   snapcards-airlock-mesh_bayt:
     build:
       additional_contexts:
@@ -95,15 +106,4 @@ services:
         BUILDKIT_SYNTAX: >-
           docker/dockerfile:1.27@sha256:4edf897a3ffa55b89f906fc8cc78afdb3f1834cc9c7083565e611a8a7d5fe99e
     image: bayt-snapcards-airlock-mesh_bayt:latest
-    scale: 0
-  snapcards-airlock-mesh_srcs:
-    build:
-      context: ".."
-      dockerfile: .bayt/Dockerfile.airlock-mesh
-      target: airlock-mesh_srcs
-      args:
-        BAYT_DIR: ${MONOREPO_COMPOSE_MODE:+apps/snapcards}
-        BUILDKIT_SYNTAX: >-
-          docker/dockerfile:1.27@sha256:4edf897a3ffa55b89f906fc8cc78afdb3f1834cc9c7083565e611a8a7d5fe99e
-    image: bayt-snapcards-airlock-mesh_srcs:latest
     scale: 0

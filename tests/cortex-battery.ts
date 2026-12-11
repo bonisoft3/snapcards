@@ -11,6 +11,10 @@ import { createDatabase } from "@bonisoft3/mecha/packages/mecha-browser/src/data
 import { browserTier } from "@bonisoft3/mecha/packages/mecha-browser/fence.ts";
 import { ForkableDatabase } from "@bonisoft3/mecha/packages/machine-test/snapshot.ts";
 import {
+	installInvariants,
+	type InvariantMap,
+} from "@bonisoft3/mecha/packages/machine-test/invariants.ts";
+import {
 	CortexSession,
 	cortexSessionClockSql,
 	type CortexTrace,
@@ -145,6 +149,7 @@ export async function prepareCortexFixture() {
 		compiled,
 		declarations,
 		projections,
+		invariants: (inputs.invariants ?? {}) as InvariantMap,
 	};
 	return {
 		identity,
@@ -184,6 +189,7 @@ export async function cortexRootImage(
 				prepared.identity.provider.flags,
 				prepared.identity.provider.deployment.section.flags,
 			]);
+			await installInvariants(db, prepared.identity.invariants);
 			return await db.dumpDataDir("none");
 		});
 	} finally {
@@ -218,6 +224,7 @@ export async function cortexFixture(
 					identity.provider.flags,
 					identity.provider.deployment.section.flags,
 				]);
+				await installInvariants(db, identity.invariants);
 			});
 		}
 		const bindings = new Map(

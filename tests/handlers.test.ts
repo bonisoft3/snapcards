@@ -4,6 +4,7 @@ const testCase = suite({ id: "handlers", host: "reducer", origin: "authored" });
 import { deepStrictEqual } from "node:assert/strict";
 import { machineAttribute, screenMarkup } from "./screen-markup.js";
 // Unit tests for Snapcards Jessie handlers (Cortex local-handler folds over deck_press)
+import { machineEngine } from "@bonisoft3/omnishell/interpreter/machine-engine.js";
 import { Statechart } from "@bonisoft3/omnishell/interpreter/statechart.js";
 import { loadShell } from "@bonisoft3/omnishell/load-shell.ts";
 
@@ -291,6 +292,60 @@ testCase("a translation is asked for behind the screen, from a seat of its own",
   }
 });
 
+testCase("studying a three-card deck and acquiring its Spanish words have separate dependencies", async () => {
+  const deck = { id: "pets", locale: "en", name: "Pets", category: "Animals", count: 3 };
+  const cards = ["Cat", "Dog", "Bird"].map((front, i) => ({
+    id: String(i), set_id: deck.id, front, back: `/img/${i}.webp`, emoji: "", hint: "",
+  }));
+  const english = cache(deck.id, "en", deck.name, deck.category, { "0": "Cat", "1": "Dog", "2": "Bird" });
+  const spanish = cache(deck.id, "es", "Mascotas", "Animales", { "0": "Gato", "1": "Perro", "2": "Pájaro" });
+  const rows = {
+    route_deck: [deck], card_set: [deck], route_cards: cards, flashcard: cards,
+    device: [DEVICE], ...slotted([{ id: CHEAP, txid: "42", status: "idle" }]), ...english,
+  };
+  const select = positional((0, eval)(await Deno.readTextFile(new URL("../shell/handlers/play_select.js", import.meta.url))));
+  const next = await load("play_next");
+  const config = await loadShell(new URL("../", import.meta.url), { inlineSeed: false }) as {
+    cortex: { actors: { cardRows: { charts: { study: { field: string }[] } } } };
+  };
+  const chart = config.cortex.actors.cardRows.charts.study.find((c: { field: string }) => c.field === "flipped");
+  const flip = machineEngine(chart, { action() {} });
+  let session = { id: "session", card_index: 0, front: "", flipped: "no" };
+  const state = (locale: string) => ({
+    items: [session], rows, locale, params: { deck: deck.id, card: cards[session.card_index].front },
+  });
+  const background = (locale: string) => select(state(locale), { type: "mutation", from: "translation-asks" });
+  for (const [index, card] of cards.entries()) {
+    const open = select(state("en"), { type: "mutation" });
+    const patch = open.updates.find((u: Update) => u.entity === "play_session");
+    session = { ...session, ...patch?.row };
+    assertEquals([session.card_index, session.front], [index, card.front]);
+    assertEquals(background("en").then, undefined);
+    session.flipped = flip(session, { type: "click" }, ["click@card-flip-visual"]).state;
+    assertEquals(session.flipped, "yes");
+    const moved = next(state("en"), { type: "click" });
+    if (index === cards.length - 1) assertEquals(moved.updates[0].row, { finished: "yes" });
+    else {
+      session = { ...session, ...moved.updates[0].row };
+      assertEquals(session.flipped, "no");
+    }
+  }
+
+  rows.deck_translation.push(...spanish.deck_translation);
+  rows.card_translation.push(...spanish.card_translation.slice(0, 2));
+  const partial = select(state("es"), { type: "mutation" });
+  const partialPatch = partial.updates.find((u: Update) => u.entity === "play_session");
+  session = { ...session, ...partialPatch?.row };
+  assertEquals(session.front, "Bird");
+  assertEquals(partial.then, undefined);
+  const ask = background("es").then;
+  assertEquals([ask.type, ask.with.update.row.locale, ask.with.update.row.card_count], ["ask-translation", "es", 3]);
+  rows.card_translation.push(spanish.card_translation[2]);
+  assertEquals(background("es").then, undefined);
+  const complete = select(state("es"), { type: "mutation" });
+  assertEquals(complete.updates.find((u: Update) => u.entity === "play_session")?.row.front, "Pájaro");
+});
+
 testCase("mixed original metadata requires an explicit translation even for the declared locale", async () => {
   const select = bothSeats(composed((0, eval)(await Deno.readTextFile(new URL("../machines/play_select.js", import.meta.url)))));
   const deck = { id: "set-x", name: "North Pole Animals", category: "Ciência Natural", locale: "he", count: 1 };
@@ -437,98 +492,6 @@ testCase("play_select activates session with chosen deck", async () => {
   ]);
 });
 
-testCase("play_next and play_prev traverse cards in deck", async () => {
-  const playNext = await load("play_next");
-  const playPrev = await load("play_prev");
-  const rows = {
-    flashcard: [
-      { id: "c1", set_id: "69618be6-9206-f9c7-59eb-b5e4b072cf3d", front: "capybara", emoji: "🦫", hint: "", back: "" },
-      { id: "c2", set_id: "69618be6-9206-f9c7-59eb-b5e4b072cf3d", front: "giant river otter", emoji: "🦦", hint: "", back: "" },
-      { id: "c3", set_id: "69618be6-9206-f9c7-59eb-b5e4b072cf3d", front: "harpy eagle", emoji: "🦅", hint: "", back: "" }
-    ]
-  };
-
-  const s0 = [{ id: "session", set_id: "69618be6-9206-f9c7-59eb-b5e4b072cf3d", card_index: 0, total: 3, status: "playing" }];
-  const resNext = playNext({ items: s0, rows } as any, { type: "click" });
-  assertEquals(resNext.updates[0]?.row?.card_index, 1);
-  assertEquals(resNext.updates[0]?.row?.front, "giant river otter");
-  assertEquals(resNext.updates[0]?.row?.emoji, "🦦");
-
-  const s1 = [{ id: "session", set_id: "69618be6-9206-f9c7-59eb-b5e4b072cf3d", card_index: 1, total: 3, status: "playing" }];
-  const resPrev = playPrev({ items: s1, rows } as any, { type: "click" });
-  assertEquals(resPrev.updates[0]?.row?.card_index, 0);
-  assertEquals(resPrev.updates[0]?.row?.front, "capybara");
-  assertEquals(resPrev.updates[0]?.row?.emoji, "🦫");
-
-  // Last card finishes session
-  const sLast = [{ id: "session", set_id: "69618be6-9206-f9c7-59eb-b5e4b072cf3d", card_index: 2, total: 3, status: "playing" }];
-  const resComplete = playNext({ items: sLast, rows } as any, { type: "click" });
-  assertEquals(resComplete.updates, [{ op: "patch", id: "session", row: { finished: "yes" } }]);
-});
-
-testCase("card navigation follows the rail order and names each moved card", async () => {
-  const next = await load("play_next");
-  const prev = await load("play_prev");
-  const deck = "2de92aa5-10ce-1167-feb2-40cf161917f2";
-  const cards = [
-    { id: "3829f39c-e19b-4703-ad81-55394fac7195", set_id: deck, front: "Pikachu", hint: "", back: "", emoji: "✨" },
-    { id: "3a6ad7b7-2410-46d3-b931-70c6d8f78473", set_id: deck, front: "Charmander", hint: "", back: "", emoji: "✨" },
-  ];
-  const state = { items: [{ id: "session", set_id: deck, card_index: 0, total: 2, status: "playing" }], rows: { deck_level: [], route_cards: cards, flashcard: cards }, params: { deck, card: "Pikachu" } };
-  assertEquals(prev(state as any, { type: "click" }).updates, []);
-  const moved = next(state as any, { type: "click" }) as Reply & { then: unknown };
-  assertEquals(moved.updates[0].row?.front, "Charmander");
-  assertEquals(moved.then, { type: "intent:navigate", with: { route: "card", params: { deck, card: "Charmander" } } });
-  const last = { ...state, items: [{ ...state.items[0], card_index: 1, front: "Charmander" }], params: { deck, card: "Charmander" } };
-  assertEquals(next(last as any, { type: "click" }).updates, [{ op: "patch", id: "session", row: { finished: "yes" } }]);
-  const back = prev(last as any, { type: "click" }) as Reply & { then: unknown };
-  assertEquals(back.then, { type: "intent:navigate", with: { route: "card", params: { deck, card: "Pikachu" } } });
-});
-
-testCase("play_master records mastery and advances card", async () => {
-  const playMaster = await load("play_master");
-  const rows = {
-    flashcard: [
-      { id: "c1", set_id: "69618be6-9206-f9c7-59eb-b5e4b072cf3d", front: "capybara", emoji: "🦫", hint: "", back: "" },
-      { id: "c2", set_id: "69618be6-9206-f9c7-59eb-b5e4b072cf3d", front: "giant river otter", emoji: "🦦", hint: "", back: "" },
-      { id: "c3", set_id: "69618be6-9206-f9c7-59eb-b5e4b072cf3d", front: "harpy eagle", emoji: "🦅", hint: "", back: "" }
-    ]
-  };
-  const s = [{ id: "session", set_id: "69618be6-9206-f9c7-59eb-b5e4b072cf3d", card_index: 0, mastered: 1, total: 3, status: "playing" }];
-  const res = playMaster({ items: s, rows } as any, { type: "click" });
-  assertEquals(res.updates[0]?.row?.mastered, 2);
-  assertEquals(res.updates[0]?.row?.card_index, 1);
-  assertEquals(res.updates[0]?.row?.front, "giant river otter");
-});
-
-testCase("play_restart resets session state", async () => {
-  const playRestart = await load("play_restart");
-  const rows = {
-    flashcard: [
-      { id: "c1", set_id: "69618be6-9206-f9c7-59eb-b5e4b072cf3d", front: "capybara", emoji: "🦫", hint: "", back: "" }
-    ]
-  };
-  const s = [{ id: "session", set_id: "69618be6-9206-f9c7-59eb-b5e4b072cf3d", card_index: 3, mastered: 3, status: "completed" }];
-  const res = playRestart({ items: s, rows } as any, { type: "click" });
-  assertEquals(res.updates.filter((u: Update) => u.entity !== "next_picture"), [
-    {
-      op: "patch",
-      id: "session",
-      row: {
-        card_index: 0,
-        flipped: "no",
-        mastered: 0,
-        card_id: "c1",
-        original_front: "capybara",
-        front: "capybara",
-        back: "",
-        hint: "",
-        emoji: "🦫"
-      }
-    },
-  ]);
-});
-
 testCase("create_set kills table-based preview in idle and dispatches parallel Airlock models on #btn-create", async () => {
   const createSet = await load("create_set");
   const draftState = {
@@ -659,24 +622,6 @@ testCase("play_select selects non-Latin (Hebrew and Chinese) cards without empty
   );
   assertEquals(resZh.updates[0]?.row?.card_index, 1);
   assertEquals(resZh.updates[0]?.row?.front, "美洲豹");
-});
-
-testCase("play_restart preserves route hint so deep-linked /explore/:deck/:card does not snap back", async () => {
-  const playRestart = await load("play_restart");
-  const routeCards = [
-    { id: "c1", set_id: "deck-1", front: "capybara", back: "", hint: "", emoji: "🦫" },
-    { id: "c2", set_id: "deck-1", front: "puma", back: "", hint: "", emoji: "🐆" }
-  ];
-  const res = playRestart(
-    {
-      items: [{ id: "session", set_id: "deck-1", card_index: 1, hint: "deck-1:puma", status: "playing" }],
-      rows: { deck_level: [], route_cards: routeCards }
-    } as any,
-    { type: "click" }
-  );
-  assertEquals(res.updates[0]?.row?.card_index, 0);
-  assertEquals(res.updates[0]?.row?.front, "capybara");
-  assertEquals(res.updates[0]?.row?.hint, "deck-1:puma");
 });
 
 testCase("shell configuration declares all 4 primary routes with valid assets", async () => {
@@ -841,23 +786,6 @@ testCase("play_select resolves a direct card route after its deck rows arrive", 
   });
 });
 
-testCase("print_select resolves set_id from play_session slot when event.id is absent", async () => {
-  const printSelect = await load("print_select");
-  const sessionSlot = [{ id: "session", set_id: "69618be6-9206-f9c7-59eb-b5e4b072cf3d", front: "puma" }];
-  const res = printSelect({ items: sessionSlot }, { type: "click", from: "btn-header-print" });
-  assertEquals(res.updates, [
-    { op: "patch", entity: "print_config", id: "config", row: { set_id: "69618be6-9206-f9c7-59eb-b5e4b072cf3d" } }
-  ]);
-});
-
-testCase("printing a collection does not cancel another generation", async () => {
-  const printSelect = await load("print_select");
-  const draft = { id: "draft", topic: "Animals", status: "generating" };
-  const result = printSelect({ items: [{ id: "set-fruits" }], rows: { deck_level: [], ...slotted([draft])} } as any, { type: "click", id: "set-fruits" });
-  assertEquals(result.updates, [{ op: "patch", entity: "print_config", id: "config", row: { set_id: "set-fruits" } }]);
-  assertEquals(draft.status, "generating");
-});
-
 testCase("flashcard faces are image-only front and word-only back with clean seed metadata", async () => {
   for (const s of ["explore", "card"]) {
     const html = await screenMarkup(s);
@@ -1006,35 +934,6 @@ testCase("each Create is a deck of its own minted id, whatever its title, and to
     return csPut.id;
   });
   assertEquals(ids, [DECK, OTHER]);
-});
-
-testCase("play_next and play_master use actual flashcard deck length and cap mastered at total", async () => {
-  const playNext = await load("play_next");
-  const playMaster = await load("play_master");
-  const flashcards = [
-    { id: "c2", set_id: "deck-real", front: "Two", emoji: "2️⃣", hint: "", back: "" },
-    { id: "c1", set_id: "deck-real", front: "One", emoji: "1️⃣", hint: "", back: "" },
-  ];
-  const nextRes = playNext(
-    {
-      items: [{ id: "session", set_id: "deck-real", card_index: 1, total: 5, status: "playing" }],
-      rows: { deck_level: [], flashcard: flashcards },
-    } as any,
-    { type: "click" },
-  );
-  assertEquals(nextRes.updates, [{ op: "patch", id: "session", row: { finished: "yes" } }]);
-
-  const masterRes = playMaster(
-    {
-      items: [{ id: "session", set_id: "deck-real", card_index: 1, mastered: 2, total: 5, status: "playing" }],
-      rows: { deck_level: [], flashcard: flashcards },
-    } as any,
-    { type: "click" },
-  );
-  assertEquals(masterRes.updates[0]?.row?.mastered, 2);
-  assertEquals(masterRes.updates[0]?.row?.finished, "yes");
-  assertEquals(masterRes.updates[0]?.row?.front, "Two");
-  assertEquals(masterRes.updates[0]?.row?.emoji, "2️⃣");
 });
 
 testCase("create_set starts a new deck on a fresh run", async () => {

@@ -90,6 +90,7 @@ export async function createCortexPool(options: {
 				planning: {
 					elapsedMs: planningMs,
 					solver: planned.plan.solver,
+					...(options.seed !== undefined ? { seed: options.seed } : {}),
 					fuelBudget: planned.input.fuelBudget,
 					fuel: planned.plan.fuel,
 					budget: planned.plan.budget,

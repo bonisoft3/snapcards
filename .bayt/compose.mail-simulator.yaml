@@ -43,6 +43,17 @@ services:
         aliases:
         - mail-simulator
     restart: on-failure
+  snapcards-mail-simulator_srcs:
+    build:
+      context: ".."
+      dockerfile: .bayt/Dockerfile.mail-simulator
+      target: mail-simulator_srcs
+      args:
+        BAYT_DIR: ${MONOREPO_COMPOSE_MODE:+apps/snapcards}
+        BUILDKIT_SYNTAX: >-
+          docker/dockerfile:1.27@sha256:4edf897a3ffa55b89f906fc8cc78afdb3f1834cc9c7083565e611a8a7d5fe99e
+    image: bayt-snapcards-mail-simulator_srcs:latest
+    scale: 0
   snapcards-mail-simulator_bayt:
     build:
       additional_contexts:
@@ -55,15 +66,4 @@ services:
         BUILDKIT_SYNTAX: >-
           docker/dockerfile:1.27@sha256:4edf897a3ffa55b89f906fc8cc78afdb3f1834cc9c7083565e611a8a7d5fe99e
     image: bayt-snapcards-mail-simulator_bayt:latest
-    scale: 0
-  snapcards-mail-simulator_srcs:
-    build:
-      context: ".."
-      dockerfile: .bayt/Dockerfile.mail-simulator
-      target: mail-simulator_srcs
-      args:
-        BAYT_DIR: ${MONOREPO_COMPOSE_MODE:+apps/snapcards}
-        BUILDKIT_SYNTAX: >-
-          docker/dockerfile:1.27@sha256:4edf897a3ffa55b89f906fc8cc78afdb3f1834cc9c7083565e611a8a7d5fe99e
-    image: bayt-snapcards-mail-simulator_srcs:latest
     scale: 0

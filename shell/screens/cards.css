@@ -27,6 +27,7 @@
 /* --- Top Menu Bar with Search & Quick Actions --- */
 .library-top-bar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--sp-md);
@@ -61,7 +62,8 @@
   position: relative;
   display: flex;
   align-items: center;
-  flex: 1;
+  flex: 1 1 160px;
+  min-width: 0;
   max-width: 440px;
 }
 .search-icon {
@@ -73,6 +75,7 @@
 }
 .search-input {
   width: 100%;
+  min-width: 0;
   min-height: 44px;
   padding-block: var(--size-1);
   padding-inline: var(--size-7) var(--size-8);
@@ -104,8 +107,10 @@
 }
 .top-bar-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--sp-sm);
+  max-width: 100%;
   white-space: nowrap;
 }
 .lang-switch {

@@ -2,6 +2,7 @@
   "path": "/teachers",
   "prerender": true,
   "screen": "teachers",
+  "offlineReads": "local",
   "nav": {
     "label": "Classroom Flashcards",
     "strip": false

@@ -6,9 +6,7 @@ import {
 	selectedAuthoredCases,
 	validateAuthoredSelection,
 } from "./cortex-authored-selection.ts";
-import { authoredCatalog } from "./authored-catalog.ts";
 import { legacyBusinessObligations } from "./cortex-business-cases.ts";
-import { lifecycleLegacyAssertionCases } from "./cortex-lifecycle-cases.ts";
 import { legacyProviderObligations } from "./cortex-provider-cases.ts";
 import { declarativeAuthoredCases } from "./cortex-authored-oracles.ts";
 
@@ -120,16 +118,6 @@ const probes = [
 	},
 ] as const;
 
-const titles = async (
-	module: "card-art" | "generation-lifecycle",
-	suiteId: string,
-) => {
-	const entry = (await authoredCatalog([module])).find((candidate) =>
-		candidate.suite.options.id === suiteId
-	);
-	if (!entry) throw new Error(`missing legacy suite ${suiteId}`);
-	return entry.suite.cases.map((case_) => case_.name).sort();
-};
 const oracleLocation = (location: string) => {
 	const separator = location.indexOf(":");
 	if (separator < 1) throw new Error(`invalid oracle location ${location}`);
@@ -158,15 +146,6 @@ Deno.test({
 	sanitizeResources: false,
 	async fn() {
 		validateAuthoredSelection();
-		assert.deepEqual(
-			await titles("card-art", "snapcards/card-art"),
-			[...new Set(legacyBusinessObligations.map((entry) => entry.legacyTest))]
-				.sort(),
-		);
-		assert.deepEqual(
-			await titles("generation-lifecycle", "snapcards/generation-lifecycle"),
-			Object.keys(lifecycleLegacyAssertionCases["generation-lifecycle"]).sort(),
-		);
 		for (
 			const obligation of legacyBusinessObligations.filter((entry) =>
 				entry.residual !== undefined

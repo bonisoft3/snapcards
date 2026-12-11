@@ -287,3 +287,11 @@ export function hostGeneratedFuel(value: string | undefined): number {
   ) throw Error("Invalid HOST_GENERATED_FUEL");
   return Number(value);
 }
+
+export function hostWorkers(value: string | undefined): number {
+  if (value === undefined) return 3;
+  if (
+    !/^[1-9][0-9]*$/.test(value) || !Number.isSafeInteger(Number(value))
+  ) throw Error("Invalid HOST_WORKERS");
+  return Number(value);
+}

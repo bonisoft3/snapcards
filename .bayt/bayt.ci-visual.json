@@ -60,7 +60,7 @@
     "preambleCopyContexts": [
       {
         "name": "bayt",
-        "image": "bonitao/bayt-runtime:1.5.5@sha256:62216c5abe99583fccaf1976446ba6cb59619fea047b6109a72dc7195a8e62fe"
+        "image": "bonitao/bayt-runtime:1.7.0@sha256:1b79d641cfd960fd5a078a621e7d9c163c1dc0c44ebab3b9a37d75afcd76b9f8"
       },
       {
         "name": "alpine/socat:1.8.0.0@sha256:a6be4c0262b339c53ddad723cdd178a1a13271e1137c65e27f90a08c16de02b8"
@@ -1337,18 +1337,14 @@
           ".pronto/database/migrations/000_extensions.sql",
           ".pronto/database/migrations/001_roles.sql",
           ".pronto/database/migrations/002_grants.sql",
-          ".pronto/database/migrations/007_txid.sql",
-          ".pronto/database/migrations/009_flags.sql",
-          ".pronto/database/migrations/803_blob_claims.sql",
-          ".pronto/database/migrations/804_telemetry.sql",
-          ".pronto/database/migrations/805_type_aggregates.sql",
           "migrations/baseline/003_rls.sql",
           "migrations/baseline/004_types.sql",
           "migrations/baseline/005_create_tables.sql",
           "migrations/baseline/006_policies.sql",
+          ".pronto/database/migrations/007_txid.sql",
           "migrations/baseline/008_publication.sql",
+          ".pronto/database/migrations/009_flags.sql",
           "migrations/baseline/010_machines.sql",
-          "migrations/baseline/802_signals.sql",
           "migrations/baseline/016_mecha_actors.sql",
           "migrations/baseline/017_card_art_fan_out.sql",
           "migrations/baseline/018_deck_level.sql",
@@ -1357,6 +1353,10 @@
           "services/database/sql/021_me_provision.sql",
           "services/database/sql/022_deck_favorites.sql",
           "services/database/sql/023_deck_number.sql",
+          "migrations/baseline/802_signals.sql",
+          ".pronto/database/migrations/803_blob_claims.sql",
+          ".pronto/database/migrations/804_telemetry.sql",
+          ".pronto/database/migrations/805_type_aggregates.sql",
           ".pronto/database/migrations/900_seed.sql"
         ],
         "exclude": []

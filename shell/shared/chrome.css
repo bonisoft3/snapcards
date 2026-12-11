@@ -139,10 +139,6 @@
     pointer-events: none;
   }
 
-  body > nav > a[data-route="about"] {
-    margin-top: auto;
-  }
-
   body > nav > a[aria-current="page"] {
     background: #F59E0B;
     color: #181D25;
@@ -151,9 +147,9 @@
     box-shadow: none;
   }
 
-  /* Move User Account Profile & Sair to Bottom of Sidebar */
+  /* Keep secondary routes in the top group so an open bottom sign-in panel does not obscure them. */
   body > nav .shell-me {
-    margin-top: 0;
+    margin-top: auto;
     margin-inline-start: 0;
     width: 100%;
     box-sizing: border-box;

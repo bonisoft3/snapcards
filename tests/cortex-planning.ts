@@ -17,6 +17,8 @@ export type CortexPlanOptions = {
 	executable?: NativeZ3Executable;
 	fuelBudget?: number;
 	generatedFuelBudget?: number;
+	budgetedPoolLimit?: number;
+	seed?: string;
 	requiredCases?: readonly string[];
 	storageBudget?: number;
 };
@@ -122,6 +124,8 @@ export async function planCortexCases(
 	const plan: CortexExecutionPlan = await planSolverExecution(request, {
 		executable: options.executable,
 		generatedFuelBudget: options.generatedFuelBudget,
+		budgetedPoolLimit: options.budgetedPoolLimit,
+		seed: options.seed,
 		native: { environment: "CORTEX_Z3_EXECUTABLE", version: "4.15.4" },
 	});
 	if (plan.status !== "sat") {

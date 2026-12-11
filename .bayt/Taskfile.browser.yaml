@@ -3,6 +3,8 @@ tasks:
   default:
     deps:
     - playwright
+    env:
+      MISE_ALWAYS_KEEP_DOWNLOAD: "1"
     run: when_changed
   builtin:
     cmds:

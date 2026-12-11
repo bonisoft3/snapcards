@@ -77,7 +77,7 @@
     "manual": false,
     "build": {
       "additional_contexts": {
-        "libraries_mecha-mesh-image": "${MONOREPO_COMPOSE_MODE:-docker-image://bonitao/mecha-mesh:0.51.0@sha256:741e59654afdbf1e90005fca733db281e341815230c74b319a6dd72e4ebeecd4}${MONOREPO_COMPOSE_MODE:+:libraries_mecha-mesh-image}"
+        "libraries_mecha-mesh-image": "${MONOREPO_COMPOSE_MODE:-docker-image://bonitao/mecha-mesh:0.55.0@sha256:741e59654afdbf1e90005fca733db281e341815230c74b319a6dd72e4ebeecd4}${MONOREPO_COMPOSE_MODE:+:libraries_mecha-mesh-image}"
       },
       "secrets": [],
       "args": {}

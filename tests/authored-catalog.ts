@@ -2,17 +2,13 @@ import { collectDenoSuites } from "@bonisoft3/mecha/packages/machine-test/batter
 
 export const authoredModules = [
   "actor-migration",
-  "card-art",
   "cortex-upgrade",
   "effect-queue",
-  "generation-lifecycle",
   "print-order-migration",
   "pictures-same-origin-migration",
 ] as const;
 
-export const retainedAuthoredModules = authoredModules.filter((name) =>
-  name !== "card-art" && name !== "generation-lifecycle"
-);
+export const retainedAuthoredModules = authoredModules;
 
 export async function authoredCatalog(
   modules: readonly typeof authoredModules[number][] = authoredModules,

@@ -183,7 +183,7 @@ const studyMachine: TestMachine = {
 			kind: "goto",
 			path: "/explore/69618be6-9206-f9c7-59eb-b5e4b072cf3d/puma",
 		}),
-		step("flip", "puma", "back", click("#card-flip, .card-inner", flipped)),
+		step("flip", "puma", "back", click("#card-flip-visual", flipped)),
 		step("next", "back", "next", click("#btn-next", advanced)),
 		step("previous", "next", "previous", click("#btn-prev", puma)),
 		step(

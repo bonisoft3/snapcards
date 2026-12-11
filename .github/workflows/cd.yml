@@ -32,16 +32,6 @@ concurrency:
 jobs:
   cloudflare:
     runs-on: ubuntu-24.04
-    env:
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-      JWT_SECRET: ${{ secrets.JWT_SECRET }}
-      OIDC_GOOGLE_CLIENT_ID: ${{ secrets.OIDC_GOOGLE_CLIENT_ID }}
-      OIDC_GOOGLE_CLIENT_SECRET: ${{ secrets.OIDC_GOOGLE_CLIENT_SECRET }}
-      OIDC_GOOGLE_ISSUER: ${{ secrets.OIDC_GOOGLE_ISSUER }}
-      OIDC_EMAIL_CLIENT_ID: ${{ secrets.OIDC_EMAIL_CLIENT_ID }}
-      OIDC_EMAIL_CLIENT_SECRET: ${{ secrets.OIDC_EMAIL_CLIENT_SECRET }}
-      OIDC_EMAIL_ISSUER: ${{ secrets.OIDC_EMAIL_ISSUER }}
     steps:
       - uses: actions/checkout@v7
       # The released sayt at the version the toolchain pins, its mise cached.
@@ -51,12 +41,27 @@ jobs:
       - run: sayt setup
         working-directory: .
       - name: Check deployment credentials
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           : "${CLOUDFLARE_API_TOKEN:?Set CLOUDFLARE_API_TOKEN}"
           : "${CLOUDFLARE_ACCOUNT_ID:?Set CLOUDFLARE_ACCOUNT_ID}"
       - run: sayt release@cloudflare
         working-directory: .
         env:
+          JWT_SECRET: ${{ secrets.JWT_SECRET }}
           SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          OIDC_GOOGLE_CLIENT_ID: ${{ secrets.OIDC_GOOGLE_CLIENT_ID }}
+          OIDC_GOOGLE_CLIENT_SECRET: ${{ secrets.OIDC_GOOGLE_CLIENT_SECRET }}
+          OIDC_GOOGLE_ISSUER: ${{ secrets.OIDC_GOOGLE_ISSUER }}
+          OIDC_EMAIL_CLIENT_ID: ${{ secrets.OIDC_EMAIL_CLIENT_ID }}
+          OIDC_EMAIL_CLIENT_SECRET: ${{ secrets.OIDC_EMAIL_CLIENT_SECRET }}
+          OIDC_EMAIL_ISSUER: ${{ secrets.OIDC_EMAIL_ISSUER }}
       - run: sayt verify@cloudflare --target="$(cat dist/cloudflare/origin.txt)"
         working-directory: .
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

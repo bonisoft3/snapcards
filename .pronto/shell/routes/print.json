@@ -5,6 +5,7 @@
   ],
   "path": "/print",
   "screen": "print",
+  "offlineReads": "replicated",
   "nav": {
     "key": "nav_print",
     "label": "Print Studio"

@@ -16,7 +16,12 @@ import {
 	MachineExecutionError,
 	type MachineExecutionReport,
 } from "@bonisoft3/mecha/packages/machine-test/test-machine.ts";
-import { hostGeneratedFuel, hostMachineCatalog } from "./host-machines.ts";
+import {
+	hostGeneratedFuel,
+	hostMachineCatalog,
+	hostWorkers,
+} from "./host-machines.ts";
+import { partitionHostCatalog } from "./host-tier.ts";
 import { writeBatteryReport } from "@bonisoft3/mecha/packages/machine-test/battery-deno.ts";
 import { createHostBrowserAdapter } from "./host-browser-adapter.ts";
 import type { CommerceCheckout } from "./host-commerce-adapter.ts";
@@ -33,8 +38,18 @@ export async function runHostMachines(options: {
 	const started = performance.now();
 	const { seed, source } = batterySeed();
 	console.log(`acceptance: seed ${seed} (${source})`);
-	const catalog = hostMachineCatalog(
-		Deno.env.get("CASE_FILTER"),
+	const filter = Deno.env.get("CASE_FILTER");
+	const rawCatalog = hostMachineCatalog(filter);
+	const partitioned = partitionHostCatalog(rawCatalog);
+	const catalog = partitioned.playwright;
+	const linkedomMandatory = partitioned.linkedom.cases.filter((test) =>
+		test.selection === "mandatory"
+	).length;
+	const playwrightMandatory = catalog.cases.filter((test) =>
+		test.selection === "mandatory"
+	).length;
+	console.log(
+		`acceptance: ${linkedomMandatory} linkedom mandatory (demoted to parity), ${playwrightMandatory} playwright mandatory`,
 	);
 	const compiled = compileMachineCases(catalog.machines, catalog.cases);
 	const executable = Deno.env.get("HOST_Z3_EXECUTABLE");
@@ -44,17 +59,20 @@ export async function runHostMachines(options: {
 	const generatedFuelBudget = hostGeneratedFuel(
 		Deno.env.get("HOST_GENERATED_FUEL"),
 	);
+	const workers = hostWorkers(Deno.env.get("HOST_WORKERS"));
 	const plan = await planSolverExecution(
 		{
 			cases: compiled.cases,
 			obligations: [...new Set(compiled.cases.flatMap((test) => test.covers))]
 				.map((id) => ({
 					id,
-					weight: id.startsWith("transition:") || id.startsWith("visual:")
+					weight: id.startsWith("transition:") ||
+							id.startsWith("visual:") ||
+							id.startsWith("parity:")
 						? 1
 						: 0,
 				})),
-			workers: 1,
+			workers,
 			resources: {
 				openFuel: 2,
 				checkpointFuel: 1,
@@ -62,11 +80,12 @@ export async function runHostMachines(options: {
 				storageBudget: 0,
 			},
 			requiredCases: compiled.cases.filter((test) =>
-				test.selection === "mandatory"
+				test.selection === "mandatory" || (filter && test.id === filter)
 			).map((test) => test.id),
 		},
 		{
 			generatedFuelBudget,
+			seed,
 			executable: { path: executable, version: "4.15.4" },
 		},
 	);
@@ -89,7 +108,7 @@ export async function runHostMachines(options: {
 	console.log(
 		`Host machines: ${
 			catalog.cases.filter((test) => test.selection === "mandatory").length
-		} mandatory, ${plan.cases.length} selected; fuel ${
+		} mandatory, ${plan.cases.length} selected, ${workers} worker(s); fuel ${
 			JSON.stringify(plan.budget)
 		}`,
 	);
@@ -98,7 +117,17 @@ export async function runHostMachines(options: {
 		await Deno.readTextFile(new URL("../.pronto/shell/index.json", import.meta.url)),
 	).floors;
 	const visualEvidence: unknown[] = [];
-	let browser: Browser | undefined;
+	let visualScreenshotSeq = 0;
+	let browserPromise: Promise<Browser> | undefined;
+	const getBrowser = () =>
+		browserPromise ??= chromium.launch({
+			args: [
+				"--ignore-certificate-errors",
+				"--no-sandbox",
+				"--disable-setuid-sandbox",
+				...options.browserArgs,
+			],
+		});
 	let execution: MachineExecutionReport | undefined;
 	let failure: unknown;
 	try {
@@ -106,17 +135,6 @@ export async function runHostMachines(options: {
 			plan,
 			compiled,
 			() => {
-				const getBrowser = async () => {
-					browser ??= await chromium.launch({
-						args: [
-							"--ignore-certificate-errors",
-							"--no-sandbox",
-							"--disable-setuid-sandbox",
-							...options.browserArgs,
-						],
-					});
-					return browser;
-				};
 				let active: MachineAdapter | undefined;
 				const current = () => {
 					if (!active) throw Error("No host machine adapter is open");
@@ -142,7 +160,7 @@ export async function runHostMachines(options: {
 									browser: getBrowser,
 									visualEvidence: async (evidence, page) => {
 										const screenshot =
-											`host-visual-${visualEvidence.length}.png`;
+											`host-visual-${visualScreenshotSeq++}.png`;
 										await Deno.writeFile(
 											new URL(screenshot, directory),
 											await page.screenshot(),
@@ -177,7 +195,10 @@ export async function runHostMachines(options: {
 		failure = error;
 		if (error instanceof MachineExecutionError) execution = error.report;
 	} finally {
-		await browser?.close();
+		if (browserPromise) {
+			const live = await browserPromise.catch(() => undefined);
+			await live?.close();
+		}
 		await Deno.writeTextFile(
 			new URL("host-machine-plan.json", directory),
 			JSON.stringify(
@@ -193,8 +214,8 @@ export async function runHostMachines(options: {
 					),
 					timingSemantics:
 						"Case times include shared prefixes; check trace events include their nested assertion times.",
-					bounds: catalog.bounds,
-					omittedAuthored: catalog.omittedAuthored,
+					bounds: rawCatalog.bounds,
+					omittedAuthored: rawCatalog.omittedAuthored,
 					authored: catalog.cases.filter((test) =>
 						test.selection === "mandatory"
 					).map((test) => ({

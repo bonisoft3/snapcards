@@ -4,6 +4,7 @@
   ],
   "path": "/:shelf?",
   "screen": "cards",
+  "offlineReads": "replicated",
   "nav": {
     "entries": [
       {

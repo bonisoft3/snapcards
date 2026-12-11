@@ -5,6 +5,7 @@
   ],
   "path": "/explore/:deck/:card",
   "screen": "card",
+  "offlineReads": "replicated",
   "nav": {
     "label": "Explore Card",
     "strip": false

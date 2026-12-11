@@ -6,6 +6,7 @@
   "keep": 0,
   "path": "/explore/:deck",
   "screen": "deck",
+  "offlineReads": "replicated",
   "nav": {
     "label": "Explore Deck",
     "strip": false

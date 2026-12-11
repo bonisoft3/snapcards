@@ -49,6 +49,7 @@ export interface CloudprinterSimulatorOptions {
 	door?: string;
 	webhookUrl?: string;
 	now?: () => number;
+	fetch?: typeof fetch;
 }
 type Failure = "refuse" | "lost_answer" | "server_error" | "fulfilment_issue";
 
@@ -151,14 +152,14 @@ export function createCloudprinterSimulator(
 	};
 	async function deliver(id: string) {
 		const { url, payload } = sent.get(id)!;
-		const response = await fetch(url, {
+		const response = await (options.fetch ?? fetch)(url, {
 			method: "POST",
 			headers: {
 				"Content-Type": "application/json",
 				"User-Agent": "CloudSignal/2.1 (+https://www.cloudprinter.com)",
 			},
 			body: payload,
-			signal: AbortSignal.timeout(15000),
+			...(options.fetch ? {} : { signal: AbortSignal.timeout(15000) }),
 		});
 		await response.body?.cancel();
 		deliveries.push({
@@ -190,9 +191,10 @@ export function createCloudprinterSimulator(
 	): Promise<string | null> {
 		let response: Response;
 		try {
-			response = await fetch(reachable(file.url), {
-				signal: AbortSignal.timeout(10000),
-			});
+			response = await (options.fetch ?? fetch)(
+				reachable(file.url),
+				options.fetch ? undefined : { signal: AbortSignal.timeout(10000) },
+			);
 		} catch (error) {
 			return `Could not download ${file.url}: ${error}`;
 		}
@@ -505,6 +507,21 @@ export function createCloudprinterSimulator(
 			return await api(req, url.pathname);
 		},
 	};
+}
+
+export function createLocalSimulator(env: {
+	origin: string;
+	at: string;
+	now: () => number;
+	doorFetch: (req: Request) => Promise<Response>;
+}) {
+	return createCloudprinterSimulator({
+		apiKey: "simulator",
+		door: "http://door",
+		webhookUrl: "http://door/signal/cloudprinter",
+		now: env.now,
+		fetch: (u, init) => env.doorFetch(u instanceof Request ? u : new Request(u, init)),
+	});
 }
 
 if (import.meta.main) {

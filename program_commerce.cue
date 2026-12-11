@@ -393,10 +393,10 @@ code: {
 	// runs it as its own stand-in; no release target deploys one.
 	meta: tiers: {for t in ["dev", "sandbox", "production"] {(t): effects: {for _, v in _vendorTiers for e in v.effects {(e): sink: v[t]}}}}
 	state: bridges: {
-		stripe: {container: "checkout-simulator", port: 8080, simulator: true}
-		prodigi: {container: "prodigi-simulator", port: 8080, simulator: true}
-		cloudprinter: {container: "cloudprinter-simulator", port: 8080, simulator: true}
-		mail: {container: "mail-simulator", port: 8080, simulator: true}
+		stripe: {container: "checkout-simulator", port: 8080, simulator: true, simulatorSrc: "commerce/simulator.ts"}
+		prodigi: {container: "prodigi-simulator", port: 8080, simulator: true, simulatorSrc: "commerce/prodigi-simulator.ts"}
+		cloudprinter: {container: "cloudprinter-simulator", port: 8080, simulator: true, simulatorSrc: "commerce/cloudprinter-simulator.ts"}
+		mail: {container: "mail-simulator", port: 8080, simulator: true, simulatorSrc: "commerce/mail-simulator.ts"}
 	}
 	state: signals: {
 		stripe: {machine: "PrintOrderMachine", event: "recheck", id: {body: ["data", "object", "client_reference_id"]}, count: "checks"}
@@ -409,17 +409,102 @@ code: {
 			input: {stock: "NEW.stock", cards: "NEW.cards", country: "NEW.country", currency: "usd"}
 			sink: _prodigiSink & {idempotent: true}
 			note: "A quote changes nothing at Prodigi"
+			ensures: {
+				"throws on 429, 5xx, lost call, or malformed 200": "!calls.exists(c, has(c.thrown) || (has(c.status) && (c.status == 429 || c.status >= 500 || (c.status == 200 && has(c.response.data))))) ? thrown == '' : (calls.exists(c, has(c.thrown) || (has(c.status) && c.status == 200 && has(c.response.data))) ? thrown != '' : thrown.contains('Prodigi answered'))"
+				"only posts quotes":                                "size(calls) == 1 && calls[0].path == '/v4.0/quotes'"
+			}
+			examples: [
+				{
+					input:  {stock: "gloss", cards: 3, country: "BR", currency: "usd"}
+					expect: "result.done.sku == 'GLOBAL-POST-GLOS-6X4' && result.done.shipping == 530 && result.done.cost == 3 * 54 + 530 && result.done.shipping_method != ''"
+				},
+				{
+					input:  {stock: "gloss", cards: 3, country: "BR", currency: "brl"}
+					expect: "has(result.failed)"
+				},
+			]
 		}
 		"print-quote-br": {
 			input: {stock: "NEW.stock", cards: "NEW.cards", postal_code: "NEW.postal_code", currency: "USD"}
 			secrets: ["CLOUDPRINTER_API_KEY"]
 			sink: _cloudprinterSink & {idempotent: true}
 			note: "A domestic Brazil quote changes nothing at Cloudprinter"
+			ensures: {
+				"requires api key, throws on sink faults, or returns valid quote outcome": "thrown == '' || thrown.contains('CLOUDPRINTER_API_KEY') || thrown.contains('Cloudprinter answered') || calls.exists(c, has(c.thrown) || (has(c.status) && c.status == 200 && has(c.response.data)))"
+			}
+			let _cpSec = {CLOUDPRINTER_API_KEY: "simulator"}
+			examples: [
+				{
+					input:   {stock: "gloss", cards: 7, postal_code: "01305-100", currency: "USD"}
+					secrets: _cpSec
+					expect:  "result.done.sku == 'textbook_co_a6_l_fc' && result.done.shipping_method == 'cp_saver' && result.done.shipping == 803 && result.done.cost == 211 + 803"
+				},
+				{
+					input:   {stock: "mohawk", cards: 7, postal_code: "80010-000", currency: "USD"}
+					secrets: _cpSec
+					expect:  "result.done.sku == 'textbook_co_a6_l_fc' && result.done.shipping_method == 'cp_saver' && result.done.shipping == 1914 && result.done.cost == 211 + 1914"
+				},
+				{
+					input:   {stock: "gloss", cards: 1, postal_code: "01305-100", currency: "USD"}
+					secrets: _cpSec
+					expect:  "result.done.cost == 211 + 803"
+				},
+				{
+					input:   {stock: "gloss", cards: 10, postal_code: "01305-100", currency: "USD"}
+					secrets: _cpSec
+					expect:  "result.done.cost == 211 + 803"
+				},
+				{
+					input:   {stock: "gloss", cards: 12, postal_code: "01305-100", currency: "USD"}
+					secrets: _cpSec
+					expect:  "result.done.cost == 211 + 803"
+				},
+				{
+					input:   {stock: "gloss", cards: 13, postal_code: "01305-100", currency: "USD"}
+					secrets: _cpSec
+					expect:  "result.done.cost == 219 + 803"
+				},
+				{
+					input:   {stock: "gloss", cards: 14, postal_code: "01305-100", currency: "USD"}
+					secrets: _cpSec
+					expect:  "result.done.cost == 227 + 803"
+				},
+				{
+					input:   {stock: "gloss", cards: 7, postal_code: "10500-000", currency: "USD"}
+					secrets: _cpSec
+					expect:  "result.failed.status == 'invalid_postal_code'"
+				},
+			]
 		}
 		"print-fx": {
 			input: {cost: "NEW.cost", shipping: "NEW.cost_shipping", currency: "NEW.currency", markup_percent: _printMarkupPercent}
 			sink: _stripeSink & {idempotent: true, contentType: "application/x-www-form-urlencoded"}
 			note: "Stripe answers a repeated Idempotency-Key with the quote it made"
+			ensures: {
+				"throws on 429, 5xx, or lost call": "!calls.exists(c, has(c.thrown) || (has(c.status) && (c.status == 429 || c.status >= 500))) ? (thrown == '' || thrown.contains('inconsistent')) : (calls.exists(c, has(c.thrown)) ? thrown != '' : thrown.contains('Stripe answered'))"
+			}
+			examples: [
+				{
+					input:  {cost: 692, shipping: 530, currency: "brl", markup_percent: 80}
+					expect: "result.done.brl == 4438 && result.done.total == 4438 && result.done.shipping == 2863 && result.done.item == 1575 && result.done.quote.startsWith('fxq_') && has(result.done.rates.usd) && size(result.done.rates) == 1"
+				},
+				{
+					input:  {cost: 12900, shipping: 11800, currency: "brl", markup_percent: 80}
+					expect: "result.done.total == 74429 && result.done.shipping == 63735 && result.done.item == 10694"
+				},
+				{
+					input:  {cost: 692, shipping: 530, currency: "gbp", markup_percent: 80}
+					expect: "result.done.brl == 4438 && result.done.total == 639 && result.done.shipping == 412 && result.done.item == 227 && double(result.done.total) * double(result.done.rates.gbp.exchange_rate) >= double(result.done.brl) && has(result.done.rates.gbp) && has(result.done.rates.usd) && size(result.done.rates) == 2"
+				},
+				{
+					input:  {cost: 2377, shipping: 1847, currency: "ars", markup_percent: 80}
+					expect: "has(result.done) && double(result.done.total) * double(result.done.rates.ars.exchange_rate) >= double(result.done.brl)"
+				},
+				{
+					input:  {cost: 1997, shipping: 1838, currency: "inr", markup_percent: 80}
+					expect: "result.done.brl == 11474 && result.done.total == 185472 && result.done.shipping == 160482 && result.done.item == 24990 && double(result.done.total) * double(result.done.rates.inr.exchange_rate) >= double(result.done.brl) && has(result.done.rates.inr) && has(result.done.rates.usd)"
+				},
+			]
 		}
 		"print-session": {
 			// An order already opening when opened_at arrived keeps the instant it asked Stripe with.
@@ -446,6 +531,44 @@ code: {
 			secrets: ["CLOUDPRINTER_API_KEY"]
 			sink: _cloudprinterSink & {idempotent: true}
 			note: "CloudCore enforces unique order reference (409 on repeat), reconciled via /orders/info"
+			examples: [
+				{
+					input: {
+						id: "11111111-1111-4111-8111-111111111111", title: "Animais", stock: "gloss", cards: 10
+						sku: "textbook_co_a6_l_fc", shipping_method: "cp_saver", email: "buyer@example.test"
+						print_file: "effects/book.pdf", cover_file: "effects/cover.pdf"
+						delivery: {address: {recipient: "Marina Albuquerque", taxId: "12345678909", line1: "Rua Augusta, 1508", line2: "Apto 42", district: "Consolação", city: "São Paulo", region: "SP", postalCode: "01305100", country: "BR"}}
+					}
+					secrets: {CLOUDPRINTER_API_KEY: "cp_sim"}
+					blobs: {
+						"effects/book.pdf":  "JVBERi0xLjcgc3RvcmVk"
+						"effects/cover.pdf": "JVBERi0xLjcgc3RvcmVk"
+					}
+					answers: [
+						{status: 400, body: {error: {type: "order_reference_not_unique"}}},
+						{status: 200, body: {reference: "11111111-1111-4111-8111-111111111111", order: "cp_111111111111", state: 1}},
+					]
+					expect: "size(calls) == 2 && calls[1].path == '/cloudcore/1.0/orders/info' && result.done.id == 'cp_111111111111' && result.done.stage == 'in_progress'"
+				},
+				{
+					input: {
+						id: "11111111-1111-4111-8111-111111111111", title: "Animais", stock: "gloss", cards: 10
+						sku: "textbook_co_a6_l_fc", shipping_method: "cp_saver", email: "buyer@example.test"
+						print_file: "effects/book.pdf", cover_file: "effects/cover.pdf"
+						delivery: {address: {recipient: "Marina Albuquerque", taxId: "12345678909", line1: "Rua Augusta, 1508", line2: "Apto 42", district: "Consolação", city: "São Paulo", region: "SP", postalCode: "01305100", country: "BR"}}
+					}
+					secrets: {CLOUDPRINTER_API_KEY: "cp_sim"}
+					blobs: {
+						"effects/book.pdf":  "JVBERi0xLjcgc3RvcmVk"
+						"effects/cover.pdf": "JVBERi0xLjcgc3RvcmVk"
+					}
+					answers: [
+						{status: 409, body: {error: {type: "order_reference_not_unique"}}},
+						{status: 204, body: ""},
+					]
+					throws: "Cloudprinter info answered 204"
+				},
+			]
 		}
 		"print-status": {
 			key: ["id", "vendor_checks"]
@@ -459,6 +582,14 @@ code: {
 			secrets: ["CLOUDPRINTER_API_KEY"]
 			sink: _cloudprinterSink & {idempotent: true}
 			note: "A read of the Cloudprinter order"
+			examples: [
+				{
+					input:   {id: "00000000-0000-4000-8000-000000000000", vendor_order_id: "cp_missing"}
+					secrets: {CLOUDPRINTER_API_KEY: "simulator"}
+					expect:  "size(calls) == 1 && calls[0].path == '/cloudcore/1.0/orders/info'"
+					throws:  "Cloudprinter answered 204"
+				},
+			]
 		}
 		"print-confirm": {
 			input: _mailFacts & {sku: "NEW.sku"}
@@ -490,6 +621,362 @@ code: {
 			sink: _mailSink & {idempotent: false}
 			reentry: "repeat"
 			note:    "A second alert costs a glance, and a lost one leaves a paid order unseen"
+			examples: [
+				{
+					input: {
+						id: "11111111-1111-4111-8111-111111111111", session_id: "cs_test_1", to: "o@example.test", title: "Deck", stock: "gloss", sku: "x", cards: 1, total: 1, currency: "usd", email: null, delivery: {}, print_file: "effects/missing.pdf", failure: "prodigi: 400"
+					}
+					secrets: {MAIL_ACCOUNT_ID: "acct"}
+					answers: [{status: 403, body: {errors: [{message: "Authentication error"}]}}]
+					throws:  "mail answered 403"
+				},
+			]
+		}
+	}
+	state: effectScenarios: {
+		let _simTime = "2026-01-01T00:00:00Z"
+		let _openedEpoch = 1767225600
+		let _id1 = "11111111-1111-4111-8111-111111111111"
+		let _id2 = "22222222-2222-4222-8222-222222222222"
+		let _id3 = "33333333-3333-4333-8333-333333333333"
+		let _cardKey = "73a00ca628f78959ba2bf8a2d57ab74c1b152381798ed9450862b6f04e818523.jpg"
+		let _cardB64 = "/9j/wAARCATvDnwDAREAAhEAAxEA/9k="
+		let _pdfKey = "effects/2a79bb1cde0f59f59253b2f0e554a2346d801b050fbecba84639b24aee0d51ed.pdf"
+		let _pdfB64 = "JVBERi0xLjcgc3RvcmVk"
+		let _stripeKeys = {STRIPE_PUBLISHABLE_KEY: "pk_test_deployment"}
+		let _cpKeys = {CLOUDPRINTER_API_KEY: "simulator"}
+		let _mailKeys = {MAIL_ACCOUNT_ID: "acct"}
+		"stripe-fx-idempotency": {
+			at: _simTime
+			steps: [
+				{effect: "print-fx", key: "print-fx:2", input: {cost: 692, shipping: 530, currency: "gbp", markup_percent: 80}, expect: "result.done.quote.startsWith('fxq_')"},
+				{effect: "print-fx", key: "print-fx:2", input: {cost: 692, shipping: 530, currency: "gbp", markup_percent: 80}, expect: "result.done.quote == steps[0].result.done.quote"},
+			]
+		}
+		"stripe-checkout-and-pix": {
+			at: _simTime
+			blobs: {(_cardKey): _cardB64}
+			steps: [
+				{
+					effect:  "print-session"
+					key:     "print-session:\(_id1)"
+					input:   {id: _id1, total: 6728, currency: "brl", title: "Deck", artwork: [_cardKey], opened_epoch: _openedEpoch}
+					secrets: _stripeKeys
+					expect:  "result.done.url.startsWith('http://checkout/') && result.done.url.contains('publishable_key=pk_test_deployment') && result.done.file['$blob'].type == 'application/pdf'"
+				},
+				{
+					effect:  "print-session"
+					key:     "print-session:unreadable"
+					input:   {id: _id2, total: 6728, currency: "brl", title: "Deck", artwork: ["0000000000000000000000000000000000000000000000000000000000000000.jpg"], opened_epoch: _openedEpoch}
+					secrets: _stripeKeys
+					throws:  "no blob"
+				},
+				{
+					effect:  "print-session"
+					key:     "print-session:\(_id1)"
+					input:   {id: _id1, total: 6728, currency: "brl", title: "Deck", artwork: [_cardKey], opened_epoch: _openedEpoch}
+					secrets: _stripeKeys
+					expect:  "result.done.id == steps[0].result.done.id"
+				},
+				{
+					effect:  "print-session"
+					key:     "print-session:prefilled"
+					input:   {id: _id3, total: 6728, currency: "brl", title: "Deck", artwork: [_cardKey], opened_epoch: _openedEpoch, email: "recipient@example.test"}
+					secrets: _stripeKeys
+					expect:  "has(result.done.id)"
+				},
+				{
+					bridge:  "stripe", method: "GET",
+					pathCel: "'/v1/checkout/sessions/' + steps[3].result.done.id"
+					headers: {Authorization: "Bearer simulator", "Stripe-Version": "2026-09-30.endive"}
+					expect:  "status == 200 && body.customer_email == 'recipient@example.test'"
+				},
+				{
+					bridge:  "stripe", method: "GET",
+					pathCel: "'/v1/checkout/sessions/' + steps[0].result.done.id"
+					headers: {Authorization: "Bearer simulator", "Stripe-Version": "2026-09-30.endive"}
+					expect:  "status == 200 && body.customer_email == null"
+				},
+				{
+					effect:   "print-check"
+					input:    {id: _id1, total: 6728, currency: "brl"}
+					inputCel: {session_id: "steps[0].result.done.id"}
+					expect:   "result.failed.state == 'open'"
+				},
+				{
+					effect:   "print-check"
+					input:    {id: _id1, total: 1, currency: "brl"}
+					inputCel: {session_id: "steps[0].result.done.id"}
+					expect:   "result.failed.state == 'failed' && result.failed.reason == 'mismatch'"
+				},
+				{
+					bridge:  "stripe", method: "POST",
+					pathCel: "'/c/pay/' + steps[0].result.done.id"
+					headers: {"content-type": "application/x-www-form-urlencoded"}
+					body:    "email=buyer%40example.test&action=pay"
+					expect:  "status == 303"
+				},
+				{
+					effect:   "print-check"
+					input:    {id: _id1, total: 6728, currency: "brl"}
+					inputCel: {session_id: "steps[0].result.done.id"}
+					expect:   "result.done.email == 'buyer@example.test' && result.done.payment_intent.startsWith('pi_') && size(door) == 1 && door[0].signalId == '\(_id1)'"
+				},
+				{
+					effect:  "print-session"
+					key:     "print-session:pix-ok"
+					input:   {id: "44444444-4444-4444-8444-444444444444", total: 6728, currency: "brl", title: "Deck", artwork: [_cardKey], opened_epoch: _openedEpoch}
+					secrets: _stripeKeys
+					expect:  "has(result.done.id)"
+				},
+				{
+					bridge:  "stripe", method: "POST",
+					pathCel: "'/c/pay/' + steps[10].result.done.id"
+					headers: {"content-type": "application/x-www-form-urlencoded"}
+					body:    "email=buyer%40example.test&action=pix"
+					expect:  "status == 303"
+				},
+				{
+					effect:   "print-check"
+					input:    {id: "44444444-4444-4444-8444-444444444444", total: 6728, currency: "brl"}
+					inputCel: {session_id: "steps[10].result.done.id"}
+					expect:   "result.failed.state == 'processing'"
+				},
+				{
+					bridge:  "stripe", method: "POST",
+					pathCel: "'/_simulator/checkout/sessions/' + steps[10].result.done.id + '/async_payment_succeeded'"
+					expect:  "status == 200"
+				},
+				{
+					effect:   "print-check"
+					input:    {id: "44444444-4444-4444-8444-444444444444", total: 6728, currency: "brl"}
+					inputCel: {session_id: "steps[10].result.done.id"}
+					expect:   "result.done.email == 'buyer@example.test'"
+				},
+				{
+					effect:  "print-session"
+					key:     "print-session:pix-fail"
+					input:   {id: "55555555-5555-4555-8555-555555555555", total: 6728, currency: "brl", title: "Deck", artwork: [_cardKey], opened_epoch: _openedEpoch}
+					secrets: _stripeKeys
+					expect:  "has(result.done.id)"
+				},
+				{
+					bridge:  "stripe", method: "POST",
+					pathCel: "'/c/pay/' + steps[15].result.done.id"
+					headers: {"content-type": "application/x-www-form-urlencoded"}
+					body:    "email=buyer%40example.test&action=pix"
+					expect:  "status == 303"
+				},
+				{
+					effect:   "print-check"
+					input:    {id: "55555555-5555-4555-8555-555555555555", total: 6728, currency: "brl"}
+					inputCel: {session_id: "steps[15].result.done.id"}
+					expect:   "result.failed.state == 'processing'"
+				},
+				{
+					bridge:  "stripe", method: "POST",
+					pathCel: "'/_simulator/checkout/sessions/' + steps[15].result.done.id + '/async_payment_failed'"
+					expect:  "status == 200"
+				},
+				{
+					effect:   "print-check"
+					input:    {id: "55555555-5555-4555-8555-555555555555", total: 6728, currency: "brl"}
+					inputCel: {session_id: "steps[15].result.done.id"}
+					expect:   "result.failed.state == 'failed'"
+				},
+			]
+		}
+		"prodigi-place-and-ship": {
+			at: _simTime
+			blobs: {"a.jpg": _cardB64}
+			let _baseAddr = {recipient: "Buyer", line1: "Rua 1", line2: "", city: "São Paulo", region: "SP", postalCode: "01000-000", country: "BR"}
+			let _basePlace = {artwork: ["a.jpg"], sku: "GLOBAL-POST-GLOS-6X4", shipping_method: "Budget"}
+			steps: [
+				{effect: "print-place", key: "print-place:\(_id1)", input: _basePlace & {id: _id1, email: null, delivery: {address: _baseAddr}}, expect: "has(result.done.id)"},
+				{effect: "print-place", key: "print-place:\(_id1)", input: _basePlace & {id: _id1, email: null, delivery: {address: _baseAddr}}, expect: "result.done.id == steps[0].result.done.id"},
+				{bridge: "prodigi", method: "GET", path: "/_simulator/orders?merchantReference=\(_id1)", expect: "status == 200 && !has(body[0].recipient.email) && !has(body[0].recipient.phoneNumber) && !has(body[0].recipient.address.line2)"},
+				{effect: "print-place", key: "print-place:payer", input: _basePlace & {id: _id2, email: "payer@example.test", delivery: {address: _baseAddr, contact: {phone: "", email: ""}}}, expect: "has(result.done.id)"},
+				{bridge: "prodigi", method: "GET", path: "/_simulator/orders?merchantReference=\(_id2)", expect: "status == 200 && body[0].recipient.email == 'payer@example.test' && !has(body[0].recipient.phoneNumber)"},
+				{effect: "print-place", key: "print-place:stated", input: _basePlace & {id: _id3, email: "payer@example.test", delivery: {address: _baseAddr, contact: {phone: "+55 11 99999-0000", email: "recipient@example.test"}}}, expect: "has(result.done.id)"},
+				{bridge: "prodigi", method: "GET", path: "/_simulator/orders?merchantReference=\(_id3)", expect: "status == 200 && body[0].recipient.email == 'recipient@example.test' && body[0].recipient.phoneNumber == '+55 11 99999-0000'"},
+				{effect: "print-place", key: "print-place:l1", input: _basePlace & {id: "p-both", email: null, delivery: {address: {recipient: "Buyer", line1: "Rua 1", line2: "apto 12", district: "Consolação", city: "São Paulo", region: "SP", postalCode: "01000-000", country: "BR"}}}, expect: "has(result.done.id)"},
+				{bridge: "prodigi", method: "GET", path: "/_simulator/orders?merchantReference=p-both", expect: "body[0].recipient.address.line2 == 'apto 12, Consolação'"},
+				{effect: "print-place", key: "print-place:l2", input: _basePlace & {id: "p-dist", email: null, delivery: {address: {recipient: "Buyer", line1: "Rua 1", line2: "", district: "Consolação", city: "São Paulo", region: "SP", postalCode: "01000-000", country: "BR"}}}, expect: "has(result.done.id)"},
+				{bridge: "prodigi", method: "GET", path: "/_simulator/orders?merchantReference=p-dist", expect: "body[0].recipient.address.line2 == 'Consolação'"},
+				{effect: "print-place", key: "print-place:l3", input: _basePlace & {id: "p-l2", email: null, delivery: {address: {recipient: "Buyer", line1: "Rua 1", line2: "apto 12", district: "", city: "São Paulo", region: "SP", postalCode: "01000-000", country: "BR"}}}, expect: "has(result.done.id)"},
+				{bridge: "prodigi", method: "GET", path: "/_simulator/orders?merchantReference=p-l2", expect: "body[0].recipient.address.line2 == 'apto 12'"},
+				{effect: "print-status", input: {id: _id1}, inputCel: {vendor_order_id: "steps[0].result.done.id"}, expect: "result.done.state != ''"},
+				{bridge: "prodigi", method: "POST", pathCel: "'/_simulator/orders/' + steps[0].result.done.id + '/shipped'", expect: "status == 200"},
+				{effect: "print-status", input: {id: _id1}, inputCel: {vendor_order_id: "steps[0].result.done.id"}, expect: "result.done.state == 'shipped' && result.done.carrier == 'Royal Mail · International Tracked' && result.done.tracking_number.matches('^RM[A-Z0-9]+GB$') && result.done.tracking_url.startsWith('https://www.royalmail.com/')"},
+				{effect: "print-status", input: {id: "another"}, inputCel: {vendor_order_id: "steps[0].result.done.id"}, expect: "result.failed.state == 'mismatch'"},
+			]
+		}
+		"mail-order-thread": {
+			at: _simTime
+			blobs: {(_pdfKey): _pdfB64}
+			let _mailInput = {
+				id:               _id1
+				session_id:       *"cs_test_1" | string
+				to:               "o@example.test"
+				title:            *"Deck" | string
+				stock:            "gloss"
+				sku:              *"x" | string
+				cards:            *1 | int
+				total:            *1 | int
+				currency:         *"usd" | string
+				cost:             *1 | int
+				fx_quote:         "fxq_1"
+				fx_brl:           *6 | int
+				vendor_order_id:  "ord"
+				email:            *null | string
+				delivery:         {}
+				print_file:       *_pdfKey | string
+			}
+			steps: [
+				{effect: "print-record", input: _mailInput, secrets: _mailKeys, expect: "result.done.sent == true && door[0].body.Subject == '[TEST] Snapcards order \(_id1)' && door[0].body.From.Email == 'snapcards@app.example' && door[0].body.Text.contains('Print file: https://app.example/blobs/mecha-objects/\(_pdfKey)') && door[0].body.Attachments[0].Content == '\(_pdfB64)' && door[0].body.Attachments[0].Filename == 'snapcards-\(_id1).pdf' && door[0].body.Attachments[0].ContentType == 'application/pdf'"},
+				{effect: "print-alert", input: _mailInput & {failure: "prodigi: 400", print_file: "effects/missing.pdf"}, secrets: _mailKeys, expect: "result.done.sent == true && size(door[1].body.Attachments) == 0 && door[1].body.Text.contains('Print file: https://app.example/blobs/mecha-objects/effects/missing.pdf') && door[1].body.Text.contains('The print file is not attached: no blob')"},
+				{effect: "print-record", input: _mailInput & {session_id: "cs_live_1"}, secrets: _mailKeys, expect: "door[2].body.Subject == 'Snapcards order \(_id1)' && !door[2].body.Text.contains('test-mode')"},
+				{
+					effect: "print-record"
+					input: _mailInput & {
+						title: "maravilhas do mundo antigo", cards: 10, total: 6721, currency: "brl", fx_brl: 6721, cost: 999, country: "BR", sku: "textbook_co_a6_l_fc", cover_file: "effects/cover.pdf"
+						delivery: {
+							pin: {source: "search", latitude: -23.585245, longitude: -46.673697}, text: "Rua Iara, 123"
+							address: {recipient: "Davi de Castro Reis", line1: "Rua Iara, 123", line2: "Ap 111 Torre Raritate", district: "Itaim Bibi", city: "São Paulo", region: "SP", postalCode: "04542-030", country: "BR", taxId: "008.871.796-81"}
+							contact: {email: "buyer@example.test", phone: "+55 31 99189 6945"}
+							acceptedSuggestions: [{label: "noise", source: "search"}]
+						}
+					}
+					secrets: _mailKeys
+					expect:  "door[4].body.Text.contains('Cloudprinter prints and posts this order') && door[4].body.Text.contains('spiral flip-deck') && door[4].body.Text.contains('Charged: R$ 67,21 (Stripe FX quote fxq_1)') && door[4].body.Text.contains('Cloudprinter cost: $9.99 USD') && door[4].body.Text.contains('Recipient: Davi de Castro Reis') && door[4].body.Text.contains('Address: Rua Iara, 123, Ap 111 Torre Raritate') && door[4].body.Text.contains('CPF / Tax ID: 008.871.796-81') && door[4].body.Text.contains('Phone: +55 31 99189 6945') && door[4].body.Text.contains('Map pin: -23.585245, -46.673697') && !door[4].body.Text.contains('acceptedSuggestions') && !door[4].body.Text.contains('(minor units)') && door[4].body.Text.contains('Cover file: https://app.example/blobs/mecha-objects/effects/cover.pdf')"
+				},
+				{
+					effect:  "print-confirm"
+					input:   _mailInput & {country: "BR", sku: "textbook_co_a6_l_fc", total: 9650, currency: "brl", cover_file: "effects/cover.pdf", email: "buyer@example.test", delivery: {address: {recipient: "Marina", line1: "Rua Augusta, 1508", city: "São Paulo", region: "SP", postalCode: "01305-100", country: "BR"}, contact: {email: "buyer@example.test"}}}
+					secrets: _mailKeys
+					expect:  "result.done.sent == true && result.done.message_id.matches('^<.+@app\\\\.example>$') && door[5].body.To[0].Email == 'buyer@example.test' && door[5].body.Subject.startsWith('[TEST] Pedido Snapcards #') && door[5].body.Text.contains('Pagamento confirmado')"
+				},
+				{
+					effect:   "print-record"
+					input:    _mailInput & {country: "BR", sku: "textbook_co_a6_l_fc", total: 9650, currency: "brl", cover_file: "effects/cover.pdf", email: "buyer@example.test"}
+					inputCel: {mail_message_id: "steps[4].result.done.message_id"}
+					secrets:  _mailKeys
+					expect:   "door[6].body.To[0].Email == 'buyer@example.test' && door[6].body.Subject == 'Re: ' + door[5].body.Subject && door[6].body.Headers['In-Reply-To'] == steps[4].result.done.message_id && door[6].body.Headers.References == steps[4].result.done.message_id && door[6].body.Text.contains('confirmou o recebimento') && door[6].body.Text.contains('https://app.example/print?order=\(_id1)')"
+				},
+				{
+					effect:   "print-shipped"
+					input:    _mailInput & {country: "BR", sku: "textbook_co_a6_l_fc", cover_file: "effects/cover.pdf", email: "buyer@example.test", tracking_carrier: "Correios SEDEX", tracking_number: "BR7C1F0A7EBR", tracking_url: "https://rastreamento.correios.com.br/app/index.php"}
+					inputCel: {mail_message_id: "steps[4].result.done.message_id"}
+					secrets:  _mailKeys
+					expect:   "door[8].body.To[0].Email == 'buyer@example.test' && door[8].body.Subject == 'Re: ' + door[5].body.Subject && door[8].body.Headers['In-Reply-To'] == steps[4].result.done.message_id && door[8].body.Headers.References == steps[4].result.done.message_id && door[8].body.Text.contains('BR7C1F0A7EBR') && door[8].body.Text.contains('https://rastreamento.correios.com.br/app/index.php') && door[8].body.Text.contains('https://app.example/print?order=\(_id1)')"
+				},
+			]
+		}
+		"cloudprinter-br-lifecycle": {
+			at: _simTime
+			blobs: {(_cardKey): _cardB64}
+			let _cpAddr = {recipient: "Marina Albuquerque", taxId: *"12345678909" | string, line1: "Rua Augusta, 1508", line2: "Apto 42", district: "Consolação", city: "São Paulo", region: "SP", postalCode: "01305100", country: "BR"}
+			let _placeBr = {id: *_id1 | string, title: "Animais", stock: "gloss", cards: *10 | int, sku: "textbook_co_a6_l_fc", shipping_method: "cp_saver", email: "buyer@example.test", print_file: *"effects/book.pdf" | string, cover_file: "effects/cover.pdf", delivery: {address: _cpAddr}}
+			let _cpId = "cp_111111111111"
+			steps: [
+				{
+					effect:    "print-session"
+					key:       "session-br:\(_id1)"
+					input:     {id: _id1, total: 6389, currency: "brl", country: "BR", title: "Animais", artwork: [_cardKey, _cardKey, _cardKey, _cardKey, _cardKey, _cardKey, _cardKey, _cardKey, _cardKey, _cardKey], opened_epoch: _openedEpoch}
+					secrets:   _stripeKeys
+					saveBlobs: {file: "effects/book.pdf", cover: "effects/cover.pdf"}
+					expect:    "has(result.done.cover) && '$blob' in result.done.cover && '$blob' in result.done.file"
+				},
+				{
+					effect:    "print-session"
+					key:       "session-br:13"
+					input:     {id: _id2, total: 6389, currency: "brl", country: "BR", title: "Animais", artwork: [_cardKey, _cardKey, _cardKey, _cardKey, _cardKey, _cardKey, _cardKey, _cardKey, _cardKey, _cardKey, _cardKey, _cardKey, _cardKey], opened_epoch: _openedEpoch}
+					secrets:   _stripeKeys
+					saveBlobs: {file: "effects/book-26.pdf"}
+					expect:    "has(result.done.file) && '$blob' in result.done.file"
+				},
+				{
+					effect:  "print-place-br"
+					key:     "place-br:badcpf"
+					input:   _placeBr & {delivery: {address: {recipient: "Marina Albuquerque", taxId: "111.111.111-11", line1: "Rua Augusta, 1508", line2: "Apto 42", district: "Consolação", city: "São Paulo", region: "SP", postalCode: "01305100", country: "BR"}}}
+					secrets: _cpKeys
+					expect:  "result.failed.status == 'invalid_cpf'"
+				},
+				{
+					effect:  "print-place-br"
+					key:     "place-br:\(_id1)"
+					input:   _placeBr
+					secrets: _cpKeys
+					expect:  "result.done.id == '\(_cpId)' && result.done.stage == 'in_progress' && door[0].body.type == 'CloudprinterOrderValidated' && door[0].body.order_reference == '\(_id1)' && door[0].body.order == '\(_cpId)'"
+				},
+				{
+					effect:  "print-place-br"
+					key:     "place-br:\(_id1)"
+					input:   _placeBr
+					secrets: _cpKeys
+					expect:  "result.done.id == '\(_cpId)' && result.done.stage == 'in_progress'"
+				},
+				{
+					effect:  "print-status-br"
+					key:     "status-br:1"
+					input:   {id: _id1, vendor_order_id: _cpId}
+					secrets: _cpKeys
+					expect:  "result.done.state == 'in_progress' && result.done.carrier == 'Correios SEDEX' && result.done.tracking_number == null && result.done.tracking_url == null"
+				},
+				{bridge: "cloudprinter", method: "POST", path: "/_simulator/orders/\(_id1)/shipped", expect: "status == 200"},
+				{
+					effect:  "print-status-br"
+					key:     "status-br:2"
+					input:   {id: _id1, vendor_order_id: _cpId}
+					secrets: _cpKeys
+					expect:  "result.done.state == 'shipped' && result.done.carrier == 'Correios SEDEX' && result.done.tracking_number == 'BR11111111BR' && result.done.tracking_url == 'https://rastreamento.correios.com.br/app/index.php'"
+				},
+				{bridge: "cloudprinter", method: "POST", path: "/_simulator/orders/\(_id1)/complete", expect: "status == 200"},
+				{
+					effect:  "print-status-br"
+					key:     "status-br:3"
+					input:   {id: _id1, vendor_order_id: _cpId}
+					secrets: _cpKeys
+					expect:  "result.done.state == 'completed' && result.done.carrier == 'Correios SEDEX' && result.done.tracking_number == 'BR11111111BR'"
+				},
+				{bridge: "cloudprinter", method: "POST", path: "/_simulator/orders/\(_id1)/cancelled", expect: "status == 200"},
+				{
+					effect:  "print-status-br"
+					key:     "status-br:4"
+					input:   {id: _id1, vendor_order_id: _cpId}
+					secrets: _cpKeys
+					expect:  "result.failed.state == 'cancelled'"
+				},
+				{
+					effect:  "print-place-br"
+					key:     "place-br:after-cancel"
+					input:   _placeBr
+					secrets: _cpKeys
+					expect:  "result.failed.status == 409 && result.failed.detail == 'cancelled'"
+				},
+				{
+					effect:  "print-place-br"
+					key:     "place-br:\(_id2)"
+					input:   _placeBr & {id: _id2, cards: 13, print_file: "effects/book-26.pdf"}
+					secrets: _cpKeys
+					expect:  "result.done.stage == 'in_progress' && door[size(door) - 1].body.type == 'CloudprinterOrderValidated' && door[size(door) - 1].body.order_reference == '\(_id2)'"
+				},
+				{bridge: "cloudprinter", method: "POST", path: "/_simulator/fail/next/fulfilment_issue", expect: "status == 204"},
+				{
+					effect:  "print-place-br"
+					key:     "place-br:\(_id3)"
+					input:   _placeBr & {id: _id3}
+					secrets: _cpKeys
+					expect:  "result.done.stage == 'in_progress' && door[size(door) - 1].body.type == 'CloudprinterItemError' && door[size(door) - 1].body.order_reference == '\(_id3)'"
+				},
+				{
+					effect:  "print-status-br"
+					key:     "status-br:issue"
+					input:   {id: _id3, vendor_order_id: "cp_333333333333"}
+					secrets: _cpKeys
+					expect:  "result.failed.state == 'ItemProduceError'"
+				},
+			]
 		}
 	}
 	state: migrations: "20261106_print_order": _printOrderApplied

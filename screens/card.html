@@ -121,7 +121,7 @@
                       <div class="crop-mark crop-tr" aria-hidden="true"></div>
                       <div class="crop-mark crop-bl" aria-hidden="true"></div>
                       <div class="crop-mark crop-br" aria-hidden="true"></div>
-                      <div class="card-illustration" data-live="flashcard" data-filter="id=eq.{card_id}" data-empty="">
+                      <div class="card-illustration" data-live="flashcard" data-filter="set_id=eq.{param.deck}&amp;id=eq.{card_id}" data-empty="">
                         <template data-item>
                           <img class="card-illustration-img" src="{back}" alt="" />
                         </template>
@@ -185,7 +185,7 @@
         </div>
         <!-- The card in view, edited in a sheet: its description and a redraw of its level 3 (CardRedrawMachine). -->
         <div id="card-edit-sheet" class="card-edit-sheet" popover role="dialog" aria-labelledby="card-edit-title">
-          <div class="card-edit-body" data-live="flashcard" data-filter="id=eq.{card_id}" data-empty="" data-reads="card_art">
+          <div class="card-edit-body" data-live="flashcard" data-filter="set_id=eq.{param.deck}&amp;id=eq.{card_id}" data-empty="" data-reads="card_art">
             <template data-item>
               <form class="card-edit-form" data-entity="flashcard" data-action="update" data-redraw="{redraw}">
                 <h2 id="card-edit-title" class="card-edit-title" data-text="{front}"></h2>
@@ -226,7 +226,7 @@
             <div class="card-rail-item">
               <a data-route="card" data-param-deck="{set_id}" data-param-card="{original_front}" class="card-rail-pill" data-id="{id}" data-card="{id}" data-name="{front}" data-front="{front}" data-emoji="{emoji}">
                 <div class="mini-card-thumb">
-                  <span data-live="flashcard" data-filter="id=eq.{id}"><template data-item><img class="card-illustration-img" data-image-src="{back}" sizes="auto, 160px" alt="" loading="lazy" /></template></span>
+                  <span data-live="flashcard" data-filter="set_id=eq.{param.deck}&amp;id=eq.{id}"><template data-item><img class="card-illustration-img" data-image-src="{back}" sizes="auto, 160px" alt="" loading="lazy" /></template></span>
                   <span class="mini-card-emoji" data-text="{emoji}">✨</span>
                 </div>
                 <div class="mini-card-foot">

@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
+import type { RowMachine } from "@bonisoft3/mecha/packages/machine-test/row-session.ts";
 import { scenarios } from "./cortex-cases.ts";
+import { cortexCases } from "./cortex-catalog.ts";
 import { cortexPlanInput, planCortexCases } from "./cortex-planning.ts";
 
 Deno.test("Cortex defaults to pinned native Z3", async () => {
@@ -89,4 +91,46 @@ Deno.test("Cortex rejects ambiguous or invalid budgets before solving", () => {
 			/invalid generated fuel budget/,
 		);
 	}
+});
+
+Deno.test("seeded Cortex planning rotates budgeted extra cases across runs without altering mandatory baseline", async () => {
+	const machines = Object.values(
+		JSON.parse(
+			await Deno.readTextFile(
+				new URL("../.pronto/check-inputs.json", import.meta.url),
+			),
+		).machines,
+	).filter((m) => (m as RowMachine).cortex) as RowMachine[];
+	const inventory = cortexCases(machines);
+	const required = scenarios.slice(0, 6).map((c) => c.id);
+	const seenExtra = new Set<string>();
+	let maxSingleExtra = 0;
+	let baselineFuel: number | undefined;
+	for (const seed of ["s1", "s2", "s3", "s4", "s5"]) {
+		const opts = {
+			requiredCases: required,
+			generatedFuelBudget: 120,
+			budgetedPoolLimit: 12,
+			seed,
+		};
+		const first = await planCortexCases(inventory, 3, opts);
+		const second = await planCortexCases(inventory, 3, opts);
+		assert.deepEqual(first.plan.cases, second.plan.cases);
+		assert.equal(first.plan.fuel, second.plan.fuel);
+		assert.deepEqual(first.plan.budget, second.plan.budget);
+		assert.ok(first.plan.budget);
+		if (baselineFuel === undefined) baselineFuel = first.plan.budget.mandatoryFuel;
+		assert.equal(first.plan.budget.mandatoryFuel, baselineFuel);
+		assert.ok(first.plan.budget.generatedFuel <= 120);
+		for (const id of required) {
+			assert.ok(first.plan.cases.includes(id), `missing required ${id}`);
+		}
+		const extra = first.plan.cases.filter((id) => !required.includes(id));
+		maxSingleExtra = Math.max(maxSingleExtra, extra.length);
+		for (const id of extra) seenExtra.add(id);
+	}
+	assert.ok(
+		seenExtra.size > maxSingleExtra,
+		`expected distinct seeds to accumulate more extra cases (${seenExtra.size}) than one run (${maxSingleExtra})`,
+	);
 });

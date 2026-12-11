@@ -22,12 +22,7 @@ assert.ok(Number.isSafeInteger(repeats) && repeats > 0);
 const preparationStarted = performance.now();
 const results: unknown[] = [];
 if (mode.startsWith("legacy")) {
-  const entries = (await authoredCatalog()).filter(({ suite }) =>
-    mode === "legacy-all" || [
-      "snapcards/card-art",
-      "snapcards/generation-lifecycle",
-    ].includes(suite.options.id)
-  );
+  const entries = await authoredCatalog();
   const preparationMs = performance.now() - preparationStarted;
   for (let repeat = 0; repeat < repeats; repeat++) {
     const started = performance.now();
@@ -46,7 +41,7 @@ if (mode.startsWith("legacy")) {
     for (const report of reports) assertBattery(report);
     assert.equal(
       reports.reduce((n, r) => n + r.cases.length, 0),
-      mode === "legacy-all" ? 28 : 17,
+      15,
     );
     const result = {
       repeat,

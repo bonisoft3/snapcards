@@ -1108,6 +1108,22 @@ globalThis.Stripe = function Stripe(publishableKey) {
 	};
 }
 
+export function createLocalSimulator(env: {
+	origin: string;
+	at: string;
+	now: () => number;
+	doorFetch: (req: Request) => Promise<Response>;
+}) {
+	return createSimulator({
+		secretKey: "simulator",
+		webhookSecret: "whsec_simulator",
+		webhookUrl: "http://door/signal/stripe",
+		checkoutOrigin: "http://checkout",
+		now: env.now,
+		webhookFetch: env.doorFetch,
+	});
+}
+
 if (import.meta.main) {
 	const required = (name: string) => {
 		const value = Deno.env.get(name);
