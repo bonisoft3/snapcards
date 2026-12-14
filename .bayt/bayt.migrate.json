@@ -5,7 +5,7 @@
     "manual": false,
     "build": {
       "additional_contexts": {
-        "libraries_mecha-database-image": "${MONOREPO_COMPOSE_MODE:-docker-image://bonitao/mecha-database:0.55.0@sha256:a50624714daddfe552f567e2084ac7a682a3a7b8fd7731b387f6b534c7de4a0e}${MONOREPO_COMPOSE_MODE:+:libraries_mecha-database-image}"
+        "libraries_mecha-database-image": "${MONOREPO_COMPOSE_MODE:-docker-image://bonitao/mecha-database:0.61.0@sha256:ae3566122afca3d395c2c36023b2578ae24dd1f4ac762cfe4bc837189e7d3619}${MONOREPO_COMPOSE_MODE:+:libraries_mecha-database-image}"
       },
       "secrets": [],
       "args": {}
@@ -49,409 +49,49 @@
       {
         "from": null,
         "srcs": [
-          ".pronto/database/pgroll/20261028_deck_press_actor_locks.json"
-        ],
-        "dst": "/pgroll/20261028_deck_press_actor_locks.json",
-        "link": true,
-        "parents": false,
-        "exclude": []
-      },
-      {
-        "from": null,
-        "srcs": [
-          ".pronto/database/pgroll/20261105_mecha_engines.json"
-        ],
-        "dst": "/pgroll/20261105_mecha_engines.json",
-        "link": true,
-        "parents": false,
-        "exclude": []
-      },
-      {
-        "from": null,
-        "srcs": [
-          ".pronto/database/pgroll/20261113_rule_argument_engines.json"
-        ],
-        "dst": "/pgroll/20261113_rule_argument_engines.json",
-        "link": true,
-        "parents": false,
-        "exclude": []
-      },
-      {
-        "from": null,
-        "srcs": [
-          ".pronto/database/pgroll/20261120_transition_engines.json"
-        ],
-        "dst": "/pgroll/20261120_transition_engines.json",
-        "link": true,
-        "parents": false,
-        "exclude": []
-      },
-      {
-        "from": null,
-        "srcs": [
-          ".pronto/database/pgroll/20261121_after_engines.json"
-        ],
-        "dst": "/pgroll/20261121_after_engines.json",
-        "link": true,
-        "parents": false,
-        "exclude": []
-      },
-      {
-        "from": null,
-        "srcs": [
-          ".pronto/database/pgroll/20261129_strict_engines.json"
-        ],
-        "dst": "/pgroll/20261129_strict_engines.json",
-        "link": true,
-        "parents": false,
-        "exclude": []
-      },
-      {
-        "from": null,
-        "srcs": [
-          ".pronto/database/pgroll/20261130_ses_engines.json"
-        ],
-        "dst": "/pgroll/20261130_ses_engines.json",
-        "link": true,
-        "parents": false,
-        "exclude": []
-      },
-      {
-        "from": null,
-        "srcs": [
-          ".pronto/database/pgroll/20261205_cached_engines.json"
-        ],
-        "dst": "/pgroll/20261205_cached_engines.json",
-        "link": true,
-        "parents": false,
-        "exclude": []
-      },
-      {
-        "from": null,
-        "srcs": [
-          ".pronto/database/pgroll/20261105_cortex_generation.json"
-        ],
-        "dst": "/pgroll/20261105_cortex_generation.json",
-        "link": true,
-        "parents": false,
-        "exclude": []
-      },
-      {
-        "from": null,
-        "srcs": [
-          ".pronto/database/pgroll/20261113_origin_reducers.json"
-        ],
-        "dst": "/pgroll/20261113_origin_reducers.json",
-        "link": true,
-        "parents": false,
-        "exclude": []
-      },
-      {
-        "from": null,
-        "srcs": [
-          ".pronto/database/pgroll/20261113_trigger_origin_reducers.json"
-        ],
-        "dst": "/pgroll/20261113_trigger_origin_reducers.json",
-        "link": true,
-        "parents": false,
-        "exclude": []
-      },
-      {
-        "from": null,
-        "srcs": [
-          ".pronto/database/pgroll/20261121_seed_restore_machines.json"
-        ],
-        "dst": "/pgroll/20261121_seed_restore_machines.json",
-        "link": true,
-        "parents": false,
-        "exclude": []
-      },
-      {
-        "from": null,
-        "srcs": [
-          ".pronto/database/pgroll/20261103_deck_takes_its_cards.json"
-        ],
-        "dst": "/pgroll/20261103_deck_takes_its_cards.json",
-        "link": true,
-        "parents": false,
-        "exclude": []
-      },
-      {
-        "from": null,
-        "srcs": [
-          ".pronto/database/pgroll/20261103_orphan_cards_gone.json"
-        ],
-        "dst": "/pgroll/20261103_orphan_cards_gone.json",
-        "link": true,
-        "parents": false,
-        "exclude": []
-      },
-      {
-        "from": null,
-        "srcs": [
-          ".pronto/database/pgroll/20261103_deck_takes_its_translations.json"
-        ],
-        "dst": "/pgroll/20261103_deck_takes_its_translations.json",
-        "link": true,
-        "parents": false,
-        "exclude": []
-      },
-      {
-        "from": null,
-        "srcs": [
-          ".pronto/database/pgroll/20261028_bounded_effect_jobs.json"
-        ],
-        "dst": "/pgroll/20261028_bounded_effect_jobs.json",
-        "link": true,
-        "parents": false,
-        "exclude": []
-      },
-      {
-        "from": null,
-        "srcs": [
-          ".pronto/database/pgroll/20261108_deck_cover.json"
-        ],
-        "dst": "/pgroll/20261108_deck_cover.json",
-        "link": true,
-        "parents": false,
-        "exclude": []
-      },
-      {
-        "from": null,
-        "srcs": [
-          ".pronto/database/pgroll/20261114_card_count_bound.json"
-        ],
-        "dst": "/pgroll/20261114_card_count_bound.json",
-        "link": true,
-        "parents": false,
-        "exclude": []
-      },
-      {
-        "from": null,
-        "srcs": [
-          ".pronto/database/pgroll/20261125_translation_lang_hi.json"
-        ],
-        "dst": "/pgroll/20261125_translation_lang_hi.json",
-        "link": true,
-        "parents": false,
-        "exclude": []
-      },
-      {
-        "from": null,
-        "srcs": [
-          ".pronto/database/pgroll/20261129_deck_created_at.json"
-        ],
-        "dst": "/pgroll/20261129_deck_created_at.json",
-        "link": true,
-        "parents": false,
-        "exclude": []
-      },
-      {
-        "from": null,
-        "srcs": [
-          ".pronto/database/pgroll/20261201_portable_json_aggregates.json"
-        ],
-        "dst": "/pgroll/20261201_portable_json_aggregates.json",
-        "link": true,
-        "parents": false,
-        "exclude": []
-      },
-      {
-        "from": null,
-        "srcs": [
-          ".pronto/database/pgroll/20261127_conversion.json"
-        ],
-        "dst": "/pgroll/20261127_conversion.json",
-        "link": true,
-        "parents": false,
-        "exclude": []
-      },
-      {
-        "from": null,
-        "srcs": [
-          ".pronto/database/pgroll/20261201_pronto_admin_member.json"
-        ],
-        "dst": "/pgroll/20261201_pronto_admin_member.json",
-        "link": true,
-        "parents": false,
-        "exclude": []
-      },
-      {
-        "from": null,
-        "srcs": [
-          ".pronto/database/pgroll/20261202_anon_public_select.json"
-        ],
-        "dst": "/pgroll/20261202_anon_public_select.json",
-        "link": true,
-        "parents": false,
-        "exclude": []
-      },
-      {
-        "from": null,
-        "srcs": [
-          ".pronto/database/pgroll/20261106_print_order.json"
-        ],
-        "dst": "/pgroll/20261106_print_order.json",
-        "link": true,
-        "parents": false,
-        "exclude": []
-      },
-      {
-        "from": null,
-        "srcs": [
-          ".pronto/database/pgroll/20261106_print_order_guards.json"
-        ],
-        "dst": "/pgroll/20261106_print_order_guards.json",
-        "link": true,
-        "parents": false,
-        "exclude": []
-      },
-      {
-        "from": null,
-        "srcs": [
-          ".pronto/database/pgroll/20261106_print_order_payments.json"
-        ],
-        "dst": "/pgroll/20261106_print_order_payments.json",
-        "link": true,
-        "parents": false,
-        "exclude": []
-      },
-      {
-        "from": null,
-        "srcs": [
-          ".pronto/database/pgroll/20261107_print_order_file.json"
-        ],
-        "dst": "/pgroll/20261107_print_order_file.json",
-        "link": true,
-        "parents": false,
-        "exclude": []
-      },
-      {
-        "from": null,
-        "srcs": [
-          ".pronto/database/pgroll/20261113_bounded_job_keys.json"
-        ],
-        "dst": "/pgroll/20261113_bounded_job_keys.json",
-        "link": true,
-        "parents": false,
-        "exclude": []
-      },
-      {
-        "from": null,
-        "srcs": [
-          ".pronto/database/pgroll/20261113_job_key_once.json"
-        ],
-        "dst": "/pgroll/20261113_job_key_once.json",
-        "link": true,
-        "parents": false,
-        "exclude": []
-      },
-      {
-        "from": null,
-        "srcs": [
-          ".pronto/database/pgroll/20261115_session_mode.json"
-        ],
-        "dst": "/pgroll/20261115_session_mode.json",
-        "link": true,
-        "parents": false,
-        "exclude": []
-      },
-      {
-        "from": null,
-        "srcs": [
-          ".pronto/database/pgroll/20261118_br_spiral_flip_deck.json"
-        ],
-        "dst": "/pgroll/20261118_br_spiral_flip_deck.json",
-        "link": true,
-        "parents": false,
-        "exclude": []
-      },
-      {
-        "from": null,
-        "srcs": [
-          ".pronto/database/pgroll/20261119_order_confirmation_thread.json"
-        ],
-        "dst": "/pgroll/20261119_order_confirmation_thread.json",
-        "link": true,
-        "parents": false,
-        "exclude": []
-      },
-      {
-        "from": null,
-        "srcs": [
-          ".pronto/database/pgroll/20261119_order_tracking_and_ship_mail.json"
-        ],
-        "dst": "/pgroll/20261119_order_tracking_and_ship_mail.json",
-        "link": true,
-        "parents": false,
-        "exclude": []
-      },
-      {
-        "from": null,
-        "srcs": [
-          ".pronto/database/pgroll/20261121_machine_clock.json"
-        ],
-        "dst": "/pgroll/20261121_machine_clock.json",
-        "link": true,
-        "parents": false,
-        "exclude": []
-      },
-      {
-        "from": null,
-        "srcs": [
-          ".pronto/database/pgroll/20261123_br_textbook_min_pages.json"
-        ],
-        "dst": "/pgroll/20261123_br_textbook_min_pages.json",
-        "link": true,
-        "parents": false,
-        "exclude": []
-      },
-      {
-        "from": null,
-        "srcs": [
-          ".pronto/database/pgroll/20261125_print_country_in.json"
-        ],
-        "dst": "/pgroll/20261125_print_country_in.json",
-        "link": true,
-        "parents": false,
-        "exclude": []
-      },
-      {
-        "from": null,
-        "srcs": [
-          ".pronto/database/pgroll/20261127_conversion_reducers.json"
-        ],
-        "dst": "/pgroll/20261127_conversion_reducers.json",
-        "link": true,
-        "parents": false,
-        "exclude": []
-      },
-      {
-        "from": null,
-        "srcs": [
-          ".pronto/database/pgroll/20261203_conversion_google_login.json"
-        ],
-        "dst": "/pgroll/20261203_conversion_google_login.json",
-        "link": true,
-        "parents": false,
-        "exclude": []
-      },
-      {
-        "from": null,
-        "srcs": [
-          ".pronto/database/pgroll/20261102_pictures_are_objects.json"
-        ],
-        "dst": "/pgroll/20261102_pictures_are_objects.json",
-        "link": true,
-        "parents": false,
-        "exclude": []
-      },
-      {
-        "from": null,
-        "srcs": [
+          ".pronto/database/pgroll/20261028_deck_press_actor_locks.json",
+          ".pronto/database/pgroll/20261105_mecha_engines.json",
+          ".pronto/database/pgroll/20261113_rule_argument_engines.json",
+          ".pronto/database/pgroll/20261120_transition_engines.json",
+          ".pronto/database/pgroll/20261121_after_engines.json",
+          ".pronto/database/pgroll/20261129_strict_engines.json",
+          ".pronto/database/pgroll/20261130_ses_engines.json",
+          ".pronto/database/pgroll/20261205_cached_engines.json",
+          ".pronto/database/pgroll/20261105_cortex_generation.json",
+          ".pronto/database/pgroll/20261113_origin_reducers.json",
+          ".pronto/database/pgroll/20261113_trigger_origin_reducers.json",
+          ".pronto/database/pgroll/20261121_seed_restore_machines.json",
+          ".pronto/database/pgroll/20261103_deck_takes_its_cards.json",
+          ".pronto/database/pgroll/20261103_orphan_cards_gone.json",
+          ".pronto/database/pgroll/20261103_deck_takes_its_translations.json",
+          ".pronto/database/pgroll/20261028_bounded_effect_jobs.json",
+          ".pronto/database/pgroll/20261108_deck_cover.json",
+          ".pronto/database/pgroll/20261114_card_count_bound.json",
+          ".pronto/database/pgroll/20261125_translation_lang_hi.json",
+          ".pronto/database/pgroll/20261129_deck_created_at.json",
+          ".pronto/database/pgroll/20261201_portable_json_aggregates.json",
+          ".pronto/database/pgroll/20261127_conversion.json",
+          ".pronto/database/pgroll/20261201_pronto_admin_member.json",
+          ".pronto/database/pgroll/20261202_anon_public_select.json",
+          ".pronto/database/pgroll/20261106_print_order.json",
+          ".pronto/database/pgroll/20261106_print_order_guards.json",
+          ".pronto/database/pgroll/20261106_print_order_payments.json",
+          ".pronto/database/pgroll/20261107_print_order_file.json",
+          ".pronto/database/pgroll/20261113_bounded_job_keys.json",
+          ".pronto/database/pgroll/20261113_job_key_once.json",
+          ".pronto/database/pgroll/20261115_session_mode.json",
+          ".pronto/database/pgroll/20261118_br_spiral_flip_deck.json",
+          ".pronto/database/pgroll/20261119_order_confirmation_thread.json",
+          ".pronto/database/pgroll/20261119_order_tracking_and_ship_mail.json",
+          ".pronto/database/pgroll/20261121_machine_clock.json",
+          ".pronto/database/pgroll/20261123_br_textbook_min_pages.json",
+          ".pronto/database/pgroll/20261125_print_country_in.json",
+          ".pronto/database/pgroll/20261127_conversion_reducers.json",
+          ".pronto/database/pgroll/20261203_conversion_google_login.json",
+          ".pronto/database/pgroll/20261102_pictures_are_objects.json",
           ".pronto/database/pgroll/20261115_pictures_same_origin.json"
         ],
-        "dst": "/pgroll/20261115_pictures_same_origin.json",
+        "dst": "/pgroll/",
         "link": true,
         "parents": false,
         "exclude": []
@@ -522,7 +162,7 @@
     "incremental": false
   },
   "entrypoint": {
-    "do": "let os = (match $nu.os-info.name { 'macos' => 'macos', 'windows' => 'windows', _ => 'linux' }); let dir = (if (($env.PRONTO_REPLAY_PGROLL_DIR? | default '') != '') { $env.PRONTO_REPLAY_PGROLL_DIR } else if ('/pgroll' | path exists) { '/pgroll' } else { let d = (($env.BAYT_LOCAL_WORK_DIR? | default $nu.temp-dir) | path join 'pgroll'); rm -rf $d; mkdir $d; let m = (open .bayt/bayt.migrate.json | get dockerfile); ($m | get -o copy | default []) | each {|c| cp ($c.srcs.0) ($d | path join ($c.dst | path basename)) } | ignore; ($m | get -o epilogue | default []) | each {|e| let lines = ($e | lines); if ($lines.0 | str starts-with \"COPY <<'PGROLL' /tmp/\") { let name = ($lines.0 | parse \"COPY <<'PGROLL' /tmp/{name}.parts\" | get 0.name); ($lines | skip 1 | take while {|l| $l != \"PGROLL\" } | str join \"\" | decode base64) | save --raw -f ($d | path join $name) } else if ($lines.0 | str starts-with \"COPY <<'PGROLL' /pgroll/\") { let name = ($lines.0 | parse \"COPY <<'PGROLL' /pgroll/{name}\" | get 0.name); $lines.1 | save --raw -f ($d | path join $name) } else if ($lines.0 | str starts-with \"COPY <<'RECONCILE' /pgroll/\") { let name = ($lines.0 | parse \"COPY <<'RECONCILE' /pgroll/{name}\" | get 0.name); ($lines | skip 1 | drop 1 | str join \"\\n\") | save --raw -f ($d | path join $name) } } | ignore; $d }); let script = (if (($env.PRONTO_MIGRATE_SH? | default '') != '') { $env.PRONTO_MIGRATE_SH } else if ('services/migrate/migrate.nu' | path exists) { 'services/migrate/migrate.nu' } else if ('/migrate.sh' | path exists) and ($os != 'windows') { '/migrate.sh' } else { ((^mise where github:bonisoft3/mecha | str trim) | path join 'services/migrate/migrate.nu') }); if ($script | str ends-with '.nu') { ^nu $script $dir 00_initdb } else { ^bash $script $dir 00_initdb }",
+    "do": "let os = (match $nu.os-info.name { 'macos' => 'macos', 'windows' => 'windows', _ => 'linux' }); let dir = (if (($env.PRONTO_REPLAY_PGROLL_DIR? | default '') != '') { $env.PRONTO_REPLAY_PGROLL_DIR } else if ('/pgroll' | path exists) { '/pgroll' } else { let d = (($env.BAYT_LOCAL_WORK_DIR? | default $nu.temp-dir) | path join 'pgroll'); rm -rf $d; mkdir $d; let m = (open .bayt/bayt.migrate.json | get dockerfile); ($m | get -o copy | default []) | each {|c| $c.srcs | each {|s| cp $s ($d | path join (if ($c.dst | str ends-with '/') { $s | path basename } else { $c.dst | path basename })) } } | ignore; ($m | get -o epilogue | default []) | each {|e| let lines = ($e | lines); if ($lines.0 | str starts-with \"COPY <<'PGROLL' /tmp/\") { let name = ($lines.0 | parse \"COPY <<'PGROLL' /tmp/{name}.parts\" | get 0.name); ($lines | skip 1 | take while {|l| $l != \"PGROLL\" } | str join \"\" | decode base64) | save --raw -f ($d | path join $name) } else if ($lines.0 | str starts-with \"COPY <<'PGROLL' /pgroll/\") { let name = ($lines.0 | parse \"COPY <<'PGROLL' /pgroll/{name}\" | get 0.name); $lines.1 | save --raw -f ($d | path join $name) } else if ($lines.0 | str starts-with \"COPY <<'RECONCILE' /pgroll/\") { let name = ($lines.0 | parse \"COPY <<'RECONCILE' /pgroll/{name}\" | get 0.name); ($lines | skip 1 | drop 1 | str join \"\\n\") | save --raw -f ($d | path join $name) } } | ignore; $d }); let script = (if (($env.PRONTO_MIGRATE_SH? | default '') != '') { $env.PRONTO_MIGRATE_SH } else if ('services/migrate/migrate.nu' | path exists) { 'services/migrate/migrate.nu' } else if ('/migrate.sh' | path exists) and ($os != 'windows') { '/migrate.sh' } else { ((^mise where github:bonisoft3/mecha | str trim) | path join 'services/migrate/migrate.nu') }); if ($script | str ends-with '.nu') { ^nu $script $dir 00_initdb } else { ^bash $script $dir 00_initdb }",
     "shell": "nu",
     "env": {
       "DATABASE_URL": [

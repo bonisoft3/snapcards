@@ -113,8 +113,8 @@ tasks:
       let pc_bin = (^mise which process-compose | str trim)
       let profile = (\$env.PRONTO_HOST_PROFILE? | default \"default\")
       if \$profile not-in [\"default\" \"isolated\"] { error make {msg: \$\"Unknown PRONTO_HOST_PROFILE: (\$profile)\"} }
-      let original_suites = ['replay' 'check-acceptance' 'check-checkout-ui' 'check-commerce' 'check-delivery-map-battery' 'check-renderer' 'visual']
-      let shared_suites = ['replay' 'check-commerce' 'check-acceptance']
+      let original_suites = ['replay' 'check-acceptance' 'check-checkout-ui' 'check-commerce' 'check-delivery-map-battery' 'check-mecha-native' 'check-renderer' 'visual']
+      let shared_suites = ['replay' 'check-commerce' 'check-acceptance' 'check-mecha-native']
       let shared = (\$profile == \"default\" and (\$shared_suites | is-not-empty))
       if (\$shared_suites | uniq | length) != (\$shared_suites | length) or (\$shared_suites | any {|s| \$s not-in \$original_suites }) {
         error make {msg: \"Host integration must name distinct generated suites\"}

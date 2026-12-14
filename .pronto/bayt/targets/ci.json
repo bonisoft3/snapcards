@@ -8,7 +8,7 @@
       "name": "builtin",
       "priority": 0,
       "shell": "sh",
-      "do": "set -eu\nexport DOCKER_HOST_TCP=\"$DOCKER_HOST\"\nexport DEPOT_DISABLE_OTEL=1\ndocker compose --profile '*' config -o /tmp/ci-compose.yaml\ndocker buildx bake --allow=fs.read=/ -f /tmp/ci-compose.yaml --print ci-visual ci-replay ci-acceptance ci-checkout-ui ci-commerce ci-delivery-map-battery ci-renderer > /tmp/ci-bake.json\nfor target in ci-visual ci-replay ci-acceptance ci-checkout-ui ci-commerce ci-delivery-map-battery ci-renderer; do\n docker buildx bake -f /tmp/ci-bake.json --progress plain --set '*.output=type=cacheonly' ${SAYT_NO_CACHE:+--no-cache --set \"*.cache-from=\" --set \"*.cache-to=\"} ${SAYT_NO_CACHE_FROM:+--set \"*.cache-from=\"} ${SAYT_NO_CACHE_TO:+--set \"*.cache-to=\"} \"$target\"\ndone",
+      "do": "set -eu\nexport DOCKER_HOST_TCP=\"$DOCKER_HOST\"\nexport DEPOT_DISABLE_OTEL=1\ndocker compose --profile '*' config -o /tmp/ci-compose.yaml\ndocker buildx bake --allow=fs.read=/ -f /tmp/ci-compose.yaml --print ci-visual ci-replay ci-acceptance ci-checkout-ui ci-commerce ci-delivery-map-battery ci-mecha-native ci-renderer > /tmp/ci-bake.json\nfor target in ci-visual ci-replay ci-acceptance ci-checkout-ui ci-commerce ci-delivery-map-battery ci-mecha-native ci-renderer; do\n docker buildx bake -f /tmp/ci-bake.json --progress plain --set '*.output=type=cacheonly' ${SAYT_NO_CACHE:+--no-cache --set \"*.cache-from=\" --set \"*.cache-to=\"} ${SAYT_NO_CACHE_FROM:+--set \"*.cache-from=\"} ${SAYT_NO_CACHE_TO:+--set \"*.cache-to=\"} \"$target\"\ndone",
       "stop": false,
       "srcs": {
         "globs": [],
@@ -214,6 +214,8 @@
     ":ci-commerce:bayt",
     ":ci-delivery-map-battery:srcs",
     ":ci-delivery-map-battery:bayt",
+    ":ci-mecha-native:srcs",
+    ":ci-mecha-native:bayt",
     ":ci-renderer:srcs",
     ":ci-renderer:bayt"
   ],
@@ -746,7 +748,7 @@
   "cmds": [
     {
       "name": "builtin",
-      "do": "set -eu\nexport DOCKER_HOST_TCP=\"$DOCKER_HOST\"\nexport DEPOT_DISABLE_OTEL=1\ndocker compose --profile '*' config -o /tmp/ci-compose.yaml\ndocker buildx bake --allow=fs.read=/ -f /tmp/ci-compose.yaml --print ci-visual ci-replay ci-acceptance ci-checkout-ui ci-commerce ci-delivery-map-battery ci-renderer > /tmp/ci-bake.json\nfor target in ci-visual ci-replay ci-acceptance ci-checkout-ui ci-commerce ci-delivery-map-battery ci-renderer; do\n docker buildx bake -f /tmp/ci-bake.json --progress plain --set '*.output=type=cacheonly' ${SAYT_NO_CACHE:+--no-cache --set \"*.cache-from=\" --set \"*.cache-to=\"} ${SAYT_NO_CACHE_FROM:+--set \"*.cache-from=\"} ${SAYT_NO_CACHE_TO:+--set \"*.cache-to=\"} \"$target\"\ndone",
+      "do": "set -eu\nexport DOCKER_HOST_TCP=\"$DOCKER_HOST\"\nexport DEPOT_DISABLE_OTEL=1\ndocker compose --profile '*' config -o /tmp/ci-compose.yaml\ndocker buildx bake --allow=fs.read=/ -f /tmp/ci-compose.yaml --print ci-visual ci-replay ci-acceptance ci-checkout-ui ci-commerce ci-delivery-map-battery ci-mecha-native ci-renderer > /tmp/ci-bake.json\nfor target in ci-visual ci-replay ci-acceptance ci-checkout-ui ci-commerce ci-delivery-map-battery ci-mecha-native ci-renderer; do\n docker buildx bake -f /tmp/ci-bake.json --progress plain --set '*.output=type=cacheonly' ${SAYT_NO_CACHE:+--no-cache --set \"*.cache-from=\" --set \"*.cache-to=\"} ${SAYT_NO_CACHE_FROM:+--set \"*.cache-from=\"} ${SAYT_NO_CACHE_TO:+--set \"*.cache-to=\"} \"$target\"\ndone",
       "shell": "sh",
       "dockerfile": {
         "inject": {

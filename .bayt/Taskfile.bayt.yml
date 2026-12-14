@@ -24,6 +24,10 @@ includes:
     taskfile: ./Taskfile.ci-delivery-map-battery.yaml
     dir: ../
     optional: true
+  ci-mecha-native:
+    taskfile: ./Taskfile.ci-mecha-native.yaml
+    dir: ../
+    optional: true
   ci-renderer:
     taskfile: ./Taskfile.ci-renderer.yaml
     dir: ../

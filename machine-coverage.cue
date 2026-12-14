@@ -12,9 +12,8 @@ loop: surface: checks: "mechaSqlCoverage": {
 	verb: "integrate"
 	cmds: [
 		"\(pronto.#Platforms.rule); with-env {BATTERY_REPORT_DIR: '.pronto/development/batteries', MECHA_SQL_REPORT: '.pronto/development/mecha-sql-coverage.json'} { deno test \(_platformFlags) --allow-write=.pronto/development --allow-read --allow-env --allow-run=docker tests/mecha-coverage.integration.test.ts }",
-		_,
 	]
-	note: "row-only strategy reaches both quote routes and delegates composed charts to cortex-coverage, then native PostgreSQL/PLV8 replays minimal arrow and rejection witnesses"
+	note: "row-only strategy reaches both quote routes and delegates composed charts to cortex-coverage"
 }
 
 #CortexTest: {

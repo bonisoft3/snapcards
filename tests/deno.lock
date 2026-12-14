@@ -10,6 +10,7 @@
     "npm:@electric-sql/pglite-pg_ivm@0.0.9": "0.0.9_@electric-sql+pglite@0.5.17",
     "npm:@electric-sql/pglite@0.5.17": "0.5.17",
     "npm:@formatjs/icu-messageformat-parser@3.5.23": "3.5.23",
+    "npm:@levischuck/tiny-cbor@0.2.11": "0.2.11",
     "npm:@pdfme/pdf-lib@6.2.8": "6.2.8",
     "npm:acorn-walk@8.3.5": "8.3.5",
     "npm:acorn@8.19.0": "8.19.0",
@@ -86,6 +87,9 @@
     },
     "@graphile/logger@0.3.0": {
       "integrity": "sha512-0+79VNQYCIPQ7sD/rjQCvRV15k9zhWYHFc1QE7Bv0GLchgmxsTNtkKT1RSG8zCy0jPchel7x6o2RQ1dnnzhF0A=="
+    },
+    "@levischuck/tiny-cbor@0.2.11": {
+      "integrity": "sha512-llBRm4dT4Z89aRsm6u2oEZ8tfwL/2l6BwpZ7JcyieouniDECM5AqNgr/y08zalEIvW3RSK4upYyybDcmjXqAow=="
     },
     "@pdf-lib/standard-fonts@1.0.0": {
       "integrity": "sha512-hU30BK9IUN/su0Mn9VdlVKsWBS6GyhVfqjwl1FjZN4TxP6cCw0jP2w7V3Hf5uX7M0AZJ16vey9yE0ny7Sa59ZA==",

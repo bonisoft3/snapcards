@@ -1,0 +1,190 @@
+{
+  "name": "check-mecha-native",
+  "project": "snapcards",
+  "dir": ".",
+  "cmd": {
+    "builtin": null
+  },
+  "compose": {
+    "up": true,
+    "manual": true,
+    "build": {
+      "additional_contexts": {
+        "plugins_omnishell-runtime-image": "${MONOREPO_COMPOSE_MODE:-docker-image://bonitao/omnishell:0.61.0@sha256:04176050cdaf7bf452a181f5d4f918f66477b7a305568acb9620a4d23ccbbfd6}${MONOREPO_COMPOSE_MODE:+:plugins_omnishell-runtime-image}"
+      },
+      "secrets": [],
+      "args": {}
+    },
+    "command": [
+      "mise",
+      "x",
+      "--",
+      "nu",
+      "-c",
+      "let pronto = (^mise where github:bonisoft3/pronto | str trim); let omnishell = (^mise where github:bonisoft3/omnishell | str trim); let mecha = (^mise where github:bonisoft3/mecha | str trim); deno run --config ($$mecha | path join packages machine-test deno.json) --lock ($$mecha | path join packages machine-test deno.lock) --frozen --allow-read --allow-env --allow-net --allow-write=.pronto/development ($$mecha | path join packages machine-test check-sql.ts) . $$pronto $$omnishell .pronto/development/mecha-native-coverage.json --native"
+    ],
+    "environment": {
+      "APP_URL": "https://caddy:8443",
+      "DATABASE_URL": "postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@database:5432/${POSTGRES_DB:-snapcards}",
+      "DOOR": "http://caddy:8080",
+      "ORIGIN": "${ORIGIN:-https://localhost:${CADDY_TLS_HOST_PORT}}",
+      "PGRST_JWT_SECRET": "${PGRST_JWT_SECRET:-mecha-dev-secret-please-override-32ch}"
+    },
+    "ports": [],
+    "volumes": [],
+    "depends_on": {
+      "snapcards-launch": {
+        "condition": "service_healthy"
+      }
+    }
+  },
+  "deps": [
+    ":setup",
+    ":launch:outs"
+  ],
+  "dockerfile": {
+    "from": {
+      "ref": ":setup",
+      "name": "snapcards-setup"
+    },
+    "preamble": [],
+    "defaultPreamble": null,
+    "add": [],
+    "mounts": [],
+    "secrets": {},
+    "extra_hosts": [],
+    "epilogue": [],
+    "copy": [
+      {
+        "from": {
+          "name": "plugins_omnishell-runtime-image"
+        },
+        "srcs": [
+          "/"
+        ],
+        "dst": "/omnishell",
+        "link": true,
+        "parents": false,
+        "exclude": []
+      }
+    ],
+    "defaultCopy": null,
+    "healthcheck": null,
+    "expose": [],
+    "entrypoint": null,
+    "incremental": false,
+    "cmd": null
+  },
+  "entrypoint": {
+    "name": "entrypoint",
+    "do": "let pronto = (^mise where github:bonisoft3/pronto | str trim); let omnishell = (^mise where github:bonisoft3/omnishell | str trim); let mecha = (^mise where github:bonisoft3/mecha | str trim); deno run --config ($mecha | path join packages machine-test deno.json) --lock ($mecha | path join packages machine-test deno.lock) --frozen --allow-read --allow-env --allow-net --allow-write=.pronto/development ($mecha | path join packages machine-test check-sql.ts) . $pronto $omnishell .pronto/development/mecha-native-coverage.json --native",
+    "priority": 0,
+    "shell": "nu",
+    "stop": false,
+    "srcs": {
+      "globs": [],
+      "defaultGlobs": null,
+      "exclude": [],
+      "defaultExclude": null
+    },
+    "env": {
+      "APP_URL": {
+        "peer": "caddy",
+        "port": "door",
+        "part": "addr",
+        "host": "localhost",
+        "prefix": "https://",
+        "suffix": ""
+      },
+      "DATABASE_URL": [
+        "postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@",
+        {
+          "peer": "database",
+          "port": "pg",
+          "part": "addr",
+          "prefix": "",
+          "suffix": ""
+        },
+        "/${POSTGRES_DB:-snapcards}"
+      ],
+      "DOOR": {
+        "peer": "caddy",
+        "port": "http",
+        "part": "addr",
+        "prefix": "http://",
+        "suffix": ""
+      },
+      "ORIGIN": [
+        "${ORIGIN:-https://",
+        {
+          "peer": "caddy",
+          "port": "door",
+          "part": "addr",
+          "host": "localhost",
+          "prefix": "",
+          "suffix": ""
+        },
+        "}"
+      ],
+      "PGRST_JWT_SECRET": "${PGRST_JWT_SECRET:-mecha-dev-secret-please-override-32ch}"
+    },
+    "after": {
+      "launch": "healthy"
+    },
+    "host": true
+  },
+  "env": {},
+  "outs": {
+    "globs": [],
+    "exclude": []
+  },
+  "process-compose": {
+    "activate": "mise x --"
+  },
+  "srcs": {
+    "globs": [
+      "tests/**",
+      ".pronto/cluster.json",
+      ".pronto/*.json",
+      ".pronto/shell/index.json",
+      ".pronto/airlock/*.json",
+      ".pronto/database/**",
+      ".pronto/database/migrations/000_extensions.sql",
+      ".pronto/database/migrations/001_roles.sql",
+      ".pronto/database/migrations/002_grants.sql",
+      "migrations/baseline/003_rls.sql",
+      "migrations/baseline/004_types.sql",
+      "migrations/baseline/005_create_tables.sql",
+      "migrations/baseline/006_policies.sql",
+      ".pronto/database/migrations/007_txid.sql",
+      "migrations/baseline/008_publication.sql",
+      ".pronto/database/migrations/009_flags.sql",
+      "migrations/baseline/010_machines.sql",
+      "migrations/baseline/016_mecha_actors.sql",
+      "migrations/baseline/017_card_art_fan_out.sql",
+      "migrations/baseline/018_deck_level.sql",
+      "migrations/baseline/019_deck_advance.sql",
+      "services/database/sql/020_owner_writes.sql",
+      "services/database/sql/021_me_provision.sql",
+      "services/database/sql/022_deck_favorites.sql",
+      "services/database/sql/023_deck_number.sql",
+      "migrations/baseline/802_signals.sql",
+      ".pronto/database/migrations/803_blob_claims.sql",
+      ".pronto/database/migrations/804_telemetry.sql",
+      ".pronto/database/migrations/805_type_aggregates.sql",
+      ".pronto/database/migrations/900_seed.sql"
+    ],
+    "defaultGlobs": null,
+    "exclude": [],
+    "defaultExclude": null
+  },
+  "state": {
+    "globs": []
+  },
+  "visibility": "internal",
+  "cmds": [],
+  "cache": {
+    "full": false,
+    "similar": false
+  }
+}

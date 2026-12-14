@@ -994,7 +994,9 @@ export async function runHostJourneys(options: {
 					),
 				),
 			],
-			onCase: reportCase,
+			onCase(result) {
+				if (result.status === "passed") reportCase(result);
+			},
 		});
 	} finally {
 		await browser?.close();
@@ -1005,6 +1007,10 @@ export async function runHostJourneys(options: {
 		new URL("../", import.meta.url),
 		options.directory,
 	);
+	// CI reports the tail of the shared stack log when a check fails.
+	for (const result of report.cases) {
+		if (result.status !== "passed") reportCase(result);
+	}
 	console.log(
 		report.statuses.failed === 0
 			? `journeys: ${selected.length}/${selected.length} PASS`

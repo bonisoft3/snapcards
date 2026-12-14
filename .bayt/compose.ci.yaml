@@ -51,6 +51,7 @@ services:
         snapcards-ci-checkout-ui_bayt: service:snapcards-ci-checkout-ui_bayt
         snapcards-ci-commerce_bayt: service:snapcards-ci-commerce_bayt
         snapcards-ci-delivery-map-battery_bayt: service:snapcards-ci-delivery-map-battery_bayt
+        snapcards-ci-mecha-native_bayt: service:snapcards-ci-mecha-native_bayt
         snapcards-ci-renderer_bayt: service:snapcards-ci-renderer_bayt
         snapcards-integrate_srcs: service:snapcards-integrate_srcs
         snapcards-checkout-simulator_srcs: service:snapcards-checkout-simulator_srcs
@@ -77,6 +78,7 @@ services:
         snapcards-check-checkout-ui_srcs: service:snapcards-check-checkout-ui_srcs
         snapcards-check-commerce_srcs: service:snapcards-check-commerce_srcs
         snapcards-check-delivery-map-battery_srcs: service:snapcards-check-delivery-map-battery_srcs
+        snapcards-check-mecha-native_srcs: service:snapcards-check-mecha-native_srcs
         snapcards-check-renderer_srcs: service:snapcards-check-renderer_srcs
         bayt: >-
           ${BAYT_RUNTIME:-docker-image://bonitao/bayt-runtime:1.7.0@sha256:1b79d641cfd960fd5a078a621e7d9c163c1dc0c44ebab3b9a37d75afcd76b9f8}
@@ -205,6 +207,7 @@ services:
         snapcards-ci-checkout-ui_bayt: service:snapcards-ci-checkout-ui_bayt
         snapcards-ci-commerce_bayt: service:snapcards-ci-commerce_bayt
         snapcards-ci-delivery-map-battery_bayt: service:snapcards-ci-delivery-map-battery_bayt
+        snapcards-ci-mecha-native_bayt: service:snapcards-ci-mecha-native_bayt
         snapcards-ci-renderer_bayt: service:snapcards-ci-renderer_bayt
         snapcards-integrate_bayt: service:snapcards-integrate_bayt
         snapcards-checkout-simulator_bayt: service:snapcards-checkout-simulator_bayt
@@ -231,6 +234,7 @@ services:
         snapcards-check-checkout-ui_bayt: service:snapcards-check-checkout-ui_bayt
         snapcards-check-commerce_bayt: service:snapcards-check-commerce_bayt
         snapcards-check-delivery-map-battery_bayt: service:snapcards-check-delivery-map-battery_bayt
+        snapcards-check-mecha-native_bayt: service:snapcards-check-mecha-native_bayt
         snapcards-check-renderer_bayt: service:snapcards-check-renderer_bayt
       context: ".."
       dockerfile: .bayt/Dockerfile.ci

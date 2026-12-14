@@ -518,6 +518,7 @@
         "./.bayt/compose.ci-checkout-ui.yaml",
         "./.bayt/compose.ci-commerce.yaml",
         "./.bayt/compose.ci-delivery-map-battery.yaml",
+        "./.bayt/compose.ci-mecha-native.yaml",
         "./.bayt/compose.ci-renderer.yaml",
         "./.bayt/compose.ads-simulator.yaml",
         "./.bayt/compose.airlock.yaml",
@@ -530,6 +531,7 @@
         "./.bayt/compose.check-checkout-ui.yaml",
         "./.bayt/compose.check-commerce.yaml",
         "./.bayt/compose.check-delivery-map-battery.yaml",
+        "./.bayt/compose.check-mecha-native.yaml",
         "./.bayt/compose.check-renderer.yaml",
         "./.bayt/compose.checkout-simulator.yaml",
         "./.bayt/compose.clock.yaml",
@@ -597,6 +599,7 @@
         "./.bayt/compose.ci-checkout-ui.yaml",
         "./.bayt/compose.ci-commerce.yaml",
         "./.bayt/compose.ci-delivery-map-battery.yaml",
+        "./.bayt/compose.ci-mecha-native.yaml",
         "./.bayt/compose.ci-renderer.yaml",
         "./.bayt/compose.ads-simulator.yaml",
         "./.bayt/compose.airlock.yaml",
@@ -609,6 +612,7 @@
         "./.bayt/compose.check-checkout-ui.yaml",
         "./.bayt/compose.check-commerce.yaml",
         "./.bayt/compose.check-delivery-map-battery.yaml",
+        "./.bayt/compose.check-mecha-native.yaml",
         "./.bayt/compose.check-renderer.yaml",
         "./.bayt/compose.checkout-simulator.yaml",
         "./.bayt/compose.clock.yaml",
@@ -669,6 +673,7 @@
         "ci-checkout-ui_srcs",
         "ci-commerce_srcs",
         "ci-delivery-map-battery_srcs",
+        "ci-mecha-native_srcs",
         "ci-renderer_srcs",
         "integrate_srcs",
         "checkout-simulator_srcs",
@@ -695,6 +700,7 @@
         "check-checkout-ui_srcs",
         "check-commerce_srcs",
         "check-delivery-map-battery_srcs",
+        "check-mecha-native_srcs",
         "check-renderer_srcs"
       ],
       "transitiveCrossDeps": [
@@ -1569,6 +1575,46 @@
         },
         {
           "project": "snapcards",
+          "name": "check-mecha-native_srcs",
+          "dir": ".",
+          "outs": {
+            "globs": [
+              "tests/**",
+              ".pronto/cluster.json",
+              ".pronto/*.json",
+              ".pronto/shell/index.json",
+              ".pronto/airlock/*.json",
+              ".pronto/database/**",
+              ".pronto/database/migrations/000_extensions.sql",
+              ".pronto/database/migrations/001_roles.sql",
+              ".pronto/database/migrations/002_grants.sql",
+              "migrations/baseline/003_rls.sql",
+              "migrations/baseline/004_types.sql",
+              "migrations/baseline/005_create_tables.sql",
+              "migrations/baseline/006_policies.sql",
+              ".pronto/database/migrations/007_txid.sql",
+              "migrations/baseline/008_publication.sql",
+              ".pronto/database/migrations/009_flags.sql",
+              "migrations/baseline/010_machines.sql",
+              "migrations/baseline/016_mecha_actors.sql",
+              "migrations/baseline/017_card_art_fan_out.sql",
+              "migrations/baseline/018_deck_level.sql",
+              "migrations/baseline/019_deck_advance.sql",
+              "services/database/sql/020_owner_writes.sql",
+              "services/database/sql/021_me_provision.sql",
+              "services/database/sql/022_deck_favorites.sql",
+              "services/database/sql/023_deck_number.sql",
+              "migrations/baseline/802_signals.sql",
+              ".pronto/database/migrations/803_blob_claims.sql",
+              ".pronto/database/migrations/804_telemetry.sql",
+              ".pronto/database/migrations/805_type_aggregates.sql",
+              ".pronto/database/migrations/900_seed.sql"
+            ],
+            "exclude": []
+          }
+        },
+        {
+          "project": "snapcards",
           "name": "check-renderer_srcs",
           "dir": ".",
           "outs": {
@@ -1595,6 +1641,7 @@
         "./.bayt/compose.ci-checkout-ui.yaml",
         "./.bayt/compose.ci-commerce.yaml",
         "./.bayt/compose.ci-delivery-map-battery.yaml",
+        "./.bayt/compose.ci-mecha-native.yaml",
         "./.bayt/compose.ci-renderer.yaml",
         "./.bayt/compose.ads-simulator.yaml",
         "./.bayt/compose.airlock.yaml",
@@ -1607,6 +1654,7 @@
         "./.bayt/compose.check-checkout-ui.yaml",
         "./.bayt/compose.check-commerce.yaml",
         "./.bayt/compose.check-delivery-map-battery.yaml",
+        "./.bayt/compose.check-mecha-native.yaml",
         "./.bayt/compose.check-renderer.yaml",
         "./.bayt/compose.checkout-simulator.yaml",
         "./.bayt/compose.clock.yaml",
@@ -1663,6 +1711,8 @@
     "ci-commerce_bayt",
     "ci-delivery-map-battery_srcs",
     "ci-delivery-map-battery_bayt",
+    "ci-mecha-native_srcs",
+    "ci-mecha-native_bayt",
     "ci-renderer_srcs",
     "ci-renderer_bayt"
   ],
@@ -1679,6 +1729,8 @@
     "ci-commerce_bayt",
     "ci-delivery-map-battery_srcs",
     "ci-delivery-map-battery_bayt",
+    "ci-mecha-native_srcs",
+    "ci-mecha-native_bayt",
     "ci-renderer_srcs",
     "ci-renderer_bayt"
   ],
@@ -1695,6 +1747,8 @@
     "ci-commerce_bayt",
     "ci-delivery-map-battery_srcs",
     "ci-delivery-map-battery_bayt",
+    "ci-mecha-native_srcs",
+    "ci-mecha-native_bayt",
     "ci-renderer_srcs",
     "ci-renderer_bayt",
     "integrate_srcs",
@@ -1722,6 +1776,7 @@
     "check-checkout-ui_srcs",
     "check-commerce_srcs",
     "check-delivery-map-battery_srcs",
+    "check-mecha-native_srcs",
     "check-renderer_srcs"
   ],
   "transitiveCrossDeps": [],
@@ -1733,6 +1788,7 @@
     "./.bayt/compose.ci-checkout-ui.yaml",
     "./.bayt/compose.ci-commerce.yaml",
     "./.bayt/compose.ci-delivery-map-battery.yaml",
+    "./.bayt/compose.ci-mecha-native.yaml",
     "./.bayt/compose.ci-renderer.yaml",
     "./.bayt/compose.ads-simulator.yaml",
     "./.bayt/compose.airlock.yaml",
@@ -1745,6 +1801,7 @@
     "./.bayt/compose.check-checkout-ui.yaml",
     "./.bayt/compose.check-commerce.yaml",
     "./.bayt/compose.check-delivery-map-battery.yaml",
+    "./.bayt/compose.check-mecha-native.yaml",
     "./.bayt/compose.check-renderer.yaml",
     "./.bayt/compose.checkout-simulator.yaml",
     "./.bayt/compose.clock.yaml",
@@ -1960,6 +2017,32 @@
           ".bayt/Taskfile.yml",
           ".bayt/Taskfile.bayt.yml",
           ".bayt/Taskfile.ci-delivery-map-battery.yaml",
+          ".bayt/process-compose.yaml"
+        ],
+        "exclude": []
+      }
+    },
+    {
+      "name": "ci-mecha-native_srcs",
+      "project": "snapcards",
+      "dir": ".",
+      "outs": {
+        "globs": [],
+        "exclude": []
+      }
+    },
+    {
+      "name": "ci-mecha-native_bayt",
+      "project": "snapcards",
+      "dir": ".",
+      "outs": {
+        "globs": [
+          ".bayt/compose.ci-mecha-native.yaml",
+          ".bayt/Dockerfile.ci-mecha-native",
+          ".bayt/bayt.ci-mecha-native.json",
+          ".bayt/Taskfile.yml",
+          ".bayt/Taskfile.bayt.yml",
+          ".bayt/Taskfile.ci-mecha-native.yaml",
           ".bayt/process-compose.yaml"
         ],
         "exclude": []
@@ -2823,6 +2906,46 @@
       }
     },
     {
+      "name": "check-mecha-native_srcs",
+      "project": "snapcards",
+      "dir": ".",
+      "outs": {
+        "globs": [
+          "tests/**",
+          ".pronto/cluster.json",
+          ".pronto/*.json",
+          ".pronto/shell/index.json",
+          ".pronto/airlock/*.json",
+          ".pronto/database/**",
+          ".pronto/database/migrations/000_extensions.sql",
+          ".pronto/database/migrations/001_roles.sql",
+          ".pronto/database/migrations/002_grants.sql",
+          "migrations/baseline/003_rls.sql",
+          "migrations/baseline/004_types.sql",
+          "migrations/baseline/005_create_tables.sql",
+          "migrations/baseline/006_policies.sql",
+          ".pronto/database/migrations/007_txid.sql",
+          "migrations/baseline/008_publication.sql",
+          ".pronto/database/migrations/009_flags.sql",
+          "migrations/baseline/010_machines.sql",
+          "migrations/baseline/016_mecha_actors.sql",
+          "migrations/baseline/017_card_art_fan_out.sql",
+          "migrations/baseline/018_deck_level.sql",
+          "migrations/baseline/019_deck_advance.sql",
+          "services/database/sql/020_owner_writes.sql",
+          "services/database/sql/021_me_provision.sql",
+          "services/database/sql/022_deck_favorites.sql",
+          "services/database/sql/023_deck_number.sql",
+          "migrations/baseline/802_signals.sql",
+          ".pronto/database/migrations/803_blob_claims.sql",
+          ".pronto/database/migrations/804_telemetry.sql",
+          ".pronto/database/migrations/805_type_aggregates.sql",
+          ".pronto/database/migrations/900_seed.sql"
+        ],
+        "exclude": []
+      }
+    },
+    {
       "name": "check-renderer_srcs",
       "project": "snapcards",
       "dir": ".",
@@ -2847,7 +2970,7 @@
         "defaultExclude": null
       },
       "name": "builtin",
-      "do": "set -eu\nexport DOCKER_HOST_TCP=\"$DOCKER_HOST\"\nexport DEPOT_DISABLE_OTEL=1\ndocker compose --profile '*' config -o /tmp/ci-compose.yaml\ndocker buildx bake --allow=fs.read=/ -f /tmp/ci-compose.yaml --print ci-visual ci-replay ci-acceptance ci-checkout-ui ci-commerce ci-delivery-map-battery ci-renderer > /tmp/ci-bake.json\nfor target in ci-visual ci-replay ci-acceptance ci-checkout-ui ci-commerce ci-delivery-map-battery ci-renderer; do\n docker buildx bake -f /tmp/ci-bake.json --progress plain --set '*.output=type=cacheonly' ${SAYT_NO_CACHE:+--no-cache --set \"*.cache-from=\" --set \"*.cache-to=\"} ${SAYT_NO_CACHE_FROM:+--set \"*.cache-from=\"} ${SAYT_NO_CACHE_TO:+--set \"*.cache-to=\"} \"$target\"\ndone",
+      "do": "set -eu\nexport DOCKER_HOST_TCP=\"$DOCKER_HOST\"\nexport DEPOT_DISABLE_OTEL=1\ndocker compose --profile '*' config -o /tmp/ci-compose.yaml\ndocker buildx bake --allow=fs.read=/ -f /tmp/ci-compose.yaml --print ci-visual ci-replay ci-acceptance ci-checkout-ui ci-commerce ci-delivery-map-battery ci-mecha-native ci-renderer > /tmp/ci-bake.json\nfor target in ci-visual ci-replay ci-acceptance ci-checkout-ui ci-commerce ci-delivery-map-battery ci-mecha-native ci-renderer; do\n docker buildx bake -f /tmp/ci-bake.json --progress plain --set '*.output=type=cacheonly' ${SAYT_NO_CACHE:+--no-cache --set \"*.cache-from=\" --set \"*.cache-to=\"} ${SAYT_NO_CACHE_FROM:+--set \"*.cache-from=\"} ${SAYT_NO_CACHE_TO:+--set \"*.cache-to=\"} \"$target\"\ndone",
       "shell": "sh",
       "dockerfile": {
         "inject": {
