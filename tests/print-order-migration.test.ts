@@ -36,6 +36,9 @@ testCase("the order's own migration is the released bytes", async () => {
   // The signals the order's new states reach are restated by the payments
   // migration, since the release's 802_signals.sql may not change either.
   assert.equal(await digest(await read("migrations/baseline/802_signals.sql")), "591d0514da22592c3d52c3f4e2b07a3b73da2607b22fa57763cf0391cace3151");
+  // Blob attachment tracking arrived in 20261222_blob_claims_attach after
+  // production applied 803_blob_claims.sql.
+  assert.equal(await digest(await read("migrations/baseline/803_blob_claims.sql")), "18c11cfd00c0bf36afb387a942d5adde5df91a187904cf05c77be9e4e5b7ac81");
 });
 
 testCase("an edge database that ran v0.21.0 takes the order's later migrations alone, and a fresh one builds the same", async () => {
@@ -73,6 +76,11 @@ testCase("an edge database that ran v0.21.0 takes the order's later migrations a
                                  FROM information_schema.columns WHERE table_name = 'print_order' ORDER BY column_name`)).rows,
     enqueue: (await db.query(`SELECT proname, position('graphile_worker.add_job(' IN prosrc) = 0 OR position('job_key => ''' IN prosrc) = 0 AS bounded
                                 FROM pg_proc WHERE proname IN ('trg_print_order_status_machine', 'trg_card_art_status_machine') ORDER BY proname`)).rows,
+    blobClaimColumns: (await db.query(`SELECT column_name, data_type FROM information_schema.columns WHERE table_schema = 'blob_plane' AND table_name = 'claim' ORDER BY ordinal_position`)).rows,
+    blobClaimFunctions: (await db.query(`SELECT n.nspname AS schema, p.proname AS name FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+                                           WHERE (n.nspname = 'blob_plane' AND p.proname IN ('claim_key', 'may_write', 'is_my_pending', 'attach_key'))
+                                              OR (n.nspname = 'public' AND p.proname IN ('is_my_pending_blob', 'attach_blob'))
+                                           ORDER BY 1, 2`)).rows,
   });
   const live = await build(released);
   const fresh = await build(scripts);
@@ -133,6 +141,15 @@ testCase("an edge database that ran v0.21.0 takes the order's later migrations a
     assert.deepEqual(surviving, [brInFlight10, brQuoted12, usQuoted5]);
     const moved = await shape(live);
     assert.deepEqual(moved, await shape(fresh));
+    assert.deepEqual(moved.blobClaimColumns.map((c) => (c as { column_name: string }).column_name), ["key", "owner", "claimed_at", "attached_at"]);
+    assert.deepEqual(moved.blobClaimFunctions, [
+      { schema: "blob_plane", name: "attach_key" },
+      { schema: "blob_plane", name: "claim_key" },
+      { schema: "blob_plane", name: "is_my_pending" },
+      { schema: "blob_plane", name: "may_write" },
+      { schema: "public", name: "attach_blob" },
+      { schema: "public", name: "is_my_pending_blob" },
+    ]);
     // 20261106_print_order made the country check inline, without India; a
     // carried database that missed its widening refuses an Indian order, and
     // one whose machine missed the restatement prices it in no currency.

@@ -1387,7 +1387,7 @@
           "services/database/sql/022_deck_favorites.sql",
           "services/database/sql/023_deck_number.sql",
           "migrations/baseline/802_signals.sql",
-          ".pronto/database/migrations/803_blob_claims.sql",
+          "migrations/baseline/803_blob_claims.sql",
           ".pronto/database/migrations/804_telemetry.sql",
           ".pronto/database/migrations/805_type_aggregates.sql",
           ".pronto/database/migrations/900_seed.sql"
@@ -1427,6 +1427,7 @@
           ".pronto/database/pgroll/20261127_conversion.json",
           ".pronto/database/pgroll/20261201_pronto_admin_member.json",
           ".pronto/database/pgroll/20261202_anon_public_select.json",
+          ".pronto/database/pgroll/20261222_blob_claims_attach.json",
           ".pronto/database/pgroll/20261106_print_order.json",
           ".pronto/database/pgroll/20261106_print_order_guards.json",
           ".pronto/database/pgroll/20261106_print_order_payments.json",

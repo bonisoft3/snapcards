@@ -89,7 +89,7 @@ services:
         path: ../migrations/baseline/802_signals.sql
         target: /docker-entrypoint-initdb.d
       - action: rebuild
-        path: ../.pronto/database/migrations/803_blob_claims.sql
+        path: ../migrations/baseline/803_blob_claims.sql
         target: /docker-entrypoint-initdb.d
       - action: rebuild
         path: ../.pronto/database/migrations/804_telemetry.sql

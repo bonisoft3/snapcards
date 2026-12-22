@@ -22,6 +22,7 @@ _cardCountBoundSql:    _ @embed(file="migrations/20261114_card_count_bound.sql",
 _hindiLangSql:         _ @embed(file="migrations/20261125_translation_lang_hi.sql", type=text)
 _deckCreatedAtSql:     _ @embed(file="migrations/20261129_deck_created_at.sql", type=text)
 _portableJsonAggregatesSql: _ @embed(file="migrations/20261201_portable_json_aggregates.sql", type=text)
+_blobClaimsAttachSql:        _ @embed(file="migrations/20261222_blob_claims_attach.sql", type=text)
 _conversionApplied:         _ @embed(file="migrations/20261127_conversion.json")
 _prontoAdminMemberApplied:  _ @embed(file="migrations/20261201_pronto_admin_member.json")
 _anonPublicSelectSql: """
@@ -590,6 +591,8 @@ code: pronto.#App & {
 		{name: "008_publication.sql", src: "migrations/baseline/008_publication.sql"},
 		{name: "010_machines.sql", src: "migrations/baseline/010_machines.sql"},
 		{name: "802_signals.sql", src: "migrations/baseline/802_signals.sql"},
+		// As production applied it, before attached_at (20261222_blob_claims_attach).
+		{name: "803_blob_claims.sql", src: "migrations/baseline/803_blob_claims.sql"},
 		{name: "016_mecha_actors.sql", src: "migrations/baseline/016_mecha_actors.sql"},
 		{name: "017_card_art_fan_out.sql", src: "migrations/baseline/017_card_art_fan_out.sql"},
 		{name: "018_deck_level.sql", src: "migrations/baseline/018_deck_level.sql"},
@@ -614,6 +617,8 @@ code: pronto.#App & {
 	state: migrations: "20261127_conversion":                _conversionApplied
 	state: migrations: "20261201_pronto_admin_member":       _prontoAdminMemberApplied
 	state: migrations: "20261202_anon_public_select": {operations: [{sql: {up: _anonPublicSelectSql, onComplete: true}}]}
+	// Blob attachment tracking on blob_plane.claim, which 803_blob_claims keeps without.
+	state: migrations: "20261222_blob_claims_attach": {operations: [{sql: {up: _blobClaimsAttachSql, onComplete: true}}]}
 
 	state: pipelines: {
 		// Absolute recounts of the event's own deck, never deltas; a foreign

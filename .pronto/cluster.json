@@ -2969,7 +2969,7 @@
     "services/database/sql/022_deck_favorites.sql",
     "services/database/sql/023_deck_number.sql",
     "migrations/baseline/802_signals.sql",
-    ".pronto/database/migrations/803_blob_claims.sql",
+    "migrations/baseline/803_blob_claims.sql",
     ".pronto/database/migrations/804_telemetry.sql",
     ".pronto/database/migrations/805_type_aggregates.sql",
     ".pronto/database/migrations/900_seed.sql"
