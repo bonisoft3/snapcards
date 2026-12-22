@@ -123,6 +123,7 @@
     <template data-item>
       <article class="card-set-item" data-id="{id}" data-category="{category}" data-cover-emoji="{cover_emoji}" data-ugc-locale="{locale}">
         <span hidden data-live="me" data-filter="id=eq.{owner}"><template data-item><span class="owned-deck"></span></template></span>
+        <span hidden data-live="deck_progress" data-filter="id=eq.{id}"><template data-item><span class="deck-progress-state" data-run="{run}" data-progress="{status}"></span></template></span>
         <div class="card-cover">
           <a data-route="deck" data-param-deck="{id}" class="cover-canvas" data-on-click="play_select" data-id="{id}" aria-label="{name}">
             <!-- The deck's row of counts carries its cover: one read per card with the counts below. -->
@@ -164,6 +165,7 @@
           <div class="card-set-actions">
             <a data-route="print" class="btn btn-primary btn-print" data-on-click="print_select" data-id="{id}" data-text="{msg.print_action}">Print</a>
             <a data-route="deck" data-param-deck="{id}" class="btn btn-secondary btn-play" data-on-click="play_select" data-id="{id}" data-text="{msg.play_action}">Explore</a>
+            <a data-route="print" class="btn-memory" data-on-click="print_memory" data-text="{msg.memory_action}"></a>
             <button type="button" class="btn btn-outline btn-delete-deck" commandfor="create_set" command="delete" data-on-click="create_set" data-action="delete" data-set-id="{id}" aria-label="{msg.delete_deck}">🗑️</button>
           </div>
         </div>

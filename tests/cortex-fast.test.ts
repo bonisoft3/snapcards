@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { suite } from "./battery.ts";
 import { cortexRootImage, prepareCortexFixture } from "./cortex-battery.ts";
-import { cortexCases } from "./cortex-catalog.ts";
+import { authoredCortexCases, cortexCases } from "./cortex-catalog.ts";
 import { createCortexPool } from "./cortex-pool.ts";
 import { reportJson } from "@bonisoft3/mecha/packages/machine-test/history.ts";
 import { batterySeed } from "@bonisoft3/mecha/packages/machine-test/seed.ts";
@@ -49,7 +49,7 @@ testCase(
     );
     const prepared = await prepareCortexFixture();
     const inventory = cortexCases(prepared.machines);
-    const required = Object.values(risks);
+    const required = [...new Set([...Object.values(risks), ...authoredCortexCases.map(c => c.id)])];
     const mandatoryCount = inventory.filter((c) => required.includes(c.id))
       .length;
     assert.equal(
@@ -92,7 +92,7 @@ testCase(
       }
       assert.equal(
         report.rowReports.reduce((n, m) => n + m.declared.length, 0),
-        183,
+        207,
       );
       assert.ok(
         report.rowReports.reduce((n, m) => n + m.covered.length, 0) >= 33,

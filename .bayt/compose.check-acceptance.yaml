@@ -6,7 +6,7 @@ services:
         snapcards-browser: service:snapcards-browser
         snapcards-launch: service:snapcards-launch
         plugins_omnishell-runtime-image: >-
-          ${MONOREPO_COMPOSE_MODE:-docker-image://bonitao/omnishell:0.61.0@sha256:04176050cdaf7bf452a181f5d4f918f66477b7a305568acb9620a4d23ccbbfd6}${MONOREPO_COMPOSE_MODE:+:plugins_omnishell-runtime-image}
+          ${MONOREPO_COMPOSE_MODE:-docker-image://bonitao/omnishell:0.74.0@sha256:0a862cb75a2dc7008ddecf1fc7b23ea2866be02f86de139eea71c0903623a36a}${MONOREPO_COMPOSE_MODE:+:plugins_omnishell-runtime-image}
       context: ".."
       dockerfile: .bayt/Dockerfile.check-acceptance
       target: check-acceptance
@@ -17,13 +17,24 @@ services:
         BAYT_DIR: ${MONOREPO_COMPOSE_MODE:+apps/snapcards}
         BUILDKIT_SYNTAX: >-
           docker/dockerfile:1.27@sha256:4edf897a3ffa55b89f906fc8cc78afdb3f1834cc9c7083565e611a8a7d5fe99e
+      x-bake:
+        cache-from:
+        - >-
+          type=registry,ref=registry.depot.dev/${DEPOT_PROJECT_ID:-f5k5087x1b}:snapcards-bake-cache-v1-${CACHE_SCOPE:-unscoped}-check-acceptance
+        - >-
+          type=registry,ref=registry.depot.dev/${DEPOT_PROJECT_ID:-f5k5087x1b}:snapcards-bake-cache-v1-${CACHE_SCOPE_FALLBACK:-unscoped}-check-acceptance
+        cache-to:
+        - >-
+          type=registry,ref=registry.depot.dev/${DEPOT_PROJECT_ID:-f5k5087x1b}:snapcards-bake-cache-v1-${CACHE_SCOPE:-unscoped}-check-acceptance,mode=min,image-manifest=true,oci-mediatypes=true,compression=zstd,compression-level=3
+        output:
+        - type=${BAYT_COMPOSE_OUTPUT:-docker}
     command:
     - mise
     - x
     - --
     - nu
     - -c
-    - "let pronto = (^mise where github:bonisoft3/pronto | str trim); let omnishell = (^mise where github:bonisoft3/omnishell | str trim); let mecha = (^mise where github:bonisoft3/mecha | str trim); let z3 = (^mise which z3 --tool github:Z3Prover/z3@z3-4.15.4 | str trim); HOST_Z3_EXECUTABLE=$$z3 SNAPCARDS_ACCEPTANCE_IN_CLUSTER=yes deno run --import-map ([([$$pronto deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\.' } | transpose --header-row --as-record) ([$$mecha services compute deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\.' } | transpose --header-row --as-record) ([$$mecha packages mecha-edge deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\.' } | transpose --header-row --as-record) ([$$mecha packages mecha-browser cluster.deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\.' } | transpose --header-row --as-record) ([$$mecha packages machine-test deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\.' } | transpose --header-row --as-record) ([checkout-ui deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\.' } | transpose --header-row --as-record) ([commerce deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\.' } | transpose --header-row --as-record) ([tests deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\.' } | transpose --header-row --as-record) {'@bonisoft3/pronto/': ($$pronto | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/' | str join) '@bonisoft3/omnishell/': ($$omnishell | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/' | str join) '@bonisoft3/mecha/': ($$mecha | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/' | str join) '@mecha/compute/': ($$mecha | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/services/compute/' | str join) '@mecha/client/types': ($$mecha | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/services/compute/portable-contract.ts' | str join) '@mecha/incremental-views': ($$mecha | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/packages/incremental-views/runtime.ts' | str join) '@mecha/postgrest-js': ($$mecha | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/packages/postgrest-js/src/index.ts' | str join)}] | into record | {imports: $$in} | to json --raw | url encode | prepend 'data:application/json,' | str join) --config tests/deno.json --no-lock --allow-all --unsafely-ignore-certificate-errors=caddy,localhost,mailpit,checkout-simulator,prodigi-simulator,cloudprinter-simulator tests/acceptance.ts ."
+    - "let pronto = (^mise where github:bonisoft3/pronto | str trim); let omnishell = (^mise where github:bonisoft3/omnishell | str trim); let mecha = (^mise where github:bonisoft3/mecha | str trim); let z3 = (^mise which z3 --tool github:Z3Prover/z3@z3-4.15.4 | str trim); MECHA_Z3_EXECUTABLE=$$z3 SNAPCARDS_ACCEPTANCE_IN_CLUSTER=yes deno run --import-map ([([$$pronto deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\.' } | transpose --header-row --as-record) ([$$mecha services compute deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\.' } | transpose --header-row --as-record) ([$$mecha packages mecha-edge deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\.' } | transpose --header-row --as-record) ([$$mecha packages mecha-browser cluster.deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\.' } | transpose --header-row --as-record) ([$$mecha packages machine-test deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\.' } | transpose --header-row --as-record) ([checkout-ui deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\.' } | transpose --header-row --as-record) ([commerce deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\.' } | transpose --header-row --as-record) ([tests deno.json] | path join | open | get imports | transpose k v | where {|r| $$r.v !~ '^\\.' } | transpose --header-row --as-record) {'@bonisoft3/pronto/': ($$pronto | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/' | str join) '@bonisoft3/omnishell/': ($$omnishell | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/' | str join) '@bonisoft3/mecha/': ($$mecha | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/' | str join) '@mecha/compute/': ($$mecha | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/services/compute/' | str join) '@mecha/client/types': ($$mecha | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/services/compute/portable-contract.ts' | str join) '@mecha/incremental-views': ($$mecha | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/packages/incremental-views/runtime.ts' | str join) '@mecha/postgrest-js': ($$mecha | str replace --all '\\' '/' | str trim --left --char '/' | str replace --all ' ' '%20' | prepend 'file:///' | append '/packages/postgrest-js/src/index.ts' | str join)}] | into record | {imports: $$in} | to json --raw | url encode | prepend 'data:application/json,' | str join) --config tests/deno.json --no-lock --allow-all --unsafely-ignore-certificate-errors=caddy,localhost,mailpit,checkout-simulator,prodigi-simulator,cloudprinter-simulator tests/acceptance.ts ."
     depends_on:
       snapcards-launch:
         condition: service_healthy
@@ -55,6 +66,15 @@ services:
         BAYT_DIR: ${MONOREPO_COMPOSE_MODE:+apps/snapcards}
         BUILDKIT_SYNTAX: >-
           docker/dockerfile:1.27@sha256:4edf897a3ffa55b89f906fc8cc78afdb3f1834cc9c7083565e611a8a7d5fe99e
+      x-bake:
+        cache-from:
+        - >-
+          type=registry,ref=registry.depot.dev/${DEPOT_PROJECT_ID:-f5k5087x1b}:snapcards-bake-cache-v1-${CACHE_SCOPE:-unscoped}-snapcards-check-acceptance_srcs
+        - >-
+          type=registry,ref=registry.depot.dev/${DEPOT_PROJECT_ID:-f5k5087x1b}:snapcards-bake-cache-v1-${CACHE_SCOPE_FALLBACK:-unscoped}-snapcards-check-acceptance_srcs
+        cache-to:
+        - >-
+          type=registry,ref=registry.depot.dev/${DEPOT_PROJECT_ID:-f5k5087x1b}:snapcards-bake-cache-v1-${CACHE_SCOPE:-unscoped}-snapcards-check-acceptance_srcs,mode=max,image-manifest=true,oci-mediatypes=true,compression=zstd,compression-level=3
     image: bayt-snapcards-check-acceptance_srcs:latest
     scale: 0
   snapcards-check-acceptance_bayt:
@@ -69,5 +89,14 @@ services:
         BAYT_DIR: ${MONOREPO_COMPOSE_MODE:+apps/snapcards}
         BUILDKIT_SYNTAX: >-
           docker/dockerfile:1.27@sha256:4edf897a3ffa55b89f906fc8cc78afdb3f1834cc9c7083565e611a8a7d5fe99e
+      x-bake:
+        cache-from:
+        - >-
+          type=registry,ref=registry.depot.dev/${DEPOT_PROJECT_ID:-f5k5087x1b}:snapcards-bake-cache-v1-${CACHE_SCOPE:-unscoped}-snapcards-check-acceptance_bayt
+        - >-
+          type=registry,ref=registry.depot.dev/${DEPOT_PROJECT_ID:-f5k5087x1b}:snapcards-bake-cache-v1-${CACHE_SCOPE_FALLBACK:-unscoped}-snapcards-check-acceptance_bayt
+        cache-to:
+        - >-
+          type=registry,ref=registry.depot.dev/${DEPOT_PROJECT_ID:-f5k5087x1b}:snapcards-bake-cache-v1-${CACHE_SCOPE:-unscoped}-snapcards-check-acceptance_bayt,mode=max,image-manifest=true,oci-mediatypes=true,compression=zstd,compression-level=3
     image: bayt-snapcards-check-acceptance_bayt:latest
     scale: 0

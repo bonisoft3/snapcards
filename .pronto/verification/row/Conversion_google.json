@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "kind": "row",
+  "name": "Conversion_google",
+  "declaration": {
+    "name": "Conversion_google",
+    "ir": "Conversion_google",
+    "entity": "Conversion",
+    "guards": {},
+    "level": "external",
+    "hatches": [],
+    "field": "google_status",
+    "initial": "sending",
+    "states": {
+      "sending": {
+        "invoke": {
+          "src": "conversion-google-ads",
+          "onDone": "sent",
+          "onError": "failed"
+        }
+      },
+      "sent": {
+        "type": "final"
+      },
+      "failed": {
+        "type": "final"
+      }
+    }
+  }
+}

@@ -140,6 +140,9 @@
 {"entity":"PrintConfig","name":"orientation","type":"string","cel":"this in ['portrait', 'landscape']"}
 {"entity":"PrintConfig","name":"vendor","type":"string","cel":"this in ['print_at_home', 'print_shop', 'prodigi']"}
 {"entity":"PrintConfig","name":"stock","type":"string","cel":"this in ['gloss', 'mohawk']"}
+{"entity":"PrintConfig","name":"game","type":"string","cel":"this in ['cards', 'memory']"}
+{"entity":"PrintConfig","name":"pairs","type":"string","cel":"this in ['word', 'picture']"}
+{"entity":"PrintConfig","name":"backs","type":"string","cel":"this in ['no', 'yes']"}
 {"entity":"DeliveryDraft","name":"id","type":"string","cel":"this == 'draft'"}
 {"entity":"DeliveryDraft","name":"step","type":"string","cel":"this in ['search', 'details', 'confirming']"}
 {"entity":"DeliveryDraft","name":"text","type":"string","cel":"this.size() <= 2000"}

@@ -6,7 +6,7 @@ services:
         snapcards-setup: service:snapcards-setup
         snapcards-launch: service:snapcards-launch
         plugins_omnishell-runtime-image: >-
-          ${MONOREPO_COMPOSE_MODE:-docker-image://bonitao/omnishell:0.61.0@sha256:04176050cdaf7bf452a181f5d4f918f66477b7a305568acb9620a4d23ccbbfd6}${MONOREPO_COMPOSE_MODE:+:plugins_omnishell-runtime-image}
+          ${MONOREPO_COMPOSE_MODE:-docker-image://bonitao/omnishell:0.74.0@sha256:0a862cb75a2dc7008ddecf1fc7b23ea2866be02f86de139eea71c0903623a36a}${MONOREPO_COMPOSE_MODE:+:plugins_omnishell-runtime-image}
       context: ".."
       dockerfile: .bayt/Dockerfile.check-mecha-native
       target: check-mecha-native
@@ -17,20 +17,24 @@ services:
         BAYT_DIR: ${MONOREPO_COMPOSE_MODE:+apps/snapcards}
         BUILDKIT_SYNTAX: >-
           docker/dockerfile:1.27@sha256:4edf897a3ffa55b89f906fc8cc78afdb3f1834cc9c7083565e611a8a7d5fe99e
+      x-bake:
+        cache-from:
+        - >-
+          type=registry,ref=registry.depot.dev/${DEPOT_PROJECT_ID:-f5k5087x1b}:snapcards-bake-cache-v1-${CACHE_SCOPE:-unscoped}-check-mecha-native
+        - >-
+          type=registry,ref=registry.depot.dev/${DEPOT_PROJECT_ID:-f5k5087x1b}:snapcards-bake-cache-v1-${CACHE_SCOPE_FALLBACK:-unscoped}-check-mecha-native
+        cache-to:
+        - >-
+          type=registry,ref=registry.depot.dev/${DEPOT_PROJECT_ID:-f5k5087x1b}:snapcards-bake-cache-v1-${CACHE_SCOPE:-unscoped}-check-mecha-native,mode=min,image-manifest=true,oci-mediatypes=true,compression=zstd,compression-level=3
+        output:
+        - type=${BAYT_COMPOSE_OUTPUT:-docker}
     command:
     - mise
     - x
     - --
     - nu
     - -c
-    - >-
-      let pronto = (^mise where github:bonisoft3/pronto | str trim); let omnishell =
-      (^mise where github:bonisoft3/omnishell | str trim); let mecha = (^mise where
-      github:bonisoft3/mecha | str trim); deno run --config ($$mecha | path join packages
-      machine-test deno.json) --lock ($$mecha | path join packages machine-test
-      deno.lock) --frozen --allow-read --allow-env --allow-net
-      --allow-write=.pronto/development ($$mecha | path join packages machine-test check-sql.ts) . $$pronto
-      $$omnishell .pronto/development/mecha-native-coverage.json --native
+    - "let pronto = (^mise where github:bonisoft3/pronto | str trim); let omnishell = (^mise where github:bonisoft3/omnishell | str trim); let mecha = (^mise where github:bonisoft3/mecha | str trim); let z3 = (^mise which z3 --tool github:Z3Prover/z3@z3-4.15.4 | str trim); let replay = (if ($$env.MECHA_GENERATED_FUEL? | default '') == 'max' { [] } else { ['--replay', '.pronto/development/mecha-local-coverage.json'] }); with-env {MECHA_Z3_EXECUTABLE: $$z3} { deno run --no-config --cached-only --no-prompt --deny-net --allow-env --allow-read --allow-write --allow-run=deno ($$pronto | path join deno-gate.ts) integrate run --config ($$mecha | path join packages machine-test deno.json) --lock ($$mecha | path join packages machine-test deno.lock) $$'--allow-run=cue,($$z3)' ($$mecha | path join packages machine-test check-sql.ts) . $$pronto $$omnishell @report/mecha-native-coverage.json --native ...$$replay }"
     depends_on:
       snapcards-launch:
         condition: service_healthy
@@ -42,6 +46,8 @@ services:
       DOOR: http://caddy:8080
       ORIGIN: ${ORIGIN:-https://localhost:${CADDY_TLS_HOST_PORT:-24469}}
       PGRST_JWT_SECRET: ${PGRST_JWT_SECRET:-mecha-dev-secret-please-override-32ch}
+      BATTERY_SEED: ${BATTERY_SEED:-}
+      MECHA_GENERATED_FUEL: ${MECHA_GENERATED_FUEL:-}
     image: bayt-snapcards-check-mecha-native:${BAYT_IMAGE_TAG:-${COMPOSE_PROJECT_NAME}}
     scale: 0
   snapcards-check-mecha-native_srcs:
@@ -55,6 +61,15 @@ services:
         BAYT_DIR: ${MONOREPO_COMPOSE_MODE:+apps/snapcards}
         BUILDKIT_SYNTAX: >-
           docker/dockerfile:1.27@sha256:4edf897a3ffa55b89f906fc8cc78afdb3f1834cc9c7083565e611a8a7d5fe99e
+      x-bake:
+        cache-from:
+        - >-
+          type=registry,ref=registry.depot.dev/${DEPOT_PROJECT_ID:-f5k5087x1b}:snapcards-bake-cache-v1-${CACHE_SCOPE:-unscoped}-snapcards-check-mecha-native_srcs
+        - >-
+          type=registry,ref=registry.depot.dev/${DEPOT_PROJECT_ID:-f5k5087x1b}:snapcards-bake-cache-v1-${CACHE_SCOPE_FALLBACK:-unscoped}-snapcards-check-mecha-native_srcs
+        cache-to:
+        - >-
+          type=registry,ref=registry.depot.dev/${DEPOT_PROJECT_ID:-f5k5087x1b}:snapcards-bake-cache-v1-${CACHE_SCOPE:-unscoped}-snapcards-check-mecha-native_srcs,mode=max,image-manifest=true,oci-mediatypes=true,compression=zstd,compression-level=3
     image: bayt-snapcards-check-mecha-native_srcs:latest
     scale: 0
   snapcards-check-mecha-native_bayt:
@@ -69,5 +84,14 @@ services:
         BAYT_DIR: ${MONOREPO_COMPOSE_MODE:+apps/snapcards}
         BUILDKIT_SYNTAX: >-
           docker/dockerfile:1.27@sha256:4edf897a3ffa55b89f906fc8cc78afdb3f1834cc9c7083565e611a8a7d5fe99e
+      x-bake:
+        cache-from:
+        - >-
+          type=registry,ref=registry.depot.dev/${DEPOT_PROJECT_ID:-f5k5087x1b}:snapcards-bake-cache-v1-${CACHE_SCOPE:-unscoped}-snapcards-check-mecha-native_bayt
+        - >-
+          type=registry,ref=registry.depot.dev/${DEPOT_PROJECT_ID:-f5k5087x1b}:snapcards-bake-cache-v1-${CACHE_SCOPE_FALLBACK:-unscoped}-snapcards-check-mecha-native_bayt
+        cache-to:
+        - >-
+          type=registry,ref=registry.depot.dev/${DEPOT_PROJECT_ID:-f5k5087x1b}:snapcards-bake-cache-v1-${CACHE_SCOPE:-unscoped}-snapcards-check-mecha-native_bayt,mode=max,image-manifest=true,oci-mediatypes=true,compression=zstd,compression-level=3
     image: bayt-snapcards-check-mecha-native_bayt:latest
     scale: 0

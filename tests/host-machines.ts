@@ -1,3 +1,5 @@
+import { hostCatalog } from "@bonisoft3/mecha/packages/machine-test/host-machine-battery.ts";
+export { hostGeneratedFuel, hostWorkers } from "@bonisoft3/mecha/packages/machine-test/host-machine-battery.ts";
 import {
   checkoutCases,
   checkoutMachines,
@@ -16,7 +18,6 @@ import { uiCases, uiMachines } from "./host-ui-machines.ts";
 import { commerceCases, commerceMachines } from "./host-commerce-machine.ts";
 import type { JsonValue } from "@bonisoft3/mecha/packages/machine-test/battery.ts";
 import {
-  enumerateMachineCases,
   type MachineAssertion,
   type MachineCase,
   type TestMachine,
@@ -251,47 +252,5 @@ export function hostMachineCatalog(
     ...mapCases,
   );
   addHostVisualCases(machines, cases);
-  const mandatory = cases.filter((test) =>
-    test.selection === "mandatory" && (!filter || test.id === filter)
-  );
-  if (!mandatory.length) {
-    throw Error(`Unknown acceptance CASE_FILTER: ${filter}`);
-  }
-  const active = new Set(mandatory.map((test) => test.machine));
-  const selectedMachines = machines.filter((machine) => active.has(machine.id));
-  const generated = selectedMachines.flatMap((machine) =>
-    enumerateMachineCases(machine, { maxDepth: 6, maxCases: 32 })
-  );
-  return {
-    machines: selectedMachines,
-    cases: [
-      ...mandatory,
-      ...cases.filter((test) =>
-        test.selection === "budgeted" && active.has(test.machine)
-      ),
-      ...generated,
-    ],
-    omittedAuthored: cases.filter((test) =>
-      test.selection === "mandatory" && !mandatory.includes(test)
-    ).map(
-      (test) => test.id,
-    ),
-    bounds: { maxDepth: 6, maxCasesPerMachine: 32 },
-  };
-}
-
-export function hostGeneratedFuel(value: string | undefined): number {
-  if (value === undefined) return 8;
-  if (
-    !/^(0|[1-9][0-9]*)$/.test(value) || !Number.isSafeInteger(Number(value))
-  ) throw Error("Invalid HOST_GENERATED_FUEL");
-  return Number(value);
-}
-
-export function hostWorkers(value: string | undefined): number {
-  if (value === undefined) return 3;
-  if (
-    !/^[1-9][0-9]*$/.test(value) || !Number.isSafeInteger(Number(value))
-  ) throw Error("Invalid HOST_WORKERS");
-  return Number(value);
+  return hostCatalog(machines, cases, filter);
 }

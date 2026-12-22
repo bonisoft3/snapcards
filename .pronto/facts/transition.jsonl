@@ -217,6 +217,12 @@
 {"screen":"kids","table":"device","field":"theme","from_state":"light","event":"click@theme-dark","to_state":"dark"}
 {"screen":"kids","table":"device","field":"theme","from_state":"dark","event":"click@theme-auto","to_state":"auto"}
 {"screen":"kids","table":"device","field":"theme","from_state":"dark","event":"click@theme-light","to_state":"light"}
+{"screen":"memory","table":"device","field":"theme","from_state":"auto","event":"click@theme-light","to_state":"light"}
+{"screen":"memory","table":"device","field":"theme","from_state":"auto","event":"click@theme-dark","to_state":"dark"}
+{"screen":"memory","table":"device","field":"theme","from_state":"light","event":"click@theme-auto","to_state":"auto"}
+{"screen":"memory","table":"device","field":"theme","from_state":"light","event":"click@theme-dark","to_state":"dark"}
+{"screen":"memory","table":"device","field":"theme","from_state":"dark","event":"click@theme-auto","to_state":"auto"}
+{"screen":"memory","table":"device","field":"theme","from_state":"dark","event":"click@theme-light","to_state":"light"}
 {"screen":"print","table":"device","field":"theme","from_state":"auto","event":"click@theme-light","to_state":"light"}
 {"screen":"print","table":"device","field":"theme","from_state":"auto","event":"click@theme-dark","to_state":"dark"}
 {"screen":"print","table":"device","field":"theme","from_state":"light","event":"click@theme-auto","to_state":"auto"}
@@ -303,6 +309,12 @@
 {"screen":"print","table":"print_config","field":"vendor","from_state":"prodigi","event":"click@btn-print-vendor","to_state":"print_at_home"}
 {"screen":"print","table":"print_config","field":"stock","from_state":"gloss","event":"click@btn-print-stock","to_state":"mohawk"}
 {"screen":"print","table":"print_config","field":"stock","from_state":"mohawk","event":"click@btn-print-stock","to_state":"gloss"}
+{"screen":"print","table":"print_config","field":"game","from_state":"cards","event":"click@btn-print-game","to_state":"memory"}
+{"screen":"print","table":"print_config","field":"game","from_state":"memory","event":"click@btn-print-game","to_state":"cards"}
+{"screen":"print","table":"print_config","field":"pairs","from_state":"word","event":"click@btn-print-pairs","to_state":"picture"}
+{"screen":"print","table":"print_config","field":"pairs","from_state":"picture","event":"click@btn-print-pairs","to_state":"word"}
+{"screen":"print","table":"print_config","field":"backs","from_state":"no","event":"click@btn-print-backs","to_state":"yes"}
+{"screen":"print","table":"print_config","field":"backs","from_state":"yes","event":"click@btn-print-backs","to_state":"no"}
 {"screen":"print","table":"print_config","field":"paper","from_state":"a4","event":"click@btn-print-paper","to_state":"letter"}
 {"screen":"print","table":"print_config","field":"paper","from_state":"letter","event":"click@btn-print-paper","to_state":"a4"}
 {"screen":"print","table":"print_config","field":"orientation","from_state":"portrait","event":"click@btn-print-orientation","to_state":"landscape"}

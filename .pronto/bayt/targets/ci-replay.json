@@ -90,6 +90,7 @@
     "extra_hosts": [],
     "mounts": [],
     "preamble": [
+      "USER root",
       "ENV PATH=/root/.local/bin:/root/.local/share/mise/shims:/root/.local/share/lazybox/bin:$PATH",
       "ENV MISE_TRUSTED_CONFIG_PATHS=/monorepo",
       "ENV CADDY_TLS_HOST_PORT=8443",
@@ -152,6 +153,20 @@
     "preconditions": []
   },
   "visibility": "internal",
+  "bake": {
+    "platforms": [],
+    "tags": [],
+    "args": {},
+    "cache": {
+      "from": [
+        "type=registry,ref=registry.depot.dev/${DEPOT_PROJECT_ID:-f5k5087x1b}:snapcards-bake-cache-v1-${CACHE_SCOPE:-unscoped}-ci-replay",
+        "type=registry,ref=registry.depot.dev/${DEPOT_PROJECT_ID:-f5k5087x1b}:snapcards-bake-cache-v1-${CACHE_SCOPE_FALLBACK:-unscoped}-ci-replay"
+      ],
+      "to": [
+        "type=registry,ref=registry.depot.dev/${DEPOT_PROJECT_ID:-f5k5087x1b}:snapcards-bake-cache-v1-${CACHE_SCOPE:-unscoped}-ci-replay,mode=min,image-manifest=true,oci-mediatypes=true,compression=zstd,compression-level=3"
+      ]
+    }
+  },
   "cmds": [
     {
       "name": "builtin",

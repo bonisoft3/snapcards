@@ -342,6 +342,10 @@ code: pronto.#App & {
 				// delivered mail-order print (Cloudprinter flip-deck in BR, Prodigi postcards elsewhere).
 				{ordinal: 8, name: "vendor", type: "string", cel: "this in ['print_at_home', 'print_shop', 'prodigi']"},
 				{ordinal: 9, name: "stock", type: "string", cel: "this in ['gloss', 'mohawk']"},
+				// At home only: study cards, or a memory game where each card becomes two tiles.
+				{ordinal: 10, name: "game", type: "string", default: "'cards'", cel: "this in ['cards', 'memory']"},
+				{ordinal: 11, name: "pairs", type: "string", default: "'word'", cel: "this in ['word', 'picture']"},
+				{ordinal: 12, name: "backs", type: "string", default: "'no'", cel: "this in ['no', 'yes']"},
 			]
 		}
 		// The reader's delivery statement for a print order, kept on the device
@@ -564,10 +568,10 @@ code: pronto.#App & {
 	state: baseline: {
 		entities: ["CardArt", "DeckLevel", "DeckProgress", "AppUser", "CardSet", "Flashcard", "Me", "Favorite", "FavoriteCount", "DeckStats", "DeckTranslation", "CardTranslation", "GenerationDraft", "DeckPressSeat"]
 		after: "20261106"
-		// 20261106_print_order_payments, 20261107_print_order_file, 20261113_bounded_job_keys, 20261113_job_key_once, 20261115_session_mode, 20261118_br_spiral_flip_deck, 20261119_order_confirmation_thread, 20261119_order_tracking_and_ship_mail, 20261121_machine_clock, 20261125_print_country_in 20261127_conversion_reducers and 20261203_conversion_google_login carry the order since its release.
+		// 20261106_print_order_payments, 20261107_print_order_file, 20261113_bounded_job_keys, 20261113_job_key_once, 20261115_session_mode, 20261118_br_spiral_flip_deck, 20261119_order_confirmation_thread, 20261119_order_tracking_and_ship_mail, 20261121_machine_clock, 20261125_print_country_in 20261127_conversion_reducers, 20261203_conversion_google_login and 20261220_machine_uuid carry the order since its release.
 		carried: {
-			"20261106_print_order":         "f89a1d12c43cecdd5290ac91c2a5c950f53749665c29bfee6c288f2c27a6d538"
-			"20261127_conversion":          "7ee57affdc972d4ba822883cd2ee9a927e864f3d083b6d3b3981cfa9850dd977"
+			"20261106_print_order":         "7018b256e8df5e5b3869419fd484d1d891ae14df3062b2fa4a987d038be84baf"
+			"20261127_conversion":          "c9bafbe2089e7273cff374c4bd244b4576827af630ca935f0644a85c5b3e189f"
 			"20261201_pronto_admin_member": "84b2b01cf13827b9d35014e0f1a68f704869c9140cf1ef28287ca2b2476b317f"
 		}
 		arrived: {
@@ -1043,6 +1047,7 @@ code: pronto.#App & {
 				hatches: ["window-print", "print-checkout"]
 				paths: {
 					layout: {states: ["ready", "ready"], accepts: ["accept-print-layout"]}
+					memory: {states: ["ready", "ready"], accepts: ["accept-print-memory"]}
 				}
 			}
 			about: {
@@ -1056,7 +1061,7 @@ code: pronto.#App & {
 			}
 			// Landing pages for search ads, one per keyword theme: reached from an
 			// ad, never from the strip.
-			for name, title in {kids: "Picture Flashcards for Kids", teachers: "Classroom Flashcards", printed: "Printed Picture Cards"} {
+			for name, title in {kids: "Picture Flashcards for Kids", teachers: "Classroom Flashcards", printed: "Printed Picture Cards", memory: "Printable Memory Game"} {
 				(name): {
 					files: shared: ["shell/shared/chrome-ready.css", "shell/shared/chrome.css", "shell/shared/nav.css", "shell/shared/landing.css"]
 					"title":   title
@@ -1523,6 +1528,7 @@ code: pronto.#App & {
 			"decision-draft-per-device": {}
 			"decision-deck-owner": {}
 			"decision-escape-hatches": {}
+			"decision-memory-game": {}
 		}
 		tests: {}
 	}
@@ -1971,16 +1977,19 @@ loop: surface: sayYaml: say: launch: {
 	}
 }
 
-loop: surface: checks: "unit": {
-	verb: "test"
-	cmds: ["\(pronto.#Platforms.rule); deno test \(_platformFlags) --allow-read --allow-env=BATTERY_REPORT_DIR,BATTERY_SEED,GITHUB_SHA tests/handlers.test.ts tests/delivery_handlers.test.ts tests/address_format.test.ts tests/acceptance-readiness.test.ts tests/localize_content.test.ts tests/cortex.test.ts"]
+_testSuites: tests: unit: {
+	seeded: false
+	env: ["BATTERY_REPORT_DIR"]
+	srcs: [
+		for f in _handlerInputs {f},
+		"tests/handlers.test.ts", "tests/delivery_handlers.test.ts", "tests/address_format.test.ts",
+		"tests/acceptance-readiness*.ts", "tests/localize_content.test.ts", "tests/cortex.test.ts",
+		"checkout-ui/address-format.ts", "commerce/address-formats.json", "effects/smollm3-draft.js",
+		"messages/**", "seed.cue", "migrations/baseline/010_machines.sql", ".pronto/airlock/effects.json",
+		".pronto/facts/read_mode.jsonl", ".pronto/verification/index.json", ".pronto/verification/row/**",
+	]
+	do: "\(_battery.check); deno test \(_battery.flags) --allow-read --allow-env=BATTERY_REPORT_DIR,BATTERY_SEED,GITHUB_SHA tests/handlers.test.ts tests/delivery_handlers.test.ts tests/address_format.test.ts tests/acceptance-readiness.test.ts tests/localize_content.test.ts tests/cortex.test.ts"
 	note: "each handler file is a value: evaluated, called with rows and an event, and its updates compared; the delivery handlers move only what an applied offer names"
-}
-
-loop: surface: checks: "effects": {
-	verb: "test"
-	cmds: ["\(pronto.#Platforms.rule); deno run --config ($pronto | path join deno.json) --frozen --allow-read --allow-env ($pronto | path join check-effects.ts) . --mecha $mecha"]
-	note: "every declared Airlock effect contract and bridge simulator scenario holds under deterministic examples and fault fuzzing"
 }
 
 build: (pronto.#DefaultBuild & {"code": code, "loop": loop, "cluster": cluster, "terminal": terminal}).out
@@ -1990,7 +1999,11 @@ build: checks: "acceptance": {
 	database: true
 	lake:     true
 	srcs: [
-		"tests/**",
+		"tests/deno.json",
+		"tests/acceptance.ts",
+		"tests/acceptance-readiness.ts",
+		"tests/host-*.ts",
+		"tests/shop-pdf.ts",
 		"messages/*.json",
 		"checkout-ui/deno.json",
 		"checkout-ui/host-adapter.ts",
@@ -2006,7 +2019,7 @@ build: checks: "acceptance": {
 		"shell/hatches/print-checkout.js",
 	]
 	cmds: [
-		"\(_batteryPlatforms); let z3 = (^mise which z3 --tool github:Z3Prover/z3@z3-4.15.4 | str trim); HOST_Z3_EXECUTABLE=$z3 SNAPCARDS_ACCEPTANCE_IN_CLUSTER=yes deno run --import-map \(_batteryImports) --config tests/deno.json --no-lock --allow-all --unsafely-ignore-certificate-errors=caddy,localhost,mailpit,checkout-simulator,prodigi-simulator,cloudprinter-simulator tests/acceptance.ts .",
+		"\(_battery.check); let z3 = (^mise which z3 --tool github:Z3Prover/z3@z3-4.15.4 | str trim); MECHA_Z3_EXECUTABLE=$z3 SNAPCARDS_ACCEPTANCE_IN_CLUSTER=yes deno run --import-map \(_battery.imports) --config tests/deno.json --no-lock --allow-all --unsafely-ignore-certificate-errors=caddy,localhost,mailpit,checkout-simulator,prodigi-simulator,cloudprinter-simulator tests/acceptance.ts .",
 	]
 	note: "walks the brief acceptance checklist against the running app via Playwright"
 }
@@ -2018,12 +2031,12 @@ _snapcardsRoot: {
 		id: "snapcards"
 		meta: host: "omnishell"
 		initial: "routing"
-		on: {for screenName in ["cards", "generate", "explore", "deck", "card", "print", "about", "kids", "teachers", "printed"] {
+		on: {for screenName in ["cards", "generate", "explore", "deck", "card", "print", "about", "kids", "teachers", "printed", "memory"] {
 			"route:\(screenName)": {target: ".\(screenName)", reenter: true}
 		}}
 		states: {
 			routing: {}
-			for screenName in ["cards", "generate", "explore", "deck", "card", "print", "about", "kids", "teachers", "printed"] {
+			for screenName in ["cards", "generate", "explore", "deck", "card", "print", "about", "kids", "teachers", "printed", "memory"] {
 				(screenName): {
 					meta: screen: screenName
 					if _rowActors[screenName+"Rows"] != _|_ {invoke: {src: screenName + "Rows"}}
@@ -2186,6 +2199,48 @@ _snapcardsRoot: {
 					}
 					event: {type: "click"}
 					expect: "result.updates[0].row.card_index == 0 && result.updates[0].row.front == 'capybara' && result.updates[0].row.hint == 'deck-1:puma'"
+				},
+			]
+		}
+		print_memory: {
+			machine:  "deck_press"
+			via:      "local"
+			handler:  "machines/print_memory.js"
+			writes: ["print_config.set_id", "print_config.game", "print_config.vendor"]
+			requires: "state.rows.print_config.exists(r, r.id == 'config')"
+			ensures: "drops non-click": "event.type == 'click' || result.updates.size() == 0"
+			examples: [
+				{
+					// A gallery deck: the row is the deck.
+					state: {
+						items: [{id: "353dbec9-1fda-ef60-5e48-aae070ab4c28", name: "Our Solar System"}]
+						rows: print_config: [{id: "config", set_id: "", game: "cards", vendor: "prodigi"}]
+					}
+					event: {type: "click", id: "353dbec9-1fda-ef60-5e48-aae070ab4c28"}
+					expect: "after.print_config[0].set_id == '353dbec9-1fda-ef60-5e48-aae070ab4c28' && after.print_config[0].game == 'memory' && after.print_config[0].vendor == 'print_at_home'"
+				},
+				{
+					// The end of play: the row is the session, which names its deck.
+					state: {
+						items: [{id: "session", set_id: "set-fruits"}]
+						rows: print_config: [{id: "config", set_id: "", game: "cards"}]
+					}
+					event: {type: "click", id: "session", from: "btn-completed-memory"}
+					expect: "after.print_config[0].set_id == 'set-fruits' && after.print_config[0].game == 'memory'"
+				},
+				{
+					// A landing topic: the only row is the device, so the element id names the deck.
+					state: {
+						items: [{id: "device", key: "", theme: "auto"}]
+						rows: print_config: [{id: "config", set_id: "", game: "cards"}]
+					}
+					event: {type: "click", id: "device", from: "memory-4b1e3f27-d84c-0335-59bd-65fbf67c1185"}
+					expect: "after.print_config[0].set_id == '4b1e3f27-d84c-0335-59bd-65fbf67c1185' && after.print_config[0].game == 'memory'"
+				},
+				{
+					state: rows: print_config: [{id: "config", set_id: "set-fruits", game: "cards"}]
+					event: {type: "keydown"}
+					expect: "result.updates.size() == 0"
 				},
 			]
 		}

@@ -1,7 +1,7 @@
 import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
-import { createDatabase } from "@bonisoft3/mecha/packages/mecha-browser/src/database.ts";
-import { browserTier } from "@bonisoft3/mecha/packages/mecha-browser/fence.ts";
+import { edgeDatabase } from "@bonisoft3/mecha/packages/machine-test/workerd.ts";
+import { pljsTier } from "@bonisoft3/mecha/packages/mecha-browser/fence.ts";
 import {
   databaseFixture,
   type FixtureDatabase,
@@ -70,9 +70,9 @@ async function loadBaselineScripts(): Promise<Script[]> {
 
 async function prepareBaseline(db: FixtureDatabase) {
   for (const { sql } of await baselineScripts()) {
-    await db.exec(browserTier(sql));
+    await db.exec(pljsTier(sql));
   }
-  await db.exec(browserTier(await boundedSql()));
+  await db.exec(pljsTier(await boundedSql()));
 }
 
 export async function upgradeScripts(): Promise<string[]> {
@@ -82,15 +82,16 @@ export async function upgradeScripts(): Promise<string[]> {
     "20261113_trigger_origin_reducers.sql",
     "20261114_card_count_bound.sql",
     "20261129_deck_created_at.sql",
+    "20261221_atomic_deck_and_liveness.sql",
   ].map(name => Deno.readTextFile(new URL(`../migrations/${name}`, import.meta.url))));
 }
 
 export async function upgrade(db: Pick<FixtureDatabase, "exec">) {
-  for (const sql of await upgradeScripts()) await db.exec(browserTier(sql));
+  for (const sql of await upgradeScripts()) await db.exec(pljsTier(sql));
 }
 
-const baseline = databaseFixture(createDatabase, prepareBaseline);
-const upgraded = databaseFixture(createDatabase, async (db) => {
+const baseline = databaseFixture(edgeDatabase, prepareBaseline);
+const upgraded = databaseFixture(edgeDatabase, async (db) => {
   await prepareBaseline(db);
   await upgrade(db);
 });

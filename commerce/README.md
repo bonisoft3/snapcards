@@ -1,12 +1,12 @@
 # Snapcards print commerce
 
 Print Studio has three vendors. **Print at home** is free: every option, the reader's
-own printer, no order. **Print shop** is free and writes nothing: one print dialog over
+own printer, no order. **Print shop** is free and writes nothing: one PDF download with
 one A6 face per page, front then back, in deck order, 111×154 mm standing or 154×111 mm
 lying as the reader's orientation says, with 3 mm
-bleed and no marks, which the reader saves as a PDF and takes to a shop with short text
+bleed, explicit TrimBox and BleedBox, and no marks. The reader takes it to a shop with short text
 saying what to ask for. Art and word stay 5 mm inside the trim on white. One image that
-fails fails the deck, with no dialog. In Brazil (`BR`), **Cloudprinter** prints and posts a
+fails fails the deck, with no download. In Brazil (`BR`), **Cloudprinter** prints and posts a
 domestic A6 landscape Wire-O spiral flip-deck (`textbook_co_a6_l_fc`, shipped via
 `Correios - SEDEX`); everywhere else (`AR`, `IL`, `US`, `GB`, `CN`, `IN`), **Prodigi** prints and
 posts one 6×4 in postcard per card.

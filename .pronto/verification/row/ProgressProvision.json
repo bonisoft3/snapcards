@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "kind": "row",
+  "name": "ProgressProvision",
+  "declaration": {
+    "name": "ProgressProvision",
+    "ir": "ProgressProvision",
+    "entity": "CardSet",
+    "guards": {},
+    "level": "replicated",
+    "hatches": [
+      "generation-slot-bootstrap"
+    ],
+    "on": {
+      "insert": {
+        "actions": [
+          {
+            "effect": {
+              "op": "ensure",
+              "table": "deck_progress",
+              "values": {
+                "id": {
+                  "raw": "NEW.id"
+                },
+                "run": {
+                  "raw": "CASE WHEN NEW.cover_emoji = '🎨' AND NEW.device <> '' AND NEW.count > 0 THEN\n  'run-' || (GREATEST(\n    COALESCE((SELECT max(substring(p.run FROM 5)::integer) FROM public.deck_progress p JOIN public.card_set cs ON cs.id = p.id WHERE cs.device = NEW.device AND p.run ~ '^run-[1-9][0-9]*$'), 0),\n    COALESCE((SELECT max((regexp_match(f.hint, '(?:^|\\|)run-([0-9]+)(?:\\||$)'))[1]::integer) FROM public.flashcard f JOIN public.card_set cs ON cs.id = f.set_id WHERE cs.device = NEW.device), 0),\n    COALESCE((SELECT max((regexp_match(g.region, 'run-([0-9]+)$'))[1]::integer) FROM public.generation_draft g WHERE g.id IN (NEW.device || ':draft-cheap', NEW.device || ':draft-heavy')), 0)\n  ) + 1)\nELSE 'run-0' END"
+                },
+                "status": "drafting"
+              }
+            }
+          },
+          {
+            "hatch": {
+              "name": "generation-slot-bootstrap",
+              "call": "snapcards_bootstrap_generation",
+              "args": [
+                {
+                  "raw": "NEW.device"
+                },
+                {
+                  "raw": "NEW.locale"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}

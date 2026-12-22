@@ -49,6 +49,9 @@
 {"screen":"kids","table":"device","field":"theme","state":"auto"}
 {"screen":"kids","table":"device","field":"theme","state":"light"}
 {"screen":"kids","table":"device","field":"theme","state":"dark"}
+{"screen":"memory","table":"device","field":"theme","state":"auto"}
+{"screen":"memory","table":"device","field":"theme","state":"light"}
+{"screen":"memory","table":"device","field":"theme","state":"dark"}
 {"screen":"print","table":"device","field":"theme","state":"auto"}
 {"screen":"print","table":"device","field":"theme","state":"light"}
 {"screen":"print","table":"device","field":"theme","state":"dark"}
@@ -62,6 +65,12 @@
 {"screen":"print","table":"print_config","field":"vendor","state":"prodigi"}
 {"screen":"print","table":"print_config","field":"stock","state":"gloss"}
 {"screen":"print","table":"print_config","field":"stock","state":"mohawk"}
+{"screen":"print","table":"print_config","field":"game","state":"cards"}
+{"screen":"print","table":"print_config","field":"game","state":"memory"}
+{"screen":"print","table":"print_config","field":"pairs","state":"word"}
+{"screen":"print","table":"print_config","field":"pairs","state":"picture"}
+{"screen":"print","table":"print_config","field":"backs","state":"no"}
+{"screen":"print","table":"print_config","field":"backs","state":"yes"}
 {"screen":"print","table":"print_config","field":"paper","state":"a4"}
 {"screen":"print","table":"print_config","field":"paper","state":"letter"}
 {"screen":"print","table":"print_config","field":"orientation","state":"portrait"}

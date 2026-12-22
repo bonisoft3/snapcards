@@ -87,6 +87,39 @@
       "name": "stock",
       "type": "string",
       "required": true
+    },
+    {
+      "default": "cards",
+      "defaulted": true,
+      "enum": [
+        "cards",
+        "memory"
+      ],
+      "name": "game",
+      "type": "string",
+      "required": true
+    },
+    {
+      "default": "word",
+      "defaulted": true,
+      "enum": [
+        "word",
+        "picture"
+      ],
+      "name": "pairs",
+      "type": "string",
+      "required": true
+    },
+    {
+      "default": "no",
+      "defaulted": true,
+      "enum": [
+        "no",
+        "yes"
+      ],
+      "name": "backs",
+      "type": "string",
+      "required": true
     }
   ]
 }

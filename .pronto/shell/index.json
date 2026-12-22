@@ -126,6 +126,10 @@
         "route:printed": {
           "reenter": true,
           "target": ".printed"
+        },
+        "route:memory": {
+          "reenter": true,
+          "target": ".memory"
         }
       },
       "states": {
@@ -314,6 +318,26 @@
           },
           "meta": {
             "screen": "printed"
+          },
+          "states": {
+            "loading": {
+              "invoke": {
+                "src": "navigate",
+                "onDone": "ready",
+                "onError": "failed"
+              }
+            },
+            "ready": {},
+            "failed": {}
+          }
+        },
+        "memory": {
+          "initial": "loading",
+          "invoke": {
+            "src": "memoryRows"
+          },
+          "meta": {
+            "screen": "memory"
           },
           "states": {
             "loading": {
@@ -1972,6 +1996,54 @@
               }
             },
             {
+              "field": "game",
+              "initial": "cards",
+              "states": {
+                "cards": {
+                  "on": {
+                    "click@btn-print-game": "memory"
+                  }
+                },
+                "memory": {
+                  "on": {
+                    "click@btn-print-game": "cards"
+                  }
+                }
+              }
+            },
+            {
+              "field": "pairs",
+              "initial": "word",
+              "states": {
+                "word": {
+                  "on": {
+                    "click@btn-print-pairs": "picture"
+                  }
+                },
+                "picture": {
+                  "on": {
+                    "click@btn-print-pairs": "word"
+                  }
+                }
+              }
+            },
+            {
+              "field": "backs",
+              "initial": "no",
+              "states": {
+                "no": {
+                  "on": {
+                    "click@btn-print-backs": "yes"
+                  }
+                },
+                "yes": {
+                  "on": {
+                    "click@btn-print-backs": "no"
+                  }
+                }
+              }
+            },
+            {
               "field": "paper",
               "initial": "a4",
               "states": {
@@ -2171,6 +2243,37 @@
             }
           }
         }
+      },
+      "memoryRows": {
+        "via": "rows",
+        "lifetime": "attachment",
+        "screen": "memory",
+        "charts": {
+          "theme": {
+            "field": "theme",
+            "initial": "auto",
+            "states": {
+              "auto": {
+                "on": {
+                  "click@theme-light": "light",
+                  "click@theme-dark": "dark"
+                }
+              },
+              "light": {
+                "on": {
+                  "click@theme-auto": "auto",
+                  "click@theme-dark": "dark"
+                }
+              },
+              "dark": {
+                "on": {
+                  "click@theme-auto": "auto",
+                  "click@theme-light": "light"
+                }
+              }
+            }
+          }
+        }
       }
     }
   },
@@ -2191,6 +2294,9 @@
       "Statechart"
     ],
     "shell/handlers/play_restart.js": [
+      "Statechart"
+    ],
+    "shell/handlers/print_memory.js": [
       "Statechart"
     ],
     "shell/handlers/print_select.js": [
@@ -2259,7 +2365,7 @@
     },
     "print-checkout": {
       "src": "shell/hatches/print-checkout.js",
-      "note": "Draws each card's 6×4 in artwork on a canvas and uploads it, opens Checkout from the order row and shows its state; for a print shop, composes one A6 page per face for the browser's print dialog; Pages simulates the external services."
+      "note": "Draws each card's 6×4 in artwork on a canvas and uploads it, opens Checkout from the order row and shows its state; for a print shop, downloads a PDF with one A6 face per page and 3 mm bleed; Pages simulates the external services."
     }
   },
   "i18n": {
@@ -2377,6 +2483,7 @@
     "print",
     "about",
     "kids",
+    "memory",
     "printed",
     "teachers"
   ],

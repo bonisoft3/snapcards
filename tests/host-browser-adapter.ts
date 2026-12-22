@@ -1,17 +1,19 @@
+import { until, visualAssetsReady } from "@bonisoft3/omnishell/test/browser-wait.ts";
 import { hostClock, manualClockUrl, withManualClock } from "./host-clock.ts";
 import {
 	armCLS,
 	measureVisualState,
 } from "@bonisoft3/omnishell/check-visual.ts";
-import { PDFDocument } from "npm:@pdfme/pdf-lib@6.2.8";
+import { checkDeck, downloadDeck } from "./shop-pdf.ts";
 import assert from "node:assert/strict";
 import type { Browser, BrowserContext, Page } from "playwright";
 import type { JsonValue } from "@bonisoft3/mecha/packages/machine-test/battery.ts";
 import type {
 	MachineAssertion,
+	MachineTransition,
 	TestMachine,
 } from "@bonisoft3/mecha/packages/machine-test/test-machine.ts";
-import { browserOracle } from "./host-browser-oracles.ts";
+import { browserOracle, waitForOracle } from "./host-browser-oracles.ts";
 import {
 	checkoutPollReady,
 	type CommerceCheckout,
@@ -36,6 +38,7 @@ export function createHostBrowserAdapter(options: {
 	visualEvidence?(evidence: unknown, page: Page): Promise<void> | void;
 }) {
 	const actors = new Map<string, { context: BrowserContext; page: Page }>();
+	let shopFile: Uint8Array | undefined;
 	const memory = new Map<string, string | null>();
 	const errors: string[] = [];
 	let page: Page;
@@ -145,11 +148,18 @@ export function createHostBrowserAdapter(options: {
 		}
 		return { oracle: assertion.oracle, params };
 	}
-	async function wait(assertion: MachineAssertion) {
-		await page.waitForFunction(
-			browserOracle(assertion.oracle),
-			JSON.stringify({ ...query(assertion), wait: true }),
-		);
+	async function wait(assertion: MachineAssertion, step: string) {
+		const q = query(assertion);
+		await waitForOracle(page, q).catch(async (cause) => {
+			const observed = await page.evaluate(
+				browserOracle(assertion.oracle),
+				JSON.stringify(q),
+			).catch(() => null);
+			throw new Error(
+				`${step} did not settle on ${assertion.oracle}: ${JSON.stringify(observed)}`,
+				{ cause },
+			);
+		});
 	}
 	return {
 		async open(machine: TestMachine) {
@@ -166,7 +176,11 @@ export function createHostBrowserAdapter(options: {
 			input = record(machine.input);
 			await actor("owner");
 		},
-		async transition(operation: JsonValue) {
+		async transition(
+			operation: JsonValue,
+			transition: MachineTransition,
+			machine: TestMachine,
+		) {
 			const op = record(resolve(operation));
 			return await withManualClock(
 				() => page,
@@ -231,16 +245,7 @@ export function createHostBrowserAdapter(options: {
 								break;
 							case "measure-visual":
 								await options.ready(page);
-								await page.waitForFunction(() =>
-									document.fonts.status === "loaded" &&
-									Array.from(document.images).every((image) =>
-										image.complete
-									) &&
-									!document.getAnimations().some((animation) =>
-										animation.playState === "running" &&
-										animation.effect?.getTiming().iterations !== Infinity
-									)
-								);
+								await until(page, () => page.evaluate(visualAssetsReady), { label: "visual assets" });
 								visual = await measureVisualState(page, options.visualFloors);
 								await options.visualEvidence?.({
 									id: op.id,
@@ -262,10 +267,8 @@ export function createHostBrowserAdapter(options: {
 									op.milliseconds as number,
 								);
 								break;
-							case "after-print":
-								await page.evaluate(() =>
-									dispatchEvent(new Event("afterprint"))
-								);
+							case "download-deck":
+								shopFile = await downloadDeck(page);
 								break;
 							case "observe-print":
 								await page.evaluate(() => {
@@ -275,13 +278,19 @@ export function createHostBrowserAdapter(options: {
 									scope.__machinePrintCalls = 0;
 									globalThis.print = () => {
 										scope.__machinePrintCalls++;
+										globalThis.dispatchEvent(new Event("afterprint"));
 									};
 								});
 								break;
 							default:
 								throw Error(`Unknown host operation ${op.kind}`);
 						}}
-					if (op.settled) await wait(op.settled as unknown as MachineAssertion);
+					if (op.settled) {
+						await wait(
+							op.settled as unknown as MachineAssertion,
+							`${machine.id}/${transition.id}`,
+						);
+					}
 				},
 				op.clock as { kinds: string[]; maxAdvances: number } | undefined,
 				checkoutPollReady,
@@ -303,20 +312,8 @@ export function createHostBrowserAdapter(options: {
 					Number.isSafeInteger(count) && count > 0,
 					"Missing positive print card count",
 				);
-				const pdf = await PDFDocument.load(
-					await page.pdf({ preferCSSPageSize: true, printBackground: true }),
-				);
-				assert.equal(pdf.getPageCount(), count * Number(p.pagesPerCard));
-				for (const sheet of pdf.getPages()) {
-					assert.ok(
-						Math.abs(sheet.getWidth() - Number(p.widthMm) * 72 / 25.4) < 1,
-						"Printed page width",
-					);
-					assert.ok(
-						Math.abs(sheet.getHeight() - Number(p.heightMm) * 72 / 25.4) < 1,
-						"Printed page height",
-					);
-				}
+				assert.ok(shopFile);
+				await checkDeck(shopFile, count);
 			} else if (assertion.oracle.startsWith("commerce.")) {
 				assert.ok(
 					await commerce.assert(assertion.oracle, query(assertion).params),

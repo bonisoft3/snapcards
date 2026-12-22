@@ -1,0 +1,94 @@
+{
+  "version": 1,
+  "kind": "row",
+  "name": "ConversionOf_deck_created",
+  "declaration": {
+    "name": "ConversionOf_deck_created",
+    "ir": "ConversionOf_deck_created",
+    "entity": "CardSet",
+    "guards": {},
+    "level": "replicated",
+    "hatches": [],
+    "timing": "AFTER",
+    "on": {
+      "insert": {
+        "actions": {
+          "effect": {
+            "op": "ensure",
+            "table": "conversion",
+            "key": [
+              "name",
+              "key"
+            ],
+            "lock": {
+              "key": "'deck_created:' || (NEW.owner)::text",
+              "when": "(TG_OP = 'INSERT' AND NOT EXISTS (SELECT 1 FROM card_set d WHERE d.owner = NEW.owner AND d.id <> NEW.id)) AND (NEW.owner) IS NOT NULL AND (500) IS NOT NULL AND ('BRL') IS NOT NULL AND (NEW.owner) IS NOT NULL"
+            },
+            "rawWhere": "(TG_OP = 'INSERT' AND NOT EXISTS (SELECT 1 FROM card_set d WHERE d.owner = NEW.owner AND d.id <> NEW.id)) AND (NEW.owner) IS NOT NULL AND (500) IS NOT NULL AND ('BRL') IS NOT NULL AND (NEW.owner) IS NOT NULL AND NOT EXISTS (SELECT 1 FROM \"conversion\" WHERE \"name\" = 'deck_created' AND \"key\" = (NEW.owner)::text)",
+            "values": {
+              "id": {
+                "raw": "md5('deck_created:' || (NEW.owner)::text)::uuid"
+              },
+              "name": "deck_created",
+              "key": {
+                "raw": "(NEW.owner)::text"
+              },
+              "person": {
+                "raw": "(NEW.owner)::text"
+              },
+              "amount": {
+                "raw": "500"
+              },
+              "currency": {
+                "raw": "'BRL'"
+              },
+              "minor": true,
+              "at": {
+                "raw": "machine_clock()"
+              }
+            }
+          }
+        }
+      },
+      "update": {
+        "actions": {
+          "effect": {
+            "op": "ensure",
+            "table": "conversion",
+            "key": [
+              "name",
+              "key"
+            ],
+            "lock": {
+              "key": "'deck_created:' || (NEW.owner)::text",
+              "when": "(TG_OP = 'INSERT' AND NOT EXISTS (SELECT 1 FROM card_set d WHERE d.owner = NEW.owner AND d.id <> NEW.id)) AND (NEW.owner) IS NOT NULL AND (500) IS NOT NULL AND ('BRL') IS NOT NULL AND (NEW.owner) IS NOT NULL"
+            },
+            "rawWhere": "(TG_OP = 'INSERT' AND NOT EXISTS (SELECT 1 FROM card_set d WHERE d.owner = NEW.owner AND d.id <> NEW.id)) AND (NEW.owner) IS NOT NULL AND (500) IS NOT NULL AND ('BRL') IS NOT NULL AND (NEW.owner) IS NOT NULL AND NOT EXISTS (SELECT 1 FROM \"conversion\" WHERE \"name\" = 'deck_created' AND \"key\" = (NEW.owner)::text)",
+            "values": {
+              "id": {
+                "raw": "md5('deck_created:' || (NEW.owner)::text)::uuid"
+              },
+              "name": "deck_created",
+              "key": {
+                "raw": "(NEW.owner)::text"
+              },
+              "person": {
+                "raw": "(NEW.owner)::text"
+              },
+              "amount": {
+                "raw": "500"
+              },
+              "currency": {
+                "raw": "'BRL'"
+              },
+              "minor": true,
+              "at": {
+                "raw": "machine_clock()"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

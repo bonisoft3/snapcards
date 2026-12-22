@@ -336,9 +336,9 @@ export const businessCases: CortexCase[] = [
 		"business-advance-waits-for-last-card",
 		[count("count-short-deck")],
 		[{
-			id: "short-deck-does-not-claim-cheap-slot",
+			id: "short-deck-claims-cheap-slot-without-deadlock",
 			cel:
-				'rows.generation_draft.filter(x, x.id == "0123456789abcdef:draft-cheap" && x.status == "idle").size() == 1',
+				'rows.generation_draft.filter(x, x.id == "0123456789abcdef:draft-cheap" && x.status == "drafting" && x.set_id == "business-deck" && x.card_count == 3).size() == 1',
 		}],
 		[slots(), deck(), cards("business-deck", 2)],
 	),
@@ -687,6 +687,230 @@ export const businessCases: CortexCase[] = [
 					"rows.effects.size() == rows.business_effect_keys.size() && rows.effects.all(effect, rows.business_effect_keys.exists(before, before.key == effect.key)) && rows.business_effect_keys.all(before, rows.effects.exists(effect, effect.key == before.key))",
 			},
 		],
+	),
+	caseOf(
+		"business-atomic-deck-insert-materializes-cards",
+		[
+			advance("advance-atomic"),
+			text("cheap"),
+			advance("advance-heavy"),
+			text("heavy"),
+			settle("settle-m-1-2", "illustrate-card", { id: "card-atomic-deck-1:2" }, "done", { image: png }),
+			settle("settle-m-2-2", "illustrate-card", { id: "card-atomic-deck-2:2" }, "done", { image: png }),
+			settle("settle-m-3-2", "illustrate-card", { id: "card-atomic-deck-3:2" }, "done", { image: png }),
+			count("count-m-2"),
+			settle("settle-m-1-3", "illustrate-card", { id: "card-atomic-deck-1:3" }, "done", { image: png }),
+			settle("settle-m-2-3", "illustrate-card", { id: "card-atomic-deck-2:3" }, "done", { image: png }),
+			settle("settle-m-3-3", "illustrate-card", { id: "card-atomic-deck-3:3" }, "done", { image: png }),
+			count("count-m-3"),
+		],
+		[
+			{
+				id: "atomic-deck-materialized-and-done",
+				cel:
+					'rows.flashcard.filter(x, x.set_id == "atomic-deck").size() == 3 && rows.deck_progress.exists(x, x.id == "atomic-deck" && x.status == "done")',
+			},
+		],
+		[slots(), deck("atomic-deck", device, 3)],
+	),
+	caseOf(
+		"business-stuck-partial-deck-heals",
+		[
+			advance("advance-partial"),
+			settle(
+				"settle-partial-cheap",
+				"smollm3-draft",
+				{ id: `${device}:draft-cheap` },
+				"done",
+				{ cards_json: JSON.stringify(["Uno", "Dos", "Tres", "Cuatro", "Cinco"].map((word) => ({ word, emoji: "🧪" }))) },
+			),
+		],
+		[
+			{
+				id: "partial-deck-healed-to-expected-count",
+				cel:
+					'rows.flashcard.filter(x, x.set_id == "stuck-deck").size() == 5 && rows.flashcard.exists(x, x.id == "card-stuck-deck-1" && x.front == "Uno") && rows.card_art.filter(x, x.set_id == "stuck-deck" && x.level == 2).size() == 5',
+			},
+		],
+		[
+			slots(),
+			deck("stuck-deck", device, 5),
+			sql(
+				"seed-single-placeholder",
+				"INSERT INTO flashcard (id, set_id, front, back, hint, difficulty, emoji, color) VALUES ('card-stuck-deck-1', 'stuck-deck', 'Formulación · Origen', '', 'run-1', 'easy', '🧭', '#FED7AA')",
+			),
+		],
+	),
+	caseOf(
+		"business-empty-deck-failure-sets-progress-failed",
+		[
+			advance("advance-empty-fail"),
+			text("cheap", "failed"),
+		],
+		[
+			{
+				id: "empty-deck-failed-progress",
+				cel:
+					'rows.flashcard.filter(x, x.set_id == "empty-fail-deck").size() == 0 && rows.deck_progress.exists(x, x.id == "empty-fail-deck" && x.status == "failed")',
+			},
+		],
+		[slots(), deck("empty-fail-deck", device, 3)],
+	),
+	caseOf(
+		"business-drafting-timer-expires-to-failed",
+		[
+			sql(
+				"fire-drafting-timeout",
+				`INSERT INTO public.machine_timer_tick (id, schedule, tick_at, late, machine, "row", state, delay)
+				 SELECT gen_random_uuid(), s.name, s.due_at, false, 'DeckProgressMachine',
+				   jsonb_build_object('id', 'timeout-deck'), 'drafting', '600000'
+				 FROM public.schedule s
+				 WHERE s.emits_entity = 'machine_timer_tick'
+				   AND s.emits_values @> jsonb_build_object('machine', 'DeckProgressMachine', 'row', jsonb_build_object('id', 'timeout-deck'), 'state', 'drafting', 'delay', '600000')
+				 LIMIT 1`,
+			),
+		],
+		[
+			{
+				id: "stalled-drafting-times-out-to-failed",
+				cel: 'rows.deck_progress.exists(x, x.id == "timeout-deck" && x.status == "failed")',
+			},
+		],
+		[deck("timeout-deck", device, 3)],
+	),
+	caseOf(
+		"business-delete-card-decrements-deck-count",
+		[
+			sql("delete-one-card", "DELETE FROM public.flashcard WHERE id = 'business-deck-1'"),
+		],
+		[
+			{
+				id: "card-count-synced-server-side",
+				cel: 'rows.card_set.exists(x, x.id == "business-deck" && x.count == 2)',
+			},
+		],
+	),
+	caseOf(
+		"business-failed-empty-deck-is-not-reclaimed",
+		[
+			advance("advance-first-empty"),
+			text("cheap", "failed"),
+			advance("advance-second-empty"),
+			text("cheap", "failed"),
+			advance("advance-after-both-failed"),
+		],
+		[
+			{
+				id: "failed-empty-decks-stay-failed-without-looping",
+				cel:
+					'rows.effects.filter(x, x.effect == "smollm3-draft").size() == 2 && rows.deck_progress.exists(x, x.id == "empty-fail-1" && x.status == "failed") && rows.deck_progress.exists(x, x.id == "empty-fail-2" && x.status == "failed")',
+			},
+		],
+		[slots(), deck("empty-fail-1", device, 3), deck("empty-fail-2", device, 3)],
+	),
+	caseOf(
+		"business-level-timeout-settles-without-reopening",
+		[
+			settle("draw-first-art", "illustrate-card", { id: "level-timeout-deck-1:2" }, "done", { image: png }),
+			count("seed-deck-level"),
+			sql(
+				"fire-level-timeout",
+				`INSERT INTO public.machine_timer_tick (id, schedule, tick_at, late, machine, "row", state, delay)
+				 SELECT gen_random_uuid(), s.name, s.due_at, false, 'DeckLevelMachine',
+				   jsonb_build_object('id', 'level-timeout-deck:2'), 'running', '1800000'
+				 FROM public.schedule s
+				 WHERE s.emits_entity = 'machine_timer_tick'
+				   AND s.emits_values @> jsonb_build_object('machine', 'DeckLevelMachine', 'row', jsonb_build_object('id', 'level-timeout-deck:2'), 'state', 'running', 'delay', '1800000')
+				 LIMIT 1`,
+			),
+			count("recount-after-level-timeout"),
+			settle("late-second-art", "illustrate-card", { id: "level-timeout-deck-2:2" }, "done", { image: png }),
+			count("recount-after-late-art"),
+		],
+		[
+			{
+				id: "timed-out-level-stays-partial-after-late-art-and-recount",
+				cel:
+					'rows.deck_level.exists(x, x.id == "level-timeout-deck:2" && x.status == "partial" && x.pending == 0 && x.drawn == 2 && x.failed == 1) && rows.card_art.filter(x, x.set_id == "level-timeout-deck" && x.level == 2 && x.status == "pending").size() == 1',
+			},
+		],
+		[
+			slots(),
+			deck("level-timeout-deck", device, 3),
+			cards("level-timeout-deck", 3),
+			sql(
+				"seed-stalled-level-art",
+				`INSERT INTO card_art (id, card_id, set_id, run, level, position, status, detail) VALUES
+				 ('level-timeout-deck-1:2', 'level-timeout-deck-1', 'level-timeout-deck', 'run-1', 2, 1, 'waiting', ''),
+				 ('level-timeout-deck-2:2', 'level-timeout-deck-2', 'level-timeout-deck', 'run-1', 2, 2, 'waiting', ''),
+				 ('level-timeout-deck-3:2', 'level-timeout-deck-3', 'level-timeout-deck', 'run-1', 2, 3, 'waiting', '')`,
+			),
+		],
+	),
+	caseOf(
+		"business-late-success-after-drafting-timeout-reconciles",
+		[
+			advance("advance-late-deck"),
+			sql(
+				"fire-drafting-timeout-before-receipt",
+				`INSERT INTO public.machine_timer_tick (id, schedule, tick_at, late, machine, "row", state, delay)
+				 SELECT gen_random_uuid(), s.name, s.due_at, false, 'DeckProgressMachine',
+				   jsonb_build_object('id', 'late-deck'), 'drafting', '600000'
+				 FROM public.schedule s
+				 WHERE s.emits_entity = 'machine_timer_tick'
+				   AND s.emits_values @> jsonb_build_object('machine', 'DeckProgressMachine', 'row', jsonb_build_object('id', 'late-deck'), 'state', 'drafting', 'delay', '600000')
+				 LIMIT 1`,
+			),
+			text("cheap"),
+			advance("advance-late-heavy"),
+			text("heavy"),
+			settle("late-1-2", "illustrate-card", { id: "card-late-deck-1:2" }, "done", { image: png }),
+			settle("late-2-2", "illustrate-card", { id: "card-late-deck-2:2" }, "done", { image: png }),
+			settle("late-3-2", "illustrate-card", { id: "card-late-deck-3:2" }, "done", { image: png }),
+			count("count-late-2"),
+			settle("late-1-3", "illustrate-card", { id: "card-late-deck-1:3" }, "done", { image: png }),
+			settle("late-2-3", "illustrate-card", { id: "card-late-deck-2:3" }, "done", { image: png }),
+			settle("late-3-3", "illustrate-card", { id: "card-late-deck-3:3" }, "done", { image: png }),
+			count("count-late-3"),
+		],
+		[
+			{
+				id: "late-success-reconciles-to-done",
+				cel: 'rows.deck_progress.exists(x, x.id == "late-deck" && x.status == "done")',
+			},
+		],
+		[slots(), deck("late-deck", device, 3)],
+	),
+	caseOf(
+		"business-drawn2-failed-timeout-stays-failed",
+		[
+			sql(
+				"seed-failed-level2",
+				`INSERT INTO card_art (id, card_id, set_id, run, level, position, status, detail) VALUES
+				 ('drawn2-fail-deck-1:2', 'drawn2-fail-deck-1', 'drawn2-fail-deck', 'run-1', 2, 1, 'waiting', 'refused'),
+				 ('drawn2-fail-deck-2:2', 'drawn2-fail-deck-2', 'drawn2-fail-deck', 'run-1', 2, 2, 'waiting', 'refused'),
+				 ('drawn2-fail-deck-3:2', 'drawn2-fail-deck-3', 'drawn2-fail-deck', 'run-1', 2, 3, 'waiting', 'refused')`,
+			),
+			count("count-drawn2-failed"),
+			sql(
+				"fire-drawn2-failed-timeout",
+				`INSERT INTO public.machine_timer_tick (id, schedule, tick_at, late, machine, "row", state, delay)
+				 SELECT gen_random_uuid(), s.name, s.due_at, false, 'DeckProgressMachine',
+				   jsonb_build_object('id', 'drawn2-fail-deck'), 'drawn2_failed', '1800000'
+				 FROM public.schedule s
+				 WHERE s.emits_entity = 'machine_timer_tick'
+				   AND s.emits_values @> jsonb_build_object('machine', 'DeckProgressMachine', 'row', jsonb_build_object('id', 'drawn2-fail-deck'), 'state', 'drawn2_failed', 'delay', '1800000')
+				 LIMIT 1`,
+			),
+			advance("advance-after-drawn2-failed-timeout"),
+		],
+		[
+			{
+				id: "drawn2-failed-timeout-does-not-reopen",
+				cel: 'rows.deck_progress.exists(x, x.id == "drawn2-fail-deck" && x.status == "failed")',
+			},
+		],
+		[slots(), deck("drawn2-fail-deck", device, 3), cards("drawn2-fail-deck", 3)],
 	),
 ];
 

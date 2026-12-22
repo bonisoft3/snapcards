@@ -1,3 +1,4 @@
+import { until } from "@bonisoft3/omnishell/test/browser-wait.ts";
 import type { Page } from "playwright";
 import { PDFDocument } from "npm:@pdfme/pdf-lib@6.2.8";
 import { prontoReady } from "./acceptance-readiness.ts";
@@ -25,11 +26,7 @@ async function baseUrl(appDir: string): Promise<string> {
 
 async function waitForPronto(page: Page): Promise<void> {
 	try {
-		await page.waitForFunction(
-			prontoReady,
-			null,
-			{ timeout: 30000 },
-		);
+		await until(page, () => page.evaluate(prontoReady), { label: "Pronto readiness" });
 	} catch (error) {
 		const state = await page.evaluate(() => ({
 			url: location.href,

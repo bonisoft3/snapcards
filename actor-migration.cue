@@ -29,3 +29,6 @@ code: state: migrations: "20261121_after_engines": operations: [{sql: up: _after
 code: state: migrations: "20261129_strict_engines": operations: [{sql: up: _strictEngines}]
 code: state: migrations: "20261130_ses_engines": operations: [{sql: up: _sesEngines}]
 code: state: migrations: "20261205_cached_engines": operations: [{sql: up: _cachedEngines}]
+
+_endInvocation: _ @embed(file="migrations/20261218_end_invocation.sql", type=text)
+code: state: migrations: "20261218_end_invocation": operations: [{sql: {onComplete: true, up: _endInvocation}}]

@@ -489,7 +489,7 @@ machine  ProgressProvision **level** replicated **delivery** unspecified
 
 | event | guards | actions |
 | --- | --- | --- |
-| AFTER insert | — | `[{"effect":{"op":"ensure","table":"deck_progress","values":{"id":{"raw":"NEW.id"},"run":"run-0","status":"drafting"}}},{"hatch":{"name":"generation-slot-bootstrap","call":"snapcards_bootstrap_generation","args":[{"raw":"NEW.device"},{"raw":"NEW.locale"}]}}]` |
+| AFTER insert | — | `[{"effect":{"op":"ensure","table":"deck_progress","values":{"id":{"raw":"NEW.id"},"run":{"raw":"CASE WHEN NEW.cover_emoji = '🎨' AND NEW.device <> '' AND NEW.count > 0 THEN\n 'run-' \|\| (GREATEST(\n COALESCE((SELECT max(substring(p.run FROM 5)::integer) FROM public.deck_progress p JOIN public.card_set cs ON cs.id = p.id WHERE cs.device = NEW.device AND p.run ~ '^run-[1-9][0-9]*$'), 0),\n COALESCE((SELECT max((regexp_match(f.hint, '(?:^\|\\\|)run-([0-9]+)(?:\\\|\|$)'))[1]::integer) FROM public.flashcard f JOIN public.card_set cs ON cs.id = f.set_id WHERE cs.device = NEW.device), 0),\n COALESCE((SELECT max((regexp_match(g.region, 'run-([0-9]+)$'))[1]::integer) FROM public.generation_draft g WHERE g.id IN (NEW.device \|\| ':draft-cheap', NEW.device \|\| ':draft-heavy')), 0)\n ) + 1)\nELSE 'run-0' END"},"status":"drafting"}}},{"hatch":{"name":"generation-slot-bootstrap","call":"snapcards_bootstrap_generation","args":[{"raw":"NEW.device"},{"raw":"NEW.locale"}]}}]` |
 
  
 
@@ -1447,8 +1447,13 @@ seed: [0]
 durability: "device"
 level: "ephemeral"
 server: false
-writers [1]
+writers [2]
   0 {3}
+    by: "memory"
+    kind: "screen"
+    ops [1]
+      0: "reduce"
+  1 {3}
     by: "Device-theme"
     kind: "chart"
     ops [1]
@@ -1485,7 +1490,7 @@ validations none
 
  
 
-derived **writers** chart:Device-theme update **read** — **roles** anon · app\_user · service **ir** required  
+derived **writers** screen:memory reduce, chart:Device-theme update **read** — **roles** anon · app\_user · service **ir** required  
 
 <details><summary>the platform’s columns</summary>
 
@@ -2291,9 +2296,9 @@ Singleton study desk projection (`id == 'session'`) tracking active deck, curren
 
 
 
-**durability** tab **access** — **id** 0xbf5e4d3c2b1a0987 **level** ephemeral **delivery** exactly-once  9 fields · 0 referrers · 7 machines  
+**durability** tab **access** — **id** 0xbf5e4d3c2b1a0987 **level** ephemeral **delivery** exactly-once  12 fields · 0 referrers · 10 machines  
 
-fields id*pk* set\_id paper*⚙* card\_size*⚙* layout*⚙* cut\_lines*⚙* orientation*⚙* vendor*⚙* stock*⚙*  
+fields id*pk* set\_id paper*⚙* card\_size*⚙* layout*⚙* cut\_lines*⚙* orientation*⚙* vendor*⚙* stock*⚙* game*⚙* pairs*⚙* backs*⚙*  
 
 <details><summary>all fields, with their metadata</summary>
 
@@ -2308,6 +2313,9 @@ fields id*pk* set\_id paper*⚙* card\_size*⚙* layout*⚙* cut\_lines*⚙* ori
 | 7 | orientation | string | machine | this in \['portrait', 'landscape'\] | Page orientation |
 | 8 | vendor | string | machine | this in \['print\_at\_home', 'print\_shop', 'prodigi'\] |  |
 | 9 | stock | string | machine | this in \['gloss', 'mohawk'\] |  |
+| 10 | game | string | machine | this in \['cards', 'memory'\] | Study cards, or a memory game of two tiles per card |
+| 11 | pairs | string | machine | this in \['word', 'picture'\] | A picture's partner tile: its word, or the picture again |
+| 12 | backs | string | machine | this in \['no', 'yes'\] | Whether a page of back pattern follows |
 
  
 
@@ -2332,7 +2340,7 @@ name: "PrintConfig"
 ir: "PrintConfig"
 table: "print_config"
 id: "0xbf5e4d3c2b1a0987"
-fields [9]
+fields [12]
   0 id
     name: "id"
     ordinal: 1
@@ -2405,11 +2413,38 @@ fields [9]
     pk: false
     required: true
     cel: "this in ['gloss', 'mohawk']"
+  9 game
+    name: "game"
+    ordinal: 10
+    retired: false
+    type: "string"
+    pk: false
+    required: true
+    default: "'cards'"
+    cel: "this in ['cards', 'memory']"
+  10 pairs
+    name: "pairs"
+    ordinal: 11
+    retired: false
+    type: "string"
+    pk: false
+    required: true
+    default: "'word'"
+    cel: "this in ['word', 'picture']"
+  11 backs
+    name: "backs"
+    ordinal: 12
+    retired: false
+    type: "string"
+    pk: false
+    required: true
+    default: "'no'"
+    cel: "this in ['no', 'yes']"
 seed: [1]
 durability: "tab"
 level: "ephemeral"
 server: false
-writers [7]
+writers [10]
   0 {3}
     by: "PrintConfig-vendor"
     kind: "chart"
@@ -2421,33 +2456,48 @@ writers [7]
     ops [1]
       0: "update"
   2 {3}
-    by: "PrintConfig-paper"
+    by: "PrintConfig-game"
     kind: "chart"
     ops [1]
       0: "update"
   3 {3}
-    by: "PrintConfig-orientation"
+    by: "PrintConfig-pairs"
     kind: "chart"
     ops [1]
       0: "update"
   4 {3}
-    by: "PrintConfig-card_size"
+    by: "PrintConfig-backs"
     kind: "chart"
     ops [1]
       0: "update"
   5 {3}
-    by: "PrintConfig-layout"
+    by: "PrintConfig-paper"
     kind: "chart"
     ops [1]
       0: "update"
   6 {3}
+    by: "PrintConfig-orientation"
+    kind: "chart"
+    ops [1]
+      0: "update"
+  7 {3}
+    by: "PrintConfig-card_size"
+    kind: "chart"
+    ops [1]
+      0: "update"
+  8 {3}
+    by: "PrintConfig-layout"
+    kind: "chart"
+    ops [1]
+      0: "update"
+  9 {3}
     by: "PrintConfig-cut_lines"
     kind: "chart"
     ops [1]
       0: "update"
 cel {3}
   checks {0}
-  enums {8}
+  enums {11}
     id [2]
       0: "config"
       1: "press"
@@ -2478,6 +2528,15 @@ cel {3}
     stock [2]
       0: "gloss"
       1: "mohawk"
+    game [2]
+      0: "cards"
+      1: "memory"
+    pairs [2]
+      0: "word"
+      1: "picture"
+    backs [2]
+      0: "no"
+      1: "yes"
   bounds {1}
     set_id {1}
       sizeMin: 1
@@ -2501,7 +2560,7 @@ validations none
 
  
 
-derived **writers** chart:PrintConfig-vendor update, chart:PrintConfig-stock update, chart:PrintConfig-paper update, chart:PrintConfig-orientation update, chart:PrintConfig-card\_size update, chart:PrintConfig-layout update, chart:PrintConfig-cut\_lines update **read** — **roles** anon · app\_user · service **ir** optional  
+derived **writers** chart:PrintConfig-vendor update, chart:PrintConfig-stock update, chart:PrintConfig-game update, chart:PrintConfig-pairs update, chart:PrintConfig-backs update, chart:PrintConfig-paper update, chart:PrintConfig-orientation update, chart:PrintConfig-card\_size update, chart:PrintConfig-layout update, chart:PrintConfig-cut\_lines update **read** — **roles** anon · app\_user · service **ir** optional  
 
 <details><summary>the platform’s columns</summary>
 
@@ -2520,6 +2579,24 @@ machine  PrintConfig · vendor **level** ephemeral **delivery** exactly-once
 machine  PrintConfig · stock **level** ephemeral **delivery** exactly-once  
 
 [Diagram](<ir.html#PrintConfig-stock>)
+
+ <a id="PrintConfig-game"></a><!-- data-kind="machine" data-of="PrintConfig" -->
+
+machine  PrintConfig · game **level** ephemeral **delivery** exactly-once  
+
+[Diagram](<ir.html#PrintConfig-game>)
+
+ <a id="PrintConfig-pairs"></a><!-- data-kind="machine" data-of="PrintConfig" -->
+
+machine  PrintConfig · pairs **level** ephemeral **delivery** exactly-once  
+
+[Diagram](<ir.html#PrintConfig-pairs>)
+
+ <a id="PrintConfig-backs"></a><!-- data-kind="machine" data-of="PrintConfig" -->
+
+machine  PrintConfig · backs **level** ephemeral **delivery** exactly-once  
+
+[Diagram](<ir.html#PrintConfig-backs>)
 
  <a id="PrintConfig-paper"></a><!-- data-kind="machine" data-of="PrintConfig" -->
 
@@ -2553,7 +2630,7 @@ machine  PrintConfig · cut\_lines **level** ephemeral **delivery** exactly-once
 
  
 
-Print Studio configuration row controlling paper stock (`a4`, `letter`), card size, imposition grid (`fold`, `duplex_h`, `duplex_v`, `2x2`, `3x3`), cutting guides, and sheet orientation.
+Print Studio configuration row controlling paper stock (`a4`, `letter`), card size, imposition grid (`fold`, `duplex_h`, `duplex_v`, `2x2`, `3x3`), cutting guides, sheet orientation, and at home what the sheet is: study cards, or a memory game whose pairs and backs it also holds ([why](<#decision-memory-game>)).
 
  
 
@@ -2566,6 +2643,9 @@ Print Studio configuration row controlling paper stock (`a4`, `letter`), card si
 | layout | string | `this in ['fold', 'duplex_h', 'duplex_v', '2x2', '3x3']` | — | Sheet imposition layout |
 | cut\_lines | string | `this in ['no', 'yes']` | — | Whether crop/cut lines render |
 | orientation | string | `this in ['portrait', 'landscape']` | — | Page orientation |
+| game | string | `this in ['cards', 'memory']` | `cards` | Study cards, or a memory game of two tiles per card |
+| pairs | string | `this in ['word', 'picture']` | `word` | A picture's partner tile: its word, or the picture again |
+| backs | string | `this in ['no', 'yes']` | `no` | Whether a page of back pattern follows |
 
  <a id="LocalizedDeck"></a><!-- data-kind="entity" -->
 
@@ -3121,7 +3201,7 @@ seed: [0]
 level: "compensable"
 read: "lazy"
 server: true
-writers [2]
+writers [3]
   0 {3}
     by: "CardArtMachine"
     kind: "machine"
@@ -3129,6 +3209,11 @@ writers [2]
       0: "update"
   1 {3}
     by: "CardRedrawMachine"
+    kind: "machine"
+    ops [1]
+      0: "update"
+  2 {3}
+    by: "DeckLevelMachine"
     kind: "machine"
     ops [1]
       0: "update"
@@ -3191,7 +3276,7 @@ validations none
 
  
 
-derived **writers** machine:CardArtMachine update, machine:CardRedrawMachine update **read** lazy **roles** anon · app\_user · service **ir** required  
+derived **writers** machine:CardArtMachine update, machine:CardRedrawMachine update, machine:DeckLevelMachine update **read** lazy **roles** anon · app\_user · service **ir** required  
 
 <details><summary>the platform’s columns</summary>
 
@@ -3349,13 +3434,18 @@ seed: [0]
 level: "compensable"
 read: "lazy"
 server: true
-writers [2]
+writers [3]
   0 {3}
     by: "generate"
     kind: "screen"
     ops [1]
       0: "reduce"
   1 {3}
+    by: "DeckProgressMachine"
+    kind: "machine"
+    ops [1]
+      0: "update"
+  2 {3}
     by: "DeckLevelMachine"
     kind: "machine"
     ops [1]
@@ -3418,7 +3508,7 @@ validations none
 
  
 
-derived **writers** screen:generate reduce, machine:DeckLevelMachine update **read** lazy **roles** anon · app\_user · service **ir** required  
+derived **writers** screen:generate reduce, machine:DeckProgressMachine update, machine:DeckLevelMachine update **read** lazy **roles** anon · app\_user · service **ir** required  
 
 <details><summary>the platform’s columns</summary>
 
@@ -5068,7 +5158,7 @@ On the edge, keeps what deck-cover keeps in a container (`migrations/20261108_de
 
 
 
-**entities:** [CardSet](<#CardSet>), [CardTranslation](<#CardTranslation>), [DeckStats](<#DeckStats>), [DeckTranslation](<#DeckTranslation>), [Device](<#Device>), [Favorite](<#Favorite>), [Flashcard](<#Flashcard>), [GenerationDraft](<#GenerationDraft>), [GenerationForm](<#GenerationForm>), [LocalizedCard](<#LocalizedCard>), [LocalizedDeck](<#LocalizedDeck>), [Me](<#Me>), [PlaySession](<#PlaySession>), [PrintConfig](<#PrintConfig>)
+**entities:** [CardSet](<#CardSet>), [CardTranslation](<#CardTranslation>), [DeckProgress](<#DeckProgress>), [DeckStats](<#DeckStats>), [DeckTranslation](<#DeckTranslation>), [Device](<#Device>), [Favorite](<#Favorite>), [Flashcard](<#Flashcard>), [GenerationDraft](<#GenerationDraft>), [GenerationForm](<#GenerationForm>), [LocalizedCard](<#LocalizedCard>), [LocalizedDeck](<#LocalizedDeck>), [Me](<#Me>), [PlaySession](<#PlaySession>), [PrintConfig](<#PrintConfig>)
 
 
 
@@ -5276,11 +5366,11 @@ Host-DOM hatch [window-print](<#window-print>) · **delivery** unspecified  · c
 
  
 
-Host-DOM hatch [print-checkout](<#print-checkout>) · **delivery** unspecified  · Draws each card's 6×4 in artwork on a canvas and uploads it, opens Checkout from the order row and shows its state; for a print shop, composes one A6 page per face for the browser's print dialog; Pages simulates the external services.
+Host-DOM hatch [print-checkout](<#print-checkout>) · **delivery** unspecified  · Draws each card's 6×4 in artwork on a canvas and uploads it, opens Checkout from the order row and shows its state; for a print shop, downloads a PDF with one A6 face per page and 3 mm bleed; Pages simulates the external services.
 
  
 
-The physical printing press. Its first control is the vendor. Print shop is free and needs no server: it downloads a PDF of one A6 face per page, with bleed and page boxes, and gives the reader the text to hand the shop. Print at home imposes cards onto A4 or Letter sheets in fold, duplex, `2x2`, or `3x3` grids with crop marks and cutting guides. Prodigi prints and posts one 6×4 in postcard per card: the other controls lock with their reason, stock is the one choice, and the preview shows each card's front and back.
+The physical printing press. Its first control is the vendor. Print shop is free and needs no server: it downloads a PDF of one A6 face per page, with bleed and page boxes, and gives the reader the text to hand the shop. Print at home imposes cards onto A4 or Letter sheets in fold, duplex, `2x2`, or `3x3` grids with crop marks and cutting guides, or, as a memory game, lays each card out as two square tiles, its picture and its word or its picture twice, 24, 12, 6 or 2 to an A4 sheet, with an optional page of continuous pattern for the other side. A memory-game link on a gallery deck, a finished deck, the end of play or the memory landing opens this screen on that deck in that mode. Prodigi prints and posts one 6×4 in postcard per card: the other controls lock with their reason, stock is the one choice, and the preview shows each card's front and back.
 
  
 
@@ -5293,7 +5383,7 @@ print-ready — A4/Letter imposition sheet preview with dashed crop marks and 2�
  <!-- data-kind="paths" data-of="print" -->
 
 ```json
-{"layout": {"states": ["ready", "ready"], "accepts": ["accept-print-layout"]}, "checkout": {"states": ["ready", "ready"], "accepts": ["accept-print-checkout"]}, "delivery": {"states": ["ready", "ready"], "accepts": ["accept-print-delivery"]}, "vendor": {"states": ["ready", "ready"], "accepts": ["accept-print-vendor"]}, "shop": {"states": ["ready", "ready"], "accepts": ["accept-print-shop"]}}
+{"layout": {"states": ["ready", "ready"], "accepts": ["accept-print-layout"]}, "checkout": {"states": ["ready", "ready"], "accepts": ["accept-print-checkout"]}, "delivery": {"states": ["ready", "ready"], "accepts": ["accept-print-delivery"]}, "vendor": {"states": ["ready", "ready"], "accepts": ["accept-print-vendor"]}, "shop": {"states": ["ready", "ready"], "accepts": ["accept-print-shop"]}, "memory": {"states": ["ready", "ready"], "accepts": ["accept-print-memory"]}}
 ```
 
  <a id="about"></a><!-- data-kind="screen" -->
@@ -5420,9 +5510,47 @@ printed-reading — headline, Create, the flip-deck and where it is delivered.
 {}
 ```
 
+ <a id="memory"></a><!-- data-kind="screen" -->
+
+### Printable Memory Game (/memory)
+
+
+
+![Printable Memory Game entity diagram](<.pronto/ir/neighbourhood-memory.svg>)
+
+
+
+**entities:** [Device](<#Device>)
+
+ 
+
+A search ad's landing page for a printable memory game: a headline, a sheet of picture and word tiles, then ready topics from the gallery, each opening Print Studio on that deck as a memory game, so a reader prints in two clicks without generating anything. How to print, cut and play follows, then Create for a topic not there. It reads no rows, so its document is written per locale at build; the strip does not list it.
+
+ 
+
+<a id="memory-reading"></a><!-- data-kind="state" data-of="memory" -->
+
+[Diagram](<ir.html#memory-reading>) 
+
+memory-reading — headline, a sheet of tiles, and ready topics that open Print Studio as a memory game.
+
+ <!-- data-kind="paths" data-of="memory" -->
+
+```json
+{}
+```
+
  <a id="decisions"></a>
 
 ## Decisions
+
+ <a id="decision-memory-game"></a><!-- data-kind="decision" -->
+
+### A memory game is a way to print a deck
+
+ 
+
+Parents and teachers search for a memory game to print, and every deck already holds its pairs: a picture and its word. Print at home gains what the sheet is, study cards or a memory game, rather than one more stop on the layout button, which a reader who came for the game would not find; the layouts keep their own button and hide while the game is chosen. The game prints each card as two square tiles beside each other, its picture and its word by default, since the press teaches words, or its picture twice for children who do not read yet. The back is optional: one page of continuous pattern, printed behind each sheet or glued on, so every cut tile has the same back with nothing to align, whatever the flip, the orientation or the text direction; without it, thick paper keeps the pictures hidden. Tile sizes reuse the card size control, read as 24, 12, 6 or 2 tiles to an A4 sheet. A reader arrives through `print_memory`, which sets the deck and the game together, from a gallery deck, a finished deck, the end of play and the memory landing, whose ready topics are the gallery's own decks; it also selects printing at home, where the game is. Rejected: per-tile backs (a duplex printer puts each back page behind the next front page, and a mirror depends on the flip and the text direction), a fourth layout (hidden in the cycle, and pairs and backs mean nothing to the other layouts), a separate game screen (the sheet is Print Studio's work), and a route parameter (the deck and the game are the tab's print row, which a click already sets).
 
  <a id="decision-delete-two-taps"></a><!-- data-kind="decision" -->
 

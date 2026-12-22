@@ -1,7 +1,5 @@
 import assert from "node:assert/strict";
-import { compileMachineCases } from "@bonisoft3/mecha/packages/machine-test/test-machine.ts";
-import { planBudgetedExecution } from "@bonisoft3/mecha/packages/machine-test/budgeted-execution-planner.ts";
-import { planNativeExecution } from "@bonisoft3/mecha/packages/machine-test/native-execution-planner.ts";
+import { planHostMachines } from "@bonisoft3/mecha/packages/machine-test/host-machine-battery.ts";
 import {
   hostGeneratedFuel,
   hostMachineCatalog,
@@ -10,30 +8,20 @@ import {
 import { partitionHostCatalog } from "./host-tier.ts";
 
 Deno.test("host authored histories remain mandatory at zero exploration fuel", async () => {
-  const path = Deno.env.get("CORTEX_Z3_EXECUTABLE");
-  if (!path) throw Error("CORTEX_Z3_EXECUTABLE is required");
+  const path = Deno.env.get("MECHA_Z3_EXECUTABLE");
+  if (!path) throw Error("MECHA_Z3_EXECUTABLE is required");
   const catalog = hostMachineCatalog();
-  const compiled = compileMachineCases(catalog.machines, catalog.cases);
-  const base = {
-    cases: compiled.cases,
-    obligations: [...new Set(compiled.cases.flatMap((test) => test.covers))]
-      .map((id) => ({ id, weight: id.startsWith("transition:") ? 1 : 0 })),
+  const options = {
+    executable: { path, version: "4.15.4" },
+    seed: "host-machines",
     workers: 1,
-    resources: {
-      openFuel: 2,
-      checkpointFuel: 1,
-      checkpointSize: 1,
-      storageBudget: 0,
-    },
+    obligationWeight: (id: string) => id.startsWith("transition:") ? 1 : 0,
   };
-  const solve = (input: Parameters<typeof planNativeExecution>[1]) =>
-    planNativeExecution({ path, version: "4.15.4" }, input);
-  const zero = await planBudgetedExecution(
-    { ...base, generatedFuelBudget: 0 },
-    solve,
-  );
+  const { compiled, plan: zero } = await planHostMachines(catalog, {
+    ...options, generatedFuelBudget: 0,
+  });
   assert.equal(zero.status, "sat");
-  if (zero.status !== "sat") throw Error("Expected a mandatory plan");
+  if (zero.status !== "sat" || !zero.budget) throw Error("Expected a mandatory plan");
   const required = compiled.cases.filter((test) =>
     test.selection === "mandatory"
   );
@@ -45,12 +33,11 @@ Deno.test("host authored histories remain mandatory at zero exploration fuel", a
     catalog.machines.length,
     "study checkpoints share one running history without browser snapshots",
   );
-  const funded = await planBudgetedExecution({
-    ...base,
-    generatedFuelBudget: 8,
-  }, solve);
+  const { plan: funded } = await planHostMachines(catalog, {
+    ...options, generatedFuelBudget: 8,
+  });
   assert.equal(funded.status, "sat");
-  if (funded.status !== "sat") throw Error("Expected a joint plan");
+  if (funded.status !== "sat" || !funded.budget) throw Error("Expected a joint plan");
   assert.equal(funded.budget.mandatoryFuel, zero.budget.mandatoryFuel);
   assert.ok(funded.score > zero.score);
   assert.ok(
@@ -84,8 +71,8 @@ Deno.test("host filtering and fuel reject accidental silent scope changes", () =
 });
 
 Deno.test("host tier partition separates linkedom and playwright catalogs with parity obligations", async () => {
-  const path = Deno.env.get("CORTEX_Z3_EXECUTABLE");
-  if (!path) throw Error("CORTEX_Z3_EXECUTABLE is required");
+  const path = Deno.env.get("MECHA_Z3_EXECUTABLE");
+  if (!path) throw Error("MECHA_Z3_EXECUTABLE is required");
   const partitioned = partitionHostCatalog(hostMachineCatalog());
   const linkedomMandatory = partitioned.linkedom.cases
     .filter((test) => test.selection === "mandatory")
@@ -121,42 +108,17 @@ Deno.test("host tier partition separates linkedom and playwright catalogs with p
     assert.deepEqual(demotedCase.covers, [`parity:${id}`]);
   }
 
-  const compiled = compileMachineCases(
-    partitioned.playwright.machines,
-    partitioned.playwright.cases,
-  );
-  const required = compiled.cases.filter((test) =>
-    test.selection === "mandatory"
-  );
-  const base = {
-    cases: compiled.cases,
-    obligations: [...new Set(compiled.cases.flatMap((test) => test.covers))]
-      .map((id) => ({
-        id,
-        weight: id.startsWith("transition:") ||
-            id.startsWith("visual:") ||
-            id.startsWith("parity:")
-          ? 1
-          : 0,
-      })),
+  const options = {
+    executable: { path, version: "4.15.4" },
+    seed: "host-tiers",
     workers: hostWorkers(undefined),
-    resources: {
-      openFuel: 2,
-      checkpointFuel: 1,
-      checkpointSize: 1,
-      storageBudget: 0,
-    },
-    requiredCases: required.map((test) => test.id),
+    obligationWeight: (id: string) => /^(transition|visual|parity):/.test(id) ? 1 : 0,
   };
-  const solve = (input: Parameters<typeof planNativeExecution>[1]) =>
-    planNativeExecution({ path, version: "4.15.4" }, input);
-
-  const zero = await planBudgetedExecution(
-    { ...base, generatedFuelBudget: 0 },
-    solve,
-  );
+  const { plan: zero } = await planHostMachines(partitioned.playwright, {
+    ...options, generatedFuelBudget: 0,
+  });
   assert.equal(zero.status, "sat");
-  if (zero.status !== "sat") throw Error("Expected mandatory Playwright plan");
+  if (zero.status !== "sat" || !zero.budget) throw Error("Expected mandatory Playwright plan");
   assert.equal(zero.cases.length, 49);
   assert.equal(zero.operations.opens, 13);
   assert.ok(
@@ -165,12 +127,11 @@ Deno.test("host tier partition separates linkedom and playwright catalogs with p
   );
   assert.equal(zero.budget.generatedFuel, 0);
 
-  const funded = await planBudgetedExecution(
-    { ...base, generatedFuelBudget: 8 },
-    solve,
-  );
+  const { plan: funded } = await planHostMachines(partitioned.playwright, {
+    ...options, generatedFuelBudget: 8,
+  });
   assert.equal(funded.status, "sat");
-  if (funded.status !== "sat") throw Error("Expected funded Playwright plan");
+  if (funded.status !== "sat" || !funded.budget) throw Error("Expected funded Playwright plan");
   assert.ok(
     funded.budget.generatedFuel > 0 && funded.budget.generatedFuel <= 8,
   );
@@ -178,24 +139,9 @@ Deno.test("host tier partition separates linkedom and playwright catalogs with p
   const single = partitionHostCatalog(
     hostMachineCatalog("mobile-header-controls-fit"),
   ).playwright;
-  const singleCompiled = compileMachineCases(single.machines, single.cases);
-  const singlePlan = await planBudgetedExecution(
-    {
-      cases: singleCompiled.cases,
-      obligations: [...new Set(singleCompiled.cases.flatMap((t) => t.covers))]
-        .map((id) => ({ id, weight: id.startsWith("transition:") ? 1 : 0 })),
-      workers: hostWorkers(undefined),
-      resources: {
-        openFuel: 2,
-        checkpointFuel: 1,
-        checkpointSize: 1,
-        storageBudget: 0,
-      },
-      requiredCases: ["mobile-header-controls-fit"],
-      generatedFuelBudget: 0,
-    },
-    solve,
-  );
+  const { plan: singlePlan } = await planHostMachines(single, {
+    ...options, requiredCase: "mobile-header-controls-fit", generatedFuelBudget: 0,
+  });
   assert.equal(singlePlan.status, "sat");
   if (singlePlan.status !== "sat") throw Error("Expected filtered Playwright plan");
   assert.equal(

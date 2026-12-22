@@ -80,6 +80,20 @@
     },
     "restart": "no"
   },
+  "bake": {
+    "platforms": [],
+    "tags": [],
+    "args": {},
+    "cache": {
+      "from": [
+        "type=registry,ref=registry.depot.dev/${DEPOT_PROJECT_ID:-f5k5087x1b}:snapcards-bake-cache-v1-${CACHE_SCOPE:-unscoped}-seed-blobs",
+        "type=registry,ref=registry.depot.dev/${DEPOT_PROJECT_ID:-f5k5087x1b}:snapcards-bake-cache-v1-${CACHE_SCOPE_FALLBACK:-unscoped}-seed-blobs"
+      ],
+      "to": [
+        "type=registry,ref=registry.depot.dev/${DEPOT_PROJECT_ID:-f5k5087x1b}:snapcards-bake-cache-v1-${CACHE_SCOPE:-unscoped}-seed-blobs,mode=min,image-manifest=true,oci-mediatypes=true,compression=zstd,compression-level=3"
+      ]
+    }
+  },
   "process-compose": {
     "activate": "mise x --"
   },

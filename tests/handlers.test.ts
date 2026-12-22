@@ -177,16 +177,21 @@ testCase("translation settlement observes every cache patch before releasing the
   assertEquals(select({ items: rows.play_session, rows: failedRows, locale: "pt", ssr: true }, { type: "mutation", visit: true }, { execute: () => ({ state: { card_index: 0, total: 2, flipped: "no", mastered: 0, status: "playing" } }) }).updates.some((u: Update) => u.entity === "generation_draft"), false);
   const settle = (r: any) => create({ items: [main], rows: r }, { type: "mutation", from: "generated-drafts-sync" }).updates as Update[];
   assertEquals(settle({ ...pending, flashcard: [cards[0]] }), []);
-  const puts = settle(pending);
-  assertEquals(puts.some(u => u.entity === "generation_draft"), false);
-  // The translation is a cache beside the deck: nothing of the deck's own is written.
-  assertEquals(puts.some(u => u.entity === "card_set" || u.entity === "flashcard"), false);
-  assertEquals(puts.filter(u => u.op === "put").map(u => [u.entity, u.id]), [["deck_translation", "set-x:pt"], ["card_translation", "c0:pt"], ["card_translation", "c1:pt"]]);
+  const deckPuts = settle(pending);
+  assertEquals(deckPuts.some(u => u.entity === "generation_draft"), false);
+  // The translation is a cache beside the deck: nothing of the deck's own is written,
+  // and deck_translation / card_translation settle in separate single-table steps.
+  assertEquals(deckPuts.some(u => u.entity === "card_set" || u.entity === "flashcard"), false);
+  assertEquals(deckPuts.filter(u => u.op === "put").map(u => [u.entity, u.id]), [["deck_translation", "set-x:pt"]]);
+  const rowsOf = (list: Update[], entity: string) => list.filter(u => u.op === "put" && u.entity === entity).map(u => u.row);
+  const withDeck = { ...pending, deck_translation: rowsOf(deckPuts, "deck_translation") };
+  const cardPuts = settle(withDeck);
+  assertEquals(cardPuts.some(u => u.entity === "generation_draft"), false);
+  assertEquals(cardPuts.filter(u => u.op === "put").map(u => [u.entity, u.id]), [["card_translation", "c0:pt"], ["card_translation", "c1:pt"]]);
   assertEquals(choose(pending, "es"), undefined);
-  const rowsOf = (entity: string) => puts.filter(u => u.op === "put" && u.entity === entity).map(u => u.row);
-  const partial = { ...pending, deck_translation: rowsOf("deck_translation"), card_translation: rowsOf("card_translation").slice(0, 1) };
+  const partial = { ...withDeck, card_translation: rowsOf(cardPuts, "card_translation").slice(0, 1) };
   assertEquals(settle(partial).some(u => u.entity === "generation_draft"), false);
-  const complete = { ...pending, deck_translation: rowsOf("deck_translation"), card_translation: rowsOf("card_translation") };
+  const complete = { ...withDeck, card_translation: rowsOf(cardPuts, "card_translation") };
   const release = settle(complete).find(u => u.entity === "generation_draft")!;
   assertEquals(release.row, { status: "idle", category: "", details: "" });
   assertEquals(release.ifTxid, done.txid);
@@ -212,10 +217,13 @@ testCase("late Spanish translation caches without replacing the active English c
   const card = { id: "c1", set_id: deck.id, front: "Capybara", back: "image.png", hint: "run-1", txid: "99" };
   const draft = { id: "draft", status: "idle" };
   const cheap = { id: CHEAP, status: "done", txid: "42", topic: 'set-x :: [TRANSLATE:es] :: {"name":"Animals","category":"Nature","cards":["Capybara"]}', category: '{"name":"Animales","category":"Naturaleza","cards":["Capibara"]}' };
-  const updates = create({ items: [draft], rows: { deck_level: [], generation_form: [draft], device: [DEVICE], ...slotted([cheap]), flashcard: [card], card_set: [deck] } }, { type: "mutation", from: "generated-drafts-sync" }).updates;
-  assertEquals(updates.some((u: Update) => u.entity === "card_set" || u.entity === "flashcard" || u.entity === "play_session"), false);
-  assertEquals(updates.find((u: Update) => u.entity === "deck_translation")?.row, { id: "set-x:es", set_id: "set-x", lang: "es", name: "Animales", category: "Naturaleza" });
-  assertEquals(updates.find((u: Update) => u.entity === "card_translation")?.row, { id: "c1:es", card_id: "c1", set_id: "set-x", lang: "es", word: "Capibara" });
+  const baseRows = { deck_level: [], generation_form: [draft], device: [DEVICE], ...slotted([cheap]), flashcard: [card], card_set: [deck] };
+  const deckUpdates = create({ items: [draft], rows: baseRows }, { type: "mutation", from: "generated-drafts-sync" }).updates;
+  assertEquals(deckUpdates.some((u: Update) => u.entity === "card_set" || u.entity === "flashcard" || u.entity === "play_session"), false);
+  const deckRow = deckUpdates.find((u: Update) => u.entity === "deck_translation")?.row!;
+  assertEquals(deckRow, { id: "set-x:es", set_id: "set-x", lang: "es", name: "Animales", category: "Naturaleza" });
+  const cardUpdates = create({ items: [draft], rows: { ...baseRows, deck_translation: [deckRow] } }, { type: "mutation", from: "generated-drafts-sync" }).updates;
+  assertEquals(cardUpdates.find((u: Update) => u.entity === "card_translation")?.row, { id: "c1:es", card_id: "c1", set_id: "set-x", lang: "es", word: "Capibara" });
 });
 
 // One whole read anywhere put every card in the app, from every deck, in each page's document and each browser.
@@ -255,7 +263,10 @@ testCase("a finished translation is written behind the screen", async () => {
   assertEquals(step.updates, []);
   assertEquals(step.then.type, "settle-translation");
   assertEquals(step.then.delay, 1);
-  assertEquals(raw({ items: [form], rows }, step.then).updates.some((u: Update) => u.entity === "card_translation"), true);
+  assertEquals(raw({ items: [form], rows }, step.then).updates.some((u: Update) => u.entity === "deck_translation"), true);
+  const deckDoneRows = { ...rows, deck_translation: [{ id: "set-x:pt", set_id: "set-x", lang: "pt", name: "Bichos", category: "" }] };
+  const cardStep = raw({ items: [form], rows: deckDoneRows }, { type: "mutation", from: "translation-settles" });
+  assertEquals(raw({ items: [form], rows: deckDoneRows }, cardStep.then).updates.some((u: Update) => u.entity === "card_translation"), true);
   const routes = (await loadShell(new URL("../", import.meta.url), { inlineSeed: false }) as { routes: Array<{ screen: string; keep?: number }> }).routes;
   // A screen that only redirects, kept, shows its loading line when it is returned to.
   assertEquals(routes.find((r: { screen: string }) => r.screen === "deck")?.keep, 0);
@@ -506,15 +517,18 @@ testCase("create_set kills table-based preview in idle and dispatches parallel A
   const resDraft = createSet({ ...draftState, items: [draftState.items[0]] }, ASK);
   assertEquals(resDraft.updates.at(-1), { op: "delete", entity: "generation_ask", id: "ask" });
   const draftUpdates = resDraft.updates.filter((u: Update) => u.entity === "generation_form");
-  assertEquals(draftUpdates, [formPut({ topic: "Instrumentos Musicais", details: "", set_id: DECK, run: "run-1", category: "Music", locale: "pt-BR", region: "Brasil", card_count: 5, words: "complete", next: 2 })]);
+  assertEquals(draftUpdates, [formPut({ topic: "Instrumentos Musicais", details: "", set_id: DECK, run: "", category: "Music", locale: "pt-BR", region: "Brasil", card_count: 5, words: "complete", next: 2 })]);
   const cardSetUpdate = resDraft.updates.find((u: Update) => u.entity === "card_set");
   assertEquals(cardSetUpdate?.op, "put");
   assertEquals(cardSetUpdate?.id, DECK);
   assertEquals(cardSetUpdate?.row?.count, 5);
 
+  // Browser deck creation is a single server write (card_set); previews stay tab-local in localized_card.
   const flashcards = resDraft.updates.filter((u: Update) => u.entity === "flashcard");
-  assertEquals(flashcards.length, 5);
-  assertEquals(flashcards[0].id, `card-${DECK}-1`);
+  assertEquals(flashcards.length, 0);
+  const previews = resDraft.updates.filter((u: Update) => u.entity === "localized_card");
+  assertEquals(previews.length, 5);
+  assertEquals(previews[0].id, `card-${DECK}-1`);
 
   const playSessionUpdate = resDraft.updates.find((u: Update) => u.entity === "play_session");
   assertEquals(playSessionUpdate?.row?.set_id, DECK);
@@ -956,8 +970,9 @@ testCase("create_set starts a new deck on a fresh run", async () => {
     } as any,
     ASK as any,
   );
-  const cCardPut = queuedClick.updates.find((u: Update) => u.entity === "flashcard");
-  assertEquals(cCardPut?.row?.hint, "run-3");
+  assertEquals(queuedClick.updates.filter((u: Update) => u.entity === "flashcard").length, 0);
+  // Server allocates deck_progress.run on insert and legacyGenerationRun adopts it.
+  assertEquals(queuedClick.updates.find((u: Update) => u.entity === "generation_form")?.row?.run, "");
 });
 
 testCase("smollm3-draft rejects malformed JSON or insufficient card counts and print.css binds duplex 2-col and @page rules", async () => {
@@ -989,11 +1004,16 @@ testCase("smollm3-draft rejects malformed JSON or insufficient card counts and p
   assertEquals(printCss.includes("@page a4-landscape"), true);
   assertEquals(printCss.includes("@page letter-portrait"), true);
   assertEquals(printCss.includes("@page letter-landscape"), true);
-  assertEquals(printCss.includes("grid-template-columns: repeat(4, minmax(0, 1fr))"), false);
+  // Duplex sheets once printed four columns, so a back no longer landed behind its front.
+  assertEquals(/\.sheet-grid\s*\{[^}]*repeat\(4, minmax\(0, 1fr\)\)/.test(printCss), false);
 
   const cardsHtml = await screenMarkup("cards");
   assertEquals(cardsHtml.includes("input@library-search"), true);
   assertEquals(cardsHtml.includes('data-filter="name=ilike.*{library_query}*"'), true);
+  assertEquals(cardsHtml.includes('class="deck-progress-state" data-run="{run}" data-progress="{status}"'), true);
+  const cardsCss = await Deno.readTextFile(new URL("../shell/screens/cards.css", import.meta.url));
+  assertEquals(cardsCss.includes('.deck-progress-state:not([data-run="run-0"])[data-progress="drafting"]'), true);
+  assertEquals(cardsCss.includes('.deck-progress-state:not([data-run="run-0"])[data-progress="failed"]'), true);
 
   let capturedPrompt = "";
   const okRegionRes = await issue(
@@ -1062,17 +1082,17 @@ testCase("create_set fills placeholder cards from the browser tier, ignores its 
   };
   assertEquals(createSet(generatingState as any, { ...browserEvent, detail: { ...browserEvent.detail, run: "run-0" } } as any).updates, []);
   assertEquals(createSet(generatingState as any, { ...browserEvent, detail: { ...browserEvent.detail, set_id: "another-deck" } } as any).updates, []);
-  const browserRes = createSet(generatingState as any, browserEvent as any);
-  const browserCards = browserRes.updates.filter((u: Update) => u.entity === "flashcard");
+  // Browser tier writes tab-local localized_card previews only when no server flashcards exist yet.
+  const pendingState = { ...generatingState, rows: { ...generatingState.rows, flashcard: [] } };
+  const browserRes = createSet(pendingState as any, browserEvent as any);
+  assertEquals(browserRes.updates.filter((u: Update) => u.entity === "flashcard").length, 0);
+  const browserCards = browserRes.updates.filter((u: Update) => u.entity === "localized_card");
   assertEquals(browserCards.length, 5);
   assertEquals(browserCards[0]?.row?.front, "Violino");
   assertEquals(browserCards[0]?.row?.emoji, "🧭");
-  assertEquals(String(browserCards[0]?.row?.back || "").includes("tier-browser"), true);
-  assertEquals(new Set(browserCards.map(c => c.row?.back)).size, 1);
-  assertEquals(decodeURIComponent(String(browserCards[0]?.row?.back)).includes("<text"), false);
   assertEquals(browserRes.updates.find((u: Update) => u.entity === "generation_form")?.row?.words, "complete");
 
-  // 2. Out-of-order: if cheap tier already resolved, a late browser worker response is ignored
+  // 2. Out-of-order: if server flashcards already exist, a late browser worker response is ignored
   const afterCheapState = {
     ...generatingState,
     rows: {
@@ -1104,7 +1124,7 @@ testCase("create_set fills placeholder cards from the browser tier, ignores its 
   const lateBrowserAfterHeavy = createSet(afterHeavyState as any, browserEvent as any);
   assertEquals(lateBrowserAfterHeavy.updates, []);
 
-  // 7. A Create after a draft stuck in "failed" writes a deck of 5 cards
+  // 7. A Create after a draft stuck in "failed" writes one card_set with count 5 and 5 local previews
   const stuckFailedClickRes = createSet(
     {
       items: [{ id: "draft", topic: "Famous Actors", category: "Cultura", locale: "en-US", region: "USA", card_count: 5, status: "generating" }],
@@ -1112,7 +1132,10 @@ testCase("create_set fills placeholder cards from the browser tier, ignores its 
     } as any,
     ASK as any,
   );
-  assertEquals(stuckFailedClickRes.updates.filter((u: Update) => u.entity === "flashcard").length, 5);
+  assertEquals(stuckFailedClickRes.updates.filter((u: Update) => u.entity === "card_set").length, 1);
+  assertEquals(stuckFailedClickRes.updates.find((u: Update) => u.entity === "card_set")?.row?.count, 5);
+  assertEquals(stuckFailedClickRes.updates.filter((u: Update) => u.entity === "flashcard").length, 0);
+  assertEquals(stuckFailedClickRes.updates.filter((u: Update) => u.entity === "localized_card").length, 5);
 });
 
 // A picture inline in its row went to every reader's sync and every rendered document.
@@ -1256,12 +1279,14 @@ testCase("UGC titles, categories and words use AI once and retain originals acro
   const completed = result.done;
   if (!completed) throw new Error("Deck metadata translation did not complete");
   const done = { ...cheap, ...request, status: "done", category: completed.cards_json };
-  const applied = create({ items: [main], rows: { ...state.rows, ...slotted([done])} } as any, { type: "mutation", from: "generated-drafts-sync" });
-  assertEquals(applied.updates.some(u => u.entity === "card_set" || u.entity === "play_session"), false);
-  assertEquals(applied.updates.some(u => u.entity === "flashcard"), false);
+  const appliedDeck = create({ items: [main], rows: { ...state.rows, ...slotted([done])} } as any, { type: "mutation", from: "generated-drafts-sync" });
+  assertEquals(appliedDeck.updates.some(u => u.entity === "card_set" || u.entity === "play_session"), false);
+  assertEquals(appliedDeck.updates.some(u => u.entity === "flashcard"), false);
   const translatedDeck = deck;
-  const rowsOf = (entity: string) => applied.updates.filter(u => u.op === "put" && u.entity === entity).map(u => u.row);
-  const translatedState = { ...state, rows: { ...state.rows, deck_translation: rowsOf("deck_translation"), card_translation: rowsOf("card_translation") } };
+  const rowsOf = (list: Update[], entity: string) => list.filter(u => u.op === "put" && u.entity === entity).map(u => u.row);
+  const deckRows = rowsOf(appliedDeck.updates, "deck_translation");
+  const appliedCards = create({ items: [main], rows: { ...state.rows, ...slotted([done]), deck_translation: deckRows } } as any, { type: "mutation", from: "generated-drafts-sync" });
+  const translatedState = { ...state, rows: { ...state.rows, deck_translation: deckRows, card_translation: rowsOf(appliedCards.updates, "card_translation") } };
   const settled = select(translatedState as any, { type: "mutation" });
   assertEquals(settled.updates.find(u => u.entity === "play_session")?.row, { card_id: "card-1", original_front: "Flauta", translation_failed_topic: "", front: "Flute" });
   assertEquals(settled.updates.some(u => u.entity === "generation_draft"), false);
@@ -1420,14 +1445,13 @@ testCase("deleting one card of an owned deck drops the card and its count, and t
   const createSet = await load("create_set");
   const before = createSet(confirmed(deckOfFour(), "card-frutas-1") as any, fold as any).updates;
   assertEquals(before.map((u: Update) => [u.op, u.entity, u.id]), [
-    ["patch", "card_set", "set-frutas"], ["delete", "card_delete", "card-frutas-1"], ["delete", "flashcard", "card-frutas-1"], ["patch", "play_session", "session"],
+    ["patch", "play_session", "session"], ["delete", "card_delete", "card-frutas-1"], ["delete", "flashcard", "card-frutas-1"],
   ]);
-  assertEquals(before[0].row, { count: 3 });
   const reloaded = deckOfFour();
   delete reloaded.rows.print_config;
   assertEquals(createSet(confirmed(reloaded, "card-frutas-1") as any, fold as any).updates, before);
   // The card shown was third of four and is second of three: the same card, one position earlier.
-  const shifted = before[3].row!;
+  const shifted = before[0].row!;
   assertEquals([shifted.card_index, shifted.total, shifted.front, shifted.card_id], [1, 3, "Fruta 3", "card-frutas-3"]);
   // Deleting the card shown shows the next one at its position; deleting the last position shows the new last.
   const shown = createSet(confirmed(deckOfFour(), "card-frutas-3") as any, fold as any).updates.find((u: Update) => u.entity === "play_session")!.row!;
@@ -1595,7 +1619,7 @@ testCase("create_set mints the device's key from two draws, with its two idle sl
   // A Create runs on its slots, so it does not wait for the screen.
   const asked = raw({ ...lost, rows: { ...lost.rows, generation_ask: [{ id: "ask" }] } }, { type: "mutation" });
   assertEquals(asked, { updates: [idle(CHEAP), idle(HEAVY)] });
-  assertEquals(raw(waiting, { type: "mint-device", seed: 0x89abcdef, with: { draws: [0x01234567], intent: ASK.from, request: "ask" } }).updates.slice(0, 3), [idle(CHEAP), keyRow, idle(HEAVY)]);
+  assertEquals(raw(waiting, { type: "mint-device", seed: 0x89abcdef, with: { draws: [0x01234567], intent: ASK.from, request: "ask" } }).updates.slice(0, 3), [keyRow, idle(CHEAP), idle(HEAVY)]);
   // A second chain that started before the first one's key landed writes nothing.
   assertEquals(createSet({ ...bare, rows: { ...bare.rows, device: [DEVICE] } } as any, { type: "mint-device", seed: 7, with: { draws: [8] } } as any).updates, []);
 });
@@ -1618,7 +1642,10 @@ testCase("a tab translates and settles only on its own device's cheap slot", asy
   const done = { status: "done", txid: "43", topic: 'set-fr :: [TRANSLATE:en] :: {"name":"Animaux","category":"Nature","cards":["Chat"]}', category: '{"name":"Animals","category":"Nature","cards":["Cat"]}' };
   const settle = (drafts: unknown[]) => create({ items: [], rows: { deck_level: [], device: [DEVICE], ...slotted(drafts), flashcard: [card], card_set: [deck], play_session: [session], print_config: [] } } as any, { type: "mutation" }).updates;
   assertEquals(settle([{ ...other, ...done }, mine]), []);
-  assertEquals(settle([{ ...mine, ...done }]).some((u: Update) => u.entity === "card_translation" && u.id === "c1:en"), true);
+  const deckSettle = settle([{ ...mine, ...done }]);
+  const deckRow = deckSettle.find((u: Update) => u.entity === "deck_translation")?.row!;
+  assertEquals(Boolean(deckRow), true);
+  assertEquals(create({ items: [], rows: { deck_level: [], device: [DEVICE], ...slotted([{ ...mine, ...done }]), flashcard: [card], card_set: [deck], deck_translation: [deckRow], play_session: [session], print_config: [] } } as any, { type: "mutation" }).updates.some((u: Update) => u.entity === "card_translation" && u.id === "c1:en"), true);
 });
 
 // Cortex owns the correlated progress connection; the materializer cannot race it by
@@ -1857,10 +1884,36 @@ testCase("create_set stamps me.id as owner on newly created card_set and flashca
     ASK as any,
   );
   const deckPut = res.updates.find((u: Update) => u.entity === "card_set");
-  const cardPuts = res.updates.filter((u: Update) => u.entity === "flashcard");
   assertEquals((deckPut?.absent ?? deckPut?.row)?.owner, ownerId);
-  assertEquals(cardPuts.length, 2);
-  for (const cardPut of cardPuts) {
-    assertEquals((cardPut.absent ?? cardPut.row)?.owner, ownerId);
-  }
+  assertEquals(res.updates.filter((u: Update) => u.entity === "flashcard").length, 0);
+  assertEquals(res.updates.filter((u: Update) => u.entity === "localized_card").length, 2);
+});
+
+testCase("play_next and play_prev navigate localized_card previews before server flashcards arrive", async () => {
+  const playNext = await load("play_next");
+  const playPrev = await load("play_prev");
+  const setId = "preview-deck";
+  const previews = [
+    { id: `card-${setId}-1`, set_id: setId, front: "Caju", original_front: "Caju", emoji: "🧭" },
+    { id: `card-${setId}-2`, set_id: setId, front: "Goiaba", original_front: "Goiaba", emoji: "🧭" },
+  ];
+  const nextRes = playNext(
+    {
+      items: [{ id: "session", set_id: setId, card_index: 0, total: 2, front: "Caju", emoji: "🧭", hint: "Frutas" }],
+      rows: { route_cards: [], flashcard: [], localized_card: previews },
+    } as any,
+    { type: "click" } as any,
+  );
+  const nextPatch = nextRes.updates.find((u: Update) => u.op === "patch")?.row;
+  assertEquals([nextPatch?.card_index, nextPatch?.card_id, nextPatch?.front, nextPatch?.original_front, nextPatch?.emoji, nextPatch?.back], [1, `card-${setId}-2`, "Goiaba", "Goiaba", "🧭", ""]);
+
+  const prevRes = playPrev(
+    {
+      items: [{ id: "session", set_id: setId, card_index: 1, total: 2, front: "Goiaba", emoji: "🧭", hint: "Frutas" }],
+      rows: { route_cards: [], flashcard: [], localized_card: previews },
+    } as any,
+    { type: "click" } as any,
+  );
+  const prevPatch = prevRes.updates.find((u: Update) => u.op === "patch")?.row;
+  assertEquals([prevPatch?.card_index, prevPatch?.card_id, prevPatch?.front, prevPatch?.original_front, prevPatch?.emoji, prevPatch?.back], [0, `card-${setId}-1`, "Caju", "Caju", "🧭", ""]);
 });

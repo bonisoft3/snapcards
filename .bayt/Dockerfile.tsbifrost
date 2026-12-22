@@ -1230,7 +1230,7 @@ const walk = (value: Json, env: Env, at: string): Json => {
 };
 
 /** A configuration with every string value expanded, deeply frozen; keys are never expanded. */
-export const expand = (config: Json, env: Env): Json => walk(config, env, "");
+export const expand = (config: Json, env: Env, at = ""): Json => walk(config, env, at);
 
 /** The variables a string's references name, each once, in order, and
  * whether one has no default, so an unset one stops the deployment. */
@@ -1259,9 +1259,16 @@ COPY <<'LOCK' /app/airlock/deno.lock
   "version": "5",
   "specifiers": {
     "jsr:@std/assert@1.0.8": "1.0.8",
+    "jsr:@std/assert@^1.0.19": "1.0.19",
+    "jsr:@std/async@^1.5.1": "1.5.1",
+    "jsr:@std/data-structures@^1.1.3": "1.1.3",
+    "jsr:@std/internal@^1.0.12": "1.0.14",
     "jsr:@std/internal@^1.0.5": "1.0.14",
+    "jsr:@std/testing@1.0.21": "1.0.21",
     "npm:@e965/xlsx@0.20.3": "0.20.3",
     "npm:@endo/module-source@1.4.0": "1.4.0",
+    "npm:@hpke/core@1.10.1": "1.10.1",
+    "npm:@hpke/hybridkem-x-wing@0.7.1": "0.7.1",
     "npm:@pdfme/pdf-lib@6.2.8": "6.2.8",
     "npm:@types/node@*": "22.20.5",
     "npm:cheerio@1.2.0": "1.2.0",
@@ -1278,11 +1285,31 @@ COPY <<'LOCK' /app/airlock/deno.lock
     "@std/assert@1.0.8": {
       "integrity": "ebe0bd7eb488ee39686f77003992f389a06c3da1bbd8022184804852b2fa641b",
       "dependencies": [
-        "jsr:@std/internal"
+        "jsr:@std/internal@^1.0.5"
       ]
+    },
+    "@std/assert@1.0.19": {
+      "integrity": "eaada96ee120cb980bc47e040f82814d786fe8162ecc53c91d8df60b8755991e",
+      "dependencies": [
+        "jsr:@std/internal@^1.0.12"
+      ]
+    },
+    "@std/async@1.5.1": {
+      "integrity": "c82455dc70cab29a0adf3ac8075db934785bffdd3902af5afcf25d21a74cfd86"
+    },
+    "@std/data-structures@1.1.3": {
+      "integrity": "a5ec67199e79ee5b29123474d93fa9a47701ec08a4ef3bd1b623a36476306c5b"
     },
     "@std/internal@1.0.14": {
       "integrity": "291516b3d4c35024d6ffbc0a9df5bf4c64116e05b50012cf846710152d2ffdf7"
+    },
+    "@std/testing@1.0.21": {
+      "integrity": "a0d14b2519005242821565091127c7d6fa96ca1b330e84e9249afcd602ee764f",
+      "dependencies": [
+        "jsr:@std/assert@^1.0.19",
+        "jsr:@std/async",
+        "jsr:@std/data-structures"
+      ]
     }
   },
   "npm": {
@@ -1390,6 +1417,22 @@ COPY <<'LOCK' /app/airlock/deno.lock
     },
     "@graphile/logger@0.3.0": {
       "integrity": "sha512-0+79VNQYCIPQ7sD/rjQCvRV15k9zhWYHFc1QE7Bv0GLchgmxsTNtkKT1RSG8zCy0jPchel7x6o2RQ1dnnzhF0A=="
+    },
+    "@hpke/common@1.13.0": {
+      "integrity": "sha512-PqaJR89RWJQmt/WOGuBLrcrtXtEMbWu91XIbxDjKDTDgKvqvhlxOzQ9BAf9a0Q+yqqbTtQ0pK6KUyVi2WMehbA=="
+    },
+    "@hpke/core@1.10.1": {
+      "integrity": "sha512-VZOk0rHC4vPsbW/fIRz7Q2IviSl0+9dRhP9yi/PmkKVKjj4vZDs1ufkN47twBFLZmiw37YFtTqBrxKAI7dlOrg==",
+      "dependencies": [
+        "@hpke/common"
+      ]
+    },
+    "@hpke/hybridkem-x-wing@0.7.1": {
+      "integrity": "sha512-8BdZnfIagg8MFuShruSbVuj7/ujg63eNaRx/EE8dJzMg1keh2Vm8BPAigEu5Zzskgu9zv001yHYdV7PK8K0+aA==",
+      "dependencies": [
+        "@hpke/common",
+        "mlkem"
+      ]
     },
     "@jridgewell/gen-mapping@0.3.13": {
       "integrity": "sha512-2kkt/7niJ6MgEPxF0bYdQ6etZaA+fQvDcLKckhy1yIQOzaoKjBBjSj63/aLVjYE3qhRt5dvM+uUyfCg6UKCBbA==",
@@ -1825,6 +1868,9 @@ COPY <<'LOCK' /app/airlock/deno.lock
     "mimic-response@4.0.0": {
       "integrity": "sha512-e5ISH9xMYU0DzrT+jl8q2ze9D6eWBto+I8CNpe+VI+K2J/F/k3PdkdTdz4wvGVH4NTpo+NRYTVIuMQEMMcsLqg=="
     },
+    "mlkem@2.7.2": {
+      "integrity": "sha512-oXYAlmmosZ2bfe75Hb8zr3Egr3KDH5i0dq3Tlx8bqGwvh4BpGxN1GUFc3zmpl/X+vk4QOh89xmpHbhFrQ+nI3g=="
+    },
     "ms@2.1.3": {
       "integrity": "sha512-6FlzubTLZG3J2a/NVCAleEhjzq5oxgHyaCU9yYXvcLsvoVaHJq/s5xXI6/XXP6tz7R9xAOtHnSO/tXtF3WRTlA=="
     },
@@ -2082,6 +2128,8 @@ COPY <<'LOCK' /app/airlock/deno.lock
       "jsr:@std/assert@1.0.8",
       "npm:@e965/xlsx@0.20.3",
       "npm:@endo/module-source@1.4.0",
+      "npm:@hpke/core@1.10.1",
+      "npm:@hpke/hybridkem-x-wing@0.7.1",
       "npm:@pdfme/pdf-lib@6.2.8",
       "npm:got@16.2.0",
       "npm:graphile-worker@0.18.0",
@@ -2106,6 +2154,8 @@ RUN --mount=type=cache,target=/deno-store,id=snapcards-tsbifrost:/deno-store,sha
 COPY .bayt/Taskfile.yml .bayt/Taskfile.bayt.yml .bayt/bayt.tsbifrost.json ./.bayt/
 EXPOSE 8090
 CMD ["run", "--allow-net", "--allow-env", "--allow-read=/airlock/config.json", "/app/airlock/tsbifrost.ts"]
+RUN chown -R 1993:1993 /deno-dir
+USER 1993:1993
 HEALTHCHECK --interval=5s --timeout=5s --retries=30 --start-period=30s CMD ["portcheck","--port","8090"]
 
 FROM busybox:musl@sha256:03db190ed4c1ceb1c55d179a0940e2d71d42130636a780272629735893292223 AS tsbifrost_ctxs
@@ -2116,8 +2166,10 @@ COPY --parents config.json ./
 ARG SOURCE_DATE_EPOCH
 ARG BAYT_CLAMP=1
 RUN if [ "${BAYT_CLAMP:-1}" != 0 ]; then { w=$(pwd); mkdir -p /.bayt-clamp && find "$w" -exec getfattr -dh {} + > /.bayt-clamp/x && if [ ! -s /.bayt-clamp/x ]; then cd / && cp -a "$w" /.bayt-clamp/w && rm -rf "$w" && mv /.bayt-clamp/w "$w"; fi && rm -rf /.bayt-clamp; } && find /monorepo/${BAYT_DIR} -exec touch -hd @${SOURCE_DATE_EPOCH:-0} {} + && { d=$(dirname /monorepo/${BAYT_DIR}); while [ "$d" != / ]; do touch -hd @${SOURCE_DATE_EPOCH:-0} "$d" || exit; d=$(dirname "$d"); done; }; fi
+USER 65534:65534
 FROM scratch AS tsbifrost_srcs
 COPY --from=tsbifrost_ctxs /monorepo /monorepo
+USER 65534:65534
 
 FROM busybox:musl@sha256:03db190ed4c1ceb1c55d179a0940e2d71d42130636a780272629735893292223 AS tsbifrost_bayt_ctxs
 ARG BAYT_DIR
@@ -2127,5 +2179,7 @@ COPY --parents .bayt/compose.tsbifrost.yaml .bayt/Dockerfile.tsbifrost .bayt/bay
 ARG SOURCE_DATE_EPOCH
 ARG BAYT_CLAMP=1
 RUN if [ "${BAYT_CLAMP:-1}" != 0 ]; then { w=$(pwd); mkdir -p /.bayt-clamp && find "$w" -exec getfattr -dh {} + > /.bayt-clamp/x && if [ ! -s /.bayt-clamp/x ]; then cd / && cp -a "$w" /.bayt-clamp/w && rm -rf "$w" && mv /.bayt-clamp/w "$w"; fi && rm -rf /.bayt-clamp; } && find /monorepo/${BAYT_DIR} -exec touch -hd @${SOURCE_DATE_EPOCH:-0} {} + && { d=$(dirname /monorepo/${BAYT_DIR}); while [ "$d" != / ]; do touch -hd @${SOURCE_DATE_EPOCH:-0} "$d" || exit; d=$(dirname "$d"); done; }; fi
+USER 65534:65534
 FROM scratch AS tsbifrost_bayt
 COPY --from=tsbifrost_bayt_ctxs /monorepo /monorepo
+USER 65534:65534

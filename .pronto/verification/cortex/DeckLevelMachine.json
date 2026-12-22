@@ -1,0 +1,159 @@
+{
+  "version": 1,
+  "kind": "cortex",
+  "name": "DeckLevelMachine",
+  "config": {
+    "id": "deck_level",
+    "initial": "running",
+    "invoke": {
+      "src": "counts"
+    },
+    "meta": {
+      "entity": "DeckLevel",
+      "field": "status",
+      "host": "mecha",
+      "migration": "019_deck_advance.sql",
+      "function": "snapcards_advance_decks",
+      "watch": [
+        "CardSet",
+        "Flashcard",
+        "GenerationDraft",
+        "CardArt",
+        "DeckLevel",
+        "CardTranslation",
+        "DeckTranslation"
+      ]
+    },
+    "states": {
+      "running": {
+        "on": {
+          "complete": "complete",
+          "short": "partial",
+          "fail": "failed",
+          "facts.level": [
+            {
+              "target": "complete",
+              "guard": "complete"
+            },
+            {
+              "target": "failed",
+              "guard": "failed"
+            },
+            {
+              "target": "partial",
+              "guard": "partial"
+            }
+          ]
+        },
+        "after": {
+          "1800000": [
+            {
+              "target": "complete",
+              "guard": "hasAllDrawn",
+              "actions": "timedOut"
+            },
+            {
+              "target": "partial",
+              "guard": "hasDrawn",
+              "actions": "timedOut"
+            },
+            {
+              "target": "failed",
+              "actions": "timedOut"
+            }
+          ]
+        }
+      },
+      "complete": {
+        "tags": [
+          "settled"
+        ],
+        "on": {
+          "restart": "running",
+          "facts.level": {
+            "target": "running",
+            "guard": "reopen"
+          }
+        }
+      },
+      "partial": {
+        "tags": [
+          "settled"
+        ],
+        "on": {
+          "restart": "running",
+          "facts.level": {
+            "target": "running",
+            "guard": "reopen"
+          }
+        }
+      },
+      "failed": {
+        "tags": [
+          "settled"
+        ],
+        "on": {
+          "restart": "running",
+          "facts.level": {
+            "target": "running",
+            "guard": "reopen"
+          }
+        }
+      }
+    }
+  },
+  "setup": {
+    "actors": {
+      "counts": {
+        "via": "query",
+        "event": "facts.level",
+        "select": "SELECT id AS key, 'facts.level' AS event, jsonb_build_object('pending', pending, 'drawn', drawn, 'total', total) AS payload FROM deck_level"
+      }
+    },
+    "guards": {
+      "complete": {
+        "sql": "(cortex_payload->>'pending')::integer = 0 AND (cortex_payload->>'drawn')::integer = (cortex_payload->>'total')::integer"
+      },
+      "failed": {
+        "sql": "(cortex_payload->>'pending')::integer = 0 AND (cortex_payload->>'drawn')::integer = 0"
+      },
+      "partial": {
+        "sql": "(cortex_payload->>'pending')::integer = 0 AND (cortex_payload->>'drawn')::integer > 0 AND (cortex_payload->>'drawn')::integer < (cortex_payload->>'total')::integer"
+      },
+      "reopen": {
+        "sql": "(cortex_payload->>'pending')::integer > 0 OR (NEW.status = 'complete' AND (cortex_payload->>'drawn')::integer < (cortex_payload->>'total')::integer)\nOR (NEW.status = 'failed' AND (cortex_payload->>'drawn')::integer > 0)\nOR (NEW.status = 'partial' AND ((cortex_payload->>'drawn')::integer = 0 OR (cortex_payload->>'drawn')::integer = (cortex_payload->>'total')::integer))"
+      },
+      "hasAllDrawn": {
+        "sql": "OLD.drawn >= OLD.total"
+      },
+      "hasDrawn": {
+        "sql": "OLD.drawn > 0 AND OLD.drawn < OLD.total"
+      }
+    },
+    "actions": {
+      "timedOut": [
+        {
+          "assign": {
+            "pending": 0,
+            "failed": {
+              "raw": "OLD.failed + OLD.pending"
+            }
+          }
+        },
+        {
+          "effect": [
+            {
+              "op": "update",
+              "table": "card_art",
+              "values": {
+                "status": "failed",
+                "detail": "level timed out"
+              },
+              "rawWhere": "set_id = NEW.set_id AND level = NEW.level AND run = NEW.run AND status = 'waiting'"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

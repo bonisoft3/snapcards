@@ -20,7 +20,8 @@ keeps its simulated order experience local.
 - **Play** — interactive flashcard reader. Flip cards to reveal word definitions,
   pronunciation hints, track mastered count, and celebrate completion.
 - **Print Studio** — the printing press. Layout cards on A4 or Letter sheets
-  in 2x2 or 3x3 grids with cutting guides for physical card printing.
+  in 2x2 or 3x3 grids with cutting guides for physical card printing, or print
+  a deck as a memory game: two tiles per card, its picture and its word.
 
 ## Behavior
 

@@ -26,3 +26,8 @@ code: capabilities: hatches: "retained-rls-baseline": {
 _seedRestoreMachines: _ @embed(file="migrations/20261121_seed_restore_machines.sql", type=text)
 
 code: state: migrations: "20261121_seed_restore_machines": operations: [{sql: up: _seedRestoreMachines}]
+
+// Atomic single-write deck creation, server-side card materialization, and durable liveness timers.
+_atomicDeckAndLiveness: _ @embed(file="migrations/20261221_atomic_deck_and_liveness.sql", type=text)
+
+code: state: migrations: "20261221_atomic_deck_and_liveness": operations: [{sql: {up: _atomicDeckAndLiveness, onComplete: true}}]

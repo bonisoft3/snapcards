@@ -385,14 +385,14 @@
       }
       not {
         method GET HEAD
-        path_regexp ^/blobs/[^/]+/.*[^/]$
+        path_regexp ^/blobs/(?:{$PRONTO_BLOB_BUCKETS:mecha-objects})/.*[^/]$
       }
     }
     route {
       respond @refused 405
       route @write {
         request_body {
-          max_size 16MB
+          max_size 32MiB
         }
         forward_auth {$PRONTO_UPSTREAM_CRUD:crud:3000} {
           uri /rpc/upload_allowed?key={http.request.uri.path.2}
@@ -502,7 +502,7 @@
       redir {uri} permanent
     }
     route {
-      @negotiable path / /about /explore /explore/* /explore/*/* /gallery /generate /kids /mine /print /printed /teachers
+      @negotiable path / /about /explore /explore/* /explore/*/* /gallery /generate /kids /memory /mine /print /printed /teachers
       header @negotiable Vary Accept-Language
       @lang header_regexp lang Accept-Language (?i)(?:^|,)\s*(pt|es|en|he|zh|hi)\b
       handle @lang {
@@ -806,6 +806,36 @@
           vars_regexp {re.lang.1} (?i)^(zh)$
         }
         rewrite @kids_zh /zh/kids
+        @memory_en {
+          path /memory
+          not query lang=*
+          vars_regexp {re.lang.1} (?i)^(en)$
+        }
+        rewrite @memory_en /en/memory
+        @memory_es {
+          path /memory
+          not query lang=*
+          vars_regexp {re.lang.1} (?i)^(es)$
+        }
+        rewrite @memory_es /es/memory
+        @memory_he {
+          path /memory
+          not query lang=*
+          vars_regexp {re.lang.1} (?i)^(he)$
+        }
+        rewrite @memory_he /he/memory
+        @memory_hi {
+          path /memory
+          not query lang=*
+          vars_regexp {re.lang.1} (?i)^(hi)$
+        }
+        rewrite @memory_hi /hi/memory
+        @memory_zh {
+          path /memory
+          not query lang=*
+          vars_regexp {re.lang.1} (?i)^(zh)$
+        }
+        rewrite @memory_zh /zh/memory
         @printed_en {
           path /printed
           not query lang=*
@@ -882,11 +912,11 @@
       }
     }
     @developmentDocument {
-      path /about /about/ /en/about /en/about/ /en/kids /en/kids/ /en/printed /en/printed/ /en/teachers /en/teachers/ /es/about /es/about/ /es/kids /es/kids/ /es/printed /es/printed/ /es/teachers /es/teachers/ /he/about /he/about/ /he/kids /he/kids/ /he/printed /he/printed/ /he/teachers /he/teachers/ /hi/about /hi/about/ /hi/kids /hi/kids/ /hi/printed /hi/printed/ /hi/teachers /hi/teachers/ /kids /kids/ /printed /printed/ /teachers /teachers/ /zh/about /zh/about/ /zh/kids /zh/kids/ /zh/printed /zh/printed/ /zh/teachers /zh/teachers/
+      path /about /about/ /en/about /en/about/ /en/kids /en/kids/ /en/memory /en/memory/ /en/printed /en/printed/ /en/teachers /en/teachers/ /es/about /es/about/ /es/kids /es/kids/ /es/memory /es/memory/ /es/printed /es/printed/ /es/teachers /es/teachers/ /he/about /he/about/ /he/kids /he/kids/ /he/memory /he/memory/ /he/printed /he/printed/ /he/teachers /he/teachers/ /hi/about /hi/about/ /hi/kids /hi/kids/ /hi/memory /hi/memory/ /hi/printed /hi/printed/ /hi/teachers /hi/teachers/ /kids /kids/ /memory /memory/ /printed /printed/ /teachers /teachers/ /zh/about /zh/about/ /zh/kids /zh/kids/ /zh/memory /zh/memory/ /zh/printed /zh/printed/ /zh/teachers /zh/teachers/
       expression `"{$PRONTO_FILE_MODE:release}" == "development"`
     }
     rewrite @developmentDocument /shell/index.html
-    @document path /about /about/ /en/about /en/about/ /en/kids /en/kids/ /en/printed /en/printed/ /en/teachers /en/teachers/ /es/about /es/about/ /es/kids /es/kids/ /es/printed /es/printed/ /es/teachers /es/teachers/ /he/about /he/about/ /he/kids /he/kids/ /he/printed /he/printed/ /he/teachers /he/teachers/ /hi/about /hi/about/ /hi/kids /hi/kids/ /hi/printed /hi/printed/ /hi/teachers /hi/teachers/ /kids /kids/ /printed /printed/ /teachers /teachers/ /zh/about /zh/about/ /zh/kids /zh/kids/ /zh/printed /zh/printed/ /zh/teachers /zh/teachers/
+    @document path /about /about/ /en/about /en/about/ /en/kids /en/kids/ /en/memory /en/memory/ /en/printed /en/printed/ /en/teachers /en/teachers/ /es/about /es/about/ /es/kids /es/kids/ /es/memory /es/memory/ /es/printed /es/printed/ /es/teachers /es/teachers/ /he/about /he/about/ /he/kids /he/kids/ /he/memory /he/memory/ /he/printed /he/printed/ /he/teachers /he/teachers/ /hi/about /hi/about/ /hi/kids /hi/kids/ /hi/memory /hi/memory/ /hi/printed /hi/printed/ /hi/teachers /hi/teachers/ /kids /kids/ /memory /memory/ /printed /printed/ /teachers /teachers/ /zh/about /zh/about/ /zh/kids /zh/kids/ /zh/memory /zh/memory/ /zh/printed /zh/printed/ /zh/teachers /zh/teachers/
     handle @document {
       root * {$PRONTO_SRV_ROOT:/srv}
       header Cache-Control "no-cache"
@@ -898,7 +928,7 @@
       header Cache-Control "no-cache"
       @file file {path} {path}/index.html
       rewrite @file {http.matchers.file.relative}
-      @route expression `{http.request.uri}.matches("^(?:/|/about/?|/en/?|/en/about/?|/en/explore/?|/en/explore/[^/?]+/?|/en/explore/[^/?]+/[^/?]+/?|/en/gallery/?|/en/generate/?|/en/kids/?|/en/mine/?|/en/print/?|/en/printed/?|/en/teachers/?|/es/?|/es/about/?|/es/explore/?|/es/explore/[^/?]+/?|/es/explore/[^/?]+/[^/?]+/?|/es/gallery/?|/es/generate/?|/es/kids/?|/es/mine/?|/es/print/?|/es/printed/?|/es/teachers/?|/explore/?|/explore/[^/?]+/?|/explore/[^/?]+/[^/?]+/?|/gallery/?|/generate/?|/he/?|/he/about/?|/he/explore/?|/he/explore/[^/?]+/?|/he/explore/[^/?]+/[^/?]+/?|/he/gallery/?|/he/generate/?|/he/kids/?|/he/mine/?|/he/print/?|/he/printed/?|/he/teachers/?|/hi/?|/hi/about/?|/hi/explore/?|/hi/explore/[^/?]+/?|/hi/explore/[^/?]+/[^/?]+/?|/hi/gallery/?|/hi/generate/?|/hi/kids/?|/hi/mine/?|/hi/print/?|/hi/printed/?|/hi/teachers/?|/kids/?|/mine/?|/print/?|/printed/?|/teachers/?|/zh/?|/zh/about/?|/zh/explore/?|/zh/explore/[^/?]+/?|/zh/explore/[^/?]+/[^/?]+/?|/zh/gallery/?|/zh/generate/?|/zh/kids/?|/zh/mine/?|/zh/print/?|/zh/printed/?|/zh/teachers/?)(?:\\?.*)?$")`
+      @route expression `{http.request.uri}.matches("^(?:/|/about/?|/en/?|/en/about/?|/en/explore/?|/en/explore/[^/?]+/?|/en/explore/[^/?]+/[^/?]+/?|/en/gallery/?|/en/generate/?|/en/kids/?|/en/memory/?|/en/mine/?|/en/print/?|/en/printed/?|/en/teachers/?|/es/?|/es/about/?|/es/explore/?|/es/explore/[^/?]+/?|/es/explore/[^/?]+/[^/?]+/?|/es/gallery/?|/es/generate/?|/es/kids/?|/es/memory/?|/es/mine/?|/es/print/?|/es/printed/?|/es/teachers/?|/explore/?|/explore/[^/?]+/?|/explore/[^/?]+/[^/?]+/?|/gallery/?|/generate/?|/he/?|/he/about/?|/he/explore/?|/he/explore/[^/?]+/?|/he/explore/[^/?]+/[^/?]+/?|/he/gallery/?|/he/generate/?|/he/kids/?|/he/memory/?|/he/mine/?|/he/print/?|/he/printed/?|/he/teachers/?|/hi/?|/hi/about/?|/hi/explore/?|/hi/explore/[^/?]+/?|/hi/explore/[^/?]+/[^/?]+/?|/hi/gallery/?|/hi/generate/?|/hi/kids/?|/hi/memory/?|/hi/mine/?|/hi/print/?|/hi/printed/?|/hi/teachers/?|/kids/?|/memory/?|/mine/?|/print/?|/printed/?|/teachers/?|/zh/?|/zh/about/?|/zh/explore/?|/zh/explore/[^/?]+/?|/zh/explore/[^/?]+/[^/?]+/?|/zh/gallery/?|/zh/generate/?|/zh/kids/?|/zh/memory/?|/zh/mine/?|/zh/print/?|/zh/printed/?|/zh/teachers/?)(?:\\?.*)?$")`
       rewrite @route /shell/index.html
       import files
     }

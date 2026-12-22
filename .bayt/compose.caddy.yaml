@@ -16,6 +16,17 @@ services:
         BAYT_DIR: ${MONOREPO_COMPOSE_MODE:+apps/snapcards}
         BUILDKIT_SYNTAX: >-
           docker/dockerfile:1.27@sha256:4edf897a3ffa55b89f906fc8cc78afdb3f1834cc9c7083565e611a8a7d5fe99e
+      x-bake:
+        cache-from:
+        - >-
+          type=registry,ref=registry.depot.dev/${DEPOT_PROJECT_ID:-f5k5087x1b}:snapcards-bake-cache-v1-${CACHE_SCOPE:-unscoped}-caddy
+        - >-
+          type=registry,ref=registry.depot.dev/${DEPOT_PROJECT_ID:-f5k5087x1b}:snapcards-bake-cache-v1-${CACHE_SCOPE_FALLBACK:-unscoped}-caddy
+        cache-to:
+        - >-
+          type=registry,ref=registry.depot.dev/${DEPOT_PROJECT_ID:-f5k5087x1b}:snapcards-bake-cache-v1-${CACHE_SCOPE:-unscoped}-caddy,mode=min,image-manifest=true,oci-mediatypes=true,compression=zstd,compression-level=3
+        output:
+        - type=${BAYT_COMPOSE_OUTPUT:-docker}
     depends_on:
       snapcards-crud:
         condition: service_healthy
@@ -146,6 +157,9 @@ services:
         path: ../.pronto/shell/routes/kids.json
         target: /srv/.pronto/shell/routes/kids.json
       - action: rebuild
+        path: ../.pronto/shell/routes/memory.json
+        target: /srv/.pronto/shell/routes/memory.json
+      - action: rebuild
         path: ../.pronto/shell/routes/printed.json
         target: /srv/.pronto/shell/routes/printed.json
       - action: rebuild
@@ -209,6 +223,12 @@ services:
         path: ../shell/screens/kids.css
         target: /srv/shell/screens/kids.css
       - action: rebuild
+        path: ../shell/screens/memory.html
+        target: /srv/shell/screens/memory.html
+      - action: rebuild
+        path: ../shell/screens/memory.css
+        target: /srv/shell/screens/memory.css
+      - action: rebuild
         path: ../shell/screens/printed.html
         target: /srv/shell/screens/printed.html
       - action: rebuild
@@ -271,6 +291,9 @@ services:
       - action: rebuild
         path: ../shell/handlers/play_select.js
         target: /srv/shell/handlers/play_select.js
+      - action: rebuild
+        path: ../shell/handlers/print_memory.js
+        target: /srv/shell/handlers/print_memory.js
       - action: rebuild
         path: ../shell/handlers/print_select.js
         target: /srv/shell/handlers/print_select.js
@@ -344,6 +367,9 @@ services:
         path: ../.pronto/documents/en/kids/index.html
         target: /srv/en/kids/index.html
       - action: rebuild
+        path: ../.pronto/documents/en/memory/index.html
+        target: /srv/en/memory/index.html
+      - action: rebuild
         path: ../.pronto/documents/en/printed/index.html
         target: /srv/en/printed/index.html
       - action: rebuild
@@ -355,6 +381,9 @@ services:
       - action: rebuild
         path: ../.pronto/documents/es/kids/index.html
         target: /srv/es/kids/index.html
+      - action: rebuild
+        path: ../.pronto/documents/es/memory/index.html
+        target: /srv/es/memory/index.html
       - action: rebuild
         path: ../.pronto/documents/es/printed/index.html
         target: /srv/es/printed/index.html
@@ -368,6 +397,9 @@ services:
         path: ../.pronto/documents/he/kids/index.html
         target: /srv/he/kids/index.html
       - action: rebuild
+        path: ../.pronto/documents/he/memory/index.html
+        target: /srv/he/memory/index.html
+      - action: rebuild
         path: ../.pronto/documents/he/printed/index.html
         target: /srv/he/printed/index.html
       - action: rebuild
@@ -380,6 +412,9 @@ services:
         path: ../.pronto/documents/hi/kids/index.html
         target: /srv/hi/kids/index.html
       - action: rebuild
+        path: ../.pronto/documents/hi/memory/index.html
+        target: /srv/hi/memory/index.html
+      - action: rebuild
         path: ../.pronto/documents/hi/printed/index.html
         target: /srv/hi/printed/index.html
       - action: rebuild
@@ -388,6 +423,9 @@ services:
       - action: rebuild
         path: ../.pronto/documents/kids/index.html
         target: /srv/kids/index.html
+      - action: rebuild
+        path: ../.pronto/documents/memory/index.html
+        target: /srv/memory/index.html
       - action: rebuild
         path: ../.pronto/documents/printed/index.html
         target: /srv/printed/index.html
@@ -400,6 +438,9 @@ services:
       - action: rebuild
         path: ../.pronto/documents/zh/kids/index.html
         target: /srv/zh/kids/index.html
+      - action: rebuild
+        path: ../.pronto/documents/zh/memory/index.html
+        target: /srv/zh/memory/index.html
       - action: rebuild
         path: ../.pronto/documents/zh/printed/index.html
         target: /srv/zh/printed/index.html
@@ -484,6 +525,9 @@ services:
       - action: rebuild
         path: ../.pronto/ir/neighbourhood-kids.svg
         target: /srv/docs/.pronto/ir/neighbourhood-kids.svg
+      - action: rebuild
+        path: ../.pronto/ir/neighbourhood-memory.svg
+        target: /srv/docs/.pronto/ir/neighbourhood-memory.svg
       - action: rebuild
         path: ../.pronto/ir/neighbourhood-print.svg
         target: /srv/docs/.pronto/ir/neighbourhood-print.svg
@@ -857,6 +901,15 @@ services:
         path: ../journal/2026-12-06-model-override.png
         target: /srv/docs/journal/2026-12-06-model-override.png
       - action: rebuild
+        path: ../journal/2026-12-17-memory-landing-pt.png
+        target: /srv/docs/journal/2026-12-17-memory-landing-pt.png
+      - action: rebuild
+        path: ../journal/2026-12-17-memory-print-a4.png
+        target: /srv/docs/journal/2026-12-17-memory-print-a4.png
+      - action: rebuild
+        path: ../journal/2026-12-17-memory-studio-pt.png
+        target: /srv/docs/journal/2026-12-17-memory-studio-pt.png
+      - action: rebuild
         path: ../robots.txt
         target: /srv/robots.txt
       - action: rebuild
@@ -937,6 +990,15 @@ services:
         BAYT_DIR: ${MONOREPO_COMPOSE_MODE:+apps/snapcards}
         BUILDKIT_SYNTAX: >-
           docker/dockerfile:1.27@sha256:4edf897a3ffa55b89f906fc8cc78afdb3f1834cc9c7083565e611a8a7d5fe99e
+      x-bake:
+        cache-from:
+        - >-
+          type=registry,ref=registry.depot.dev/${DEPOT_PROJECT_ID:-f5k5087x1b}:snapcards-bake-cache-v1-${CACHE_SCOPE:-unscoped}-snapcards-caddy_srcs
+        - >-
+          type=registry,ref=registry.depot.dev/${DEPOT_PROJECT_ID:-f5k5087x1b}:snapcards-bake-cache-v1-${CACHE_SCOPE_FALLBACK:-unscoped}-snapcards-caddy_srcs
+        cache-to:
+        - >-
+          type=registry,ref=registry.depot.dev/${DEPOT_PROJECT_ID:-f5k5087x1b}:snapcards-bake-cache-v1-${CACHE_SCOPE:-unscoped}-snapcards-caddy_srcs,mode=max,image-manifest=true,oci-mediatypes=true,compression=zstd,compression-level=3
     image: bayt-snapcards-caddy_srcs:latest
     scale: 0
   snapcards-caddy_bayt:
@@ -951,5 +1013,14 @@ services:
         BAYT_DIR: ${MONOREPO_COMPOSE_MODE:+apps/snapcards}
         BUILDKIT_SYNTAX: >-
           docker/dockerfile:1.27@sha256:4edf897a3ffa55b89f906fc8cc78afdb3f1834cc9c7083565e611a8a7d5fe99e
+      x-bake:
+        cache-from:
+        - >-
+          type=registry,ref=registry.depot.dev/${DEPOT_PROJECT_ID:-f5k5087x1b}:snapcards-bake-cache-v1-${CACHE_SCOPE:-unscoped}-snapcards-caddy_bayt
+        - >-
+          type=registry,ref=registry.depot.dev/${DEPOT_PROJECT_ID:-f5k5087x1b}:snapcards-bake-cache-v1-${CACHE_SCOPE_FALLBACK:-unscoped}-snapcards-caddy_bayt
+        cache-to:
+        - >-
+          type=registry,ref=registry.depot.dev/${DEPOT_PROJECT_ID:-f5k5087x1b}:snapcards-bake-cache-v1-${CACHE_SCOPE:-unscoped}-snapcards-caddy_bayt,mode=max,image-manifest=true,oci-mediatypes=true,compression=zstd,compression-level=3
     image: bayt-snapcards-caddy_bayt:latest
     scale: 0

@@ -1,0 +1,42 @@
+{
+  "battery": [
+    "acceptance-readiness.test.ts",
+    "actor-migration.test.ts",
+    "address_format.test.ts",
+    "cortex-coverage.test.ts",
+    "cortex-effects.test.ts",
+    "cortex-fast.test.ts",
+    "cortex-framework.test.ts",
+    "cortex-incremental.test.ts",
+    "cortex-provider-framework.test.ts",
+    "cortex-rejections.test.ts",
+    "cortex-snapshot-parity.test.ts",
+    "cortex-upgrade-native.test.ts",
+    "cortex-upgrade.test.ts",
+    "cortex.test.ts",
+    "delivery_handlers.test.ts",
+    "effect-queue.test.ts",
+    "generation-recovery.test.js",
+    "handlers.test.ts",
+    "host-linkedom.test.ts",
+    "legacy-generation.test.js",
+    "localize_content.test.ts",
+    "managed-authored.test.ts",
+    "mecha-coverage.integration.test.ts",
+    "mecha-coverage.test.ts",
+    "pictures-same-origin-migration.test.ts",
+    "print-order-migration.test.ts"
+  ],
+  "hatches": {
+    "cortex-authored-framework.test.ts": "Checks authored oracle coverage during case composition.",
+    "cortex-generated-oracles.test.ts": "Checks the generated oracle catalog itself.",
+    "cortex-oracles-framework.test.ts": "Checks oracle compilation and validation.",
+    "cortex-planning.test.ts": "Checks the planner against explicit budgets and solver failures.",
+    "cortex-root-image.test.ts": "Checks database image isolation and restoration.",
+    "host-browser-adapter.test.ts": "Checks the browser adapter against synthetic browser failures.",
+    "host-browser-oracles.test.ts": "Checks the assertions used by the browser driver.",
+    "host-clock.test.ts": "Checks the clock implementation used by the host.",
+    "host-machine-report.test.ts": "Checks attribution of shared-prefix failures in the report.",
+    "host-machines.test.ts": "Checks case selection and host partitioning before execution."
+  }
+}

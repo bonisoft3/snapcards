@@ -35,6 +35,14 @@
     "secrets": {},
     "extra_hosts": [],
     "epilogue": [],
+    "user": {
+      "name": "nobody",
+      "gid": 65534,
+      "group": "nobody",
+      "uid": 65534,
+      "chown": "65534:65534",
+      "user": "65534:65534"
+    },
     "copy": [],
     "defaultCopy": null,
     "healthcheck": null,
@@ -82,6 +90,20 @@
       "retries": 6,
       "start_period": "10s",
       "start_interval": "500ms"
+    }
+  },
+  "bake": {
+    "platforms": [],
+    "tags": [],
+    "args": {},
+    "cache": {
+      "from": [
+        "type=registry,ref=registry.depot.dev/${DEPOT_PROJECT_ID:-f5k5087x1b}:snapcards-bake-cache-v1-${CACHE_SCOPE:-unscoped}-imgproxy",
+        "type=registry,ref=registry.depot.dev/${DEPOT_PROJECT_ID:-f5k5087x1b}:snapcards-bake-cache-v1-${CACHE_SCOPE_FALLBACK:-unscoped}-imgproxy"
+      ],
+      "to": [
+        "type=registry,ref=registry.depot.dev/${DEPOT_PROJECT_ID:-f5k5087x1b}:snapcards-bake-cache-v1-${CACHE_SCOPE:-unscoped}-imgproxy,mode=min,image-manifest=true,oci-mediatypes=true,compression=zstd,compression-level=3"
+      ]
     }
   },
   "process-compose": {

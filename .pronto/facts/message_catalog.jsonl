@@ -555,6 +555,67 @@
 {"locale":"pt","key":"printed_b3_title","arm":"","value":"Cartões-postais no exterior"}
 {"locale":"pt","key":"printed_b3","arm":"","value":"Cartões-postais 6 × 4 pol frente e verso, impressos e enviados para Argentina, Israel, Estados Unidos, Reino Unido, China e Índia."}
 {"locale":"pt","key":"printed_where","arm":"","value":"Entregamos no Brasil, Argentina, Israel, Estados Unidos, Reino Unido, China e Índia. Você vê o preço antes de pagar."}
+{"locale":"pt","key":"game_label","arm":"","value":"O que imprimir"}
+{"locale":"pt","key":"game_cards","arm":"","value":"Cartões de estudo"}
+{"locale":"pt","key":"game_memory","arm":"","value":"Jogo da memória"}
+{"locale":"pt","key":"game_locked","arm":"","value":"Jogo da memória só em casa"}
+{"locale":"pt","key":"spec_game_cards","arm":"","value":"Figura e palavra no mesmo cartão"}
+{"locale":"pt","key":"spec_game_memory","arm":"","value":"Cada cartão vira um par de peças"}
+{"locale":"pt","key":"pairs_label","arm":"","value":"Pares"}
+{"locale":"pt","key":"pairs_word","arm":"","value":"Figura + palavra"}
+{"locale":"pt","key":"pairs_picture","arm":"","value":"Figura + figura"}
+{"locale":"pt","key":"spec_pairs_word","arm":"","value":"Aprende a palavra ao achar o par"}
+{"locale":"pt","key":"spec_pairs_picture","arm":"","value":"O clássico, para quem ainda não lê"}
+{"locale":"pt","key":"backs_label","arm":"","value":"Verso"}
+{"locale":"pt","key":"backs_no","arm":"","value":"Sem verso"}
+{"locale":"pt","key":"backs_yes","arm":"","value":"Verso padronizado"}
+{"locale":"pt","key":"spec_backs_no","arm":"","value":"Melhor em papel grosso"}
+{"locale":"pt","key":"spec_backs_yes","arm":"","value":"Uma página de padrão para o verso"}
+{"locale":"pt","key":"tiles_standard","arm":"","value":"Peças médias"}
+{"locale":"pt","key":"tiles_mini","arm":"","value":"Peças pequenas"}
+{"locale":"pt","key":"tiles_jumbo","arm":"","value":"Peças grandes"}
+{"locale":"pt","key":"spec_tiles_standard","arm":"","value":"12 peças / A4 · 6 cm"}
+{"locale":"pt","key":"spec_tiles_mini","arm":"","value":"24 peças / A4 · 4,4 cm"}
+{"locale":"pt","key":"spec_tiles_jumbo","arm":"","value":"6 peças / A4 · 8,8 cm"}
+{"locale":"pt","key":"memory_sheet_header","arm":"","value":"SNAPCARDS · JOGO DA MEMÓRIA"}
+{"locale":"pt","key":"memory_sheet_rules","arm":"","value":"Embaralhe, vire para baixo e ache os pares"}
+{"locale":"pt","key":"memory_sheet_footer","arm":"","value":"Recorte nas linhas tracejadas. Papel de 180 g ou mais não deixa a figura transparecer."}
+{"locale":"pt","key":"memory_back_header","arm":"","value":"SNAPCARDS · VERSO DAS PEÇAS"}
+{"locale":"pt","key":"memory_back_sub","arm":"","value":"Padrão contínuo: toda peça recortada fica com o mesmo verso"}
+{"locale":"pt","key":"memory_back_footer","arm":"","value":"Imprima esta última página no verso de cada folha de peças, uma cópia por folha, ou cole-a atrás antes de recortar."}
+{"locale":"pt","key":"memory_action","arm":"","value":"Imprimir jogo da memória"}
+{"locale":"pt","key":"memory_section","arm":"","value":"Jogo da memória"}
+{"locale":"pt","key":"memory_title","arm":"","value":"Jogo da memória para imprimir,"}
+{"locale":"pt","key":"memory_title_accent","arm":"","value":"com o tema que a turma gosta."}
+{"locale":"pt","key":"memory_lede","arm":"","value":"Escolha um tema e imprima a folha em casa, em A4 ou Carta. Cada par junta a figura e a palavra, para brincar e aprender vocabulário ao mesmo tempo."}
+{"locale":"pt","key":"memory_cta","arm":"","value":"Ver temas prontos"}
+{"locale":"pt","key":"memory_cta_create","arm":"","value":"Criar com o seu tema"}
+{"locale":"pt","key":"memory_art_label","arm":"","value":"Uma folha de peças"}
+{"locale":"pt","key":"memory_art_footer","arm":"","value":"Figura + palavra"}
+{"locale":"pt","key":"memory_word_1","arm":"","value":"capivara"}
+{"locale":"pt","key":"memory_word_2","arm":"","value":"onça-pintada"}
+{"locale":"pt","key":"memory_themes_label","arm":"","value":"Temas prontos"}
+{"locale":"pt","key":"memory_themes_lede","arm":"","value":"Abre a folha do jogo da memória já montada. É só imprimir."}
+{"locale":"pt","key":"memory_theme_giants","arm":"","value":"Bichos da América do Sul"}
+{"locale":"pt","key":"memory_theme_fruits","arm":"","value":"Frutas do Brasil"}
+{"locale":"pt","key":"memory_theme_space","arm":"","value":"Sistema Solar"}
+{"locale":"pt","key":"memory_theme_ocean","arm":"","value":"Animais do oceano"}
+{"locale":"pt","key":"memory_theme_jobs","arm":"","value":"Profissões"}
+{"locale":"pt","key":"memory_pairs_20","arm":"","value":"20 pares"}
+{"locale":"pt","key":"memory_pairs_10","arm":"","value":"10 pares"}
+{"locale":"pt","key":"memory_pairs_5","arm":"","value":"5 pares"}
+{"locale":"pt","key":"memory_steps_label","arm":"","value":"Como funciona"}
+{"locale":"pt","key":"memory_s1_title","arm":"","value":"Imprima"}
+{"locale":"pt","key":"memory_s1","arm":"","value":"Em qualquer impressora. Papel mais grosso dura mais e não deixa a figura transparecer."}
+{"locale":"pt","key":"memory_s2_title","arm":"","value":"Recorte"}
+{"locale":"pt","key":"memory_s2","arm":"","value":"Siga as linhas tracejadas. Quer o mesmo verso em todas as peças? Imprima também a página de padrão atrás de cada folha."}
+{"locale":"pt","key":"memory_s3_title","arm":"","value":"Jogue"}
+{"locale":"pt","key":"memory_s3","arm":"","value":"Embaralhe, vire as peças para baixo e encontre os pares, um de cada vez."}
+{"locale":"pt","key":"memory_create_title","arm":"","value":"Não achou o tema?"}
+{"locale":"pt","key":"memory_create_body","arm":"","value":"Digite qualquer tema, como dinossauros, festa junina ou a família, e o Snapcards ilustra um baralho novo. Depois, imprima como jogo da memória."}
+{"locale":"pt","key":"memory_create_cta","arm":"","value":"Criar meu baralho"}
+{"locale":"pt","key":"tiles_poster","arm":"","value":"Peças gigantes"}
+{"locale":"pt","key":"spec_tiles_poster","arm":"","value":"2 peças / A4 · 13,5 cm"}
 {"locale":"es","key":"chrome_signout","arm":"","value":"Salir"}
 {"locale":"es","key":"chrome_profile","arm":"","value":"Mi página"}
 {"locale":"es","key":"chrome_rename","arm":"","value":"Cambiar nombre"}
@@ -1112,6 +1173,67 @@
 {"locale":"es","key":"printed_b3_title","arm":"","value":"Postales en el exterior"}
 {"locale":"es","key":"printed_b3","arm":"","value":"Postales de 6 × 4 pulgadas a doble cara, impresas y enviadas a Argentina, Israel, Estados Unidos, el Reino Unido, China e India."}
 {"locale":"es","key":"printed_where","arm":"","value":"Enviamos a Brasil, Argentina, Israel, Estados Unidos, el Reino Unido, China e India. Ves el precio antes de pagar."}
+{"locale":"es","key":"game_label","arm":"","value":"Qué imprimir"}
+{"locale":"es","key":"game_cards","arm":"","value":"Tarjetas de estudio"}
+{"locale":"es","key":"game_memory","arm":"","value":"Memotest"}
+{"locale":"es","key":"game_locked","arm":"","value":"Memotest solo en casa"}
+{"locale":"es","key":"spec_game_cards","arm":"","value":"Imagen y palabra en la misma tarjeta"}
+{"locale":"es","key":"spec_game_memory","arm":"","value":"Cada tarjeta se vuelve un par de fichas"}
+{"locale":"es","key":"pairs_label","arm":"","value":"Pares"}
+{"locale":"es","key":"pairs_word","arm":"","value":"Imagen + palabra"}
+{"locale":"es","key":"pairs_picture","arm":"","value":"Imagen + imagen"}
+{"locale":"es","key":"spec_pairs_word","arm":"","value":"Aprende la palabra al encontrar el par"}
+{"locale":"es","key":"spec_pairs_picture","arm":"","value":"El clásico, para quien aún no lee"}
+{"locale":"es","key":"backs_label","arm":"","value":"Dorso"}
+{"locale":"es","key":"backs_no","arm":"","value":"Sin dorso"}
+{"locale":"es","key":"backs_yes","arm":"","value":"Dorso igual"}
+{"locale":"es","key":"spec_backs_no","arm":"","value":"Mejor en papel grueso"}
+{"locale":"es","key":"spec_backs_yes","arm":"","value":"Una página de diseño para el dorso"}
+{"locale":"es","key":"tiles_standard","arm":"","value":"Fichas medianas"}
+{"locale":"es","key":"tiles_mini","arm":"","value":"Fichas chicas"}
+{"locale":"es","key":"tiles_jumbo","arm":"","value":"Fichas grandes"}
+{"locale":"es","key":"spec_tiles_standard","arm":"","value":"12 fichas / A4 · 6 cm"}
+{"locale":"es","key":"spec_tiles_mini","arm":"","value":"24 fichas / A4 · 4,4 cm"}
+{"locale":"es","key":"spec_tiles_jumbo","arm":"","value":"6 fichas / A4 · 8,8 cm"}
+{"locale":"es","key":"memory_sheet_header","arm":"","value":"SNAPCARDS · MEMOTEST"}
+{"locale":"es","key":"memory_sheet_rules","arm":"","value":"Mezcla, da vuelta y encuentra los pares"}
+{"locale":"es","key":"memory_sheet_footer","arm":"","value":"Recorta por las líneas punteadas. Con papel de 180 g o más la imagen no se transparenta."}
+{"locale":"es","key":"memory_back_header","arm":"","value":"SNAPCARDS · DORSO DE LAS FICHAS"}
+{"locale":"es","key":"memory_back_sub","arm":"","value":"Diseño continuo: cada ficha recortada queda con el mismo dorso"}
+{"locale":"es","key":"memory_back_footer","arm":"","value":"Imprime esta última página al dorso de cada hoja de fichas, una copia por hoja, o pégala detrás antes de recortar."}
+{"locale":"es","key":"memory_action","arm":"","value":"Imprimir memotest"}
+{"locale":"es","key":"memory_section","arm":"","value":"Memotest"}
+{"locale":"es","key":"memory_title","arm":"","value":"Memotest para imprimir,"}
+{"locale":"es","key":"memory_title_accent","arm":"","value":"con el tema que le gusta a la clase."}
+{"locale":"es","key":"memory_lede","arm":"","value":"Elige un tema e imprime la hoja en casa, en A4 o Carta. Cada par une la imagen y la palabra, para jugar y aprender vocabulario a la vez."}
+{"locale":"es","key":"memory_cta","arm":"","value":"Ver temas listos"}
+{"locale":"es","key":"memory_cta_create","arm":"","value":"Crear con tu tema"}
+{"locale":"es","key":"memory_art_label","arm":"","value":"Una hoja de fichas"}
+{"locale":"es","key":"memory_art_footer","arm":"","value":"Imagen + palabra"}
+{"locale":"es","key":"memory_word_1","arm":"","value":"carpincho"}
+{"locale":"es","key":"memory_word_2","arm":"","value":"yaguareté"}
+{"locale":"es","key":"memory_themes_label","arm":"","value":"Temas listos"}
+{"locale":"es","key":"memory_themes_lede","arm":"","value":"Abre la hoja del memotest ya armada. Solo hay que imprimir."}
+{"locale":"es","key":"memory_theme_giants","arm":"","value":"Animales de Sudamérica"}
+{"locale":"es","key":"memory_theme_fruits","arm":"","value":"Frutas de Brasil"}
+{"locale":"es","key":"memory_theme_space","arm":"","value":"Sistema Solar"}
+{"locale":"es","key":"memory_theme_ocean","arm":"","value":"Animales del océano"}
+{"locale":"es","key":"memory_theme_jobs","arm":"","value":"Profesiones"}
+{"locale":"es","key":"memory_pairs_20","arm":"","value":"20 pares"}
+{"locale":"es","key":"memory_pairs_10","arm":"","value":"10 pares"}
+{"locale":"es","key":"memory_pairs_5","arm":"","value":"5 pares"}
+{"locale":"es","key":"memory_steps_label","arm":"","value":"Cómo funciona"}
+{"locale":"es","key":"memory_s1_title","arm":"","value":"Imprime"}
+{"locale":"es","key":"memory_s1","arm":"","value":"En cualquier impresora. El papel más grueso dura más y no deja ver la imagen."}
+{"locale":"es","key":"memory_s2_title","arm":"","value":"Recorta"}
+{"locale":"es","key":"memory_s2","arm":"","value":"Sigue las líneas punteadas. ¿Quieres el mismo dorso en todas las fichas? Imprime también la página de diseño detrás de cada hoja."}
+{"locale":"es","key":"memory_s3_title","arm":"","value":"Juega"}
+{"locale":"es","key":"memory_s3","arm":"","value":"Mezcla, da vuelta las fichas y encuentra los pares, de a uno por turno."}
+{"locale":"es","key":"memory_create_title","arm":"","value":"¿No encontraste el tema?"}
+{"locale":"es","key":"memory_create_body","arm":"","value":"Escribe cualquier tema, como dinosaurios, el mar o la familia, y Snapcards ilustra un mazo nuevo. Después, imprímelo como memotest."}
+{"locale":"es","key":"memory_create_cta","arm":"","value":"Crear mi mazo"}
+{"locale":"es","key":"tiles_poster","arm":"","value":"Fichas gigantes"}
+{"locale":"es","key":"spec_tiles_poster","arm":"","value":"2 fichas / A4 · 13,5 cm"}
 {"locale":"en","key":"chrome_signout","arm":"","value":"Sign out"}
 {"locale":"en","key":"chrome_profile","arm":"","value":"My page"}
 {"locale":"en","key":"chrome_rename","arm":"","value":"Rename"}
@@ -1669,6 +1791,67 @@
 {"locale":"en","key":"printed_b3_title","arm":"","value":"Postcards abroad"}
 {"locale":"en","key":"printed_b3","arm":"","value":"Two-sided 6 × 4 in postcards, printed and posted to Argentina, Israel, the United States, the United Kingdom, China and India."}
 {"locale":"en","key":"printed_where","arm":"","value":"We deliver to Brazil, Argentina, Israel, the United States, the United Kingdom, China and India. You see the price before you pay."}
+{"locale":"en","key":"game_label","arm":"","value":"What to print"}
+{"locale":"en","key":"game_cards","arm":"","value":"Study cards"}
+{"locale":"en","key":"game_memory","arm":"","value":"Memory game"}
+{"locale":"en","key":"game_locked","arm":"","value":"Memory game at home only"}
+{"locale":"en","key":"spec_game_cards","arm":"","value":"Picture and word on one card"}
+{"locale":"en","key":"spec_game_memory","arm":"","value":"Each card becomes a pair of tiles"}
+{"locale":"en","key":"pairs_label","arm":"","value":"Pairs"}
+{"locale":"en","key":"pairs_word","arm":"","value":"Picture + word"}
+{"locale":"en","key":"pairs_picture","arm":"","value":"Picture + picture"}
+{"locale":"en","key":"spec_pairs_word","arm":"","value":"Learn the word by finding its pair"}
+{"locale":"en","key":"spec_pairs_picture","arm":"","value":"The classic, for pre-readers"}
+{"locale":"en","key":"backs_label","arm":"","value":"Backs"}
+{"locale":"en","key":"backs_no","arm":"","value":"No backs"}
+{"locale":"en","key":"backs_yes","arm":"","value":"Matching backs"}
+{"locale":"en","key":"spec_backs_no","arm":"","value":"Best on thick paper"}
+{"locale":"en","key":"spec_backs_yes","arm":"","value":"One pattern page for the backs"}
+{"locale":"en","key":"tiles_standard","arm":"","value":"Medium tiles"}
+{"locale":"en","key":"tiles_mini","arm":"","value":"Small tiles"}
+{"locale":"en","key":"tiles_jumbo","arm":"","value":"Large tiles"}
+{"locale":"en","key":"spec_tiles_standard","arm":"","value":"12 tiles / A4 · 6 cm"}
+{"locale":"en","key":"spec_tiles_mini","arm":"","value":"24 tiles / A4 · 4.4 cm"}
+{"locale":"en","key":"spec_tiles_jumbo","arm":"","value":"6 tiles / A4 · 8.8 cm"}
+{"locale":"en","key":"memory_sheet_header","arm":"","value":"SNAPCARDS · MEMORY GAME"}
+{"locale":"en","key":"memory_sheet_rules","arm":"","value":"Shuffle, turn face down, find the pairs"}
+{"locale":"en","key":"memory_sheet_footer","arm":"","value":"Cut along the dashed lines. Paper of 180 gsm or more keeps the pictures from showing through."}
+{"locale":"en","key":"memory_back_header","arm":"","value":"SNAPCARDS · TILE BACKS"}
+{"locale":"en","key":"memory_back_sub","arm":"","value":"A continuous pattern: every tile you cut gets the same back"}
+{"locale":"en","key":"memory_back_footer","arm":"","value":"Print this last page on the back of each sheet of tiles, one copy per sheet, or glue it behind before cutting."}
+{"locale":"en","key":"memory_action","arm":"","value":"Print memory game"}
+{"locale":"en","key":"memory_section","arm":"","value":"Memory game"}
+{"locale":"en","key":"memory_title","arm":"","value":"A printable memory game,"}
+{"locale":"en","key":"memory_title_accent","arm":"","value":"on the topic your kids love."}
+{"locale":"en","key":"memory_lede","arm":"","value":"Pick a topic and print the sheet at home, on A4 or Letter. Each pair matches a picture with its word, so children play and learn vocabulary at once."}
+{"locale":"en","key":"memory_cta","arm":"","value":"See ready topics"}
+{"locale":"en","key":"memory_cta_create","arm":"","value":"Make one on your topic"}
+{"locale":"en","key":"memory_art_label","arm":"","value":"A sheet of tiles"}
+{"locale":"en","key":"memory_art_footer","arm":"","value":"Picture + word"}
+{"locale":"en","key":"memory_word_1","arm":"","value":"capybara"}
+{"locale":"en","key":"memory_word_2","arm":"","value":"jaguar"}
+{"locale":"en","key":"memory_themes_label","arm":"","value":"Ready topics"}
+{"locale":"en","key":"memory_themes_lede","arm":"","value":"Opens the memory game sheet, already laid out. Just print it."}
+{"locale":"en","key":"memory_theme_giants","arm":"","value":"South American animals"}
+{"locale":"en","key":"memory_theme_fruits","arm":"","value":"Brazilian fruits"}
+{"locale":"en","key":"memory_theme_space","arm":"","value":"The solar system"}
+{"locale":"en","key":"memory_theme_ocean","arm":"","value":"Ocean animals"}
+{"locale":"en","key":"memory_theme_jobs","arm":"","value":"Jobs"}
+{"locale":"en","key":"memory_pairs_20","arm":"","value":"20 pairs"}
+{"locale":"en","key":"memory_pairs_10","arm":"","value":"10 pairs"}
+{"locale":"en","key":"memory_pairs_5","arm":"","value":"5 pairs"}
+{"locale":"en","key":"memory_steps_label","arm":"","value":"How it works"}
+{"locale":"en","key":"memory_s1_title","arm":"","value":"Print"}
+{"locale":"en","key":"memory_s1","arm":"","value":"On any printer. Thicker paper lasts longer and keeps the pictures hidden."}
+{"locale":"en","key":"memory_s2_title","arm":"","value":"Cut"}
+{"locale":"en","key":"memory_s2","arm":"","value":"Follow the dashed lines. Want the same back on every tile? Print the pattern page behind each sheet too."}
+{"locale":"en","key":"memory_s3_title","arm":"","value":"Play"}
+{"locale":"en","key":"memory_s3","arm":"","value":"Shuffle, turn the tiles face down and find the pairs, one turn at a time."}
+{"locale":"en","key":"memory_create_title","arm":"","value":"Topic not here?"}
+{"locale":"en","key":"memory_create_body","arm":"","value":"Type any topic, like dinosaurs, the farm or the family, and Snapcards illustrates a new deck. Then print it as a memory game."}
+{"locale":"en","key":"memory_create_cta","arm":"","value":"Make my deck"}
+{"locale":"en","key":"tiles_poster","arm":"","value":"Giant tiles"}
+{"locale":"en","key":"spec_tiles_poster","arm":"","value":"2 tiles / A4 · 13.5 cm"}
 {"locale":"he","key":"chrome_signout","arm":"","value":"התנתקות"}
 {"locale":"he","key":"chrome_profile","arm":"","value":"הדף שלי"}
 {"locale":"he","key":"chrome_rename","arm":"","value":"שינוי שם"}
@@ -2226,6 +2409,67 @@
 {"locale":"he","key":"printed_b3_title","arm":"","value":"גלויות לשאר העולם"}
 {"locale":"he","key":"printed_b3","arm":"","value":"גלויות דו־צדדיות ‎6 × 4 אינץ׳, מודפסות ונשלחות לארגנטינה, לישראל, לארצות הברית, לבריטניה, לסין ולהודו."}
 {"locale":"he","key":"printed_where","arm":"","value":"משלוחים לברזיל, לארגנטינה, לישראל, לארצות הברית, לבריטניה, לסין ולהודו. המחיר מוצג לפני התשלום."}
+{"locale":"he","key":"game_label","arm":"","value":"מה להדפיס"}
+{"locale":"he","key":"game_cards","arm":"","value":"כרטיסי לימוד"}
+{"locale":"he","key":"game_memory","arm":"","value":"משחק זיכרון"}
+{"locale":"he","key":"game_locked","arm":"","value":"משחק זיכרון רק בבית"}
+{"locale":"he","key":"spec_game_cards","arm":"","value":"תמונה ומילה על אותו כרטיס"}
+{"locale":"he","key":"spec_game_memory","arm":"","value":"כל כרטיס הופך לזוג אריחים"}
+{"locale":"he","key":"pairs_label","arm":"","value":"זוגות"}
+{"locale":"he","key":"pairs_word","arm":"","value":"תמונה + מילה"}
+{"locale":"he","key":"pairs_picture","arm":"","value":"תמונה + תמונה"}
+{"locale":"he","key":"spec_pairs_word","arm":"","value":"לומדים את המילה כשמוצאים את הזוג"}
+{"locale":"he","key":"spec_pairs_picture","arm":"","value":"הקלאסי, למי שעוד לא קורא"}
+{"locale":"he","key":"backs_label","arm":"","value":"גב"}
+{"locale":"he","key":"backs_no","arm":"","value":"בלי גב"}
+{"locale":"he","key":"backs_yes","arm":"","value":"גב אחיד"}
+{"locale":"he","key":"spec_backs_no","arm":"","value":"עדיף על נייר עבה"}
+{"locale":"he","key":"spec_backs_yes","arm":"","value":"עמוד דוגמה אחד לגב"}
+{"locale":"he","key":"tiles_standard","arm":"","value":"אריחים בינוניים"}
+{"locale":"he","key":"tiles_mini","arm":"","value":"אריחים קטנים"}
+{"locale":"he","key":"tiles_jumbo","arm":"","value":"אריחים גדולים"}
+{"locale":"he","key":"spec_tiles_standard","arm":"","value":"12 אריחים / A4 · 6 ס״מ"}
+{"locale":"he","key":"spec_tiles_mini","arm":"","value":"24 אריחים / A4 · 4.4 ס״מ"}
+{"locale":"he","key":"spec_tiles_jumbo","arm":"","value":"6 אריחים / A4 · 8.8 ס״מ"}
+{"locale":"he","key":"memory_sheet_header","arm":"","value":"SNAPCARDS · משחק זיכרון"}
+{"locale":"he","key":"memory_sheet_rules","arm":"","value":"לערבב, להפוך ולמצוא את הזוגות"}
+{"locale":"he","key":"memory_sheet_footer","arm":"","value":"גוזרים לאורך הקווים המקווקווים. נייר של 180 גרם ומעלה לא שוקף."}
+{"locale":"he","key":"memory_back_header","arm":"","value":"SNAPCARDS · גב האריחים"}
+{"locale":"he","key":"memory_back_sub","arm":"","value":"דוגמה רציפה: כל אריח שנגזר מקבל אותו גב"}
+{"locale":"he","key":"memory_back_footer","arm":"","value":"מדפיסים את העמוד האחרון הזה על גב כל דף אריחים, עותק אחד לכל דף, או מדביקים אותו מאחור לפני הגזירה."}
+{"locale":"he","key":"memory_action","arm":"","value":"להדפיס משחק זיכרון"}
+{"locale":"he","key":"memory_section","arm":"","value":"משחק זיכרון"}
+{"locale":"he","key":"memory_title","arm":"","value":"משחק זיכרון להדפסה,"}
+{"locale":"he","key":"memory_title_accent","arm":"","value":"בנושא שהילדים אוהבים."}
+{"locale":"he","key":"memory_lede","arm":"","value":"בוחרים נושא ומדפיסים את הדף בבית, ב־A4 או Letter. כל זוג מחבר תמונה למילה שלה, כדי לשחק וללמוד אוצר מילים בבת אחת."}
+{"locale":"he","key":"memory_cta","arm":"","value":"לנושאים המוכנים"}
+{"locale":"he","key":"memory_cta_create","arm":"","value":"ליצור בנושא שלכם"}
+{"locale":"he","key":"memory_art_label","arm":"","value":"דף של אריחים"}
+{"locale":"he","key":"memory_art_footer","arm":"","value":"תמונה + מילה"}
+{"locale":"he","key":"memory_word_1","arm":"","value":"קפיברה"}
+{"locale":"he","key":"memory_word_2","arm":"","value":"יגואר"}
+{"locale":"he","key":"memory_themes_label","arm":"","value":"נושאים מוכנים"}
+{"locale":"he","key":"memory_themes_lede","arm":"","value":"פותח את דף משחק הזיכרון מוכן. רק להדפיס."}
+{"locale":"he","key":"memory_theme_giants","arm":"","value":"חיות דרום אמריקה"}
+{"locale":"he","key":"memory_theme_fruits","arm":"","value":"פירות ברזיל"}
+{"locale":"he","key":"memory_theme_space","arm":"","value":"מערכת השמש"}
+{"locale":"he","key":"memory_theme_ocean","arm":"","value":"חיות הים"}
+{"locale":"he","key":"memory_theme_jobs","arm":"","value":"מקצועות"}
+{"locale":"he","key":"memory_pairs_20","arm":"","value":"20 זוגות"}
+{"locale":"he","key":"memory_pairs_10","arm":"","value":"10 זוגות"}
+{"locale":"he","key":"memory_pairs_5","arm":"","value":"5 זוגות"}
+{"locale":"he","key":"memory_steps_label","arm":"","value":"איך זה עובד"}
+{"locale":"he","key":"memory_s1_title","arm":"","value":"מדפיסים"}
+{"locale":"he","key":"memory_s1","arm":"","value":"בכל מדפסת. נייר עבה יותר מחזיק יותר ומסתיר את התמונות."}
+{"locale":"he","key":"memory_s2_title","arm":"","value":"גוזרים"}
+{"locale":"he","key":"memory_s2","arm":"","value":"לאורך הקווים המקווקווים. רוצים גב זהה לכל האריחים? מדפיסים גם את עמוד הדוגמה מאחורי כל דף."}
+{"locale":"he","key":"memory_s3_title","arm":"","value":"משחקים"}
+{"locale":"he","key":"memory_s3","arm":"","value":"מערבבים, הופכים את האריחים ומוצאים את הזוגות, תור אחר תור."}
+{"locale":"he","key":"memory_create_title","arm":"","value":"לא מצאתם נושא?"}
+{"locale":"he","key":"memory_create_body","arm":"","value":"כותבים כל נושא, כמו דינוזאורים, החווה או המשפחה, ו־Snapcards מאייר חפיסה חדשה. אחר כך מדפיסים אותה כמשחק זיכרון."}
+{"locale":"he","key":"memory_create_cta","arm":"","value":"ליצור חפיסה"}
+{"locale":"he","key":"tiles_poster","arm":"","value":"אריחי ענק"}
+{"locale":"he","key":"spec_tiles_poster","arm":"","value":"2 אריחים / A4 · 13.5 ס״מ"}
 {"locale":"zh","key":"chrome_signout","arm":"","value":"退出登录"}
 {"locale":"zh","key":"chrome_profile","arm":"","value":"我的页面"}
 {"locale":"zh","key":"chrome_rename","arm":"","value":"重命名"}
@@ -2783,6 +3027,67 @@
 {"locale":"zh","key":"printed_b3_title","arm":"","value":"其他国家/地区：明信片"}
 {"locale":"zh","key":"printed_b3","arm":"","value":"6 × 4 英寸双面明信片，印好后寄往阿根廷、以色列、美国、英国、中国和印度。"}
 {"locale":"zh","key":"printed_where","arm":"","value":"寄送范围：巴西、阿根廷、以色列、美国、英国、中国和印度。付款前即可看到价格。"}
+{"locale":"zh","key":"game_label","arm":"","value":"打印什么"}
+{"locale":"zh","key":"game_cards","arm":"","value":"学习卡"}
+{"locale":"zh","key":"game_memory","arm":"","value":"记忆翻牌游戏"}
+{"locale":"zh","key":"game_locked","arm":"","value":"记忆游戏仅限在家打印"}
+{"locale":"zh","key":"spec_game_cards","arm":"","value":"图和词在同一张卡上"}
+{"locale":"zh","key":"spec_game_memory","arm":"","value":"每张卡变成一对卡片"}
+{"locale":"zh","key":"pairs_label","arm":"","value":"配对"}
+{"locale":"zh","key":"pairs_word","arm":"","value":"图 + 词"}
+{"locale":"zh","key":"pairs_picture","arm":"","value":"图 + 图"}
+{"locale":"zh","key":"spec_pairs_word","arm":"","value":"找到配对就学会这个词"}
+{"locale":"zh","key":"spec_pairs_picture","arm":"","value":"经典玩法，适合还不识字的孩子"}
+{"locale":"zh","key":"backs_label","arm":"","value":"背面"}
+{"locale":"zh","key":"backs_no","arm":"","value":"无背面"}
+{"locale":"zh","key":"backs_yes","arm":"","value":"统一背面"}
+{"locale":"zh","key":"spec_backs_no","arm":"","value":"用厚纸以免透出图案"}
+{"locale":"zh","key":"spec_backs_yes","arm":"","value":"一页背面图案"}
+{"locale":"zh","key":"tiles_standard","arm":"","value":"中号卡片"}
+{"locale":"zh","key":"tiles_mini","arm":"","value":"小号卡片"}
+{"locale":"zh","key":"tiles_jumbo","arm":"","value":"大号卡片"}
+{"locale":"zh","key":"spec_tiles_standard","arm":"","value":"每张 A4 12 片 · 6 厘米"}
+{"locale":"zh","key":"spec_tiles_mini","arm":"","value":"每张 A4 24 片 · 4.4 厘米"}
+{"locale":"zh","key":"spec_tiles_jumbo","arm":"","value":"每张 A4 6 片 · 8.8 厘米"}
+{"locale":"zh","key":"memory_sheet_header","arm":"","value":"SNAPCARDS · 记忆翻牌游戏"}
+{"locale":"zh","key":"memory_sheet_rules","arm":"","value":"洗牌，背面朝上，找出配对"}
+{"locale":"zh","key":"memory_sheet_footer","arm":"","value":"沿虚线剪开。180 克以上的纸不会透出图案。"}
+{"locale":"zh","key":"memory_back_header","arm":"","value":"SNAPCARDS · 卡片背面"}
+{"locale":"zh","key":"memory_back_sub","arm":"","value":"连续图案：剪下的每片背面都一样"}
+{"locale":"zh","key":"memory_back_footer","arm":"","value":"把最后这一页印在每张卡片页的背面，每张一份，或在剪开前贴在背后。"}
+{"locale":"zh","key":"memory_action","arm":"","value":"打印记忆游戏"}
+{"locale":"zh","key":"memory_section","arm":"","value":"记忆翻牌游戏"}
+{"locale":"zh","key":"memory_title","arm":"","value":"可打印的记忆翻牌游戏，"}
+{"locale":"zh","key":"memory_title_accent","arm":"","value":"用孩子们喜欢的主题。"}
+{"locale":"zh","key":"memory_lede","arm":"","value":"选一个主题，在家用 A4 或 Letter 纸打印。每一对把图和词配在一起，边玩边学词汇。"}
+{"locale":"zh","key":"memory_cta","arm":"","value":"查看现成主题"}
+{"locale":"zh","key":"memory_cta_create","arm":"","value":"用你的主题制作"}
+{"locale":"zh","key":"memory_art_label","arm":"","value":"一页卡片"}
+{"locale":"zh","key":"memory_art_footer","arm":"","value":"图 + 词"}
+{"locale":"zh","key":"memory_word_1","arm":"","value":"水豚"}
+{"locale":"zh","key":"memory_word_2","arm":"","value":"美洲豹"}
+{"locale":"zh","key":"memory_themes_label","arm":"","value":"现成主题"}
+{"locale":"zh","key":"memory_themes_lede","arm":"","value":"直接打开排好的记忆游戏页面，打印即可。"}
+{"locale":"zh","key":"memory_theme_giants","arm":"","value":"南美洲动物"}
+{"locale":"zh","key":"memory_theme_fruits","arm":"","value":"巴西水果"}
+{"locale":"zh","key":"memory_theme_space","arm":"","value":"太阳系"}
+{"locale":"zh","key":"memory_theme_ocean","arm":"","value":"海洋动物"}
+{"locale":"zh","key":"memory_theme_jobs","arm":"","value":"职业"}
+{"locale":"zh","key":"memory_pairs_20","arm":"","value":"20 对"}
+{"locale":"zh","key":"memory_pairs_10","arm":"","value":"10 对"}
+{"locale":"zh","key":"memory_pairs_5","arm":"","value":"5 对"}
+{"locale":"zh","key":"memory_steps_label","arm":"","value":"怎么玩"}
+{"locale":"zh","key":"memory_s1_title","arm":"","value":"打印"}
+{"locale":"zh","key":"memory_s1","arm":"","value":"任何打印机都可以。厚一点的纸更耐用，也不会透出图案。"}
+{"locale":"zh","key":"memory_s2_title","arm":"","value":"剪开"}
+{"locale":"zh","key":"memory_s2","arm":"","value":"沿虚线剪。想让每片背面一样？在每页背面再印上图案页。"}
+{"locale":"zh","key":"memory_s3_title","arm":"","value":"开玩"}
+{"locale":"zh","key":"memory_s3","arm":"","value":"洗牌，背面朝上，轮流翻牌找出配对。"}
+{"locale":"zh","key":"memory_create_title","arm":"","value":"没有你要的主题？"}
+{"locale":"zh","key":"memory_create_body","arm":"","value":"输入任何主题，比如恐龙、农场或家人，Snapcards 会画出一套新卡片。然后把它打印成记忆游戏。"}
+{"locale":"zh","key":"memory_create_cta","arm":"","value":"制作我的卡片"}
+{"locale":"zh","key":"tiles_poster","arm":"","value":"超大卡片"}
+{"locale":"zh","key":"spec_tiles_poster","arm":"","value":"每张 A4 2 片 · 13.5 厘米"}
 {"locale":"hi","key":"chrome_signout","arm":"","value":"साइन आउट करें"}
 {"locale":"hi","key":"chrome_profile","arm":"","value":"मेरा पेज"}
 {"locale":"hi","key":"chrome_rename","arm":"","value":"नाम बदलें"}
@@ -3340,3 +3645,64 @@
 {"locale":"hi","key":"printed_b3_title","arm":"","value":"डाक से पोस्टकार्ड"}
 {"locale":"hi","key":"printed_b3","arm":"","value":"दोनों तरफ़ छपे 6 × 4 इंच के पोस्टकार्ड, जो अर्जेंटीना, इज़राइल, अमेरिका, ब्रिटेन, चीन और भारत भेजे जाते हैं।"}
 {"locale":"hi","key":"printed_where","arm":"","value":"हम ब्राज़ील, अर्जेंटीना, इज़राइल, अमेरिका, ब्रिटेन, चीन और भारत में डिलीवर करते हैं। भुगतान से पहले आपको कीमत दिखती है।"}
+{"locale":"hi","key":"game_label","arm":"","value":"क्या छापें"}
+{"locale":"hi","key":"game_cards","arm":"","value":"पढ़ाई के कार्ड"}
+{"locale":"hi","key":"game_memory","arm":"","value":"मेमोरी गेम"}
+{"locale":"hi","key":"game_locked","arm":"","value":"मेमोरी गेम सिर्फ़ घर पर"}
+{"locale":"hi","key":"spec_game_cards","arm":"","value":"एक ही कार्ड पर चित्र और शब्द"}
+{"locale":"hi","key":"spec_game_memory","arm":"","value":"हर कार्ड टाइलों की एक जोड़ी बनता है"}
+{"locale":"hi","key":"pairs_label","arm":"","value":"जोड़े"}
+{"locale":"hi","key":"pairs_word","arm":"","value":"चित्र + शब्द"}
+{"locale":"hi","key":"pairs_picture","arm":"","value":"चित्र + चित्र"}
+{"locale":"hi","key":"spec_pairs_word","arm":"","value":"जोड़ी ढूँढते हुए शब्द सीखें"}
+{"locale":"hi","key":"spec_pairs_picture","arm":"","value":"क्लासिक, जो अभी पढ़ नहीं पाते उनके लिए"}
+{"locale":"hi","key":"backs_label","arm":"","value":"पीछे का हिस्सा"}
+{"locale":"hi","key":"backs_no","arm":"","value":"पीछे कुछ नहीं"}
+{"locale":"hi","key":"backs_yes","arm":"","value":"एक जैसा पीछे"}
+{"locale":"hi","key":"spec_backs_no","arm":"","value":"मोटे कागज़ पर बेहतर"}
+{"locale":"hi","key":"spec_backs_yes","arm":"","value":"पीछे के लिए एक पैटर्न पन्ना"}
+{"locale":"hi","key":"tiles_standard","arm":"","value":"मध्यम टाइलें"}
+{"locale":"hi","key":"tiles_mini","arm":"","value":"छोटी टाइलें"}
+{"locale":"hi","key":"tiles_jumbo","arm":"","value":"बड़ी टाइलें"}
+{"locale":"hi","key":"spec_tiles_standard","arm":"","value":"12 टाइलें / A4 · 6 सेमी"}
+{"locale":"hi","key":"spec_tiles_mini","arm":"","value":"24 टाइलें / A4 · 4.4 सेमी"}
+{"locale":"hi","key":"spec_tiles_jumbo","arm":"","value":"6 टाइलें / A4 · 8.8 सेमी"}
+{"locale":"hi","key":"memory_sheet_header","arm":"","value":"SNAPCARDS · मेमोरी गेम"}
+{"locale":"hi","key":"memory_sheet_rules","arm":"","value":"फेंटें, उल्टा रखें, जोड़े ढूँढें"}
+{"locale":"hi","key":"memory_sheet_footer","arm":"","value":"डैश वाली रेखाओं पर काटें। 180 gsm या उससे मोटे कागज़ पर चित्र आर-पार नहीं दिखते।"}
+{"locale":"hi","key":"memory_back_header","arm":"","value":"SNAPCARDS · टाइलों का पिछला हिस्सा"}
+{"locale":"hi","key":"memory_back_sub","arm":"","value":"लगातार पैटर्न: काटी गई हर टाइल का पिछला हिस्सा एक जैसा"}
+{"locale":"hi","key":"memory_back_footer","arm":"","value":"यह आख़िरी पन्ना टाइलों के हर पन्ने के पीछे छापें, हर पन्ने के लिए एक कॉपी, या काटने से पहले पीछे चिपका दें।"}
+{"locale":"hi","key":"memory_action","arm":"","value":"मेमोरी गेम छापें"}
+{"locale":"hi","key":"memory_section","arm":"","value":"मेमोरी गेम"}
+{"locale":"hi","key":"memory_title","arm":"","value":"छापने लायक़ मेमोरी गेम,"}
+{"locale":"hi","key":"memory_title_accent","arm":"","value":"बच्चों के पसंदीदा विषय पर।"}
+{"locale":"hi","key":"memory_lede","arm":"","value":"एक विषय चुनें और घर पर A4 या Letter पर पन्ना छापें। हर जोड़ी चित्र को उसके शब्द से मिलाती है, ताकि बच्चे खेलते हुए शब्द सीखें।"}
+{"locale":"hi","key":"memory_cta","arm":"","value":"तैयार विषय देखें"}
+{"locale":"hi","key":"memory_cta_create","arm":"","value":"अपने विषय पर बनाएँ"}
+{"locale":"hi","key":"memory_art_label","arm":"","value":"टाइलों का एक पन्ना"}
+{"locale":"hi","key":"memory_art_footer","arm":"","value":"चित्र + शब्द"}
+{"locale":"hi","key":"memory_word_1","arm":"","value":"कैपीबारा"}
+{"locale":"hi","key":"memory_word_2","arm":"","value":"जगुआर"}
+{"locale":"hi","key":"memory_themes_label","arm":"","value":"तैयार विषय"}
+{"locale":"hi","key":"memory_themes_lede","arm":"","value":"मेमोरी गेम का पन्ना सजा-सजाया खुलता है। बस छापें।"}
+{"locale":"hi","key":"memory_theme_giants","arm":"","value":"दक्षिण अमेरिका के जानवर"}
+{"locale":"hi","key":"memory_theme_fruits","arm":"","value":"ब्राज़ील के फल"}
+{"locale":"hi","key":"memory_theme_space","arm":"","value":"सौर मंडल"}
+{"locale":"hi","key":"memory_theme_ocean","arm":"","value":"समुद्री जीव"}
+{"locale":"hi","key":"memory_theme_jobs","arm":"","value":"पेशे"}
+{"locale":"hi","key":"memory_pairs_20","arm":"","value":"20 जोड़े"}
+{"locale":"hi","key":"memory_pairs_10","arm":"","value":"10 जोड़े"}
+{"locale":"hi","key":"memory_pairs_5","arm":"","value":"5 जोड़े"}
+{"locale":"hi","key":"memory_steps_label","arm":"","value":"कैसे खेलें"}
+{"locale":"hi","key":"memory_s1_title","arm":"","value":"छापें"}
+{"locale":"hi","key":"memory_s1","arm":"","value":"किसी भी प्रिंटर पर। मोटा कागज़ ज़्यादा चलता है और चित्र छिपाए रखता है।"}
+{"locale":"hi","key":"memory_s2_title","arm":"","value":"काटें"}
+{"locale":"hi","key":"memory_s2","arm":"","value":"डैश वाली रेखाओं पर। हर टाइल का पिछला हिस्सा एक जैसा चाहिए? हर पन्ने के पीछे पैटर्न पन्ना भी छापें।"}
+{"locale":"hi","key":"memory_s3_title","arm":"","value":"खेलें"}
+{"locale":"hi","key":"memory_s3","arm":"","value":"फेंटें, टाइलें उल्टी रखें और बारी-बारी जोड़े ढूँढें।"}
+{"locale":"hi","key":"memory_create_title","arm":"","value":"विषय नहीं मिला?"}
+{"locale":"hi","key":"memory_create_body","arm":"","value":"कोई भी विषय लिखें, जैसे डायनासोर, खेत या परिवार, और Snapcards नया डेक बनाकर चित्र बना देता है। फिर उसे मेमोरी गेम की तरह छापें।"}
+{"locale":"hi","key":"memory_create_cta","arm":"","value":"मेरा डेक बनाएँ"}
+{"locale":"hi","key":"tiles_poster","arm":"","value":"बहुत बड़ी टाइलें"}
+{"locale":"hi","key":"spec_tiles_poster","arm":"","value":"2 टाइलें / A4 · 13.5 सेमी"}

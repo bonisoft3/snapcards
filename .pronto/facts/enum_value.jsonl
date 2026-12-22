@@ -78,6 +78,12 @@
 {"entity":"PrintConfig","field":"vendor","value":"prodigi"}
 {"entity":"PrintConfig","field":"stock","value":"gloss"}
 {"entity":"PrintConfig","field":"stock","value":"mohawk"}
+{"entity":"PrintConfig","field":"game","value":"cards"}
+{"entity":"PrintConfig","field":"game","value":"memory"}
+{"entity":"PrintConfig","field":"pairs","value":"word"}
+{"entity":"PrintConfig","field":"pairs","value":"picture"}
+{"entity":"PrintConfig","field":"backs","value":"no"}
+{"entity":"PrintConfig","field":"backs","value":"yes"}
 {"entity":"DeliveryDraft","field":"id","value":"draft"}
 {"entity":"DeliveryDraft","field":"step","value":"search"}
 {"entity":"DeliveryDraft","field":"step","value":"details"}

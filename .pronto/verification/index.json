@@ -1,0 +1,155 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "kind": "reducer",
+      "name": "deck_press",
+      "path": ".pronto/verification/reducer/deck_press.json"
+    },
+    {
+      "kind": "row",
+      "name": "GenerationProvision",
+      "path": ".pronto/verification/row/GenerationProvision.json"
+    },
+    {
+      "kind": "row",
+      "name": "ProgressProvision",
+      "path": ".pronto/verification/row/ProgressProvision.json"
+    },
+    {
+      "kind": "row",
+      "name": "PrintOrderMachine",
+      "path": ".pronto/verification/row/PrintOrderMachine.json"
+    },
+    {
+      "kind": "row",
+      "name": "Conversion_google",
+      "path": ".pronto/verification/row/Conversion_google.json"
+    },
+    {
+      "kind": "row",
+      "name": "Conversion_meta",
+      "path": ".pronto/verification/row/Conversion_meta.json"
+    },
+    {
+      "kind": "row",
+      "name": "DeckProgressMachine",
+      "path": ".pronto/verification/row/DeckProgressMachine.json"
+    },
+    {
+      "kind": "row",
+      "name": "GenerationMachine",
+      "path": ".pronto/verification/row/GenerationMachine.json"
+    },
+    {
+      "kind": "row",
+      "name": "CardArtMachine",
+      "path": ".pronto/verification/row/CardArtMachine.json"
+    },
+    {
+      "kind": "row",
+      "name": "CardRedrawMachine",
+      "path": ".pronto/verification/row/CardRedrawMachine.json"
+    },
+    {
+      "kind": "row",
+      "name": "DeckLevelMachine",
+      "path": ".pronto/verification/row/DeckLevelMachine.json"
+    },
+    {
+      "kind": "row",
+      "name": "ConversionOf_print_paid",
+      "path": ".pronto/verification/row/ConversionOf_print_paid.json"
+    },
+    {
+      "kind": "row",
+      "name": "ConversionOf_deck_created",
+      "path": ".pronto/verification/row/ConversionOf_deck_created.json"
+    },
+    {
+      "kind": "cortex",
+      "name": "snapcards",
+      "path": ".pronto/verification/cortex/snapcards.json"
+    },
+    {
+      "kind": "cortex",
+      "name": "DeckProgressMachine",
+      "path": ".pronto/verification/cortex/DeckProgressMachine.json"
+    },
+    {
+      "kind": "cortex",
+      "name": "GenerationMachine",
+      "path": ".pronto/verification/cortex/GenerationMachine.json"
+    },
+    {
+      "kind": "cortex",
+      "name": "CardArtMachine",
+      "path": ".pronto/verification/cortex/CardArtMachine.json"
+    },
+    {
+      "kind": "cortex",
+      "name": "CardRedrawMachine",
+      "path": ".pronto/verification/cortex/CardRedrawMachine.json"
+    },
+    {
+      "kind": "cortex",
+      "name": "DeckLevelMachine",
+      "path": ".pronto/verification/cortex/DeckLevelMachine.json"
+    },
+    {
+      "kind": "screen",
+      "name": "about",
+      "path": ".pronto/shell/routes/about.json"
+    },
+    {
+      "kind": "screen",
+      "name": "card",
+      "path": ".pronto/shell/routes/card.json"
+    },
+    {
+      "kind": "screen",
+      "name": "cards",
+      "path": ".pronto/shell/routes/cards.json"
+    },
+    {
+      "kind": "screen",
+      "name": "deck",
+      "path": ".pronto/shell/routes/deck.json"
+    },
+    {
+      "kind": "screen",
+      "name": "explore",
+      "path": ".pronto/shell/routes/explore.json"
+    },
+    {
+      "kind": "screen",
+      "name": "generate",
+      "path": ".pronto/shell/routes/generate.json"
+    },
+    {
+      "kind": "screen",
+      "name": "kids",
+      "path": ".pronto/shell/routes/kids.json"
+    },
+    {
+      "kind": "screen",
+      "name": "memory",
+      "path": ".pronto/shell/routes/memory.json"
+    },
+    {
+      "kind": "screen",
+      "name": "print",
+      "path": ".pronto/shell/routes/print.json"
+    },
+    {
+      "kind": "screen",
+      "name": "printed",
+      "path": ".pronto/shell/routes/printed.json"
+    },
+    {
+      "kind": "screen",
+      "name": "teachers",
+      "path": ".pronto/shell/routes/teachers.json"
+    }
+  ]
+}

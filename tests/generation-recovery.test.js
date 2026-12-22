@@ -15,7 +15,7 @@ testCase({ name: "a restored accepted Create finishes the same deck without rese
   const create = composed((0, eval)(await Deno.readTextFile(new URL("../machines/create_set.js", import.meta.url))));
   await withBrowser({}, async (createStore) => {
     const serverTables = ["card_set", "flashcard"];
-    const tabTables = ["generation_ask", "generation_form", "generation_draft", "device", "play_session", "print_config", "browser_draft", "me"];
+    const tabTables = ["generation_ask", "generation_form", "generation_draft", "device", "play_session", "print_config", "browser_draft", "localized_card", "me"];
     const config = (tables) => ({ local: Object.fromEntries(tables.map((name) => [name, "tab"])), carriers: FIXTURE_CARRIERS });
     const server = createStore("", config(serverTables));
     let tab = createStore("", config(tabTables));
@@ -53,13 +53,12 @@ testCase({ name: "a restored accepted Create finishes the same deck without rese
     assert.deepEqual(create({ ...await world(), ssr: true }, seat), { updates: [] });
     const mintReplay = create(await world(), { type: "mint-deck", uuid: "another-uuid", with: mint.then.with });
     assert.equal(mintReplay.updates.find((u) => u.entity === "card_set").id, deck);
-    assert.equal(mintReplay.then.with.form.row.run, claim.run);
+    assert.equal(mintReplay.then.with.form.row.run, "");
     const plan = create(await world(), accepted.then);
     assert.equal(plan.then.type, "complete-create");
-    const firstCard = plan.updates.findIndex((u) => u.entity === "flashcard");
-    for (const u of plan.updates.slice(0, firstCard + 1)) await write(u);
-    const id = plan.updates[firstCard].id;
-    await server.write("flashcard", [{ key: id, row: { front: "Finished words", back: "finished-art", emoji: "🎨", hint: "run-7" } }]);
+    assert.equal(plan.updates.filter((u) => u.entity === "card_set").length, 1);
+    assert.equal(plan.updates.filter((u) => u.entity === "flashcard").length, 0);
+    for (const u of plan.updates) await write(u);
     for (const checkpoint of ["partial", "completed-before-consumption"]) {
       const saved = await tab.tabSnapshot();
       tab.close();
@@ -70,13 +69,10 @@ testCase({ name: "a restored accepted Create finishes the same deck without rese
       assert.equal(resumed.then.type, "complete-create", `${checkpoint} must not mint again`);
       for (const u of resumed.updates.filter((u) => u.entity !== "generation_ask")) await write(u);
       assert.equal((await server.query("card_set", null, {})).length, 1);
-      const cards = await server.query("flashcard", "id.asc", {});
-      assert.equal(cards.length, 2);
-      assert.equal(cards[0].back, "finished-art");
-      assert.equal(cards[0].front, "Finished words");
-      assert.ok(cards.every((c) => c.hint === "run-7"));
+      assert.equal((await server.query("flashcard", null, {})).length, 0);
       assert.equal((await server.query("card_set", null, {}))[0].name, "Original topic");
-      assert.equal(resumed.then.with.form.row.run, "run-7");
+      assert.equal((await server.query("card_set", null, {}))[0].count, 2);
+      assert.equal(resumed.then.with.form.row.run, "");
     }
     const completion = create(await world(), seat);
     const capture = positional((0, eval)(await Deno.readTextFile(new URL("../shell/handlers/generation-input.js", import.meta.url))));
@@ -105,7 +101,6 @@ testCase({ name: "a restored accepted Create finishes the same deck without rese
     assert.equal(decks.length, 3);
     assert.equal(decks.find((row) => row.id === "second-deck").name, "Second request");
     assert.equal(decks.find((row) => row.id === "second-deck").count, 1);
-    assert.equal((await server.query("flashcard", null, { filter: `id=eq.${id}` }))[0].back, "finished-art");
     assert.deepEqual(create(await world(), seat).updates, []);
     await tab.add("generation_ask", [{ id: "fresh-request", set_id: "", run: "", input: "" }]);
     assert.equal(create(await world(), seat).then.type, "mint-deck", "a fresh ask ignores the previous form identity");

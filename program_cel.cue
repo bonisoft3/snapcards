@@ -402,6 +402,9 @@ code: state: entities: {
 			orientation?: ("portrait" | "landscape")
 			vendor?: ("print_at_home" | "print_shop" | "prodigi")
 			stock?: ("gloss" | "mohawk")
+			game?: ("cards" | "memory")
+			pairs?: ("word" | "picture")
+			backs?: ("no" | "yes")
 		}]
 		cel: {
 			enums: {
@@ -413,6 +416,9 @@ code: state: entities: {
 				orientation: ["portrait","landscape"]
 				vendor: ["print_at_home","print_shop","prodigi"]
 				stock: ["gloss","mohawk"]
+				game: ["cards","memory"]
+				pairs: ["word","picture"]
+				backs: ["no","yes"]
 			}
 			bounds: {
 				set_id: {sizeMin: 1}

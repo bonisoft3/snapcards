@@ -21,3 +21,5 @@
 {"id":"","kind":"paths","inside":"teachers","inside_kind":"screen"}
 {"id":"printed-reading","kind":"state","inside":"printed","inside_kind":"screen"}
 {"id":"","kind":"paths","inside":"printed","inside_kind":"screen"}
+{"id":"memory-reading","kind":"state","inside":"memory","inside_kind":"screen"}
+{"id":"","kind":"paths","inside":"memory","inside_kind":"screen"}

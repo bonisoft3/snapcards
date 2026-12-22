@@ -3,14 +3,9 @@ import { createCheckoutAdapter } from "../checkout-ui/host-adapter.ts";
 import { createMapAdapter } from "../shell/units/delivery-map/host-adapter.ts";
 /// <reference lib="dom" />
 import { type Browser, chromium, type Page } from "playwright";
+import { assertBattery } from "@bonisoft3/mecha/packages/machine-test/battery.ts";
+import { browserConcurrency, planHostMachines, reportHostMachines } from "@bonisoft3/mecha/packages/machine-test/host-machine-battery.ts";
 import {
-	assertBattery,
-	type BatteryCaseDefinition,
-	reportBattery,
-} from "@bonisoft3/mecha/packages/machine-test/battery.ts";
-import { planSolverExecution } from "@bonisoft3/mecha/packages/machine-test/solver-execution-planner.ts";
-import {
-	compileMachineCases,
 	executeMachineSchedule,
 	type MachineAdapter,
 	MachineExecutionError,
@@ -25,7 +20,6 @@ import { partitionHostCatalog } from "./host-tier.ts";
 import { writeBatteryReport } from "@bonisoft3/mecha/packages/machine-test/battery-deno.ts";
 import { createHostBrowserAdapter } from "./host-browser-adapter.ts";
 import type { CommerceCheckout } from "./host-commerce-adapter.ts";
-import { machineCaseOutcomes } from "@bonisoft3/mecha/packages/machine-test/machine-report.ts";
 import { batterySeed } from "@bonisoft3/mecha/packages/machine-test/seed.ts";
 
 export async function runHostMachines(options: {
@@ -51,44 +45,25 @@ export async function runHostMachines(options: {
 	console.log(
 		`acceptance: ${linkedomMandatory} linkedom mandatory (demoted to parity), ${playwrightMandatory} playwright mandatory`,
 	);
-	const compiled = compileMachineCases(catalog.machines, catalog.cases);
-	const executable = Deno.env.get("HOST_Z3_EXECUTABLE");
+	const executable = Deno.env.get("MECHA_Z3_EXECUTABLE");
 	if (!executable) {
-		throw Error("HOST_Z3_EXECUTABLE must name the pinned native solver");
+		throw Error("MECHA_Z3_EXECUTABLE must name the pinned native solver");
 	}
 	const generatedFuelBudget = hostGeneratedFuel(
 		Deno.env.get("HOST_GENERATED_FUEL"),
 	);
 	const workers = hostWorkers(Deno.env.get("HOST_WORKERS"));
-	const plan = await planSolverExecution(
-		{
-			cases: compiled.cases,
-			obligations: [...new Set(compiled.cases.flatMap((test) => test.covers))]
-				.map((id) => ({
-					id,
-					weight: id.startsWith("transition:") ||
-							id.startsWith("visual:") ||
-							id.startsWith("parity:")
-						? 1
-						: 0,
-				})),
-			workers,
-			resources: {
-				openFuel: 2,
-				checkpointFuel: 1,
-				checkpointSize: 1,
-				storageBudget: 0,
-			},
-			requiredCases: compiled.cases.filter((test) =>
-				test.selection === "mandatory" || (filter && test.id === filter)
-			).map((test) => test.id),
-		},
-		{
-			generatedFuelBudget,
-			seed,
-			executable: { path: executable, version: "4.15.4" },
-		},
-	);
+	const concurrency = Math.min(workers, browserConcurrency(
+		Number(Deno.env.get("SAYT_CPUS") ?? navigator.hardwareConcurrency),
+	));
+	const { compiled, plan, mandatoryIndependentFuel } = await planHostMachines(catalog, {
+		workers,
+		generatedFuelBudget,
+		seed,
+		executable: { path: executable, version: "4.15.4" },
+		requiredCase: filter,
+		obligationWeight: (id) => /^(transition|visual|parity):/.test(id) ? 1 : 0,
+	});
 	const directory = new URL(
 		"../.pronto/development/batteries/",
 		import.meta.url,
@@ -106,9 +81,7 @@ export async function runHostMachines(options: {
 		throw Error("Host planning requires a generated fuel allowance");
 	}
 	console.log(
-		`Host machines: ${
-			catalog.cases.filter((test) => test.selection === "mandatory").length
-		} mandatory, ${plan.cases.length} selected, ${workers} worker(s); fuel ${
+		`Host machines: ${playwrightMandatory} mandatory, ${plan.cases.length} selected, ${workers} planned worker(s), ${concurrency} concurrent; fuel ${
 			JSON.stringify(plan.budget)
 		}`,
 	);
@@ -190,6 +163,7 @@ export async function runHostMachines(options: {
 					},
 				};
 			},
+			{ concurrency },
 		);
 	} catch (error) {
 		failure = error;
@@ -204,14 +178,7 @@ export async function runHostMachines(options: {
 			JSON.stringify(
 				{
 					plan,
-					mandatoryIndependentFuel: compiled.cases.filter((test) =>
-						test.selection === "mandatory"
-					).reduce(
-						(sum, test) =>
-							sum + 2 + test.checkFuel +
-							test.steps.reduce((fuel, step) => fuel + step.fuel, 0),
-						0,
-					),
+					mandatoryIndependentFuel,
 					timingSemantics:
 						"Case times include shared prefixes; check trace events include their nested assertion times.",
 					bounds: rawCatalog.bounds,
@@ -237,46 +204,19 @@ export async function runHostMachines(options: {
 		);
 	}
 	if (!execution) throw failure ?? Error("No host execution report");
-	const selected = new Set(plan.cases);
-	const batteryCases: BatteryCaseDefinition[] = compiled.cases.map((test) => ({
-		id: test.id,
-		title: test.id,
-		origin: test.selection === "mandatory" ? "authored" : "generated",
+	const report = reportHostMachines({ compiled, plan }, catalog.cases, execution, {
+		seed,
 		host: "playwright-chromium",
 		isolation: "shared",
-		planningCost: test.steps.reduce(
-			(sum, step) => sum + step.fuel,
-			test.checkFuel + 2,
-		),
-		obligations: test.covers,
-		reuse: "explicit",
-	}));
-	const outcomes = machineCaseOutcomes(
-		plan,
-		catalog.cases,
-		execution,
-	);
-	for (const result of outcomes) {
-		console.log(`${result.status.toUpperCase()} ${result.id}`);
+	});
+	for (const result of report.cases) {
+		if (result.status !== "skipped") console.log(`${result.status.toUpperCase()} ${result.id}`);
 	}
-	const report = reportBattery(batteryCases, {
-		seed,
-		filter: (test) => selected.has(test.id),
-		requiredObligations: [
-			...new Set(
-				compiled.cases.filter((test) => test.selection === "mandatory").flatMap(
-					(test) => test.covers,
-				),
-			),
-		],
-	}, outcomes);
 	await writeBatteryReport("acceptance", report, new URL("../", import.meta.url), directory);
 	if (failure) throw failure;
 	assertBattery(report);
 	console.log(
-		`acceptance: ${report.statuses.passed}/${plan.cases.length} PASS (${
-			catalog.cases.filter((test) => test.selection === "mandatory").length
-		} mandatory; generated fuel ${plan.budget.generatedFuel}/${generatedFuelBudget})`,
+		`acceptance: ${report.statuses.passed}/${plan.cases.length} PASS (${playwrightMandatory} mandatory; generated fuel ${plan.budget.generatedFuel}/${generatedFuelBudget})`,
 	);
 	return 0;
 }

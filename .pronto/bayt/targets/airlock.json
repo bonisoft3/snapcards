@@ -59,7 +59,16 @@
     "mounts": [],
     "secrets": {},
     "extra_hosts": [],
-    "epilogue": [],
+    "cmd": [
+      "run",
+      "--frozen",
+      "--unstable-worker-options",
+      "--allow-net=database:5432,airlock-mesh:3500,0.0.0.0:9997",
+      "--allow-read",
+      "--allow-env",
+      "--allow-sys",
+      "main.ts"
+    ],
     "copy": [
       {
         "from": null,
@@ -278,6 +287,11 @@
         "exclude": []
       }
     },
+    "entrypoint": null,
+    "epilogue": [
+      "RUN chown -R 1993:1993 /deno-dir"
+    ],
+    "expose": [],
     "healthcheck": {
       "test": [
         "CMD",
@@ -290,26 +304,22 @@
       "retries": 30,
       "start_period": "30s"
     },
-    "expose": [],
-    "entrypoint": null,
     "incremental": false,
-    "cmd": [
-      "run",
-      "--frozen",
-      "--unstable-worker-options",
-      "--allow-net=database:5432,airlock-mesh:3500,0.0.0.0:9997",
-      "--allow-read",
-      "--allow-env",
-      "--allow-sys",
-      "main.ts"
-    ]
+    "user": {
+      "name": "deno",
+      "gid": 1993,
+      "group": "deno",
+      "uid": 1993,
+      "chown": "1993:1993",
+      "user": "1993:1993"
+    }
   },
   "compose": {
     "up": false,
     "manual": false,
     "build": {
       "additional_contexts": {
-        "libraries_mecha-airlock-image": "${MONOREPO_COMPOSE_MODE:-docker-image://bonitao/mecha-airlock:0.61.0@sha256:a810a88dbaa7116f48aa9c2ec54093a8905964b06126fa8ead3f5c99b51b5290}${MONOREPO_COMPOSE_MODE:+:libraries_mecha-airlock-image}"
+        "libraries_mecha-airlock-image": "${MONOREPO_COMPOSE_MODE:-docker-image://bonitao/mecha-airlock:0.74.0@sha256:183e608a42c5d3b069810a6689c09031a25bdc6b5770bc496f0729968c9b02d0}${MONOREPO_COMPOSE_MODE:+:libraries_mecha-airlock-image}"
       },
       "secrets": [],
       "args": {}
@@ -474,6 +484,20 @@
           "path": "../effects/conversion-meta.js",
           "target": "/airlock/effects/conversion-meta.js"
         }
+      ]
+    }
+  },
+  "bake": {
+    "platforms": [],
+    "tags": [],
+    "args": {},
+    "cache": {
+      "from": [
+        "type=registry,ref=registry.depot.dev/${DEPOT_PROJECT_ID:-f5k5087x1b}:snapcards-bake-cache-v1-${CACHE_SCOPE:-unscoped}-airlock",
+        "type=registry,ref=registry.depot.dev/${DEPOT_PROJECT_ID:-f5k5087x1b}:snapcards-bake-cache-v1-${CACHE_SCOPE_FALLBACK:-unscoped}-airlock"
+      ],
+      "to": [
+        "type=registry,ref=registry.depot.dev/${DEPOT_PROJECT_ID:-f5k5087x1b}:snapcards-bake-cache-v1-${CACHE_SCOPE:-unscoped}-airlock,mode=min,image-manifest=true,oci-mediatypes=true,compression=zstd,compression-level=3"
       ]
     }
   },

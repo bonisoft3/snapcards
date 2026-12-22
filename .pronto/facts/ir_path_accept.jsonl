@@ -25,3 +25,4 @@
 {"screen":"print","name":"delivery","accept":"accept-print-delivery"}
 {"screen":"print","name":"vendor","accept":"accept-print-vendor"}
 {"screen":"print","name":"shop","accept":"accept-print-shop"}
+{"screen":"print","name":"memory","accept":"accept-print-memory"}

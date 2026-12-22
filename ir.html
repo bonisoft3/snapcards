@@ -322,7 +322,7 @@
   <section id="PrintConfig" data-kind="entity" data-durability="tab" data-type-id="0xbf5e4d3c2b1a0987">
     <h3>PrintConfig — tab</h3>
 
-    <p>Print Studio configuration row controlling paper stock (<code>a4</code>, <code>letter</code>), card size, imposition grid (<code>fold</code>, <code>duplex_h</code>, <code>duplex_v</code>, <code>2x2</code>, <code>3x3</code>), cutting guides, and sheet orientation.</p>
+    <p>Print Studio configuration row controlling paper stock (<code>a4</code>, <code>letter</code>), card size, imposition grid (<code>fold</code>, <code>duplex_h</code>, <code>duplex_v</code>, <code>2x2</code>, <code>3x3</code>), cutting guides, sheet orientation, and at home what the sheet is: study cards, or a memory game whose pairs and backs it also holds (<a href="#decision-memory-game">why</a>).</p>
     <table data-extract="fields">
       <tr><th>Field</th><th>Type</th><th>Constraints</th><th>Default</th><th>Notes</th></tr>
       <tr><td>id</td><td>string</td><td>pk, <code class="cel">this in ['config', 'press']</code></td><td>—</td><td>Configuration slot key</td></tr>
@@ -332,6 +332,9 @@
       <tr><td>layout</td><td>string</td><td><code class="cel">this in ['fold', 'duplex_h', 'duplex_v', '2x2', '3x3']</code></td><td>—</td><td>Sheet imposition layout</td></tr>
       <tr><td>cut_lines</td><td>string</td><td><code class="cel">this in ['no', 'yes']</code></td><td>—</td><td>Whether crop/cut lines render</td></tr>
       <tr><td>orientation</td><td>string</td><td><code class="cel">this in ['portrait', 'landscape']</code></td><td>—</td><td>Page orientation</td></tr>
+      <tr><td>game</td><td>string</td><td><code class="cel">this in ['cards', 'memory']</code></td><td><code>cards</code></td><td>Study cards, or a memory game of two tiles per card</td></tr>
+      <tr><td>pairs</td><td>string</td><td><code class="cel">this in ['word', 'picture']</code></td><td><code>word</code></td><td>A picture's partner tile: its word, or the picture again</td></tr>
+      <tr><td>backs</td><td>string</td><td><code class="cel">this in ['no', 'yes']</code></td><td><code>no</code></td><td>Whether a page of back pattern follows</td></tr>
     </table>
   </section>
 
@@ -769,7 +772,7 @@
   <section id="print" data-kind="screen" data-route="/print">
     <h3>Print Studio (/print)</h3>
 
-    <p>The physical printing press. Its first control is the vendor. Print shop is free and needs no server: it downloads a PDF of one A6 face per page, with bleed and page boxes, and gives the reader the text to hand the shop. Print at home imposes cards onto A4 or Letter sheets in fold, duplex, <code>2x2</code>, or <code>3x3</code> grids with crop marks and cutting guides. Prodigi prints and posts one 6×4 in postcard per card: the other controls lock with their reason, stock is the one choice, and the preview shows each card's front and back.</p>
+    <p>The physical printing press. Its first control is the vendor. Print shop is free and needs no server: it downloads a PDF of one A6 face per page, with bleed and page boxes, and gives the reader the text to hand the shop. Print at home imposes cards onto A4 or Letter sheets in fold, duplex, <code>2x2</code>, or <code>3x3</code> grids with crop marks and cutting guides, or, as a memory game, lays each card out as two square tiles, its picture and its word or its picture twice, 24, 12, 6 or 2 to an A4 sheet, with an optional page of continuous pattern for the other side. A memory-game link on a gallery deck, a finished deck, the end of play or the memory landing opens this screen on that deck in that mode. Prodigi prints and posts one 6×4 in postcard per card: the other controls lock with their reason, stock is the one choice, and the preview shows each card's front and back.</p>
     <div class="storyboard frames">
       <figure id="print-ready" data-kind="state" data-of="print" data-state="ready">
         <svg viewBox="0 0 300 420" width="225" role="img" aria-label="Print sheet layout">
@@ -805,7 +808,7 @@
         <figcaption>print-ready — A4/Letter imposition sheet preview with dashed crop marks and 2×2 specimen grid.</figcaption>
       </figure>
     </div>
-    <script type="application/json" data-kind="paths" data-of="print">{"layout": {"states": ["ready", "ready"], "accepts": ["accept-print-layout"]}, "checkout": {"states": ["ready", "ready"], "accepts": ["accept-print-checkout"]}, "delivery": {"states": ["ready", "ready"], "accepts": ["accept-print-delivery"]}, "vendor": {"states": ["ready", "ready"], "accepts": ["accept-print-vendor"]}, "shop": {"states": ["ready", "ready"], "accepts": ["accept-print-shop"]}}</script>
+    <script type="application/json" data-kind="paths" data-of="print">{"layout": {"states": ["ready", "ready"], "accepts": ["accept-print-layout"]}, "checkout": {"states": ["ready", "ready"], "accepts": ["accept-print-checkout"]}, "delivery": {"states": ["ready", "ready"], "accepts": ["accept-print-delivery"]}, "vendor": {"states": ["ready", "ready"], "accepts": ["accept-print-vendor"]}, "shop": {"states": ["ready", "ready"], "accepts": ["accept-print-shop"]}, "memory": {"states": ["ready", "ready"], "accepts": ["accept-print-memory"]}}</script>
   </section>
 
   <section id="about" data-kind="screen" data-route="/about">
@@ -913,7 +916,50 @@
     <script type="application/json" data-kind="paths" data-of="printed">{}</script>
   </section>
 
+  <section id="memory" data-kind="screen" data-route="/memory">
+    <h3>Printable Memory Game (/memory)</h3>
+
+    <p>A search ad's landing page for a printable memory game: a headline, a sheet of picture and word tiles, then ready topics from the gallery, each opening Print Studio on that deck as a memory game, so a reader prints in two clicks without generating anything. How to print, cut and play follows, then Create for a topic not there. It reads no rows, so its document is written per locale at build; the strip does not list it.</p>
+    <div class="storyboard frames">
+      <figure id="memory-reading" data-kind="state" data-of="memory" data-state="reading">
+        <svg viewBox="0 0 300 420" width="225" role="img" aria-label="Printable Memory Game page">
+          <rect class="page" width="300" height="420"/>
+          <text x="16" y="22" class="h">Snapcards</text>
+          <line class="rule" x1="0" x2="300" y1="32" y2="32"/>
+          <text x="24" y="76" class="h big">Memory game to print</text>
+          <rect class="well" x="24" y="96" width="252" height="10" rx="3"/>
+          <rect class="btn" x="24" y="118" width="110" height="28" rx="4"/>
+          <text x="79" y="136" class="mid btn-txt">Topics</text>
+          <text x="150" y="136" class="accent">Create</text>
+          <rect class="card" x="60" y="164" width="84" height="84" rx="6"/>
+          <rect class="card" x="156" y="164" width="84" height="84" rx="6"/>
+          <rect class="well" x="24" y="272" width="78" height="96" rx="4"/>
+          <rect class="well" x="111" y="272" width="78" height="96" rx="4"/>
+          <rect class="well" x="198" y="272" width="78" height="96" rx="4"/>
+        </svg>
+        <figcaption>memory-reading — headline, a sheet of tiles, and ready topics that open Print Studio as a memory game.</figcaption>
+      </figure>
+    </div>
+    <script type="application/json" data-kind="paths" data-of="memory">{}</script>
+  </section>
+
   <h2 id="decisions">Decisions</h2>
+
+  <section id="decision-memory-game" data-kind="decision">
+    <h3>A memory game is a way to print a deck</h3>
+    <p>Parents and teachers search for a memory game to print, and every deck already holds its pairs: a picture and its word.
+    Print at home gains what the sheet is, study cards or a memory game, rather than one more stop on the layout button,
+    which a reader who came for the game would not find; the layouts keep their own button and hide while the game is chosen.
+    The game prints each card as two square tiles beside each other, its picture and its word by default, since the press
+    teaches words, or its picture twice for children who do not read yet. The back is optional: one page of continuous pattern,
+    printed behind each sheet or glued on, so every cut tile has the same back with nothing to align, whatever the flip, the
+    orientation or the text direction; without it, thick paper keeps the pictures hidden.
+    Tile sizes reuse the card size control, read as 24, 12, 6 or 2 tiles to an A4 sheet. A reader arrives through
+    <code>print_memory</code>, which sets the deck and the game together, from a gallery deck, a finished deck, the end of
+    play and the memory landing, whose ready topics are the gallery's own decks; it also selects printing at home, where the game is. Rejected: per-tile backs (a duplex printer puts each back page behind the next front page, and a mirror depends on the flip and the text direction), a fourth layout (hidden in the
+    cycle, and pairs and backs mean nothing to the other layouts), a separate game screen (the sheet is Print Studio's
+    work), and a route parameter (the deck and the game are the tab's print row, which a click already sets).</p>
+  </section>
 
   <section id="decision-delete-two-taps" data-kind="decision">
     <h3>A card is deleted by two taps on the same button</h3>

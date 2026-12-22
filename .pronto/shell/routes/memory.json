@@ -1,0 +1,28 @@
+{
+  "path": "/memory",
+  "prerender": true,
+  "screen": "memory",
+  "offlineReads": "local",
+  "nav": {
+    "label": "Printable Memory Game",
+    "strip": false
+  },
+  "files": {
+    "adapters": [],
+    "handlers": [
+      "shell/handlers/print_memory.js"
+    ],
+    "shared": [
+      "shell/shared/chrome-ready.css",
+      "shell/shared/chrome.css",
+      "shell/shared/nav.css",
+      "shell/shared/landing.css"
+    ],
+    "html": "shell/screens/memory.html",
+    "css": "shell/screens/memory.css"
+  },
+  "ssr": "ssg",
+  "states": [
+    "reading"
+  ]
+}

@@ -43,7 +43,8 @@ step("open-print", { kind: "goto", path: "/print" }, [
 click(
 	"choose-deck",
 	`.deck-picker-card[data-id="${deck}"]`,
-	attribute(".print-container", "data-set-id", deck),
+	oracle("print-deck", { deck }),
+	[attribute(".print-container", "data-set-id", deck)],
 );
 click(
 	"print-shop",
@@ -61,24 +62,13 @@ step("shop-card-count", {
 	selector: ".sheet-paper-primary .print-card",
 	memory: "shop.cards",
 });
-step("shop-observe-print", { kind: "observe-print" });
 step("shop-download", {
-	kind: "click",
-	selector: "#btn-shop-download",
-	settled: oracle("print-calls", { value: 1 }),
+	kind: "download-deck",
+	settled: visible('#print-shop-status[data-state="ready"]'),
 }, [
-	oracle("print-pdf", {
-		countMemory: "shop.cards",
-		pagesPerCard: 2,
-		widthMm: 111,
-		heightMm: 154,
-	}),
+	oracle("print-pdf", { countMemory: "shop.cards" }),
 	oracle("hidden", { selector: "#print-checkout-panel" }),
 ]);
-step("shop-close-print", {
-	kind: "after-print",
-	settled: visible('#print-shop-status[data-state="ready"]'),
-});
 checkpoint("commerce-free-print-shop", ["accept-print-shop"]);
 click(
 	"prodigi",

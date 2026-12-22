@@ -806,6 +806,21 @@
         "name": "stock",
         "type": "string",
         "retired": false
+      },
+      "10": {
+        "name": "game",
+        "type": "string",
+        "retired": false
+      },
+      "11": {
+        "name": "pairs",
+        "type": "string",
+        "retired": false
+      },
+      "12": {
+        "name": "backs",
+        "type": "string",
+        "retired": false
       }
     }
   },

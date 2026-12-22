@@ -8,11 +8,32 @@ ENTRYPOINT ["psql"]
 CMD ["-X", "--set=ON_ERROR_STOP=1", "--single-transaction", "--file=/timer-check.sql"]
 COPY <<'TIMERS' /timer-check.sql
 DO $$ BEGIN
-  IF obj_description(to_regprocedure('"trg_print_order_status_timer_arm"()'), 'pg_proc') IS DISTINCT FROM 'b0f380d7971a47092074c83ccc93a413fc3497bb94c7a7a426af95cbf83da7a7' THEN
+  IF obj_description(to_regprocedure('"trg_print_order_status_timer_arm"()'), 'pg_proc') IS DISTINCT FROM '72ed16455947b01d077f7a397531532dcb20cb2596efae68e1eb2d25c28ffe55' THEN
     RAISE EXCEPTION 'machine PrintOrderMachine timer interpreter differs from the program: migrate 010_machines.sql and existing state-entry deadlines before starting';
   END IF;
 END $$;
+DO $$ BEGIN
+  IF obj_description(to_regprocedure('"trg_deck_progress_status_timer_arm"()'), 'pg_proc') IS DISTINCT FROM '826bbc36f4dba1b42b225830a865d662fa277a75a97888cde80261be9a0ae8db' THEN
+    RAISE EXCEPTION 'machine DeckProgressMachine timer interpreter differs from the program: migrate 010_machines.sql and existing state-entry deadlines before starting';
+  END IF;
+END $$;
+DO $$ BEGIN
+  IF obj_description(to_regprocedure('"trg_card_art_status_timer_arm"()'), 'pg_proc') IS DISTINCT FROM '771b0cd0fb62e7b49a00812acc71fd68f815959477db306934e40f9136f2cb08' THEN
+    RAISE EXCEPTION 'machine CardArtMachine timer interpreter differs from the program: migrate 010_machines.sql and existing state-entry deadlines before starting';
+  END IF;
+END $$;
+DO $$ BEGIN
+  IF obj_description(to_regprocedure('"trg_flashcard_redraw_timer_arm"()'), 'pg_proc') IS DISTINCT FROM 'c6e45454b9aea293504ba0c39d8887b0b43a7f1b0a23acbd2e258dd32a78714b' THEN
+    RAISE EXCEPTION 'machine CardRedrawMachine timer interpreter differs from the program: migrate 010_machines.sql and existing state-entry deadlines before starting';
+  END IF;
+END $$;
+DO $$ BEGIN
+  IF obj_description(to_regprocedure('"trg_deck_level_status_timer_arm"()'), 'pg_proc') IS DISTINCT FROM '89a56bff1a584444aa3250cd7532cd4676032e3b02b94a31a4833133f35817ab' THEN
+    RAISE EXCEPTION 'machine DeckLevelMachine timer interpreter differs from the program: migrate 010_machines.sql and existing state-entry deadlines before starting';
+  END IF;
+END $$;
 TIMERS
+USER 999:999
 
 FROM busybox:musl@sha256:03db190ed4c1ceb1c55d179a0940e2d71d42130636a780272629735893292223 AS timer-check_bayt_ctxs
 ARG BAYT_DIR
@@ -22,7 +43,9 @@ COPY --parents .bayt/compose.timer-check.yaml .bayt/Dockerfile.timer-check .bayt
 ARG SOURCE_DATE_EPOCH
 ARG BAYT_CLAMP=1
 RUN if [ "${BAYT_CLAMP:-1}" != 0 ]; then { w=$(pwd); mkdir -p /.bayt-clamp && find "$w" -exec getfattr -dh {} + > /.bayt-clamp/x && if [ ! -s /.bayt-clamp/x ]; then cd / && cp -a "$w" /.bayt-clamp/w && rm -rf "$w" && mv /.bayt-clamp/w "$w"; fi && rm -rf /.bayt-clamp; } && find /monorepo/${BAYT_DIR} -exec touch -hd @${SOURCE_DATE_EPOCH:-0} {} + && { d=$(dirname /monorepo/${BAYT_DIR}); while [ "$d" != / ]; do touch -hd @${SOURCE_DATE_EPOCH:-0} "$d" || exit; d=$(dirname "$d"); done; }; fi
+USER 65534:65534
 FROM scratch AS timer-check_bayt
 COPY --from=timer-check_bayt_ctxs /monorepo /monorepo
 COPY --from=snapcards-database_bayt /monorepo /monorepo
 COPY --from=snapcards-migrate_bayt /monorepo /monorepo
+USER 65534:65534

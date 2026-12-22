@@ -7,8 +7,8 @@ import { fileURLToPath } from "node:url";
 // fetch from production to show them. The migration names them by path, so the
 // allowance is gone and a staging copy of the data links nothing to production.
 import assert from "node:assert/strict";
-import { browserTier } from "@bonisoft3/mecha/packages/mecha-browser/fence.ts";
-import { createDatabase } from "@bonisoft3/mecha/packages/mecha-browser/src/database.ts";
+import { pljsTier } from "@bonisoft3/mecha/packages/mecha-browser/fence.ts";
+import { edgeDatabase } from "@bonisoft3/mecha/packages/machine-test/workerd.ts";
 import { applyScripts, pgrollScripts, recordScripts } from "@bonisoft3/mecha/packages/pglite-workerd/scripts.ts";
 import { releaseFiles } from "@bonisoft3/pronto/bundle/edge-scripts.ts";
 
@@ -26,11 +26,11 @@ const object = "/img/insecure/plain/s3://mecha-objects/imported/a.webp";
 testCase("a picture named by snapcards.fun's address is named by its path, and a rerun changes nothing", async () => {
   const files = await releaseFiles(app, mecha, JSON.parse(await read(".pronto/shell/index.json")).migrations);
   const scripts = pgrollScripts(pgroll);
-  const db = await createDatabase({});
+  const db = await edgeDatabase();
   try {
     const before = scripts.filter((s) => s.name < name);
-    for (const { sql } of files) await db.exec(browserTier(sql));
-    for (const { sql } of before) await db.exec(browserTier(sql!));
+    for (const { sql } of files) await db.exec(pljsTier(sql));
+    for (const { sql } of before) await db.exec(pljsTier(sql!));
     await recordScripts(db, [...files, ...before]);
     const cards = {
       legacy: "https://snapcards.fun/img/insecure/plain/s3://trash-362115-snapcards-bytes/imported/a.webp",

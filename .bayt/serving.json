@@ -43,6 +43,21 @@
       "watch": true
     },
     {
+      "file": "interpreter/action-binding.js",
+      "target": "/omnishell/interpreter/action-binding.js",
+      "watch": true
+    },
+    {
+      "file": "interpreter/screen-shortcuts.js",
+      "target": "/omnishell/interpreter/screen-shortcuts.js",
+      "watch": true
+    },
+    {
+      "file": "interpreter/presentation-outputs.js",
+      "target": "/omnishell/interpreter/presentation-outputs.js",
+      "watch": true
+    },
+    {
       "file": "interpreter/time.js",
       "target": "/omnishell/interpreter/time.js",
       "watch": true
@@ -55,6 +70,11 @@
     {
       "file": "interpreter/data-sync.js",
       "target": "/omnishell/interpreter/data-sync.js",
+      "watch": true
+    },
+    {
+      "file": "interpreter/interaction-collections.js",
+      "target": "/omnishell/interpreter/interaction-collections.js",
       "watch": true
     },
     {
@@ -165,6 +185,11 @@
     {
       "file": "interpreter/host-dom.js",
       "target": "/omnishell/interpreter/host-dom.js",
+      "watch": true
+    },
+    {
+      "file": "interpreter/dom-ownership.js",
+      "target": "/omnishell/interpreter/dom-ownership.js",
       "watch": true
     },
     {
@@ -498,6 +523,11 @@
       "watch": true
     },
     {
+      "file": ".pronto/shell/routes/memory.json",
+      "target": "/srv/.pronto/shell/routes/memory.json",
+      "watch": true
+    },
+    {
       "file": ".pronto/shell/routes/printed.json",
       "target": "/srv/.pronto/shell/routes/printed.json",
       "watch": true
@@ -603,6 +633,16 @@
       "watch": true
     },
     {
+      "file": "shell/screens/memory.html",
+      "target": "/srv/shell/screens/memory.html",
+      "watch": true
+    },
+    {
+      "file": "shell/screens/memory.css",
+      "target": "/srv/shell/screens/memory.css",
+      "watch": true
+    },
+    {
       "file": "shell/screens/printed.html",
       "target": "/srv/shell/screens/printed.html",
       "watch": true
@@ -705,6 +745,11 @@
     {
       "file": "shell/handlers/play_select.js",
       "target": "/srv/shell/handlers/play_select.js",
+      "watch": true
+    },
+    {
+      "file": "shell/handlers/print_memory.js",
+      "target": "/srv/shell/handlers/print_memory.js",
       "watch": true
     },
     {
@@ -858,6 +903,11 @@
       "watch": true
     },
     {
+      "file": ".pronto/documents/en/memory/index.html",
+      "target": "/srv/en/memory/index.html",
+      "watch": true
+    },
+    {
       "file": ".pronto/documents/en/printed/index.html",
       "target": "/srv/en/printed/index.html",
       "watch": true
@@ -875,6 +925,11 @@
     {
       "file": ".pronto/documents/es/kids/index.html",
       "target": "/srv/es/kids/index.html",
+      "watch": true
+    },
+    {
+      "file": ".pronto/documents/es/memory/index.html",
+      "target": "/srv/es/memory/index.html",
       "watch": true
     },
     {
@@ -898,6 +953,11 @@
       "watch": true
     },
     {
+      "file": ".pronto/documents/he/memory/index.html",
+      "target": "/srv/he/memory/index.html",
+      "watch": true
+    },
+    {
       "file": ".pronto/documents/he/printed/index.html",
       "target": "/srv/he/printed/index.html",
       "watch": true
@@ -918,6 +978,11 @@
       "watch": true
     },
     {
+      "file": ".pronto/documents/hi/memory/index.html",
+      "target": "/srv/hi/memory/index.html",
+      "watch": true
+    },
+    {
       "file": ".pronto/documents/hi/printed/index.html",
       "target": "/srv/hi/printed/index.html",
       "watch": true
@@ -930,6 +995,11 @@
     {
       "file": ".pronto/documents/kids/index.html",
       "target": "/srv/kids/index.html",
+      "watch": true
+    },
+    {
+      "file": ".pronto/documents/memory/index.html",
+      "target": "/srv/memory/index.html",
       "watch": true
     },
     {
@@ -950,6 +1020,11 @@
     {
       "file": ".pronto/documents/zh/kids/index.html",
       "target": "/srv/zh/kids/index.html",
+      "watch": true
+    },
+    {
+      "file": ".pronto/documents/zh/memory/index.html",
+      "target": "/srv/zh/memory/index.html",
       "watch": true
     },
     {
@@ -1090,6 +1165,11 @@
     {
       "file": ".pronto/ir/neighbourhood-kids.svg",
       "target": "/srv/docs/.pronto/ir/neighbourhood-kids.svg",
+      "watch": true
+    },
+    {
+      "file": ".pronto/ir/neighbourhood-memory.svg",
+      "target": "/srv/docs/.pronto/ir/neighbourhood-memory.svg",
       "watch": true
     },
     {
@@ -1710,6 +1790,21 @@
     {
       "file": "journal/2026-12-06-model-override.png",
       "target": "/srv/docs/journal/2026-12-06-model-override.png",
+      "watch": true
+    },
+    {
+      "file": "journal/2026-12-17-memory-landing-pt.png",
+      "target": "/srv/docs/journal/2026-12-17-memory-landing-pt.png",
+      "watch": true
+    },
+    {
+      "file": "journal/2026-12-17-memory-print-a4.png",
+      "target": "/srv/docs/journal/2026-12-17-memory-print-a4.png",
+      "watch": true
+    },
+    {
+      "file": "journal/2026-12-17-memory-studio-pt.png",
+      "target": "/srv/docs/journal/2026-12-17-memory-studio-pt.png",
       "watch": true
     },
     {

@@ -7,8 +7,8 @@ import { fileURLToPath } from "node:url";
 // release refuses changed text, so both stay those bytes, and what the order
 // gained since reaches it, and every fresh database, by migrations after them.
 import assert from "node:assert/strict";
-import { browserTier } from "@bonisoft3/mecha/packages/mecha-browser/fence.ts";
-import { createDatabase } from "@bonisoft3/mecha/packages/mecha-browser/src/database.ts";
+import { pljsTier } from "@bonisoft3/mecha/packages/mecha-browser/fence.ts";
+import { edgeDatabase } from "@bonisoft3/mecha/packages/machine-test/workerd.ts";
 import { applyScripts, digest, pgrollScripts, recordScripts, type Script } from "@bonisoft3/mecha/packages/pglite-workerd/scripts.ts";
 import { releaseFiles } from "@bonisoft3/pronto/bundle/edge-scripts.ts";
 
@@ -51,9 +51,9 @@ testCase("an edge database that ran v0.21.0 takes the order's later migrations a
   const released = scripts.filter((s) => !later.includes(s.name) && !after.includes(s.name));
   // As pgdata.ts builds a release's directory.
   const build = async (owed: Script[]) => {
-    const db = await createDatabase({});
-    for (const { sql } of files) await db.exec(browserTier(sql));
-    for (const { sql } of owed) await db.exec(browserTier(sql!));
+    const db = await edgeDatabase();
+    for (const { sql } of files) await db.exec(pljsTier(sql));
+    for (const { sql } of owed) await db.exec(pljsTier(sql!));
     await recordScripts(db, [...files, ...owed]);
     return db;
   };

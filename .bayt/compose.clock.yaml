@@ -5,7 +5,7 @@ services:
       additional_contexts:
         snapcards-ticker: service:snapcards-ticker
         libraries_mecha-clock-image: >-
-          ${MONOREPO_COMPOSE_MODE:-docker-image://bonitao/mecha-clock:0.61.0@sha256:5e1219620496c802dc8d699f38fd271f2d9fdeda1f10bd5731644205cecb24c3}${MONOREPO_COMPOSE_MODE:+:libraries_mecha-clock-image}
+          ${MONOREPO_COMPOSE_MODE:-docker-image://bonitao/mecha-clock:0.74.0@sha256:d7ed49c3b401ecb103864268a0aaef980ffe39272d042fb01ff70297fc67e919}${MONOREPO_COMPOSE_MODE:+:libraries_mecha-clock-image}
       context: ".."
       dockerfile: .bayt/Dockerfile.clock
       target: clock
@@ -16,6 +16,17 @@ services:
         BAYT_DIR: ${MONOREPO_COMPOSE_MODE:+apps/snapcards}
         BUILDKIT_SYNTAX: >-
           docker/dockerfile:1.27@sha256:4edf897a3ffa55b89f906fc8cc78afdb3f1834cc9c7083565e611a8a7d5fe99e
+      x-bake:
+        cache-from:
+        - >-
+          type=registry,ref=registry.depot.dev/${DEPOT_PROJECT_ID:-f5k5087x1b}:snapcards-bake-cache-v1-${CACHE_SCOPE:-unscoped}-clock
+        - >-
+          type=registry,ref=registry.depot.dev/${DEPOT_PROJECT_ID:-f5k5087x1b}:snapcards-bake-cache-v1-${CACHE_SCOPE_FALLBACK:-unscoped}-clock
+        cache-to:
+        - >-
+          type=registry,ref=registry.depot.dev/${DEPOT_PROJECT_ID:-f5k5087x1b}:snapcards-bake-cache-v1-${CACHE_SCOPE:-unscoped}-clock,mode=min,image-manifest=true,oci-mediatypes=true,compression=zstd,compression-level=3
+        output:
+        - type=${BAYT_COMPOSE_OUTPUT:-docker}
     depends_on:
       snapcards-ticker:
         condition: service_started
@@ -42,5 +53,14 @@ services:
         BAYT_DIR: ${MONOREPO_COMPOSE_MODE:+apps/snapcards}
         BUILDKIT_SYNTAX: >-
           docker/dockerfile:1.27@sha256:4edf897a3ffa55b89f906fc8cc78afdb3f1834cc9c7083565e611a8a7d5fe99e
+      x-bake:
+        cache-from:
+        - >-
+          type=registry,ref=registry.depot.dev/${DEPOT_PROJECT_ID:-f5k5087x1b}:snapcards-bake-cache-v1-${CACHE_SCOPE:-unscoped}-snapcards-clock_bayt
+        - >-
+          type=registry,ref=registry.depot.dev/${DEPOT_PROJECT_ID:-f5k5087x1b}:snapcards-bake-cache-v1-${CACHE_SCOPE_FALLBACK:-unscoped}-snapcards-clock_bayt
+        cache-to:
+        - >-
+          type=registry,ref=registry.depot.dev/${DEPOT_PROJECT_ID:-f5k5087x1b}:snapcards-bake-cache-v1-${CACHE_SCOPE:-unscoped}-snapcards-clock_bayt,mode=max,image-manifest=true,oci-mediatypes=true,compression=zstd,compression-level=3
     image: bayt-snapcards-clock_bayt:latest
     scale: 0

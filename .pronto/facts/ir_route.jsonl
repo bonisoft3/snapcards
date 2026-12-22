@@ -8,3 +8,4 @@
 {"id":"kids","route":"/kids"}
 {"id":"teachers","route":"/teachers"}
 {"id":"printed","route":"/printed"}
+{"id":"memory","route":"/memory"}

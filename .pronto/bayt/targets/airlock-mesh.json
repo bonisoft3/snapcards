@@ -51,6 +51,18 @@
       },
       {
         "from": {
+          "name": "libraries_mecha-mesh-image"
+        },
+        "srcs": [
+          "/etc/ssl/certs/ca-certificates.crt"
+        ],
+        "dst": "/etc/ssl/certs/ca-certificates.crt",
+        "link": true,
+        "parents": false,
+        "exclude": []
+      },
+      {
+        "from": {
           "name": "libraries_mecha-airlock-image"
         },
         "srcs": [
@@ -72,16 +84,6 @@
         "exclude": []
       }
     ],
-    "defaultPreamble": null,
-    "epilogue": [],
-    "extra_hosts": [],
-    "mounts": [],
-    "preamble": [
-      "COPY <<'WALL' /dapr/airlock/wall.yaml\napiVersion: dapr.io/v1alpha1\nkind: Component\nmetadata:\n  name: wall\nspec:\n  type: middleware.http.routerchecker\n  version: v1\n  metadata:\n    - {name: rule, value: \"^/v1[.]0/(bindings/blobs|healthz(/outbound)?|invoke/(illustrate-card|smollm3-draft|heavy-draft|print-quote|print-quote-br|print-fx|print-session|print-check|print-place|print-place-br|print-status|print-status-br|print-confirm|print-record|print-shipped|print-alert|conversion-google-ads|conversion-meta)/method/.*)$\"}\nWALL",
-      "COPY <<'RESILIENCY' /dapr/airlock/resiliency.yaml\napiVersion: dapr.io/v1alpha1\nkind: Resiliency\nmetadata:\n  name: airlock\nspec:\n  policies:\n    circuitBreakers:\n      sink:\n        maxRequests: 1\n        interval: 60s\n        timeout: 30s\n        trip: consecutiveFailures >= 10\n  targets:\n    apps:\n      illustrate-card: {circuitBreaker: sink}\n      smollm3-draft: {circuitBreaker: sink}\n      heavy-draft: {circuitBreaker: sink}\n      print-quote: {circuitBreaker: sink}\n      print-quote-br: {circuitBreaker: sink}\n      print-fx: {circuitBreaker: sink}\n      print-session: {circuitBreaker: sink}\n      print-check: {circuitBreaker: sink}\n      print-place: {circuitBreaker: sink}\n      print-place-br: {circuitBreaker: sink}\n      print-status: {circuitBreaker: sink}\n      print-status-br: {circuitBreaker: sink}\n      print-confirm: {circuitBreaker: sink}\n      print-record: {circuitBreaker: sink}\n      print-shipped: {circuitBreaker: sink}\n      print-alert: {circuitBreaker: sink}\n      conversion-google-ads: {circuitBreaker: sink}\n      conversion-meta: {circuitBreaker: sink}\nRESILIENCY",
-      "COPY <<'BLOBS' /dapr/airlock/blobs.yaml\napiVersion: dapr.io/v1alpha1\nkind: Component\nmetadata:\n  name: env\nspec:\n  type: secretstores.local.env\n  version: v1\n  metadata: []\n---\napiVersion: dapr.io/v1alpha1\nkind: Component\nmetadata:\n  name: blobs\nspec:\n  type: bindings.aws.s3\n  version: v1\n  metadata:\n    - {name: bucket, value: mecha-objects}\n    - {name: region, value: rclone}\n    - {name: endpoint, secretKeyRef: {name: BLOBS_S3_URL, key: BLOBS_S3_URL}}\n    - {name: accessKey, value: GK000000000000000000000000}\n    - {name: secretKey, value: \"0000000000000000000000000000000000000000000000000000000000000000\"}\n    - {name: forcePathStyle, value: \"true\"}\n    - {name: disableSSL, value: \"true\"}\n    - {name: decodeBase64, value: \"true\"}\nauth:\n  secretStore: env\nBLOBS"
-    ],
-    "secrets": {},
     "defaultCopy": {
       "portcheck": {
         "from": {
@@ -98,6 +100,17 @@
         "exclude": []
       }
     },
+    "defaultPreamble": null,
+    "entrypoint": [
+      "sh",
+      "-c",
+      "deno run --no-config --allow-read --allow-env --allow-write=/dapr/airlock/effects /app/airlock/render.ts /airlock/config.json /dapr/airlock/effects compose && exec /daprd --app-id airlock --dapr-listen-addresses 0.0.0.0 --resources-path /dapr/airlock --resources-path /dapr/airlock/effects --config /dapr/config.yaml --dapr-http-port 3500 --max-body-size 64Mi --log-level info"
+    ],
+    "epilogue": [
+      "RUN mkdir -p /dapr/airlock/effects && chown -R 1993:1993 /dapr/airlock /deno-dir"
+    ],
+    "expose": [],
+    "extra_hosts": [],
     "healthcheck": {
       "test": [
         "CMD",
@@ -110,12 +123,21 @@
       "retries": 30,
       "start_period": "30s"
     },
-    "expose": [],
-    "entrypoint": [
-      "sh",
-      "-c",
-      "deno run --no-config --allow-read --allow-env --allow-write=/dapr/airlock/effects /app/airlock/render.ts /airlock/config.json /dapr/airlock/effects compose && exec /daprd --app-id airlock --dapr-listen-addresses 0.0.0.0 --resources-path /dapr/airlock --resources-path /dapr/airlock/effects --config /dapr/config.yaml --dapr-http-port 3500 --max-body-size 64Mi --log-level info"
+    "mounts": [],
+    "preamble": [
+      "COPY <<'WALL' /dapr/airlock/wall.yaml\napiVersion: dapr.io/v1alpha1\nkind: Component\nmetadata:\n  name: wall\nspec:\n  type: middleware.http.routerchecker\n  version: v1\n  metadata:\n    - {name: rule, value: \"^/v1[.]0/(bindings/blobs|healthz(/outbound)?|invoke/(illustrate-card|smollm3-draft|heavy-draft|print-quote|print-quote-br|print-fx|print-session|print-check|print-place|print-place-br|print-status|print-status-br|print-confirm|print-record|print-shipped|print-alert|conversion-google-ads|conversion-meta)/method/.*)$\"}\nWALL",
+      "COPY <<'RESILIENCY' /dapr/airlock/resiliency.yaml\napiVersion: dapr.io/v1alpha1\nkind: Resiliency\nmetadata:\n  name: airlock\nspec:\n  policies:\n    circuitBreakers:\n      sink:\n        maxRequests: 1\n        interval: 60s\n        timeout: 30s\n        trip: consecutiveFailures >= 10\n  targets:\n    apps:\n      illustrate-card: {circuitBreaker: sink}\n      smollm3-draft: {circuitBreaker: sink}\n      heavy-draft: {circuitBreaker: sink}\n      print-quote: {circuitBreaker: sink}\n      print-quote-br: {circuitBreaker: sink}\n      print-fx: {circuitBreaker: sink}\n      print-session: {circuitBreaker: sink}\n      print-check: {circuitBreaker: sink}\n      print-place: {circuitBreaker: sink}\n      print-place-br: {circuitBreaker: sink}\n      print-status: {circuitBreaker: sink}\n      print-status-br: {circuitBreaker: sink}\n      print-confirm: {circuitBreaker: sink}\n      print-record: {circuitBreaker: sink}\n      print-shipped: {circuitBreaker: sink}\n      print-alert: {circuitBreaker: sink}\n      conversion-google-ads: {circuitBreaker: sink}\n      conversion-meta: {circuitBreaker: sink}\nRESILIENCY",
+      "COPY <<'BLOBS' /dapr/airlock/blobs.yaml\napiVersion: dapr.io/v1alpha1\nkind: Component\nmetadata:\n  name: env\nspec:\n  type: secretstores.local.env\n  version: v1\n  metadata: []\n---\napiVersion: dapr.io/v1alpha1\nkind: Component\nmetadata:\n  name: blobs\nspec:\n  type: bindings.aws.s3\n  version: v1\n  metadata:\n    - {name: bucket, value: mecha-objects}\n    - {name: region, value: rclone}\n    - {name: endpoint, secretKeyRef: {name: BLOBS_S3_URL, key: BLOBS_S3_URL}}\n    - {name: accessKey, value: GK000000000000000000000000}\n    - {name: secretKey, value: \"0000000000000000000000000000000000000000000000000000000000000000\"}\n    - {name: forcePathStyle, value: \"true\"}\n    - {name: disableSSL, value: \"true\"}\n    - {name: decodeBase64, value: \"true\"}\nauth:\n  secretStore: env\nBLOBS"
     ],
+    "secrets": {},
+    "user": {
+      "name": "deno",
+      "gid": 1993,
+      "group": "deno",
+      "uid": 1993,
+      "chown": "1993:1993",
+      "user": "1993:1993"
+    },
     "incremental": false,
     "cmd": null
   },
@@ -124,8 +146,8 @@
     "manual": false,
     "build": {
       "additional_contexts": {
-        "libraries_mecha-airlock-image": "${MONOREPO_COMPOSE_MODE:-docker-image://bonitao/mecha-airlock:0.61.0@sha256:a810a88dbaa7116f48aa9c2ec54093a8905964b06126fa8ead3f5c99b51b5290}${MONOREPO_COMPOSE_MODE:+:libraries_mecha-airlock-image}",
-        "libraries_mecha-mesh-image": "${MONOREPO_COMPOSE_MODE:-docker-image://bonitao/mecha-mesh:0.61.0@sha256:741e59654afdbf1e90005fca733db281e341815230c74b319a6dd72e4ebeecd4}${MONOREPO_COMPOSE_MODE:+:libraries_mecha-mesh-image}"
+        "libraries_mecha-airlock-image": "${MONOREPO_COMPOSE_MODE:-docker-image://bonitao/mecha-airlock:0.74.0@sha256:183e608a42c5d3b069810a6689c09031a25bdc6b5770bc496f0729968c9b02d0}${MONOREPO_COMPOSE_MODE:+:libraries_mecha-airlock-image}",
+        "libraries_mecha-mesh-image": "${MONOREPO_COMPOSE_MODE:-docker-image://bonitao/mecha-mesh:0.74.0@sha256:e18ee9c73ab68984d68ce757aad8a40545b72f46fed7553f027aff319f9bbdfb}${MONOREPO_COMPOSE_MODE:+:libraries_mecha-mesh-image}"
       },
       "secrets": [],
       "args": {}
@@ -202,6 +224,20 @@
           "path": "../config.json",
           "target": "/airlock/config.json"
         }
+      ]
+    }
+  },
+  "bake": {
+    "platforms": [],
+    "tags": [],
+    "args": {},
+    "cache": {
+      "from": [
+        "type=registry,ref=registry.depot.dev/${DEPOT_PROJECT_ID:-f5k5087x1b}:snapcards-bake-cache-v1-${CACHE_SCOPE:-unscoped}-airlock-mesh",
+        "type=registry,ref=registry.depot.dev/${DEPOT_PROJECT_ID:-f5k5087x1b}:snapcards-bake-cache-v1-${CACHE_SCOPE_FALLBACK:-unscoped}-airlock-mesh"
+      ],
+      "to": [
+        "type=registry,ref=registry.depot.dev/${DEPOT_PROJECT_ID:-f5k5087x1b}:snapcards-bake-cache-v1-${CACHE_SCOPE:-unscoped}-airlock-mesh,mode=min,image-manifest=true,oci-mediatypes=true,compression=zstd,compression-level=3"
       ]
     }
   },

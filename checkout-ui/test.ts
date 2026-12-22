@@ -3,7 +3,9 @@ const testCase = suite({ id: "checkout-ui", host: "playwright", origin: "authore
 
 import { strict as assert } from "node:assert";
 import { chromium } from "playwright";
-import { PDFDocument } from "@pdfme/pdf-lib";
+import { Buffer } from "node:buffer";
+import { PDFDict, PDFDocument, PDFName, type PDFPage, PDFStream } from "@pdfme/pdf-lib";
+import { checkDeck, downloadDeck } from "../tests/shop-pdf.ts";
 import { jpegSize } from "../commerce/catalogue.ts";
 
 const printRoute = JSON.parse(await Deno.readTextFile(new URL("../.pronto/shell/routes/print.json", import.meta.url)));
@@ -1054,7 +1056,46 @@ testCase("the phone picker owns the calling code; the box keeps the national num
   }
 });
 
-testCase("Print shop opens one print dialog for one A6 face per page, and never a partial deck", async () => {
+testCase("Home printing preserves the selected sheet on every page", async () => {
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage();
+    await page.setContent(await screenPage());
+    await page.evaluate(() => {
+      const preview = document.querySelector(".print-sheet-preview")!;
+      document.body.replaceChildren(preview);
+      for (const grid of preview.querySelectorAll(".sheet-grid")) {
+        const template = grid.querySelector("template")!;
+        for (let i = 0; i < 7; i++) grid.append(template.content.cloneNode(true));
+      }
+    });
+    for (const [paper, short, long] of [["a4", 210, 297], ["letter", 215.9, 279.4]] as const) {
+      for (const orientation of ["portrait", "landscape"]) {
+        const [width, height] = orientation === "portrait" ? [short, long] : [long, short];
+        await page.locator(".print-sheet-preview").evaluate((preview, settings) => {
+          Object.assign((preview as HTMLElement).dataset, settings);
+        }, { paper, orientation, layout: "duplex_h", cardSize: "standard" });
+        const pdf = await PDFDocument.load(await page.pdf({ preferCSSPageSize: true }));
+        assert.ok(pdf.getPageCount() > 1);
+        for (const sheet of pdf.getPages()) {
+          // Chromium rounds CSS paper sizes to fractions of a point.
+          assert.ok(Math.abs(sheet.getWidth() - width * 72 / 25.4) < 1, paper + " " + orientation);
+          assert.ok(Math.abs(sheet.getHeight() - height * 72 / 25.4) < 1, paper + " " + orientation);
+        }
+      }
+    }
+  } finally {
+    await browser.close();
+  }
+});
+
+function faceImage(sheet: PDFPage) {
+  const objects = sheet.node.Resources()!.lookup(PDFName.of("XObject"), PDFDict);
+  assert.equal(objects.keys().length, 1);
+  return objects.lookup(objects.keys()[0], PDFStream).getContents();
+}
+
+testCase("Print shop downloads one A6 face per page, and never a partial deck", async () => {
   const messages = JSON.parse(await Deno.readTextFile("../messages/en.json"));
   const cluster = fakeCluster(await Deno.readTextFile("../shell/hatches/print-checkout.js"), await screenPage());
   const browser = await chromium.launch({ headless: true });
@@ -1079,36 +1120,29 @@ testCase("Print shop opens one print dialog for one A6 face per page, and never 
       HTMLCanvasElement.prototype.toBlob = () => {
         throw new Error("toBlob starves on a page with no idle time");
       };
-      // The dialog is the browser's; what it would print is taken as a PDF below.
-      const win = globalThis as unknown as { prints: string[]; print: () => void; printed: () => void };
-      win.prints = [];
-      win.print = () => {
-        win.prints.push(document.title);
-        win.printed = () => dispatchEvent(new Event("afterprint"));
-      };
       const module = await import("./checkout.js");
-      module.default(document.querySelector('[data-screen="print"]'), { signal: new AbortController().signal });
+      module.default(document.querySelector('[data-screen="print"]'), {
+        signal: new AbortController().signal,
+        store: { http: fetch, upload: () => Promise.reject(new Error("no upload here")) },
+      });
     }, { catalogue: messages, words });
     for (const hidden of ["#btn-order-print", "#btn-print-trigger", "#btn-print-paper"]) {
       assert.equal(await page.locator(hidden).isVisible(), false, hidden);
     }
     assert.match(await page.locator("#shop-order-text").innerText(), /matte BOPP lamination/);
-    await page.locator("#btn-shop-download").click();
-    await page.waitForFunction(() => (globalThis as unknown as { prints: string[] }).prints?.length === 1);
-    assert.deepEqual(await page.evaluate(() => (globalThis as unknown as { prints: string[] }).prints), ["snapcards-ocean-animals-a6"]);
-    const bytes = await page.pdf({ preferCSSPageSize: true, printBackground: true });
-    const pdf = await PDFDocument.load(bytes);
-    assert.equal(pdf.getPageCount(), words.length * 2);
-    const mm = (value: number) => value * 72 / 25.4;
-    for (const sheet of pdf.getPages()) {
-      assert.ok(Math.abs(sheet.getWidth() - mm(111)) < 1, `width ${sheet.getWidth()}`);
-      assert.ok(Math.abs(sheet.getHeight() - mm(154)) < 1, `height ${sheet.getHeight()}`);
-    }
+    const downloads: string[] = [];
+    page.on("download", (file) => downloads.push(file.suggestedFilename()));
+    const pdf = await checkDeck(await downloadDeck(page), words.length);
+    const images = pdf.getPages().map((sheet) =>
+      "data:image/jpeg;base64," + Buffer.from(faceImage(sheet)).toString("base64")
+    );
     // Front, back, front, back: colour only on the fronts, and nothing at all
     // within 5 mm of the trim, so the shop's cut cannot touch art or word.
-    const measured = await page.evaluate(async () => {
+    const measured = await page.evaluate(async (images) => {
       const out = [];
-      for (const image of document.querySelectorAll<HTMLImageElement>("#print-shop-sheet img")) {
+      for (const src of images) {
+        const image = new Image();
+        image.src = src;
         await image.decode();
         const canvas = document.createElement("canvas");
         canvas.width = image.naturalWidth;
@@ -1130,42 +1164,25 @@ testCase("Print shop opens one print dialog for one A6 face per page, and never 
         out.push({ saturated, outside, width, height });
       }
       return out;
-    });
+    }, images);
     measured.forEach(({ saturated, outside, width, height }, index) => {
       assert.deepEqual([width, height], [1311, 1819]);
       assert.equal(outside, 0, `page ${index + 1} has ink outside its safe area`);
       if (index % 2) assert.equal(saturated, 0, `page ${index + 1} is a back`);
       else assert.ok(saturated > 1000, `page ${index + 1} is a front`);
     });
-    await page.evaluate(() => (globalThis as unknown as { printed: () => void }).printed());
     await page.locator('#print-shop-status[data-state="ready"]').waitFor();
-    assert.equal(await page.locator("#print-shop-sheet").count(), 0, "the sheet leaves with the dialog");
-    // Lying down, every face and page turns: the reader's orientation is the file's.
     await page.evaluate(() => document.querySelector<HTMLElement>(".print-container")!.dataset.orientation = "landscape");
-    await page.locator("#btn-shop-download").click();
-    await page.waitForFunction(() => (globalThis as unknown as { prints: string[] }).prints.length === 2);
-    assert.deepEqual(
-      await page.locator("#print-shop-sheet img").evaluateAll(async (images: HTMLImageElement[]) => {
-        await Promise.all(images.map((image) => image.decode()));
-        return [...new Set(images.map((image) => `${image.naturalWidth}x${image.naturalHeight}`))];
-      }),
-      ["1819x1311"],
-    );
-    const lying = await PDFDocument.load(await page.pdf({ preferCSSPageSize: true, printBackground: true }));
-    assert.equal(lying.getPageCount(), words.length * 2);
+    const lying = await checkDeck(await downloadDeck(page), words.length, true);
     for (const sheet of lying.getPages()) {
-      assert.ok(Math.abs(sheet.getWidth() - mm(154)) < 1, `landscape width ${sheet.getWidth()}`);
-      assert.ok(Math.abs(sheet.getHeight() - mm(111)) < 1, `landscape height ${sheet.getHeight()}`);
+      assert.deepEqual(jpegSize(faceImage(sheet)), { width: 1819, height: 1311 });
     }
-    await page.evaluate(() => (globalThis as unknown as { printed: () => void }).printed());
-    await page.locator("#print-shop-sheet").waitFor({ state: "detached" });
-    // One card's art failing fails the deck: an alert, and no dialog.
     await page.locator(".sheet-paper-primary img").nth(1).evaluate((image: HTMLImageElement) => image.src = "/card_images/missing.png");
     await page.locator("#btn-shop-download").click();
     await page.locator('#print-shop-status[data-state="error"]').waitFor();
     assert.match(await page.locator("#print-shop-status").innerText(), /nothing was printed.*Illustration/);
     assert.equal(await page.locator("#print-shop-status").getAttribute("role"), "alert");
-    assert.equal(await page.evaluate(() => (globalThis as unknown as { prints: string[] }).prints.length), 2);
+    assert.deepEqual(downloads, Array(2).fill("snapcards-ocean-animals-a6.pdf"));
   } finally {
     await browser.close();
     await cluster.server.shutdown();

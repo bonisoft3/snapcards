@@ -1,3 +1,4 @@
+import { PDFDocument } from "@pdfme/pdf-lib";
 import { postcard } from "../commerce/catalogue.ts";
 
 export interface FrozenPrint {
@@ -291,10 +292,10 @@ function shopPageOf(screen: HTMLElement) {
 		height: (landscape ? short : long) + 2 * bleedMm,
 	};
 }
-export async function shopFaces(
+export async function printShopDeck(
 	screen: HTMLElement,
 	signal?: AbortSignal,
-): Promise<{ title: string; faces: string[] }> {
+): Promise<void> {
 	const { title, cards, family, load } = await deckOf(screen, signal);
 	const { trimMm, bleedMm, safeMm, dpi } = shopCard;
 	const shopPage = shopPageOf(screen);
@@ -308,12 +309,20 @@ export async function shopFaces(
 	};
 	// Every image is resolved first: one that fails leaves no partial deck.
 	const images = await Promise.all(cards.map((card) => load(illustrationOf(card))));
-	const faces: string[] = [];
+	const pdf = await PDFDocument.create({ updateMetadata: false });
+	pdf.setTitle(title);
+	const pt = (mm: number) => mm * 72 / 25.4;
+	const width = pt(shopPage.width);
+	const height = pt(shopPage.height);
+	const bleed = pt(bleedMm);
 	const addFace = async (draw: (context: CanvasRenderingContext2D) => void) => {
 		const { canvas, context } = canvasOf(px(shopPage.width), px(shopPage.height));
 		draw(context);
-		await new Promise((resolve) => setTimeout(resolve));
-		faces.push(canvas.toDataURL("image/jpeg", QUALITY));
+		const image = await pdf.embedJpg(await jpeg(canvas, QUALITY));
+		const page = pdf.addPage([width, height]);
+		page.setBleedBox(0, 0, width, height);
+		page.setTrimBox(bleed, bleed, width - 2 * bleed, height - 2 * bleed);
+		page.drawImage(image, { x: 0, y: 0, width, height });
 	};
 	for (const [index, card] of cards.entries()) {
 		if (signal?.aborted) throw signal.reason;
@@ -325,53 +334,16 @@ export async function shopFaces(
 			drawWord(context, capitalized(word), family, box, px(trimMm.short) * 0.11)
 		);
 	}
-	return { title, faces };
-}
-// One dialog for the whole deck, where the reader saves a PDF: the screen's own
-// print rules step aside for one sheet per face at the page's exact size, which
-// gives up the Trim and Bleed boxes, harmless with the art inside the trim.
-export async function printShopDeck(
-	screen: HTMLElement,
-	signal?: AbortSignal,
-): Promise<void> {
-	const { title, faces } = await shopFaces(screen, signal);
-	const shopPage = shopPageOf(screen);
-	const sheet = document.createElement("div");
-	sheet.id = "print-shop-sheet";
-	sheet.hidden = true;
-	const images = faces.map((src) => {
-		const image = document.createElement("img");
-		image.src = src;
-		image.alt = "";
-		return image;
-	});
-	sheet.append(...images);
-	document.body.append(sheet);
-	const style = document.createElement("style");
-	style.textContent = `@media print {
-  @page { size: ${shopPage.width}mm ${shopPage.height}mm; margin: 0; }
-  html, body { margin: 0 !important; padding: 0 !important; background: #fff !important; }
-  body > :not(#print-shop-sheet) { display: none !important; }
-  #print-shop-sheet { display: block !important; }
-  #print-shop-sheet img { display: block; width: ${shopPage.width}mm; height: ${shopPage.height}mm; break-after: page; }
-  #print-shop-sheet img:last-child { break-after: auto; }
-}`;
-	document.head.append(style);
-	const documentTitle = document.title;
-	document.title = `snapcards-${title.replace(/[^\p{L}\p{N}]+/gu, "-").toLowerCase()}-a6`;
+	const bytes = await pdf.save();
+	signal?.throwIfAborted();
+	const link = document.createElement("a");
+	link.download = `snapcards-${title.replace(/[^\p{L}\p{N}]+/gu, "-").toLowerCase()}-a6.pdf`;
+	link.href = URL.createObjectURL(new Blob([new Uint8Array(bytes)], { type: "application/pdf" }));
 	try {
-		await Promise.all(images.map((image) => image.decode()));
-		// A print finished blocks here in Chrome and Firefox; Safari returns at once
-		// and reads the page late, so what it prints waits for afterprint.
-		const printed = new Promise<void>((resolve) =>
-			addEventListener("afterprint", () => resolve(), { once: true })
-		);
-		globalThis.print();
-		await printed;
+		link.click();
 	} finally {
-		document.title = documentTitle;
-		style.remove();
-		sheet.remove();
+		// The browser can resolve the download URL after the click returns.
+		setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
 	}
 }
 

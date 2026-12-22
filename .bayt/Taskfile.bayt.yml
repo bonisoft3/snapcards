@@ -76,6 +76,26 @@ includes:
     taskfile: ./Taskfile.setup.yaml
     dir: ../
     optional: true
+  test-cortex-coverage:
+    taskfile: ./Taskfile.test-cortex-coverage.yaml
+    dir: ../
+    optional: true
+  test-effect-queue:
+    taskfile: ./Taskfile.test-effect-queue.yaml
+    dir: ../
+    optional: true
+  test-host-linkedom:
+    taskfile: ./Taskfile.test-host-linkedom.yaml
+    dir: ../
+    optional: true
+  test-managed-authored:
+    taskfile: ./Taskfile.test-managed-authored.yaml
+    dir: ../
+    optional: true
+  test-unit:
+    taskfile: ./Taskfile.test-unit.yaml
+    dir: ../
+    optional: true
   test:
     taskfile: ./Taskfile.test.yaml
     dir: ../

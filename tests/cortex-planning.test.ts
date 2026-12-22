@@ -1,8 +1,9 @@
+import { verification } from "@bonisoft3/pronto/verification-files.ts";
 import assert from "node:assert/strict";
 import type { RowMachine } from "@bonisoft3/mecha/packages/machine-test/row-session.ts";
 import { scenarios } from "./cortex-cases.ts";
 import { cortexCases } from "./cortex-catalog.ts";
-import { cortexPlanInput, planCortexCases } from "./cortex-planning.ts";
+import { cortexPlanInput, planCortexCases } from "@bonisoft3/mecha/packages/machine-test/cortex-planning.ts";
 
 Deno.test("Cortex defaults to pinned native Z3", async () => {
 	const candidates = scenarios.slice(0, 3);
@@ -95,11 +96,7 @@ Deno.test("Cortex rejects ambiguous or invalid budgets before solving", () => {
 
 Deno.test("seeded Cortex planning rotates budgeted extra cases across runs without altering mandatory baseline", async () => {
 	const machines = Object.values(
-		JSON.parse(
-			await Deno.readTextFile(
-				new URL("../.pronto/check-inputs.json", import.meta.url),
-			),
-		).machines,
+		await (await verification(new URL("../", import.meta.url))).rows(),
 	).filter((m) => (m as RowMachine).cortex) as RowMachine[];
 	const inventory = cortexCases(machines);
 	const required = scenarios.slice(0, 6).map((c) => c.id);

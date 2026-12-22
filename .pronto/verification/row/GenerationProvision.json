@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "kind": "row",
+  "name": "GenerationProvision",
+  "declaration": {
+    "name": "GenerationProvision",
+    "ir": "GenerationProvision",
+    "entity": "GenerationDraft",
+    "guards": {},
+    "level": "replicated",
+    "hatches": [],
+    "on": {
+      "insert": {
+        "actions": [
+          {
+            "effect": {
+              "op": "ensure",
+              "table": "generation_draft",
+              "values": {
+                "id": {
+                  "raw": "split_part(NEW.id, ':', 1) || ':draft-cheap'"
+                },
+                "topic": "",
+                "category": "",
+                "locale": {
+                  "raw": "NEW.locale"
+                },
+                "region": "",
+                "card_count": 0,
+                "status": "idle",
+                "set_id": "",
+                "details": ""
+              }
+            }
+          },
+          {
+            "effect": {
+              "op": "ensure",
+              "table": "generation_draft",
+              "values": {
+                "id": {
+                  "raw": "split_part(NEW.id, ':', 1) || ':draft-heavy'"
+                },
+                "topic": "",
+                "category": "",
+                "locale": {
+                  "raw": "NEW.locale"
+                },
+                "region": "",
+                "card_count": 0,
+                "status": "idle",
+                "set_id": "",
+                "details": ""
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

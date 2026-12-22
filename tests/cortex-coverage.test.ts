@@ -1,3 +1,4 @@
+import { verification } from "@bonisoft3/pronto/verification-files.ts";
 import { runCortexBattery } from "./cortex-reference.ts";
 import assert from "node:assert/strict";
 import { suite } from "./battery.ts";
@@ -18,11 +19,7 @@ import type { RowMachine } from "@bonisoft3/mecha/packages/machine-test/row-sess
 import { createCortexPool } from "./cortex-pool.ts";
 
 const inputMachines = Object.values(
-  JSON.parse(
-    await Deno.readTextFile(
-      new URL("../.pronto/check-inputs.json", import.meta.url),
-    ),
-  ).machines,
+  await (await verification(new URL("../", import.meta.url))).rows(),
 ).filter((machine) => (machine as RowMachine).cortex) as RowMachine[];
 const candidates = cortexCases(inputMachines);
 const planningCost = candidates.reduce(
@@ -42,18 +39,18 @@ testCase(
     assert.equal(authoredCortexCases.length, 32);
     assert.equal(
       authoredCortexCases.reduce((n, c) => n + c.assertions.length, 0),
-      77,
+      86,
     );
-    assert.equal(candidates.length, 135);
-    assert.equal(candidates.reduce((n, c) => n + c.assertions.length, 0), 281);
+    assert.equal(candidates.length, 149);
+    assert.equal(candidates.reduce((n, c) => n + c.assertions.length, 0), 300);
     const started = performance.now();
     const fixture = await cortexFixture();
     const setupMs = performance.now() - started;
     try {
       const commandInventory = deckProgressCommandInventory(fixture.machines);
       const commandCases = deckProgressCommandCases(fixture.machines);
-      assert.equal(commandInventory.declared.length, 68);
-      assert.equal(commandCases.length, 67);
+      assert.equal(commandInventory.declared.length, 73);
+      assert.equal(commandCases.length, 72);
       const forbidden = new Proxy(fixture.session, {
         get() {
           throw new Error("database touched before requirement preflight");
@@ -100,7 +97,7 @@ testCase(
         ["CardArtMachine", [2, 3, 5]],
         ["CardRedrawMachine", [1, 0, 2]],
         ["DeckLevelMachine", [6, 0, 6]],
-        ["DeckProgressMachine", [68, 0, 68]],
+        ["DeckProgressMachine", [73, 0, 73]],
         ["GenerationMachine", [6, 4, 12]],
       ]);
       for (const machine of report.rowReports) {
@@ -115,7 +112,7 @@ testCase(
           (sum, machine) => sum + machine.declared.length,
           0,
         ),
-        183,
+        207,
       );
       for (const machine of report.rowReports) {
         assert.ok(

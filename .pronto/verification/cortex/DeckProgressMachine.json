@@ -1,0 +1,608 @@
+{
+  "version": 1,
+  "kind": "cortex",
+  "name": "DeckProgressMachine",
+  "config": {
+    "id": "deck_progress",
+    "initial": "drafting",
+    "invoke": {
+      "src": "levels"
+    },
+    "meta": {
+      "entity": "DeckProgress",
+      "field": "status",
+      "host": "mecha",
+      "migration": "019_deck_advance.sql",
+      "function": "snapcards_advance_decks",
+      "watch": [
+        "CardSet",
+        "Flashcard",
+        "GenerationDraft",
+        "CardArt",
+        "DeckLevel",
+        "CardTranslation",
+        "DeckTranslation"
+      ]
+    },
+    "states": {
+      "drafting": {
+        "after": {
+          "600000": "failed"
+        },
+        "on": {
+          "drafting": "drafting",
+          "facts.progress": [
+            {
+              "target": "drafting",
+              "guard": "newRun",
+              "actions": "rememberRun"
+            },
+            {
+              "target": "drawing2",
+              "guard": "drawing2"
+            },
+            {
+              "target": "drawing23",
+              "guard": "drawing23"
+            },
+            {
+              "target": "drawn2_complete",
+              "guard": "drawn2_complete"
+            },
+            {
+              "target": "drawn2_partial",
+              "guard": "drawn2_partial"
+            },
+            {
+              "target": "drawn2_failed",
+              "guard": "drawn2_failed"
+            },
+            {
+              "target": "drawing3_complete",
+              "guard": "drawing3_complete"
+            },
+            {
+              "target": "drawing3_partial",
+              "guard": "drawing3_partial"
+            },
+            {
+              "target": "drawing3_failed",
+              "guard": "drawing3_failed"
+            },
+            {
+              "target": "done",
+              "guard": "done"
+            },
+            {
+              "target": "partial",
+              "guard": "partial"
+            },
+            {
+              "target": "failed",
+              "guard": "failed"
+            }
+          ],
+          "drawing2": "drawing2",
+          "drawing23": "drawing23",
+          "drawn2_complete": "drawn2_complete",
+          "drawn2_partial": "drawn2_partial",
+          "drawn2_failed": "drawn2_failed",
+          "drawing3_complete": "drawing3_complete",
+          "drawing3_partial": "drawing3_partial",
+          "drawing3_failed": "drawing3_failed",
+          "done": "done",
+          "partial": "partial",
+          "failed": "failed"
+        }
+      },
+      "drawing2": {
+        "after": {
+          "1800000": {
+            "target": "failed",
+            "actions": "settleLevels"
+          }
+        },
+        "on": {
+          "drafting": "drafting",
+          "facts.progress": [
+            {
+              "target": "drafting",
+              "guard": "newRun",
+              "actions": "rememberRun"
+            },
+            {
+              "target": "drawing23",
+              "guard": "drawing23"
+            },
+            {
+              "target": "drawn2_complete",
+              "guard": "drawn2_complete"
+            },
+            {
+              "target": "drawn2_partial",
+              "guard": "drawn2_partial"
+            },
+            {
+              "target": "drawn2_failed",
+              "guard": "drawn2_failed"
+            },
+            {
+              "target": "drawing3_complete",
+              "guard": "drawing3_complete"
+            },
+            {
+              "target": "drawing3_partial",
+              "guard": "drawing3_partial"
+            },
+            {
+              "target": "drawing3_failed",
+              "guard": "drawing3_failed"
+            },
+            {
+              "target": "done",
+              "guard": "done"
+            },
+            {
+              "target": "partial",
+              "guard": "partial"
+            },
+            {
+              "target": "failed",
+              "guard": "failed"
+            }
+          ],
+          "drawing23": "drawing23",
+          "drawn2_complete": "drawn2_complete",
+          "drawn2_partial": "drawn2_partial",
+          "drawn2_failed": "drawn2_failed",
+          "drawing3_complete": "drawing3_complete",
+          "drawing3_partial": "drawing3_partial",
+          "drawing3_failed": "drawing3_failed",
+          "done": "done",
+          "partial": "partial",
+          "failed": "failed"
+        }
+      },
+      "drawing23": {
+        "after": {
+          "1800000": {
+            "target": "failed",
+            "actions": "settleLevels"
+          }
+        },
+        "on": {
+          "drafting": "drafting",
+          "facts.progress": [
+            {
+              "target": "drafting",
+              "guard": "newRun",
+              "actions": "rememberRun"
+            },
+            {
+              "target": "drawing2",
+              "guard": "drawing2"
+            },
+            {
+              "target": "drawn2_complete",
+              "guard": "drawn2_complete"
+            },
+            {
+              "target": "drawn2_partial",
+              "guard": "drawn2_partial"
+            },
+            {
+              "target": "drawn2_failed",
+              "guard": "drawn2_failed"
+            },
+            {
+              "target": "drawing3_complete",
+              "guard": "drawing3_complete"
+            },
+            {
+              "target": "drawing3_partial",
+              "guard": "drawing3_partial"
+            },
+            {
+              "target": "drawing3_failed",
+              "guard": "drawing3_failed"
+            },
+            {
+              "target": "done",
+              "guard": "done"
+            },
+            {
+              "target": "partial",
+              "guard": "partial"
+            },
+            {
+              "target": "failed",
+              "guard": "failed"
+            }
+          ],
+          "drawing2": "drawing2",
+          "drawn2_complete": "drawn2_complete",
+          "drawn2_partial": "drawn2_partial",
+          "drawn2_failed": "drawn2_failed",
+          "drawing3_complete": "drawing3_complete",
+          "drawing3_partial": "drawing3_partial",
+          "drawing3_failed": "drawing3_failed",
+          "done": "done",
+          "partial": "partial",
+          "failed": "failed"
+        }
+      },
+      "drawn2_complete": {
+        "after": {
+          "1800000": "partial"
+        },
+        "on": {
+          "drafting": "drafting",
+          "facts.progress": [
+            {
+              "target": "drafting",
+              "guard": "newRun",
+              "actions": "rememberRun"
+            },
+            {
+              "target": "drawing3_complete",
+              "guard": "drawing3_complete"
+            },
+            {
+              "target": "done",
+              "guard": "done"
+            },
+            {
+              "target": "partial",
+              "guard": "partial"
+            }
+          ],
+          "drawing3_complete": "drawing3_complete",
+          "done": "done",
+          "partial": "partial"
+        }
+      },
+      "drawn2_partial": {
+        "after": {
+          "1800000": "partial"
+        },
+        "on": {
+          "drafting": "drafting",
+          "facts.progress": [
+            {
+              "target": "drafting",
+              "guard": "newRun",
+              "actions": "rememberRun"
+            },
+            {
+              "target": "drawing3_partial",
+              "guard": "drawing3_partial"
+            },
+            {
+              "target": "partial",
+              "guard": "partial"
+            }
+          ],
+          "drawing3_partial": "drawing3_partial",
+          "partial": "partial"
+        }
+      },
+      "drawn2_failed": {
+        "after": {
+          "1800000": "failed"
+        },
+        "on": {
+          "drafting": "drafting",
+          "facts.progress": [
+            {
+              "target": "drafting",
+              "guard": "newRun",
+              "actions": "rememberRun"
+            },
+            {
+              "target": "drawing3_failed",
+              "guard": "drawing3_failed"
+            },
+            {
+              "target": "partial",
+              "guard": "partial"
+            },
+            {
+              "target": "failed",
+              "guard": "failed"
+            }
+          ],
+          "drawing3_failed": "drawing3_failed",
+          "partial": "partial",
+          "failed": "failed"
+        }
+      },
+      "drawing3_complete": {
+        "after": {
+          "1800000": {
+            "target": "partial",
+            "actions": "settleLevels"
+          }
+        },
+        "on": {
+          "drafting": "drafting",
+          "facts.progress": [
+            {
+              "target": "drafting",
+              "guard": "newRun",
+              "actions": "rememberRun"
+            },
+            {
+              "target": "done",
+              "guard": "done"
+            },
+            {
+              "target": "partial",
+              "guard": "partial"
+            },
+            {
+              "target": "drawn2_complete",
+              "guard": "drawn2_complete"
+            }
+          ],
+          "done": "done",
+          "partial": "partial",
+          "drawn2_complete": "drawn2_complete"
+        }
+      },
+      "drawing3_partial": {
+        "after": {
+          "1800000": {
+            "target": "partial",
+            "actions": "settleLevels"
+          }
+        },
+        "on": {
+          "drafting": "drafting",
+          "facts.progress": [
+            {
+              "target": "drafting",
+              "guard": "newRun",
+              "actions": "rememberRun"
+            },
+            {
+              "target": "partial",
+              "guard": "partial"
+            },
+            {
+              "target": "drawn2_partial",
+              "guard": "drawn2_partial"
+            }
+          ],
+          "partial": "partial",
+          "drawn2_partial": "drawn2_partial"
+        }
+      },
+      "drawing3_failed": {
+        "after": {
+          "1800000": {
+            "target": "failed",
+            "actions": "settleLevels"
+          }
+        },
+        "on": {
+          "drafting": "drafting",
+          "facts.progress": [
+            {
+              "target": "drafting",
+              "guard": "newRun",
+              "actions": "rememberRun"
+            },
+            {
+              "target": "partial",
+              "guard": "partial"
+            },
+            {
+              "target": "failed",
+              "guard": "failed"
+            },
+            {
+              "target": "drawn2_failed",
+              "guard": "drawn2_failed"
+            }
+          ],
+          "partial": "partial",
+          "failed": "failed",
+          "drawn2_failed": "drawn2_failed"
+        }
+      },
+      "done": {
+        "on": {
+          "drafting": "drafting",
+          "facts.progress": [
+            {
+              "target": "drafting",
+              "guard": "newRun",
+              "actions": "rememberRun"
+            },
+            {
+              "target": "drawing3_complete",
+              "guard": "drawing3_complete"
+            },
+            {
+              "target": "partial",
+              "guard": "partial"
+            }
+          ],
+          "drawing3_complete": "drawing3_complete",
+          "partial": "partial"
+        },
+        "tags": [
+          "settled"
+        ]
+      },
+      "partial": {
+        "on": {
+          "drafting": "drafting",
+          "facts.progress": [
+            {
+              "target": "drafting",
+              "guard": "newRun",
+              "actions": "rememberRun"
+            },
+            {
+              "target": "drawing3_complete",
+              "guard": "drawing3_complete"
+            },
+            {
+              "target": "drawing3_partial",
+              "guard": "drawing3_partial"
+            },
+            {
+              "target": "drawing3_failed",
+              "guard": "drawing3_failed"
+            },
+            {
+              "target": "done",
+              "guard": "done"
+            },
+            {
+              "target": "failed",
+              "guard": "failed"
+            }
+          ],
+          "drawing3_complete": "drawing3_complete",
+          "drawing3_partial": "drawing3_partial",
+          "drawing3_failed": "drawing3_failed",
+          "done": "done",
+          "failed": "failed"
+        },
+        "tags": [
+          "settled"
+        ]
+      },
+      "failed": {
+        "on": {
+          "drafting": "drafting",
+          "facts.progress": [
+            {
+              "target": "drafting",
+              "guard": "newRun",
+              "actions": "rememberRun"
+            },
+            {
+              "target": "drawn2_complete",
+              "guard": "drawn2_complete"
+            },
+            {
+              "target": "drawn2_partial",
+              "guard": "drawn2_partial"
+            },
+            {
+              "target": "drawing3_complete",
+              "guard": "drawing3_complete"
+            },
+            {
+              "target": "drawing3_partial",
+              "guard": "drawing3_partial"
+            },
+            {
+              "target": "drawing3_failed",
+              "guard": "drawing3_failed"
+            },
+            {
+              "target": "done",
+              "guard": "done"
+            },
+            {
+              "target": "partial",
+              "guard": "partial"
+            }
+          ],
+          "drawn2_complete": "drawn2_complete",
+          "drawn2_partial": "drawn2_partial",
+          "drawing3_complete": "drawing3_complete",
+          "drawing3_partial": "drawing3_partial",
+          "drawing3_failed": "drawing3_failed",
+          "done": "done",
+          "partial": "partial"
+        },
+        "tags": [
+          "settled"
+        ]
+      }
+    }
+  },
+  "setup": {
+    "actors": {
+      "levels": {
+        "via": "query",
+        "event": "facts.progress",
+        "select": "SELECT n.set_id AS key, 'facts.progress' AS event, jsonb_build_object('run', n.run, 'level2', l2.status, 'level3', l3.status) AS payload\nFROM snapcards_newest_runs() n\nLEFT JOIN deck_level l2 ON l2.set_id = n.set_id AND l2.level = 2 AND l2.run = n.run\nLEFT JOIN deck_level l3 ON l3.set_id = n.set_id AND l3.level = 3 AND l3.run = n.run"
+      }
+    },
+    "guards": {
+      "newRun": {
+        "sql": "NEW.run IS DISTINCT FROM cortex_payload->>'run'"
+      },
+      "drawing2": {
+        "sql": "NEW.run = cortex_payload->>'run' AND (cortex_payload->>'level2' = 'running' AND cortex_payload->>'level3' IS NULL)"
+      },
+      "drawing23": {
+        "sql": "NEW.run = cortex_payload->>'run' AND (cortex_payload->>'level2' = 'running' AND cortex_payload->>'level3' IS NOT NULL)"
+      },
+      "done": {
+        "sql": "NEW.run = cortex_payload->>'run' AND (cortex_payload->>'level2' = 'complete' AND cortex_payload->>'level3' = 'complete')"
+      },
+      "failed": {
+        "sql": "NEW.run = cortex_payload->>'run' AND (cortex_payload->>'level2' = 'failed' AND cortex_payload->>'level3' = 'failed')"
+      },
+      "partial": {
+        "sql": "NEW.run = cortex_payload->>'run' AND (cortex_payload->>'level2' IN ('complete', 'partial', 'failed') AND cortex_payload->>'level3' IN ('complete', 'partial', 'failed') AND NOT (cortex_payload->>'level2' = 'complete' AND cortex_payload->>'level3' = 'complete') AND NOT (cortex_payload->>'level2' = 'failed' AND cortex_payload->>'level3' = 'failed'))"
+      },
+      "drawn2_complete": {
+        "sql": "NEW.run = cortex_payload->>'run' AND (cortex_payload->>'level2' = 'complete' AND cortex_payload->>'level3' IS NULL)"
+      },
+      "drawing3_complete": {
+        "sql": "NEW.run = cortex_payload->>'run' AND (cortex_payload->>'level2' = 'complete' AND cortex_payload->>'level3' = 'running')"
+      },
+      "drawn2_partial": {
+        "sql": "NEW.run = cortex_payload->>'run' AND (cortex_payload->>'level2' = 'partial' AND cortex_payload->>'level3' IS NULL)"
+      },
+      "drawing3_partial": {
+        "sql": "NEW.run = cortex_payload->>'run' AND (cortex_payload->>'level2' = 'partial' AND cortex_payload->>'level3' = 'running')"
+      },
+      "drawn2_failed": {
+        "sql": "NEW.run = cortex_payload->>'run' AND (cortex_payload->>'level2' = 'failed' AND cortex_payload->>'level3' IS NULL)"
+      },
+      "drawing3_failed": {
+        "sql": "NEW.run = cortex_payload->>'run' AND (cortex_payload->>'level2' = 'failed' AND cortex_payload->>'level3' = 'running')"
+      }
+    },
+    "actions": {
+      "rememberRun": [
+        {
+          "assign": {
+            "run": {
+              "raw": "cortex_payload->>'run'"
+            }
+          }
+        }
+      ],
+      "settleLevels": [
+        {
+          "effect": [
+            {
+              "op": "update",
+              "table": "deck_level",
+              "values": {
+                "status": {
+                  "raw": "CASE WHEN drawn >= total THEN 'complete' WHEN drawn > 0 THEN 'partial' ELSE 'failed' END"
+                },
+                "failed": {
+                  "raw": "failed + pending"
+                },
+                "pending": 0
+              },
+              "rawWhere": "set_id = NEW.id AND run = NEW.run AND status = 'running'"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

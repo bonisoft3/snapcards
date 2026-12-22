@@ -1,0 +1,625 @@
+{
+  "version": 1,
+  "kind": "row",
+  "name": "PrintOrderMachine",
+  "declaration": {
+    "name": "PrintOrderMachine",
+    "ir": "PrintOrderMachine",
+    "entity": "PrintOrder",
+    "guards": {},
+    "level": "external",
+    "hatches": [],
+    "field": "status",
+    "initial": "draft",
+    "states": {
+      "draft": {
+        "on": {
+          "quote": {
+            "target": "quoting",
+            "guard": "NEW.country <> 'BR'"
+          },
+          "quote_br": {
+            "target": "quoting_br",
+            "guard": "NEW.country = 'BR'"
+          }
+        }
+      },
+      "quoting": {
+        "invoke": {
+          "src": "print-quote",
+          "onDone": {
+            "target": "converting",
+            "actions": [
+              {
+                "assign": {
+                  "cost": {
+                    "raw": "(outcome->'data'->>'cost')::int"
+                  },
+                  "cost_shipping": {
+                    "raw": "(outcome->'data'->>'shipping')::int"
+                  },
+                  "currency": {
+                    "raw": "CASE NEW.country WHEN 'BR' THEN 'brl' WHEN 'AR' THEN 'ars' WHEN 'IL' THEN 'ils' WHEN 'US' THEN 'usd' WHEN 'GB' THEN 'gbp' WHEN 'CN' THEN 'cny' WHEN 'IN' THEN 'inr' END"
+                  },
+                  "sku": {
+                    "raw": "outcome->'data'->>'sku'"
+                  },
+                  "shipping_method": {
+                    "raw": "outcome->'data'->>'shipping_method'"
+                  }
+                }
+              }
+            ]
+          },
+          "onError": {
+            "target": "quote_failed",
+            "actions": [
+              {
+                "assign": {
+                  "failure": {
+                    "raw": "(outcome->>'kind') || ': ' || COALESCE(outcome->>'data', '')"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "quoting_br": {
+        "invoke": {
+          "src": "print-quote-br",
+          "onDone": {
+            "target": "converting",
+            "actions": [
+              {
+                "assign": {
+                  "cost": {
+                    "raw": "(outcome->'data'->>'cost')::int"
+                  },
+                  "cost_shipping": {
+                    "raw": "(outcome->'data'->>'shipping')::int"
+                  },
+                  "currency": {
+                    "raw": "'brl'"
+                  },
+                  "sku": {
+                    "raw": "outcome->'data'->>'sku'"
+                  },
+                  "shipping_method": {
+                    "raw": "outcome->'data'->>'shipping_method'"
+                  }
+                }
+              }
+            ]
+          },
+          "onError": {
+            "target": "quote_failed",
+            "actions": [
+              {
+                "assign": {
+                  "failure": {
+                    "raw": "(outcome->>'kind') || ': ' || COALESCE(outcome->>'data', '')"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "converting": {
+        "invoke": {
+          "src": "print-fx",
+          "onDone": {
+            "target": "quoted",
+            "actions": [
+              {
+                "assign": {
+                  "item": {
+                    "raw": "(outcome->'data'->>'item')::int"
+                  },
+                  "shipping": {
+                    "raw": "(outcome->'data'->>'shipping')::int"
+                  },
+                  "total": {
+                    "raw": "(outcome->'data'->>'total')::int"
+                  },
+                  "fx_quote": {
+                    "raw": "outcome->'data'->>'quote'"
+                  },
+                  "fx_rates": {
+                    "raw": "(outcome->'data'->'rates')::json"
+                  },
+                  "fx_brl": {
+                    "raw": "(outcome->'data'->>'brl')::int"
+                  },
+                  "margin": {
+                    "raw": "(outcome->'data'->>'brl')::int - round(OLD.cost * (outcome->'data'->'rates'->'usd'->'rate_details'->>'reference_rate')::numeric)::int"
+                  }
+                }
+              }
+            ]
+          },
+          "onError": {
+            "target": "quote_failed",
+            "actions": [
+              {
+                "assign": {
+                  "failure": {
+                    "raw": "(outcome->>'kind') || ': ' || COALESCE(outcome->>'data', '')"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "quote_failed": {
+        "type": "final"
+      },
+      "quoted": {
+        "on": {
+          "open": {
+            "target": "opening",
+            "actions": [
+              {
+                "assign": {
+                  "opened_at": {
+                    "raw": "machine_clock()"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "opening": {
+        "invoke": {
+          "src": "print-session",
+          "onDone": {
+            "target": "awaiting_payment",
+            "actions": [
+              {
+                "assign": {
+                  "session_id": {
+                    "raw": "outcome->'data'->>'id'"
+                  },
+                  "checkout_url": {
+                    "raw": "outcome->'data'->>'url'"
+                  },
+                  "print_file": {
+                    "raw": "substring(outcome->'data'->>'file' from 'mecha-objects/(.+)$')"
+                  },
+                  "cover_file": {
+                    "raw": "substring(outcome->'data'->>'cover' from 'mecha-objects/(.+)$')"
+                  }
+                }
+              }
+            ]
+          },
+          "onError": {
+            "target": "open_failed",
+            "actions": [
+              {
+                "assign": {
+                  "failure": {
+                    "raw": "(outcome->>'kind') || ': ' || COALESCE(outcome->>'data', '')"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "open_failed": {
+        "type": "final"
+      },
+      "awaiting_payment": {
+        "on": {
+          "recheck": "checking"
+        },
+        "after": {
+          "600000": {
+            "target": "checking",
+            "guard": "COALESCE(OLD.opened_at, OLD.created_at) > machine_clock() - interval '27 hours'",
+            "actions": [
+              {
+                "assign": {
+                  "checks": {
+                    "raw": "OLD.checks + 1"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "checking": {
+        "invoke": {
+          "src": "print-check",
+          "onDone": {
+            "target": "confirming",
+            "actions": [
+              {
+                "assign": {
+                  "paid_at": {
+                    "raw": "machine_clock()"
+                  },
+                  "payment_state": {
+                    "raw": "'paid'"
+                  },
+                  "payment_intent": {
+                    "raw": "outcome->'data'->>'payment_intent'"
+                  },
+                  "customer_email": {
+                    "raw": "outcome->'data'->>'email'"
+                  }
+                }
+              }
+            ]
+          },
+          "onError": [
+            {
+              "target": "unpaid",
+              "guard": "outcome->'data'->>'state' IN ('expired', 'failed')",
+              "actions": [
+                {
+                  "assign": {
+                    "payment_state": {
+                      "raw": "outcome->'data'->>'state'"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "target": "awaiting_payment",
+              "actions": [
+                {
+                  "assign": {
+                    "payment_state": {
+                      "raw": "COALESCE(outcome->'data'->>'state', outcome->>'kind')"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "confirming": {
+        "invoke": {
+          "src": "print-confirm",
+          "onDone": [
+            {
+              "target": "placing_br",
+              "guard": "NEW.country = 'BR' AND NEW.cover_file IS NOT NULL",
+              "actions": [
+                {
+                  "assign": {
+                    "mail_message_id": {
+                      "raw": "outcome->'data'->>'message_id'"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "target": "placing",
+              "actions": [
+                {
+                  "assign": {
+                    "mail_message_id": {
+                      "raw": "outcome->'data'->>'message_id'"
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "onError": [
+            {
+              "target": "placing_br",
+              "guard": "NEW.country = 'BR' AND NEW.cover_file IS NOT NULL"
+            },
+            {
+              "target": "placing"
+            }
+          ]
+        }
+      },
+      "unpaid": {
+        "type": "final"
+      },
+      "placing": {
+        "invoke": {
+          "src": "print-place",
+          "onDone": {
+            "target": "recording",
+            "actions": [
+              {
+                "assign": {
+                  "vendor_order_id": {
+                    "raw": "outcome->'data'->>'id'"
+                  },
+                  "vendor_state": {
+                    "raw": "CASE outcome->'data'->>'stage' WHEN 'OnHold' THEN 'on_hold' ELSE 'in_progress' END"
+                  }
+                }
+              }
+            ]
+          },
+          "onError": {
+            "target": "alerting",
+            "actions": [
+              {
+                "assign": {
+                  "failure": {
+                    "raw": "(outcome->>'kind') || ': ' || COALESCE(outcome->>'data', '')"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "placing_br": {
+        "invoke": {
+          "src": "print-place-br",
+          "onDone": {
+            "target": "recording",
+            "actions": [
+              {
+                "assign": {
+                  "vendor_order_id": {
+                    "raw": "outcome->'data'->>'id'"
+                  },
+                  "vendor_state": {
+                    "raw": "COALESCE(outcome->'data'->>'stage', 'in_progress')"
+                  }
+                }
+              }
+            ]
+          },
+          "onError": {
+            "target": "alerting",
+            "actions": [
+              {
+                "assign": {
+                  "failure": {
+                    "raw": "(outcome->>'kind') || ': ' || COALESCE(outcome->>'data', '')"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "recording": {
+        "invoke": {
+          "src": "print-record",
+          "onDone": [
+            {
+              "target": "placed_br",
+              "guard": "NEW.country = 'BR' AND NEW.cover_file IS NOT NULL"
+            },
+            {
+              "target": "placed"
+            }
+          ],
+          "onError": [
+            {
+              "target": "placed_br",
+              "guard": "NEW.country = 'BR' AND NEW.cover_file IS NOT NULL"
+            },
+            {
+              "target": "placed"
+            }
+          ]
+        }
+      },
+      "placed": {
+        "on": {
+          "vendor_changed": "vendor_checking"
+        },
+        "after": {
+          "7200000": {
+            "target": "vendor_checking",
+            "guard": "COALESCE(OLD.vendor_state, '') NOT IN ('completed', 'cancelled') AND COALESCE(OLD.paid_at, OLD.created_at) > machine_clock() - interval '30 days'",
+            "actions": [
+              {
+                "assign": {
+                  "vendor_checks": {
+                    "raw": "OLD.vendor_checks + 1"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "placed_br": {
+        "on": {
+          "vendor_changed_br": "vendor_checking_br"
+        },
+        "after": {
+          "7200000": {
+            "target": "vendor_checking_br",
+            "guard": "COALESCE(OLD.vendor_state, '') NOT IN ('completed', 'cancelled') AND COALESCE(OLD.paid_at, OLD.created_at) > machine_clock() - interval '30 days'",
+            "actions": [
+              {
+                "assign": {
+                  "vendor_checks": {
+                    "raw": "OLD.vendor_checks + 1"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "vendor_checking": {
+        "invoke": {
+          "src": "print-status",
+          "onDone": [
+            {
+              "target": "notifying_shipped",
+              "guard": "OLD.shipped_at IS NULL AND outcome->'data'->>'state' IN ('shipped', 'partially_shipped', 'completed')",
+              "actions": [
+                {
+                  "assign": {
+                    "vendor_state": {
+                      "raw": "outcome->'data'->>'state'"
+                    },
+                    "tracking_carrier": {
+                      "raw": "COALESCE(NULLIF(outcome->'data'->>'carrier', ''), OLD.tracking_carrier)"
+                    },
+                    "tracking_number": {
+                      "raw": "COALESCE(NULLIF(outcome->'data'->>'tracking_number', ''), OLD.tracking_number)"
+                    },
+                    "tracking_url": {
+                      "raw": "COALESCE(NULLIF(outcome->'data'->>'tracking_url', ''), OLD.tracking_url)"
+                    },
+                    "shipped_at": {
+                      "raw": "machine_clock()"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "target": "placed",
+              "actions": [
+                {
+                  "assign": {
+                    "vendor_state": {
+                      "raw": "outcome->'data'->>'state'"
+                    },
+                    "tracking_carrier": {
+                      "raw": "COALESCE(NULLIF(outcome->'data'->>'carrier', ''), OLD.tracking_carrier)"
+                    },
+                    "tracking_number": {
+                      "raw": "COALESCE(NULLIF(outcome->'data'->>'tracking_number', ''), OLD.tracking_number)"
+                    },
+                    "tracking_url": {
+                      "raw": "COALESCE(NULLIF(outcome->'data'->>'tracking_url', ''), OLD.tracking_url)"
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "onError": {
+            "target": "alerting",
+            "actions": [
+              {
+                "assign": {
+                  "failure": {
+                    "raw": "(outcome->>'kind') || ': ' || COALESCE(outcome->>'data', '')"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "vendor_checking_br": {
+        "invoke": {
+          "src": "print-status-br",
+          "onDone": [
+            {
+              "target": "notifying_shipped",
+              "guard": "OLD.shipped_at IS NULL AND outcome->'data'->>'state' IN ('shipped', 'partially_shipped', 'completed')",
+              "actions": [
+                {
+                  "assign": {
+                    "vendor_state": {
+                      "raw": "outcome->'data'->>'state'"
+                    },
+                    "tracking_carrier": {
+                      "raw": "COALESCE(NULLIF(outcome->'data'->>'carrier', ''), OLD.tracking_carrier)"
+                    },
+                    "tracking_number": {
+                      "raw": "COALESCE(NULLIF(outcome->'data'->>'tracking_number', ''), OLD.tracking_number)"
+                    },
+                    "tracking_url": {
+                      "raw": "COALESCE(NULLIF(outcome->'data'->>'tracking_url', ''), OLD.tracking_url)"
+                    },
+                    "shipped_at": {
+                      "raw": "machine_clock()"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "target": "placed_br",
+              "actions": [
+                {
+                  "assign": {
+                    "vendor_state": {
+                      "raw": "outcome->'data'->>'state'"
+                    },
+                    "tracking_carrier": {
+                      "raw": "COALESCE(NULLIF(outcome->'data'->>'carrier', ''), OLD.tracking_carrier)"
+                    },
+                    "tracking_number": {
+                      "raw": "COALESCE(NULLIF(outcome->'data'->>'tracking_number', ''), OLD.tracking_number)"
+                    },
+                    "tracking_url": {
+                      "raw": "COALESCE(NULLIF(outcome->'data'->>'tracking_url', ''), OLD.tracking_url)"
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "onError": {
+            "target": "alerting",
+            "actions": [
+              {
+                "assign": {
+                  "failure": {
+                    "raw": "(outcome->>'kind') || ': ' || COALESCE(outcome->>'data', '')"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "notifying_shipped": {
+        "invoke": {
+          "src": "print-shipped",
+          "onDone": [
+            {
+              "target": "placed_br",
+              "guard": "NEW.country = 'BR' AND NEW.cover_file IS NOT NULL"
+            },
+            {
+              "target": "placed"
+            }
+          ],
+          "onError": [
+            {
+              "target": "placed_br",
+              "guard": "NEW.country = 'BR' AND NEW.cover_file IS NOT NULL"
+            },
+            {
+              "target": "placed"
+            }
+          ]
+        }
+      },
+      "alerting": {
+        "invoke": {
+          "src": "print-alert",
+          "onDone": "attention",
+          "onError": "attention"
+        }
+      },
+      "attention": {
+        "type": "final"
+      }
+    }
+  }
+}

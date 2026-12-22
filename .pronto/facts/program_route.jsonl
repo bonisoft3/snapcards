@@ -5,6 +5,7 @@
 {"id":"explore","route":"/explore","where":"screens.explore"}
 {"id":"generate","route":"/generate","where":"screens.generate"}
 {"id":"kids","route":"/kids","where":"screens.kids"}
+{"id":"memory","route":"/memory","where":"screens.memory"}
 {"id":"print","route":"/print","where":"screens.print"}
 {"id":"printed","route":"/printed","where":"screens.printed"}
 {"id":"teachers","route":"/teachers","where":"screens.teachers"}

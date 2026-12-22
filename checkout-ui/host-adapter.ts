@@ -1,7 +1,7 @@
 import { domOracle } from "@bonisoft3/mecha/packages/machine-test/dom-oracle.ts";
 /// <reference lib="dom" />
 import assert from "node:assert/strict";
-import { PDFDocument } from "@pdfme/pdf-lib";
+import { checkDeck, downloadDeck } from "../tests/shop-pdf.ts";
 import type { Browser, BrowserContext, Page } from "playwright";
 import { createTime } from "@bonisoft3/omnishell/interpreter/time.js";
 import { jpegSize } from "../commerce/catalogue.ts";
@@ -255,6 +255,7 @@ export function createCheckoutAdapter(options: {
 	let frozen:
 		| { cards: number; artworkBytes: number; first: number[] }
 		| undefined;
+	let shopFile: Uint8Array | undefined;
 	let orderId: string | undefined;
 	const live = () => {
 		assert.ok(page, "Checkout page is not open");
@@ -349,18 +350,7 @@ export function createCheckoutAdapter(options: {
 					await mount(current, fixture!, "/", "Ocean Animals", 3, "print_shop");
 					return;
 				case "checkout.print-shop-pdf":
-					await current.evaluate(() => {
-						const scope = globalThis as typeof globalThis & {
-							__checkoutPrints: number;
-						};
-						scope.__checkoutPrints = 0;
-						globalThis.print = () => scope.__checkoutPrints++;
-					});
-					await current.locator("#btn-shop-download").click();
-					await current.waitForFunction(() =>
-						(globalThis as typeof globalThis & { __checkoutPrints?: number })
-							.__checkoutPrints === 1
-					);
+					shopFile = await downloadDeck(current);
 					return;
 				case "checkout.fill-cpf":
 					await current.locator("#delivery-cpf").fill(text(op.value));
@@ -550,27 +540,10 @@ export function createCheckoutAdapter(options: {
 					assert.deepEqual([...image.subarray(13, 18)], [1, 1, 44, 1, 44]);
 					return;
 				}
-				case "shop-pdf": {
-					const pdf = await PDFDocument.load(
-						await current.pdf({
-							preferCSSPageSize: true,
-							printBackground: true,
-						}),
-					);
-					assert.equal(pdf.getPageCount(), Number(params.cards) * 2);
-					const millimeters = (value: number) => value * 72 / 25.4;
-					for (const sheet of pdf.getPages()) {
-						assert.ok(
-							Math.abs(sheet.getWidth() - millimeters(111)) < 1,
-							"Print-shop PDF width",
-						);
-						assert.ok(
-							Math.abs(sheet.getHeight() - millimeters(154)) < 1,
-							"Print-shop PDF height",
-						);
-					}
+				case "shop-pdf":
+					assert.ok(shopFile);
+					await checkDeck(shopFile, Number(params.cards));
 					return;
-				}
 				case "quote":
 					assert.match(
 						await current.locator('[data-quote="total"]').innerText(),

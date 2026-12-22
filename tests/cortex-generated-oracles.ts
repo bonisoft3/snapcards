@@ -267,7 +267,7 @@ export function generatedCortexCases(
 ): CortexCase[] {
   const cases = generatedCases(machines);
   if (
-    cases.reduce((count, case_) => count + case_.assertions.length, 0) !== 204
+    cases.reduce((count, case_) => count + case_.assertions.length, 0) !== 214
   ) {
     throw new Error("generated Cortex oracle inventory changed");
   }

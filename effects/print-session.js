@@ -17,14 +17,16 @@ const form = (fields) => Object.entries(fields).map(([k, v]) => `${encodeURIComp
 // shifted a face to the left. The keys are content keys, so each read is the
 // bytes the order was frozen with, or the order does not open.
 const POINTS = 72 / 300;
+const POSTCARD_TRIM = { width: 1795 * POINTS, height: 1205 * POINTS };
 const FACE = { width: 1854 * POINTS, height: 1263 * POINTS };
 // Cloudprinter's domestic Brazil A6 landscape Wire-O SKU (148×105 mm + 3 mm
 // bleed): a 2-page cover PDF and an unimposed pageblock padded to >= 24 pages.
 const COIL_PAGE = { width: (154 * 72) / 25.4, height: (111 * 72) / 25.4 };
+const COIL_TRIM = { width: (148 * 72) / 25.4, height: (105 * 72) / 25.4 };
 const COIL_MIN_PAGES = 24;
 
 async function printFiles(input, sink) {
-  const jpegs = await Promise.all(input.artwork.map((key) => sink.blob(key)));
+  const jpegs = await Promise.all(input.artwork.map((key) => sink.blob(key).then((b) => b.bytes())));
   if (input.country === "BR") {
     const faceH = COIL_PAGE.width * (1263 / 1854);
     const y = (COIL_PAGE.height - faceH) / 2;
@@ -32,9 +34,10 @@ async function printFiles(input, sink) {
     const faces = jpegs.flatMap((jpeg) => [0, -COIL_PAGE.width].map((x) => ({ jpeg, x, y, width: 2 * COIL_PAGE.width, height: faceH })));
     while (faces.length < COIL_MIN_PAGES) faces.push(blank);
     const [file, cover] = await Promise.all([
-      Pdf.fromJpegs({ size: COIL_PAGE, title: input.title, pages: faces }),
+      Pdf.fromJpegs({ size: COIL_PAGE, trim: COIL_TRIM, title: input.title, pages: faces }),
       Pdf.fromJpegs({
         size: COIL_PAGE,
+        trim: COIL_TRIM,
         title: `${input.title} — Cover`,
         pages: [{ jpeg: jpegs[0], x: 0, y, width: 2 * COIL_PAGE.width, height: faceH }, blank],
       }),
@@ -42,7 +45,7 @@ async function printFiles(input, sink) {
     return { file, cover };
   }
   const pages = jpegs.flatMap((jpeg) => [0, -FACE.width].map((x) => ({ jpeg, x, y: 0, width: 2 * FACE.width, height: FACE.height })));
-  return { file: await Pdf.fromJpegs({ size: FACE, title: input.title, pages }), cover: null };
+  return { file: await Pdf.fromJpegs({ size: FACE, trim: POSTCARD_TRIM, title: input.title, pages }), cover: null };
 }
 
 export async function issue(input, sink, secrets) {

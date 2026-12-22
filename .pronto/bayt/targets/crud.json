@@ -37,6 +37,14 @@
     "secrets": {},
     "extra_hosts": [],
     "epilogue": [],
+    "user": {
+      "name": "postgrest",
+      "gid": 1000,
+      "group": "postgrest",
+      "uid": 1000,
+      "chown": "1000:1000",
+      "user": "1000:1000"
+    },
     "copy": [],
     "defaultCopy": {
       "httpcheck": {
@@ -116,6 +124,20 @@
       "retries": 30,
       "start_period": "30s",
       "start_interval": "500ms"
+    }
+  },
+  "bake": {
+    "platforms": [],
+    "tags": [],
+    "args": {},
+    "cache": {
+      "from": [
+        "type=registry,ref=registry.depot.dev/${DEPOT_PROJECT_ID:-f5k5087x1b}:snapcards-bake-cache-v1-${CACHE_SCOPE:-unscoped}-crud",
+        "type=registry,ref=registry.depot.dev/${DEPOT_PROJECT_ID:-f5k5087x1b}:snapcards-bake-cache-v1-${CACHE_SCOPE_FALLBACK:-unscoped}-crud"
+      ],
+      "to": [
+        "type=registry,ref=registry.depot.dev/${DEPOT_PROJECT_ID:-f5k5087x1b}:snapcards-bake-cache-v1-${CACHE_SCOPE:-unscoped}-crud,mode=min,image-manifest=true,oci-mediatypes=true,compression=zstd,compression-level=3"
+      ]
     }
   },
   "process-compose": {

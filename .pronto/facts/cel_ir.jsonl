@@ -19,6 +19,7 @@
 {"cel":"this in ['a4', 'letter']"}
 {"cel":"this in ['active', 'completed']"}
 {"cel":"this in ['auto', 'light', 'dark']"}
+{"cel":"this in ['cards', 'memory']"}
 {"cel":"this in ['config', 'press']"}
 {"cel":"this in ['drafting', 'drawing2', 'drawing23', 'drawn2_complete', 'drawn2_partial', 'drawn2_failed', 'drawing3_complete', 'drawing3_partial', 'drawing3_failed', 'done', 'partial', 'failed']"}
 {"cel":"this in ['easy', 'medium', 'hard']"}
@@ -40,6 +41,7 @@
 {"cel":"this in ['settled', 'drawing']"}
 {"cel":"this in ['standard', 'mini', 'jumbo', 'poster']"}
 {"cel":"this in ['waiting', 'pending', 'drawn', 'failed', 'unknown']"}
+{"cel":"this in ['word', 'picture']"}
 {"cel":"this in [2, 3]"}
 {"cel":"this.matches('^[0-9a-f]{16}$')"}
 {"cel":"this.matches('^[0-9a-f]{16}:draft-(cheap|heavy)$')"}

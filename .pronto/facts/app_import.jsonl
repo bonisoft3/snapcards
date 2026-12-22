@@ -10,6 +10,8 @@
 {"path":"shell/screens/generate.css","line":1,"target":"shared/chrome-ready.css","resolved":"/srv/shell/shared/chrome-ready.css"}
 {"path":"shell/screens/kids.css","line":1,"target":"shared/chrome-ready.css","resolved":"/srv/shell/shared/chrome-ready.css"}
 {"path":"shell/screens/kids.css","line":2,"target":"shared/landing.css","resolved":"/srv/shell/shared/landing.css"}
+{"path":"shell/screens/memory.css","line":1,"target":"shared/chrome-ready.css","resolved":"/srv/shell/shared/chrome-ready.css"}
+{"path":"shell/screens/memory.css","line":2,"target":"shared/landing.css","resolved":"/srv/shell/shared/landing.css"}
 {"path":"shell/screens/print.css","line":1,"target":"shared/chrome-ready.css","resolved":"/srv/shell/shared/chrome-ready.css"}
 {"path":"shell/screens/print.css","line":2,"target":"shared/address-formats.css","resolved":"/srv/shell/shared/address-formats.css"}
 {"path":"shell/screens/printed.css","line":1,"target":"shared/chrome-ready.css","resolved":"/srv/shell/shared/chrome-ready.css"}

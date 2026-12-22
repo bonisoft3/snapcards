@@ -11,7 +11,7 @@ import {
 	cortexRevision,
 } from "./cortex-incremental.ts";
 import { businessSqlCases } from "./cortex-authored-sql-reference.ts";
-import { cortexPlanInput } from "./cortex-planning.ts";
+import { cortexPlanInput } from "@bonisoft3/mecha/packages/machine-test/cortex-planning.ts";
 import type { CortexCase } from "./cortex-cases.ts";
 
 Deno.test({

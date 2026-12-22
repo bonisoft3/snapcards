@@ -42,19 +42,6 @@ export type CortexCase = {
 export const sqlOracleCount = (candidate: Pick<CortexCase, "assertions">) =>
   candidate.assertions.filter((oracle) => oracle.sql !== undefined).length;
 
-export function cortexStepFuel(step: CortexCase["steps"][number]): number {
-  if ("sql" in step) return 1;
-  if ("provider" in step) {
-    const { maxPasses, maxDispatches } = step.provider;
-    if (
-      !Number.isSafeInteger(maxPasses) || maxPasses < 1 ||
-      !Number.isSafeInteger(maxDispatches) || maxDispatches < 1
-    ) throw new Error(`${step.id}: provider work needs finite positive bounds`);
-    return maxPasses + 4 * maxDispatches;
-  }
-  return 4;
-}
-
 export type CortexTraceRequirement = {
   machine: string;
   state?: string;

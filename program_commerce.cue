@@ -20,6 +20,7 @@ _brFlipDeckSql:     _ @embed(file="migrations/20261118_br_spiral_flip_deck.sql",
 _confirmThreadSql:  _ @embed(file="migrations/20261119_order_confirmation_thread.sql", type=text)
 _orderTrackingSql:  _ @embed(file="migrations/20261119_order_tracking_and_ship_mail.sql", type=text)
 _machineClockSql:   _ @embed(file="migrations/20261121_machine_clock.sql", type=text)
+_machineUuidSql:    _ @embed(file="migrations/20261220_machine_uuid.sql", type=text)
 _brMinPagesSql:     _ @embed(file="migrations/20261123_br_textbook_min_pages.sql", type=text)
 _printCountryInSql: _ @embed(file="migrations/20261125_print_country_in.sql", type=text)
 _conversionReducersSql: _ @embed(file="migrations/20261127_conversion_reducers.sql", type=text)
@@ -110,7 +111,7 @@ code: {
 			kind: "host-dom"
 			src:  "shell/hatches/print-checkout.js"
 			files: ["shell/hatches/print-checkout.js"]
-			note: "Draws each card's 6×4 in artwork on a canvas and uploads it, opens Checkout from the order row and shows its state; for a print shop, composes one A6 page per face for the browser's print dialog; Pages simulates the external services."
+			note: "Draws each card's 6×4 in artwork on a canvas and uploads it, opens Checkout from the order row and shows its state; for a print shop, downloads a PDF with one A6 face per page and 3 mm bleed; Pages simulates the external services."
 		}
 		"checkout-simulator": {kind: "container", note: "Stripe Checkout for the compose stack: its API, its hosted page, and webhooks to the door"}
 		"prodigi-simulator": {kind: "container", note: "Prodigi for the compose stack: artwork fetched through the door as a lab would, callbacks to the door"}
@@ -1015,6 +1016,9 @@ code: {
 	// deck's, after the Conversion table's own migration.
 	state: migrations: "20261127_conversion_reducers": {operations: [{sql: {up: _conversionReducersSql, onComplete: true}}]}
 	state: migrations: "20261203_conversion_google_login": {operations: [{sql: {up: _conversionGoogleLoginSql, onComplete: true}}]}
+	// The order's timers keyed by machine_uuid(), where a row machine mints
+	// its ids, restated as the emitter writes it.
+	state: migrations: "20261220_machine_uuid": {operations: [{sql: {up: _machineUuidSql, onComplete: true}}]}
 }
 
 

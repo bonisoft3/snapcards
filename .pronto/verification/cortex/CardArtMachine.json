@@ -1,0 +1,191 @@
+{
+  "version": 1,
+  "kind": "cortex",
+  "name": "CardArtMachine",
+  "config": {
+    "id": "card_art",
+    "initial": "waiting",
+    "invoke": {
+      "src": "artFacts"
+    },
+    "meta": {
+      "entity": "CardArt",
+      "field": "status",
+      "host": "mecha",
+      "migration": "019_deck_advance.sql",
+      "function": "snapcards_advance_decks",
+      "watch": [
+        "CardSet",
+        "Flashcard",
+        "GenerationDraft",
+        "CardArt",
+        "DeckLevel",
+        "CardTranslation",
+        "DeckTranslation"
+      ]
+    },
+    "states": {
+      "waiting": {
+        "on": {
+          "facts.art": [
+            {
+              "target": "failed",
+              "guard": "missingWord",
+              "actions": "noArt"
+            },
+            {
+              "target": "pending",
+              "guard": "canStart"
+            }
+          ],
+          "start": "pending",
+          "refuse": {
+            "target": "failed",
+            "actions": "noArt"
+          }
+        },
+        "after": {
+          "900000": {
+            "target": "failed",
+            "actions": "timedOut"
+          }
+        }
+      },
+      "pending": {
+        "invoke": {
+          "src": "illustrate-card",
+          "onDone": {
+            "target": "drawn",
+            "actions": "drawn"
+          },
+          "onError": [
+            {
+              "target": "unknown",
+              "guard": "unknown",
+              "actions": "failed"
+            },
+            {
+              "target": "failed",
+              "actions": "failed"
+            }
+          ]
+        }
+      },
+      "drawn": {
+        "tags": [
+          "settled"
+        ],
+        "on": {
+          "restart": "waiting"
+        }
+      },
+      "failed": {
+        "tags": [
+          "settled"
+        ],
+        "on": {
+          "restart": "waiting"
+        }
+      },
+      "unknown": {
+        "tags": [
+          "settled"
+        ],
+        "on": {
+          "restart": "waiting"
+        }
+      }
+    }
+  },
+  "setup": {
+    "actors": {
+      "artFacts": {
+        "via": "query",
+        "event": "facts.art",
+        "select": "SELECT a.id AS key, 'facts.art' AS event,\n  jsonb_build_object('detail', a.detail, 'previous_pending', EXISTS (\n    SELECT 1 FROM card_art previous WHERE previous.card_id = a.card_id AND previous.level = a.level - 1\n      AND previous.status IN ('waiting', 'pending'))) AS payload\nFROM card_art a"
+      }
+    },
+    "guards": {
+      "missingWord": {
+        "sql": "cortex_payload->>'detail' <> ''"
+      },
+      "unknown": {
+        "sql": "outcome->>'kind' = 'unknown'"
+      },
+      "canStart": {
+        "sql": "cortex_payload->>'detail' = '' AND NOT (cortex_payload->>'previous_pending')::boolean"
+      }
+    },
+    "actions": {
+      "noArt": [
+        {
+          "effect": {
+            "op": "update",
+            "table": "flashcard",
+            "values": {
+              "back": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20256%20256%22%20width%3D%22256%22%20height%3D%22256%22%20data-tier%3D%22tier-none%22%3E%3Crect%20width%3D%22256%22%20height%3D%22256%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Crect%20x%3D%2288%22%20y%3D%2280%22%20width%3D%2280%22%20height%3D%2264%22%20rx%3D%228%22%20fill%3D%22none%22%20stroke%3D%22%23A8A29E%22%20stroke-width%3D%223%22%2F%3E%3Ccircle%20cx%3D%22111%22%20cy%3D%22102%22%20r%3D%226%22%20fill%3D%22%23A8A29E%22%2F%3E%3Cpath%20d%3D%22M89%20135l24-22%2016%2014%2013-12%2025%2022%22%20fill%3D%22none%22%20stroke%3D%22%23A8A29E%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M80%20160L176%2064%22%20stroke%3D%22%23DC2626%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E"
+            },
+            "rawWhere": "id = NEW.card_id\n  AND NOT EXISTS (SELECT 1 FROM card_art s WHERE s.card_id = NEW.card_id AND s.id <> NEW.id AND s.status IN ('waiting', 'pending', 'drawn'))\n  AND (NEW.level = 3 OR EXISTS (SELECT 1 FROM card_art s WHERE s.card_id = NEW.card_id AND s.level = 3))"
+          }
+        }
+      ],
+      "timedOut": [
+        {
+          "assign": {
+            "detail": "timed out waiting for illustration"
+          }
+        },
+        {
+          "effect": {
+            "op": "update",
+            "table": "flashcard",
+            "values": {
+              "back": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20256%20256%22%20width%3D%22256%22%20height%3D%22256%22%20data-tier%3D%22tier-none%22%3E%3Crect%20width%3D%22256%22%20height%3D%22256%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Crect%20x%3D%2288%22%20y%3D%2280%22%20width%3D%2280%22%20height%3D%2264%22%20rx%3D%228%22%20fill%3D%22none%22%20stroke%3D%22%23A8A29E%22%20stroke-width%3D%223%22%2F%3E%3Ccircle%20cx%3D%22111%22%20cy%3D%22102%22%20r%3D%226%22%20fill%3D%22%23A8A29E%22%2F%3E%3Cpath%20d%3D%22M89%20135l24-22%2016%2014%2013-12%2025%2022%22%20fill%3D%22none%22%20stroke%3D%22%23A8A29E%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M80%20160L176%2064%22%20stroke%3D%22%23DC2626%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E"
+            },
+            "rawWhere": "id = NEW.card_id\n  AND NOT EXISTS (SELECT 1 FROM card_art s WHERE s.card_id = NEW.card_id AND s.id <> NEW.id AND s.status IN ('waiting', 'pending', 'drawn'))\n  AND (NEW.level = 3 OR EXISTS (SELECT 1 FROM card_art s WHERE s.card_id = NEW.card_id AND s.level = 3))"
+          }
+        }
+      ],
+      "drawn": [
+        {
+          "assign": {
+            "detail": ""
+          }
+        },
+        {
+          "effect": [
+            {
+              "op": "update",
+              "table": "flashcard",
+              "values": {
+                "back": {
+                  "raw": "outcome->'data'->>'image'"
+                }
+              },
+              "rawWhere": "id = NEW.card_id"
+            }
+          ]
+        }
+      ],
+      "failed": [
+        {
+          "assign": {
+            "detail": {
+              "raw": "COALESCE(outcome->>'data', outcome->>'kind')"
+            }
+          }
+        },
+        {
+          "effect": {
+            "op": "update",
+            "table": "flashcard",
+            "values": {
+              "back": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20256%20256%22%20width%3D%22256%22%20height%3D%22256%22%20data-tier%3D%22tier-none%22%3E%3Crect%20width%3D%22256%22%20height%3D%22256%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Crect%20x%3D%2288%22%20y%3D%2280%22%20width%3D%2280%22%20height%3D%2264%22%20rx%3D%228%22%20fill%3D%22none%22%20stroke%3D%22%23A8A29E%22%20stroke-width%3D%223%22%2F%3E%3Ccircle%20cx%3D%22111%22%20cy%3D%22102%22%20r%3D%226%22%20fill%3D%22%23A8A29E%22%2F%3E%3Cpath%20d%3D%22M89%20135l24-22%2016%2014%2013-12%2025%2022%22%20fill%3D%22none%22%20stroke%3D%22%23A8A29E%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M80%20160L176%2064%22%20stroke%3D%22%23DC2626%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E"
+            },
+            "rawWhere": "id = NEW.card_id\n  AND NOT EXISTS (SELECT 1 FROM card_art s WHERE s.card_id = NEW.card_id AND s.id <> NEW.id AND s.status IN ('waiting', 'pending', 'drawn'))\n  AND (NEW.level = 3 OR EXISTS (SELECT 1 FROM card_art s WHERE s.card_id = NEW.card_id AND s.level = 3))"
+          }
+        }
+      ]
+    }
+  }
+}

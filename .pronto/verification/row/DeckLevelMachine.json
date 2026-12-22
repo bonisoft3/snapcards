@@ -1,0 +1,185 @@
+{
+  "version": 1,
+  "kind": "row",
+  "name": "DeckLevelMachine",
+  "declaration": {
+    "cortex": {
+      "id": "deck_level",
+      "sourceEvents": [
+        "facts.level"
+      ]
+    },
+    "name": "DeckLevelMachine",
+    "ir": "DeckLevelMachine",
+    "entity": "DeckLevel",
+    "field": "status",
+    "guards": {},
+    "hatches": [],
+    "initial": "running",
+    "level": "replicated",
+    "states": {
+      "running": {
+        "on": {
+          "complete": [
+            {
+              "target": "complete"
+            }
+          ],
+          "short": [
+            {
+              "target": "partial"
+            }
+          ],
+          "fail": [
+            {
+              "target": "failed"
+            }
+          ],
+          "facts.level": [
+            {
+              "guard": "(cortex_payload->>'pending')::integer = 0 AND (cortex_payload->>'drawn')::integer = (cortex_payload->>'total')::integer",
+              "target": "complete"
+            },
+            {
+              "guard": "(cortex_payload->>'pending')::integer = 0 AND (cortex_payload->>'drawn')::integer = 0",
+              "target": "failed"
+            },
+            {
+              "guard": "(cortex_payload->>'pending')::integer = 0 AND (cortex_payload->>'drawn')::integer > 0 AND (cortex_payload->>'drawn')::integer < (cortex_payload->>'total')::integer",
+              "target": "partial"
+            }
+          ]
+        },
+        "after": {
+          "1800000": [
+            {
+              "actions": [
+                {
+                  "assign": {
+                    "pending": 0,
+                    "failed": {
+                      "raw": "OLD.failed + OLD.pending"
+                    }
+                  }
+                },
+                {
+                  "effect": [
+                    {
+                      "op": "update",
+                      "table": "card_art",
+                      "values": {
+                        "status": "failed",
+                        "detail": "level timed out"
+                      },
+                      "rawWhere": "set_id = NEW.set_id AND level = NEW.level AND run = NEW.run AND status = 'waiting'"
+                    }
+                  ]
+                }
+              ],
+              "guard": "OLD.drawn >= OLD.total",
+              "target": "complete"
+            },
+            {
+              "actions": [
+                {
+                  "assign": {
+                    "pending": 0,
+                    "failed": {
+                      "raw": "OLD.failed + OLD.pending"
+                    }
+                  }
+                },
+                {
+                  "effect": [
+                    {
+                      "op": "update",
+                      "table": "card_art",
+                      "values": {
+                        "status": "failed",
+                        "detail": "level timed out"
+                      },
+                      "rawWhere": "set_id = NEW.set_id AND level = NEW.level AND run = NEW.run AND status = 'waiting'"
+                    }
+                  ]
+                }
+              ],
+              "guard": "OLD.drawn > 0 AND OLD.drawn < OLD.total",
+              "target": "partial"
+            },
+            {
+              "actions": [
+                {
+                  "assign": {
+                    "pending": 0,
+                    "failed": {
+                      "raw": "OLD.failed + OLD.pending"
+                    }
+                  }
+                },
+                {
+                  "effect": [
+                    {
+                      "op": "update",
+                      "table": "card_art",
+                      "values": {
+                        "status": "failed",
+                        "detail": "level timed out"
+                      },
+                      "rawWhere": "set_id = NEW.set_id AND level = NEW.level AND run = NEW.run AND status = 'waiting'"
+                    }
+                  ]
+                }
+              ],
+              "target": "failed"
+            }
+          ]
+        }
+      },
+      "complete": {
+        "on": {
+          "restart": [
+            {
+              "target": "running"
+            }
+          ],
+          "facts.level": [
+            {
+              "guard": "(cortex_payload->>'pending')::integer > 0 OR (NEW.status = 'complete' AND (cortex_payload->>'drawn')::integer < (cortex_payload->>'total')::integer)\nOR (NEW.status = 'failed' AND (cortex_payload->>'drawn')::integer > 0)\nOR (NEW.status = 'partial' AND ((cortex_payload->>'drawn')::integer = 0 OR (cortex_payload->>'drawn')::integer = (cortex_payload->>'total')::integer))",
+              "target": "running"
+            }
+          ]
+        }
+      },
+      "partial": {
+        "on": {
+          "restart": [
+            {
+              "target": "running"
+            }
+          ],
+          "facts.level": [
+            {
+              "guard": "(cortex_payload->>'pending')::integer > 0 OR (NEW.status = 'complete' AND (cortex_payload->>'drawn')::integer < (cortex_payload->>'total')::integer)\nOR (NEW.status = 'failed' AND (cortex_payload->>'drawn')::integer > 0)\nOR (NEW.status = 'partial' AND ((cortex_payload->>'drawn')::integer = 0 OR (cortex_payload->>'drawn')::integer = (cortex_payload->>'total')::integer))",
+              "target": "running"
+            }
+          ]
+        }
+      },
+      "failed": {
+        "on": {
+          "restart": [
+            {
+              "target": "running"
+            }
+          ],
+          "facts.level": [
+            {
+              "guard": "(cortex_payload->>'pending')::integer > 0 OR (NEW.status = 'complete' AND (cortex_payload->>'drawn')::integer < (cortex_payload->>'total')::integer)\nOR (NEW.status = 'failed' AND (cortex_payload->>'drawn')::integer > 0)\nOR (NEW.status = 'partial' AND ((cortex_payload->>'drawn')::integer = 0 OR (cortex_payload->>'drawn')::integer = (cortex_payload->>'total')::integer))",
+              "target": "running"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

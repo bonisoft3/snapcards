@@ -4,7 +4,7 @@
 
 async function printFile(input, sink) {
   try {
-    return { content: await sink.blob(input.print_file) };
+    return { content: await (await sink.blob(input.print_file)).bytes() };
   } catch (e) {
     return { unread: e.message };
   }

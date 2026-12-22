@@ -53,15 +53,17 @@ Deno.test("host histories close all actors and release provider holds before clo
     states: { empty: {} },
     transitions: [],
   };
+  const step = (operation: { kind: string; name?: string }) =>
+    adapter.transition(operation, { id: operation.kind, from: "empty", to: "empty", fuel: 1, operation }, machine);
   await adapter.open(machine);
   await assert.rejects(() => adapter.open(machine), /Previous host history/);
-  await adapter.transition({ kind: "commerce.init" });
+  await step({ kind: "commerce.init" });
   assert.deepEqual(checkoutCalls, [
     ["https://localhost:24469", "https://caddy:8443"],
   ]);
-  await adapter.transition({ kind: "commerce.hold-webhooks" });
-  await adapter.transition({ kind: "actor", name: "guest" });
-  await adapter.transition({ kind: "actor", name: "owner" });
+  await step({ kind: "commerce.hold-webhooks" });
+  await step({ kind: "actor", name: "guest" });
+  await step({ kind: "actor", name: "owner" });
   assert.equal(serial, 2);
   await adapter.close();
   assert.deepEqual(events, [

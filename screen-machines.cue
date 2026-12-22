@@ -26,7 +26,7 @@ _rowActors: {
 			"theme": _themeChart
 		}
 	}
-	for screen in ["kids", "teachers", "printed"] {
+	for screen in ["kids", "teachers", "printed", "memory"] {
 		"\(screen)Rows": {
 			"via":      "rows"
 			"screen":   screen
@@ -1442,6 +1442,9 @@ _rowActors: {
 			"settings": [
                 {field: "vendor", initial: "print_at_home", states: {print_at_home: on: "click@btn-print-vendor": "print_shop", print_shop: on: "click@btn-print-vendor": "prodigi", prodigi: on: "click@btn-print-vendor": "print_at_home"}},
                 {field: "stock", initial: "gloss", states: {gloss: on: "click@btn-print-stock": "mohawk", mohawk: on: "click@btn-print-stock": "gloss"}},
+                {field: "game", initial: "cards", states: {cards: on: "click@btn-print-game": "memory", memory: on: "click@btn-print-game": "cards"}},
+                {field: "pairs", initial: "word", states: {word: on: "click@btn-print-pairs": "picture", picture: on: "click@btn-print-pairs": "word"}},
+                {field: "backs", initial: "no", states: {no: on: "click@btn-print-backs": "yes", yes: on: "click@btn-print-backs": "no"}},
 				{
 					"field":   "paper"
 					"initial": "a4"

@@ -361,6 +361,9 @@ message PrintConfig {
   optional string orientation = 7 [json_name = "orientation"];
   optional string vendor = 8 [json_name = "vendor"];
   optional string stock = 9 [json_name = "stock"];
+  optional string game = 10 [json_name = "game"];
+  optional string pairs = 11 [json_name = "pairs"];
+  optional string backs = 12 [json_name = "backs"];
 }
 
 message PrintOrder {

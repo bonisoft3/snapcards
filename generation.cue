@@ -24,14 +24,22 @@ code: state: mecha: rows: {
 		name:   "ProgressProvision"
 		entity: "CardSet"
 		on: insert: actions: [
-			{effect: {op: "ensure", table: "deck_progress", values: {id: {raw: "NEW.id"}, run: "run-0", status: "drafting"}}},
+			{effect: {op: "ensure", table: "deck_progress", values: {id: {raw: "NEW.id"}, run: {raw: """
+				CASE WHEN NEW.cover_emoji = '🎨' AND NEW.device <> '' AND NEW.count > 0 THEN
+				  'run-' || (GREATEST(
+				    COALESCE((SELECT max(substring(p.run FROM 5)::integer) FROM public.deck_progress p JOIN public.card_set cs ON cs.id = p.id WHERE cs.device = NEW.device AND p.run ~ '^run-[1-9][0-9]*$'), 0),
+				    COALESCE((SELECT max((regexp_match(f.hint, '(?:^|\\|)run-([0-9]+)(?:\\||$)'))[1]::integer) FROM public.flashcard f JOIN public.card_set cs ON cs.id = f.set_id WHERE cs.device = NEW.device), 0),
+				    COALESCE((SELECT max((regexp_match(g.region, 'run-([0-9]+)$'))[1]::integer) FROM public.generation_draft g WHERE g.id IN (NEW.device || ':draft-cheap', NEW.device || ':draft-heavy')), 0)
+				  ) + 1)
+				ELSE 'run-0' END
+				"""}, status: "drafting"}}},
 			{hatch: {name: "generation-slot-bootstrap", call: "snapcards_bootstrap_generation", args: [{raw: "NEW.device"}, {raw: "NEW.locale"}]}},
 		]
 	}
 }
 
 _candidateCondition: {
-	cheap: "candidate->>'cover' = '🎨' AND (candidate->>'cards')::integer > 0 AND candidate->>'cards' = candidate->>'expected'"
+	cheap: "candidate->>'cover' = '🎨' AND (candidate->>'expected')::integer > 0 AND NOT (candidate->>'failed_empty')::boolean"
 	heavy: "(candidate->>'cards')::integer > 0"
 }
 _candidateChoice: {for tier, condition in _candidateCondition {
@@ -52,16 +60,19 @@ _backendCharts: GenerationMachine: {
 		invoke: {src: "candidates"}
 		states: {
 			for state in ["idle", "done", "failed"] {
-				(state): on: {
-					"facts.text": [
-						{target: "drafting", guard: "cheapReady", actions: "claimCheap"},
-						{target: "illustrating", guard: "heavyReady", actions: "claimHeavy"},
-					]
-					start_draft:      "drafting"
-					start_illustrate: "illustrating"
-					if state == "idle" {finish_fast: "done", fail: "failed"}
-					if state == "done" {reset: "idle", fail: "failed"}
-					if state == "failed" {reset: "idle", complete: "done"}
+				(state): {
+					tags: ["settled"]
+					on: {
+						"facts.text": [
+							{target: "drafting", guard: "cheapReady", actions: "claimCheap"},
+							{target: "illustrating", guard: "heavyReady", actions: "claimHeavy"},
+						]
+						start_draft:      "drafting"
+						start_illustrate: "illustrating"
+						if state == "idle" {finish_fast: "done", fail: "failed"}
+						if state == "done" {reset: "idle", fail: "failed"}
+						if state == "failed" {reset: "idle", complete: "done"}
+					}
 				}
 			}
 			drafting: invoke: {src: "smollm3-draft", onDone: {target: "done", actions: "cheapDone"}, onError: {target: "failed", actions: "cheapFailed"}}
@@ -75,12 +86,15 @@ _backendCharts: GenerationMachine: {
 			         jsonb_build_object('id', s.id, 'name', s.name, 'details', s.details, 'locale', s.locale,
 			           'cover', s.cover_emoji, 'expected', s.count, 'cards', facts.cards, 'run', facts.run,
 			           'region', CASE WHEN s.region = '' THEN 'run-' || facts.run ELSE s.region || ' :: run-' || facts.run END,
-			           'has_art', EXISTS (SELECT 1 FROM card_art a WHERE a.set_id = s.id AND a.level = tier.level AND a.run = 'run-' || facts.run))
+			           'has_art', EXISTS (SELECT 1 FROM card_art a WHERE a.set_id = s.id AND a.level = tier.level AND a.run = 'run-' || facts.run),
+			           'failed_empty', (facts.cards = 0 AND EXISTS (SELECT 1 FROM deck_progress p WHERE p.id = s.id AND p.run = 'run-' || facts.run AND p.status = 'failed')))
 			         ORDER BY s.category DESC, s.id)) AS payload
 			FROM card_set s CROSS JOIN (VALUES ('cheap', 2), ('heavy', 3)) AS tier(name, level)
 			CROSS JOIN LATERAL (
 			  SELECT count(*)::integer AS cards,
-			         CASE WHEN tier.name = 'cheap' THEN max((regexp_match(f.hint, '(?:^|\\|)run-([0-9]+)(?:\\||$)'))[1]::integer)
+			         CASE WHEN tier.name = 'cheap' THEN COALESCE(
+			                max((regexp_match(f.hint, '(?:^|\\|)run-([0-9]+)(?:\\||$)'))[1]::integer),
+			                (SELECT substring(p.run FROM 5)::integer FROM deck_progress p WHERE p.id = s.id AND p.run ~ '^run-[1-9][0-9]*$'))
 			              ELSE (SELECT max(substring(a.run FROM 5)::integer) FROM card_art a WHERE a.set_id = s.id AND a.level = 2) END AS run
 			  FROM flashcard f WHERE f.set_id = s.id
 			) facts
@@ -95,7 +109,9 @@ _backendCharts: GenerationMachine: {
 			for tier, action in {cheap: "claimCheap", heavy: "claimHeavy"} {
 				(action): [{assign: {
 					topic: {raw: "(\(_candidateChoice[tier]))->>'name'"}, details: {raw: "(\(_candidateChoice[tier]))->>'details'"}, locale: {raw: "(\(_candidateChoice[tier]))->>'locale'"}
-					region: {raw: "(\(_candidateChoice[tier]))->>'region'"}, card_count: {raw: "((\(_candidateChoice[tier]))->>'cards')::integer"}, set_id: {raw: "(\(_candidateChoice[tier]))->>'id'"}, category: ""
+					region: {raw: "(\(_candidateChoice[tier]))->>'region'"}
+					card_count: {raw: [if tier == "cheap" {"GREATEST(((\(_candidateChoice[tier]))->>'cards')::integer, ((\(_candidateChoice[tier]))->>'expected')::integer)"}, "((\(_candidateChoice[tier]))->>'cards')::integer"][0]}
+					set_id: {raw: "(\(_candidateChoice[tier]))->>'id'"}, category: ""
 				}}]
 			}
 			for tier, level in {cheap: 2, heavy: 3} {
@@ -113,13 +129,16 @@ _backendCharts: CardArtMachine: {
 		meta: _generationMeta & {entity: "CardArt", field: "status"}
 		invoke: {src: "artFacts"}
 		states: {
-			waiting: on: {
-				"facts.art": [{target: "failed", guard: "missingWord", actions: "noArt"}, {target: "pending", guard: "canStart"}]
-				start: "pending"
-				refuse: {target: "failed", actions: "noArt"}
+			waiting: {
+				on: {
+					"facts.art": [{target: "failed", guard: "missingWord", actions: "noArt"}, {target: "pending", guard: "canStart"}]
+					start: "pending"
+					refuse: {target: "failed", actions: "noArt"}
+				}
+				after: "900000": {target: "failed", actions: "timedOut"}
 			}
 			pending: invoke: {src: "illustrate-card", onDone: {target: "drawn", actions: "drawn"}, onError: [{target: "unknown", guard: "unknown", actions: "failed"}, {target: "failed", actions: "failed"}]}
-			for state in ["drawn", "failed", "unknown"] {(state): on: restart: "waiting"}
+			for state in ["drawn", "failed", "unknown"] {(state): {tags: ["settled"], on: restart: "waiting"}}
 		}
 	}
 	setup: {
@@ -137,6 +156,7 @@ _backendCharts: CardArtMachine: {
 		}
 		actions: {
 			noArt: [{effect: _noArt}]
+			timedOut: [{assign: detail: "timed out waiting for illustration"}, {effect: _noArt}]
 			drawn: [{assign: detail: ""}, {effect: [{op: "update", table: "flashcard", values: back: {raw: "outcome->'data'->>'image'"}, rawWhere: "id = NEW.card_id"}]}]
 			failed: [{assign: {detail: {raw: "COALESCE(outcome->>'data', outcome->>'kind')"}}}, {effect: _noArt}]
 		}
@@ -149,8 +169,11 @@ _backendCharts: CardRedrawMachine: {
 		meta: _generationMeta & {entity: "Flashcard", field: "redraw"}
 		invoke: {src: "artFacts"}
 		states: {
-			settled: on: draw: {target: "drawing", guard: "canDraw", actions: "draw"}
-			drawing: on: {settle: "settled", "facts.redraw": {target: "settled", guard: "settled"}}
+			settled: {tags: ["settled"], on: draw: {target: "drawing", guard: "canDraw", actions: "draw"}}
+			drawing: {
+				on: {settle: "settled", "facts.redraw": {target: "settled", guard: "settled"}}
+				after: "900000": "settled"
+			}
 		}
 	}
 	setup: {
@@ -169,11 +192,18 @@ _backendCharts: DeckLevelMachine: {
 		meta: _generationMeta & {entity: "DeckLevel", field: "status"}
 		invoke: {src: "counts"}
 		states: {
-			running: on: {
-				complete: "complete", short: "partial", fail: "failed"
-				"facts.level": [{target: "complete", guard: "complete"}, {target: "failed", guard: "failed"}, {target: "partial", guard: "partial"}]
+			running: {
+				on: {
+					complete: "complete", short: "partial", fail: "failed"
+					"facts.level": [{target: "complete", guard: "complete"}, {target: "failed", guard: "failed"}, {target: "partial", guard: "partial"}]
+				}
+				after: "1800000": [
+					{target: "complete", guard: "hasAllDrawn", actions: "timedOut"},
+					{target: "partial", guard: "hasDrawn", actions: "timedOut"},
+					{target: "failed", actions: "timedOut"},
+				]
 			}
-			for state in ["complete", "partial", "failed"] {(state): on: {restart: "running", "facts.level": {target: "running", guard: "reopen"}}}
+			for state in ["complete", "partial", "failed"] {(state): {tags: ["settled"], on: {restart: "running", "facts.level": {target: "running", guard: "reopen"}}}}
 		}
 	}
 	setup: {
@@ -187,8 +217,13 @@ _backendCharts: DeckLevelMachine: {
 				OR (NEW.status = 'failed' AND (cortex_payload->>'drawn')::integer > 0)
 				OR (NEW.status = 'partial' AND ((cortex_payload->>'drawn')::integer = 0 OR (cortex_payload->>'drawn')::integer = (cortex_payload->>'total')::integer))
 				"""
+			hasAllDrawn: sql: "OLD.drawn >= OLD.total"
+			hasDrawn:    sql: "OLD.drawn > 0 AND OLD.drawn < OLD.total"
 		}
-		actions: {}
+		actions: timedOut: [
+			{assign: {pending: 0, failed: {raw: "OLD.failed + OLD.pending"}}},
+			{effect: [{op: "update", table: "card_art", values: {status: "failed", detail: "level timed out"}, rawWhere: "set_id = NEW.set_id AND level = NEW.level AND run = NEW.run AND status = 'waiting'"}]},
+		]
 	}
 }
 
@@ -204,7 +239,7 @@ _progressArrows: {
 	drawing3_failed: ["partial", "failed", "drawn2_failed"]
 	done: ["drawing3_complete", "partial"]
 	partial: ["drawing3_complete", "drawing3_partial", "drawing3_failed", "done", "failed"]
-	failed: ["drawing3_failed", "partial"]
+	failed: ["drawn2_complete", "drawn2_partial", "drawing3_complete", "drawing3_partial", "drawing3_failed", "done", "partial"]
 }
 _progressConditions: {
 	drawing2:  "cortex_payload->>'level2' = 'running' AND cortex_payload->>'level3' IS NULL"

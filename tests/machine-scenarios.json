@@ -1,0 +1,39 @@
+[
+  {
+    "id": "finish-deck",
+    "host": "reducer",
+    "machine": "deck_press",
+    "given": { "phase": "active" },
+    "steps": [
+      {
+        "input": { "kind": "event", "event": "finish_deck", "payload": {} },
+        "expect": { "kind": "accepted", "observation": { "phase": "completed" } }
+      }
+    ]
+  },
+  {
+    "id": "brazilian-order-requests-local-quote",
+    "host": "sql",
+    "machine": "PrintOrderMachine",
+    "given": { "phase": "draft" },
+    "steps": [
+      {
+        "input": { "kind": "event", "event": "quote_br", "payload": { "candidate": 0, "set": { "country": "BR" } } },
+        "expect": { "kind": "accepted", "observation": { "phase": "quoting_br" } }
+      }
+    ]
+  },
+  {
+    "id": "editing-topic-keeps-draft-idle",
+    "host": "screen",
+    "machine": "generation_form.status",
+    "screen": { "name": "generate", "region": "#topic-input", "control": true, "field": "status" },
+    "given": { "phase": "idle" },
+    "steps": [
+      {
+        "input": { "kind": "event", "event": "input@topic-input", "payload": { "value": "Planets" } },
+        "expect": { "kind": "accepted", "observation": { "phase": "idle", "state": { "topic": "Planets" } } }
+      }
+    ]
+  }
+]

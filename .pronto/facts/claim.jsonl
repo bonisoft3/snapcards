@@ -4,6 +4,7 @@
 {"rung":"acceptance","kind":"accept","id":"accept-play-flip","where":null}
 {"rung":"acceptance","kind":"accept","id":"accept-play-complete","where":null}
 {"rung":"acceptance","kind":"accept","id":"accept-print-layout","where":null}
+{"rung":"acceptance","kind":"accept","id":"accept-print-memory","where":null}
 {"rung":"acceptance","kind":"accept","id":"accept-delete-card","where":null}
 {"rung":"acceptance","kind":"accept","id":"accept-edit-card","where":null}
 {"rung":"acceptance","kind":"accept","id":"accept-print-pdf","where":null}
@@ -45,6 +46,7 @@
 {"rung":"program","kind":"accept-citation","id":"accept-delete-card","where":"screens.card.paths.delete"}
 {"rung":"program","kind":"accept-citation","id":"accept-edit-card","where":"screens.card.paths.edit"}
 {"rung":"program","kind":"accept-citation","id":"accept-print-layout","where":"screens.print.paths.layout"}
+{"rung":"program","kind":"accept-citation","id":"accept-print-memory","where":"screens.print.paths.memory"}
 {"rung":"program","kind":"accept-citation","id":"accept-print-checkout","where":"screens.print.paths.checkout"}
 {"rung":"program","kind":"accept-citation","id":"accept-print-delivery","where":"screens.print.paths.delivery"}
 {"rung":"program","kind":"accept-citation","id":"accept-print-vendor","where":"screens.print.paths.vendor"}
@@ -72,6 +74,7 @@
 {"rung":"program","kind":"path","id":"card.delete","where":null}
 {"rung":"program","kind":"path","id":"card.edit","where":null}
 {"rung":"program","kind":"path","id":"print.layout","where":null}
+{"rung":"program","kind":"path","id":"print.memory","where":null}
 {"rung":"program","kind":"path","id":"print.checkout","where":null}
 {"rung":"program","kind":"path","id":"print.delivery","where":null}
 {"rung":"program","kind":"path","id":"print.vendor","where":null}
@@ -103,6 +106,7 @@
 {"rung":"ir","kind":"path","id":"print.delivery","where":null}
 {"rung":"ir","kind":"path","id":"print.vendor","where":null}
 {"rung":"ir","kind":"path","id":"print.shop","where":null}
+{"rung":"ir","kind":"path","id":"print.memory","where":null}
 {"rung":"ir","kind":"entity","id":"AppUser","where":null,"owed":null}
 {"rung":"ir","kind":"entity","id":"CardSet","where":null,"owed":null}
 {"rung":"ir","kind":"entity","id":"Flashcard","where":null,"owed":null}
@@ -145,6 +149,7 @@
 {"rung":"ir","kind":"screen","id":"kids","where":null,"owed":null}
 {"rung":"ir","kind":"screen","id":"teachers","where":null,"owed":null}
 {"rung":"ir","kind":"screen","id":"printed","where":null,"owed":null}
+{"rung":"ir","kind":"screen","id":"memory","where":null,"owed":null}
 {"rung":"ir","kind":"state","id":"cards-browse","where":null,"owed":null}
 {"rung":"ir","kind":"state","id":"generate-form","where":null,"owed":null}
 {"rung":"ir","kind":"state","id":"explore-playing","where":null,"owed":null}
@@ -158,6 +163,8 @@
 {"rung":"ir","kind":"state","id":"kids-reading","where":null,"owed":null}
 {"rung":"ir","kind":"state","id":"teachers-reading","where":null,"owed":null}
 {"rung":"ir","kind":"state","id":"printed-reading","where":null,"owed":null}
+{"rung":"ir","kind":"state","id":"memory-reading","where":null,"owed":null}
+{"rung":"ir","kind":"decision","id":"decision-memory-game","where":null,"owed":null}
 {"rung":"ir","kind":"decision","id":"decision-delete-two-taps","where":null,"owed":null}
 {"rung":"ir","kind":"decision","id":"decision-card-redraw-sheet","where":null,"owed":null}
 {"rung":"ir","kind":"decision","id":"decision-card-description-locale","where":null,"owed":null}
@@ -214,6 +221,9 @@
 {"rung":"ir","kind":"machine","id":"DeliveryDraft-step","where":null,"owed":null}
 {"rung":"ir","kind":"machine","id":"PrintConfig-vendor","where":null,"owed":null}
 {"rung":"ir","kind":"machine","id":"PrintConfig-stock","where":null,"owed":null}
+{"rung":"ir","kind":"machine","id":"PrintConfig-game","where":null,"owed":null}
+{"rung":"ir","kind":"machine","id":"PrintConfig-pairs","where":null,"owed":null}
+{"rung":"ir","kind":"machine","id":"PrintConfig-backs","where":null,"owed":null}
 {"rung":"ir","kind":"machine","id":"PrintConfig-paper","where":null,"owed":null}
 {"rung":"ir","kind":"machine","id":"PrintConfig-orientation","where":null,"owed":null}
 {"rung":"ir","kind":"machine","id":"PrintConfig-card_size","where":null,"owed":null}
@@ -293,6 +303,7 @@
 {"rung":"program","kind":"screen","id":"explore","where":"screens.explore","owed":true}
 {"rung":"program","kind":"screen","id":"generate","where":"screens.generate","owed":true}
 {"rung":"program","kind":"screen","id":"kids","where":"screens.kids","owed":true}
+{"rung":"program","kind":"screen","id":"memory","where":"screens.memory","owed":true}
 {"rung":"program","kind":"screen","id":"print","where":"screens.print","owed":true}
 {"rung":"program","kind":"screen","id":"printed","where":"screens.printed","owed":true}
 {"rung":"program","kind":"screen","id":"teachers","where":"screens.teachers","owed":true}
@@ -305,6 +316,7 @@
 {"rung":"program","kind":"decision","id":"decision-draft-per-device","where":"decisions.decision-draft-per-device","owed":true}
 {"rung":"program","kind":"decision","id":"decision-deck-owner","where":"decisions.decision-deck-owner","owed":true}
 {"rung":"program","kind":"decision","id":"decision-escape-hatches","where":"decisions.decision-escape-hatches","owed":true}
+{"rung":"program","kind":"decision","id":"decision-memory-game","where":"decisions.decision-memory-game","owed":true}
 {"rung":"program","kind":"handler","id":"handler-generation-input","where":"handlers.generation-input","owed":true}
 {"rung":"program","kind":"handler","id":"handler-value-is","where":"handlers.value-is","owed":true}
 {"rung":"program","kind":"handler","id":"handler-count-step","where":"handlers.count-step","owed":true}
@@ -380,6 +392,7 @@
 {"rung":"program","kind":"state","id":"explore-completed","where":"screens.explore.states.completed","owed":true}
 {"rung":"program","kind":"state","id":"generate-form","where":"screens.generate.states.form","owed":true}
 {"rung":"program","kind":"state","id":"kids-reading","where":"screens.kids.states.reading","owed":true}
+{"rung":"program","kind":"state","id":"memory-reading","where":"screens.memory.states.reading","owed":true}
 {"rung":"program","kind":"state","id":"print-ready","where":"screens.print.states.ready","owed":true}
 {"rung":"program","kind":"state","id":"printed-reading","where":"screens.printed.states.reading","owed":true}
 {"rung":"program","kind":"state","id":"teachers-reading","where":"screens.teachers.states.reading","owed":true}
@@ -396,6 +409,9 @@
 {"rung":"program","kind":"machine","id":"DeliveryDraft-step","where":"screens.print.delivery_draft.step","owed":true}
 {"rung":"program","kind":"machine","id":"PrintConfig-vendor","where":"screens.print.print_config.vendor","owed":false}
 {"rung":"program","kind":"machine","id":"PrintConfig-stock","where":"screens.print.print_config.stock","owed":false}
+{"rung":"program","kind":"machine","id":"PrintConfig-game","where":"screens.print.print_config.game","owed":false}
+{"rung":"program","kind":"machine","id":"PrintConfig-pairs","where":"screens.print.print_config.pairs","owed":false}
+{"rung":"program","kind":"machine","id":"PrintConfig-backs","where":"screens.print.print_config.backs","owed":false}
 {"rung":"program","kind":"machine","id":"PrintConfig-paper","where":"screens.print.print_config.paper","owed":false}
 {"rung":"program","kind":"machine","id":"PrintConfig-orientation","where":"screens.print.print_config.orientation","owed":false}
 {"rung":"program","kind":"machine","id":"PrintConfig-card_size","where":"screens.print.print_config.card_size","owed":false}

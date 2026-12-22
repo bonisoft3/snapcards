@@ -1,0 +1,432 @@
+{
+  "version": 1,
+  "kind": "row",
+  "name": "GenerationMachine",
+  "declaration": {
+    "cortex": {
+      "id": "generation",
+      "sourceEvents": [
+        "facts.text"
+      ]
+    },
+    "name": "GenerationMachine",
+    "ir": "GenerationMachine",
+    "entity": "GenerationDraft",
+    "field": "status",
+    "guards": {},
+    "hatches": [
+      "card-art-fan-out",
+      "deck-advance"
+    ],
+    "initial": "idle",
+    "level": "external",
+    "states": {
+      "drafting": {
+        "invoke": {
+          "src": "smollm3-draft",
+          "onDone": {
+            "actions": [
+              {
+                "assign": {
+                  "category": {
+                    "raw": "COALESCE(outcome->'data'->>'cards_json', NEW.category)"
+                  }
+                }
+              },
+              {
+                "hatch": [
+                  {
+                    "args": [
+                      {
+                        "raw": "NEW.set_id"
+                      },
+                      {
+                        "raw": "NEW.region"
+                      },
+                      2,
+                      {
+                        "raw": "outcome"
+                      }
+                    ],
+                    "name": "card-art-fan-out",
+                    "call": "snapcards_fan_out_art"
+                  },
+                  {
+                    "name": "deck-advance",
+                    "call": "snapcards_advance_decks"
+                  }
+                ]
+              }
+            ],
+            "target": "done"
+          },
+          "onError": {
+            "actions": [
+              {
+                "assign": {
+                  "category": {
+                    "raw": "COALESCE(outcome->>'data', outcome->>'kind')"
+                  }
+                }
+              },
+              {
+                "hatch": [
+                  {
+                    "args": [
+                      {
+                        "raw": "NEW.set_id"
+                      },
+                      {
+                        "raw": "NEW.region"
+                      },
+                      2,
+                      {
+                        "raw": "outcome"
+                      }
+                    ],
+                    "name": "card-art-fan-out",
+                    "call": "snapcards_fan_out_art"
+                  },
+                  {
+                    "name": "deck-advance",
+                    "call": "snapcards_advance_decks"
+                  }
+                ]
+              }
+            ],
+            "target": "failed"
+          }
+        }
+      },
+      "illustrating": {
+        "invoke": {
+          "src": "heavy-draft",
+          "onDone": {
+            "actions": [
+              {
+                "assign": {
+                  "category": {
+                    "raw": "COALESCE(outcome->'data'->>'cards_json', NEW.category)"
+                  }
+                }
+              },
+              {
+                "hatch": [
+                  {
+                    "args": [
+                      {
+                        "raw": "NEW.set_id"
+                      },
+                      {
+                        "raw": "NEW.region"
+                      },
+                      3,
+                      {
+                        "raw": "outcome"
+                      }
+                    ],
+                    "name": "card-art-fan-out",
+                    "call": "snapcards_fan_out_art"
+                  },
+                  {
+                    "name": "deck-advance",
+                    "call": "snapcards_advance_decks"
+                  }
+                ]
+              }
+            ],
+            "target": "done"
+          },
+          "onError": {
+            "actions": [
+              {
+                "assign": {
+                  "category": {
+                    "raw": "COALESCE(outcome->>'data', outcome->>'kind')"
+                  }
+                }
+              },
+              {
+                "hatch": [
+                  {
+                    "args": [
+                      {
+                        "raw": "NEW.set_id"
+                      },
+                      {
+                        "raw": "NEW.region"
+                      },
+                      3,
+                      {
+                        "raw": "outcome"
+                      }
+                    ],
+                    "name": "card-art-fan-out",
+                    "call": "snapcards_fan_out_art"
+                  },
+                  {
+                    "name": "deck-advance",
+                    "call": "snapcards_advance_decks"
+                  }
+                ]
+              }
+            ],
+            "target": "failed"
+          }
+        }
+      },
+      "idle": {
+        "on": {
+          "facts.text": [
+            {
+              "actions": [
+                {
+                  "assign": {
+                    "topic": {
+                      "raw": "((SELECT candidate FROM jsonb_array_elements(cortex_payload->'candidates') WITH ORDINALITY AS c(candidate, ordinal)\n WHERE (candidate->>'cover' = '🎨' AND (candidate->>'expected')::integer > 0 AND NOT (candidate->>'failed_empty')::boolean) AND candidate->>'run' IS NOT NULL AND NOT (candidate->>'has_art')::boolean\n   AND (OLD.set_id, OLD.region) IS DISTINCT FROM (candidate->>'id', candidate->>'region')\n   AND NOT (OLD.status = 'done' AND OLD.topic LIKE '% :: [TRANSLATE:%')\n ORDER BY ordinal LIMIT 1))->>'name'"
+                    },
+                    "details": {
+                      "raw": "((SELECT candidate FROM jsonb_array_elements(cortex_payload->'candidates') WITH ORDINALITY AS c(candidate, ordinal)\n WHERE (candidate->>'cover' = '🎨' AND (candidate->>'expected')::integer > 0 AND NOT (candidate->>'failed_empty')::boolean) AND candidate->>'run' IS NOT NULL AND NOT (candidate->>'has_art')::boolean\n   AND (OLD.set_id, OLD.region) IS DISTINCT FROM (candidate->>'id', candidate->>'region')\n   AND NOT (OLD.status = 'done' AND OLD.topic LIKE '% :: [TRANSLATE:%')\n ORDER BY ordinal LIMIT 1))->>'details'"
+                    },
+                    "locale": {
+                      "raw": "((SELECT candidate FROM jsonb_array_elements(cortex_payload->'candidates') WITH ORDINALITY AS c(candidate, ordinal)\n WHERE (candidate->>'cover' = '🎨' AND (candidate->>'expected')::integer > 0 AND NOT (candidate->>'failed_empty')::boolean) AND candidate->>'run' IS NOT NULL AND NOT (candidate->>'has_art')::boolean\n   AND (OLD.set_id, OLD.region) IS DISTINCT FROM (candidate->>'id', candidate->>'region')\n   AND NOT (OLD.status = 'done' AND OLD.topic LIKE '% :: [TRANSLATE:%')\n ORDER BY ordinal LIMIT 1))->>'locale'"
+                    },
+                    "region": {
+                      "raw": "((SELECT candidate FROM jsonb_array_elements(cortex_payload->'candidates') WITH ORDINALITY AS c(candidate, ordinal)\n WHERE (candidate->>'cover' = '🎨' AND (candidate->>'expected')::integer > 0 AND NOT (candidate->>'failed_empty')::boolean) AND candidate->>'run' IS NOT NULL AND NOT (candidate->>'has_art')::boolean\n   AND (OLD.set_id, OLD.region) IS DISTINCT FROM (candidate->>'id', candidate->>'region')\n   AND NOT (OLD.status = 'done' AND OLD.topic LIKE '% :: [TRANSLATE:%')\n ORDER BY ordinal LIMIT 1))->>'region'"
+                    },
+                    "card_count": {
+                      "raw": "GREATEST((((SELECT candidate FROM jsonb_array_elements(cortex_payload->'candidates') WITH ORDINALITY AS c(candidate, ordinal)\n WHERE (candidate->>'cover' = '🎨' AND (candidate->>'expected')::integer > 0 AND NOT (candidate->>'failed_empty')::boolean) AND candidate->>'run' IS NOT NULL AND NOT (candidate->>'has_art')::boolean\n   AND (OLD.set_id, OLD.region) IS DISTINCT FROM (candidate->>'id', candidate->>'region')\n   AND NOT (OLD.status = 'done' AND OLD.topic LIKE '% :: [TRANSLATE:%')\n ORDER BY ordinal LIMIT 1))->>'cards')::integer, (((SELECT candidate FROM jsonb_array_elements(cortex_payload->'candidates') WITH ORDINALITY AS c(candidate, ordinal)\n WHERE (candidate->>'cover' = '🎨' AND (candidate->>'expected')::integer > 0 AND NOT (candidate->>'failed_empty')::boolean) AND candidate->>'run' IS NOT NULL AND NOT (candidate->>'has_art')::boolean\n   AND (OLD.set_id, OLD.region) IS DISTINCT FROM (candidate->>'id', candidate->>'region')\n   AND NOT (OLD.status = 'done' AND OLD.topic LIKE '% :: [TRANSLATE:%')\n ORDER BY ordinal LIMIT 1))->>'expected')::integer)"
+                    },
+                    "set_id": {
+                      "raw": "((SELECT candidate FROM jsonb_array_elements(cortex_payload->'candidates') WITH ORDINALITY AS c(candidate, ordinal)\n WHERE (candidate->>'cover' = '🎨' AND (candidate->>'expected')::integer > 0 AND NOT (candidate->>'failed_empty')::boolean) AND candidate->>'run' IS NOT NULL AND NOT (candidate->>'has_art')::boolean\n   AND (OLD.set_id, OLD.region) IS DISTINCT FROM (candidate->>'id', candidate->>'region')\n   AND NOT (OLD.status = 'done' AND OLD.topic LIKE '% :: [TRANSLATE:%')\n ORDER BY ordinal LIMIT 1))->>'id'"
+                    },
+                    "category": ""
+                  }
+                }
+              ],
+              "guard": "cortex_payload->>'tier' = 'cheap' AND (SELECT candidate FROM jsonb_array_elements(cortex_payload->'candidates') WITH ORDINALITY AS c(candidate, ordinal)\n WHERE (candidate->>'cover' = '🎨' AND (candidate->>'expected')::integer > 0 AND NOT (candidate->>'failed_empty')::boolean) AND candidate->>'run' IS NOT NULL AND NOT (candidate->>'has_art')::boolean\n   AND (OLD.set_id, OLD.region) IS DISTINCT FROM (candidate->>'id', candidate->>'region')\n   AND NOT (OLD.status = 'done' AND OLD.topic LIKE '% :: [TRANSLATE:%')\n ORDER BY ordinal LIMIT 1) IS NOT NULL",
+              "target": "drafting"
+            },
+            {
+              "actions": [
+                {
+                  "assign": {
+                    "topic": {
+                      "raw": "((SELECT candidate FROM jsonb_array_elements(cortex_payload->'candidates') WITH ORDINALITY AS c(candidate, ordinal)\n WHERE ((candidate->>'cards')::integer > 0) AND candidate->>'run' IS NOT NULL AND NOT (candidate->>'has_art')::boolean\n   AND (OLD.set_id, OLD.region) IS DISTINCT FROM (candidate->>'id', candidate->>'region')\n   AND NOT (OLD.status = 'done' AND OLD.topic LIKE '% :: [TRANSLATE:%')\n ORDER BY ordinal LIMIT 1))->>'name'"
+                    },
+                    "details": {
+                      "raw": "((SELECT candidate FROM jsonb_array_elements(cortex_payload->'candidates') WITH ORDINALITY AS c(candidate, ordinal)\n WHERE ((candidate->>'cards')::integer > 0) AND candidate->>'run' IS NOT NULL AND NOT (candidate->>'has_art')::boolean\n   AND (OLD.set_id, OLD.region) IS DISTINCT FROM (candidate->>'id', candidate->>'region')\n   AND NOT (OLD.status = 'done' AND OLD.topic LIKE '% :: [TRANSLATE:%')\n ORDER BY ordinal LIMIT 1))->>'details'"
+                    },
+                    "locale": {
+                      "raw": "((SELECT candidate FROM jsonb_array_elements(cortex_payload->'candidates') WITH ORDINALITY AS c(candidate, ordinal)\n WHERE ((candidate->>'cards')::integer > 0) AND candidate->>'run' IS NOT NULL AND NOT (candidate->>'has_art')::boolean\n   AND (OLD.set_id, OLD.region) IS DISTINCT FROM (candidate->>'id', candidate->>'region')\n   AND NOT (OLD.status = 'done' AND OLD.topic LIKE '% :: [TRANSLATE:%')\n ORDER BY ordinal LIMIT 1))->>'locale'"
+                    },
+                    "region": {
+                      "raw": "((SELECT candidate FROM jsonb_array_elements(cortex_payload->'candidates') WITH ORDINALITY AS c(candidate, ordinal)\n WHERE ((candidate->>'cards')::integer > 0) AND candidate->>'run' IS NOT NULL AND NOT (candidate->>'has_art')::boolean\n   AND (OLD.set_id, OLD.region) IS DISTINCT FROM (candidate->>'id', candidate->>'region')\n   AND NOT (OLD.status = 'done' AND OLD.topic LIKE '% :: [TRANSLATE:%')\n ORDER BY ordinal LIMIT 1))->>'region'"
+                    },
+                    "card_count": {
+                      "raw": "(((SELECT candidate FROM jsonb_array_elements(cortex_payload->'candidates') WITH ORDINALITY AS c(candidate, ordinal)\n WHERE ((candidate->>'cards')::integer > 0) AND candidate->>'run' IS NOT NULL AND NOT (candidate->>'has_art')::boolean\n   AND (OLD.set_id, OLD.region) IS DISTINCT FROM (candidate->>'id', candidate->>'region')\n   AND NOT (OLD.status = 'done' AND OLD.topic LIKE '% :: [TRANSLATE:%')\n ORDER BY ordinal LIMIT 1))->>'cards')::integer"
+                    },
+                    "set_id": {
+                      "raw": "((SELECT candidate FROM jsonb_array_elements(cortex_payload->'candidates') WITH ORDINALITY AS c(candidate, ordinal)\n WHERE ((candidate->>'cards')::integer > 0) AND candidate->>'run' IS NOT NULL AND NOT (candidate->>'has_art')::boolean\n   AND (OLD.set_id, OLD.region) IS DISTINCT FROM (candidate->>'id', candidate->>'region')\n   AND NOT (OLD.status = 'done' AND OLD.topic LIKE '% :: [TRANSLATE:%')\n ORDER BY ordinal LIMIT 1))->>'id'"
+                    },
+                    "category": ""
+                  }
+                }
+              ],
+              "guard": "cortex_payload->>'tier' = 'heavy' AND (SELECT candidate FROM jsonb_array_elements(cortex_payload->'candidates') WITH ORDINALITY AS c(candidate, ordinal)\n WHERE ((candidate->>'cards')::integer > 0) AND candidate->>'run' IS NOT NULL AND NOT (candidate->>'has_art')::boolean\n   AND (OLD.set_id, OLD.region) IS DISTINCT FROM (candidate->>'id', candidate->>'region')\n   AND NOT (OLD.status = 'done' AND OLD.topic LIKE '% :: [TRANSLATE:%')\n ORDER BY ordinal LIMIT 1) IS NOT NULL",
+              "target": "illustrating"
+            }
+          ],
+          "start_draft": [
+            {
+              "target": "drafting"
+            }
+          ],
+          "start_illustrate": [
+            {
+              "target": "illustrating"
+            }
+          ],
+          "finish_fast": [
+            {
+              "target": "done"
+            }
+          ],
+          "fail": [
+            {
+              "target": "failed"
+            }
+          ]
+        }
+      },
+      "done": {
+        "on": {
+          "facts.text": [
+            {
+              "actions": [
+                {
+                  "assign": {
+                    "topic": {
+                      "raw": "((SELECT candidate FROM jsonb_array_elements(cortex_payload->'candidates') WITH ORDINALITY AS c(candidate, ordinal)\n WHERE (candidate->>'cover' = '🎨' AND (candidate->>'expected')::integer > 0 AND NOT (candidate->>'failed_empty')::boolean) AND candidate->>'run' IS NOT NULL AND NOT (candidate->>'has_art')::boolean\n   AND (OLD.set_id, OLD.region) IS DISTINCT FROM (candidate->>'id', candidate->>'region')\n   AND NOT (OLD.status = 'done' AND OLD.topic LIKE '% :: [TRANSLATE:%')\n ORDER BY ordinal LIMIT 1))->>'name'"
+                    },
+                    "details": {
+                      "raw": "((SELECT candidate FROM jsonb_array_elements(cortex_payload->'candidates') WITH ORDINALITY AS c(candidate, ordinal)\n WHERE (candidate->>'cover' = '🎨' AND (candidate->>'expected')::integer > 0 AND NOT (candidate->>'failed_empty')::boolean) AND candidate->>'run' IS NOT NULL AND NOT (candidate->>'has_art')::boolean\n   AND (OLD.set_id, OLD.region) IS DISTINCT FROM (candidate->>'id', candidate->>'region')\n   AND NOT (OLD.status = 'done' AND OLD.topic LIKE '% :: [TRANSLATE:%')\n ORDER BY ordinal LIMIT 1))->>'details'"
+                    },
+                    "locale": {
+                      "raw": "((SELECT candidate FROM jsonb_array_elements(cortex_payload->'candidates') WITH ORDINALITY AS c(candidate, ordinal)\n WHERE (candidate->>'cover' = '🎨' AND (candidate->>'expected')::integer > 0 AND NOT (candidate->>'failed_empty')::boolean) AND candidate->>'run' IS NOT NULL AND NOT (candidate->>'has_art')::boolean\n   AND (OLD.set_id, OLD.region) IS DISTINCT FROM (candidate->>'id', candidate->>'region')\n   AND NOT (OLD.status = 'done' AND OLD.topic LIKE '% :: [TRANSLATE:%')\n ORDER BY ordinal LIMIT 1))->>'locale'"
+                    },
+                    "region": {
+                      "raw": "((SELECT candidate FROM jsonb_array_elements(cortex_payload->'candidates') WITH ORDINALITY AS c(candidate, ordinal)\n WHERE (candidate->>'cover' = '🎨' AND (candidate->>'expected')::integer > 0 AND NOT (candidate->>'failed_empty')::boolean) AND candidate->>'run' IS NOT NULL AND NOT (candidate->>'has_art')::boolean\n   AND (OLD.set_id, OLD.region) IS DISTINCT FROM (candidate->>'id', candidate->>'region')\n   AND NOT (OLD.status = 'done' AND OLD.topic LIKE '% :: [TRANSLATE:%')\n ORDER BY ordinal LIMIT 1))->>'region'"
+                    },
+                    "card_count": {
+                      "raw": "GREATEST((((SELECT candidate FROM jsonb_array_elements(cortex_payload->'candidates') WITH ORDINALITY AS c(candidate, ordinal)\n WHERE (candidate->>'cover' = '🎨' AND (candidate->>'expected')::integer > 0 AND NOT (candidate->>'failed_empty')::boolean) AND candidate->>'run' IS NOT NULL AND NOT (candidate->>'has_art')::boolean\n   AND (OLD.set_id, OLD.region) IS DISTINCT FROM (candidate->>'id', candidate->>'region')\n   AND NOT (OLD.status = 'done' AND OLD.topic LIKE '% :: [TRANSLATE:%')\n ORDER BY ordinal LIMIT 1))->>'cards')::integer, (((SELECT candidate FROM jsonb_array_elements(cortex_payload->'candidates') WITH ORDINALITY AS c(candidate, ordinal)\n WHERE (candidate->>'cover' = '🎨' AND (candidate->>'expected')::integer > 0 AND NOT (candidate->>'failed_empty')::boolean) AND candidate->>'run' IS NOT NULL AND NOT (candidate->>'has_art')::boolean\n   AND (OLD.set_id, OLD.region) IS DISTINCT FROM (candidate->>'id', candidate->>'region')\n   AND NOT (OLD.status = 'done' AND OLD.topic LIKE '% :: [TRANSLATE:%')\n ORDER BY ordinal LIMIT 1))->>'expected')::integer)"
+                    },
+                    "set_id": {
+                      "raw": "((SELECT candidate FROM jsonb_array_elements(cortex_payload->'candidates') WITH ORDINALITY AS c(candidate, ordinal)\n WHERE (candidate->>'cover' = '🎨' AND (candidate->>'expected')::integer > 0 AND NOT (candidate->>'failed_empty')::boolean) AND candidate->>'run' IS NOT NULL AND NOT (candidate->>'has_art')::boolean\n   AND (OLD.set_id, OLD.region) IS DISTINCT FROM (candidate->>'id', candidate->>'region')\n   AND NOT (OLD.status = 'done' AND OLD.topic LIKE '% :: [TRANSLATE:%')\n ORDER BY ordinal LIMIT 1))->>'id'"
+                    },
+                    "category": ""
+                  }
+                }
+              ],
+              "guard": "cortex_payload->>'tier' = 'cheap' AND (SELECT candidate FROM jsonb_array_elements(cortex_payload->'candidates') WITH ORDINALITY AS c(candidate, ordinal)\n WHERE (candidate->>'cover' = '🎨' AND (candidate->>'expected')::integer > 0 AND NOT (candidate->>'failed_empty')::boolean) AND candidate->>'run' IS NOT NULL AND NOT (candidate->>'has_art')::boolean\n   AND (OLD.set_id, OLD.region) IS DISTINCT FROM (candidate->>'id', candidate->>'region')\n   AND NOT (OLD.status = 'done' AND OLD.topic LIKE '% :: [TRANSLATE:%')\n ORDER BY ordinal LIMIT 1) IS NOT NULL",
+              "target": "drafting"
+            },
+            {
+              "actions": [
+                {
+                  "assign": {
+                    "topic": {
+                      "raw": "((SELECT candidate FROM jsonb_array_elements(cortex_payload->'candidates') WITH ORDINALITY AS c(candidate, ordinal)\n WHERE ((candidate->>'cards')::integer > 0) AND candidate->>'run' IS NOT NULL AND NOT (candidate->>'has_art')::boolean\n   AND (OLD.set_id, OLD.region) IS DISTINCT FROM (candidate->>'id', candidate->>'region')\n   AND NOT (OLD.status = 'done' AND OLD.topic LIKE '% :: [TRANSLATE:%')\n ORDER BY ordinal LIMIT 1))->>'name'"
+                    },
+                    "details": {
+                      "raw": "((SELECT candidate FROM jsonb_array_elements(cortex_payload->'candidates') WITH ORDINALITY AS c(candidate, ordinal)\n WHERE ((candidate->>'cards')::integer > 0) AND candidate->>'run' IS NOT NULL AND NOT (candidate->>'has_art')::boolean\n   AND (OLD.set_id, OLD.region) IS DISTINCT FROM (candidate->>'id', candidate->>'region')\n   AND NOT (OLD.status = 'done' AND OLD.topic LIKE '% :: [TRANSLATE:%')\n ORDER BY ordinal LIMIT 1))->>'details'"
+                    },
+                    "locale": {
+                      "raw": "((SELECT candidate FROM jsonb_array_elements(cortex_payload->'candidates') WITH ORDINALITY AS c(candidate, ordinal)\n WHERE ((candidate->>'cards')::integer > 0) AND candidate->>'run' IS NOT NULL AND NOT (candidate->>'has_art')::boolean\n   AND (OLD.set_id, OLD.region) IS DISTINCT FROM (candidate->>'id', candidate->>'region')\n   AND NOT (OLD.status = 'done' AND OLD.topic LIKE '% :: [TRANSLATE:%')\n ORDER BY ordinal LIMIT 1))->>'locale'"
+                    },
+                    "region": {
+                      "raw": "((SELECT candidate FROM jsonb_array_elements(cortex_payload->'candidates') WITH ORDINALITY AS c(candidate, ordinal)\n WHERE ((candidate->>'cards')::integer > 0) AND candidate->>'run' IS NOT NULL AND NOT (candidate->>'has_art')::boolean\n   AND (OLD.set_id, OLD.region) IS DISTINCT FROM (candidate->>'id', candidate->>'region')\n   AND NOT (OLD.status = 'done' AND OLD.topic LIKE '% :: [TRANSLATE:%')\n ORDER BY ordinal LIMIT 1))->>'region'"
+                    },
+                    "card_count": {
+                      "raw": "(((SELECT candidate FROM jsonb_array_elements(cortex_payload->'candidates') WITH ORDINALITY AS c(candidate, ordinal)\n WHERE ((candidate->>'cards')::integer > 0) AND candidate->>'run' IS NOT NULL AND NOT (candidate->>'has_art')::boolean\n   AND (OLD.set_id, OLD.region) IS DISTINCT FROM (candidate->>'id', candidate->>'region')\n   AND NOT (OLD.status = 'done' AND OLD.topic LIKE '% :: [TRANSLATE:%')\n ORDER BY ordinal LIMIT 1))->>'cards')::integer"
+                    },
+                    "set_id": {
+                      "raw": "((SELECT candidate FROM jsonb_array_elements(cortex_payload->'candidates') WITH ORDINALITY AS c(candidate, ordinal)\n WHERE ((candidate->>'cards')::integer > 0) AND candidate->>'run' IS NOT NULL AND NOT (candidate->>'has_art')::boolean\n   AND (OLD.set_id, OLD.region) IS DISTINCT FROM (candidate->>'id', candidate->>'region')\n   AND NOT (OLD.status = 'done' AND OLD.topic LIKE '% :: [TRANSLATE:%')\n ORDER BY ordinal LIMIT 1))->>'id'"
+                    },
+                    "category": ""
+                  }
+                }
+              ],
+              "guard": "cortex_payload->>'tier' = 'heavy' AND (SELECT candidate FROM jsonb_array_elements(cortex_payload->'candidates') WITH ORDINALITY AS c(candidate, ordinal)\n WHERE ((candidate->>'cards')::integer > 0) AND candidate->>'run' IS NOT NULL AND NOT (candidate->>'has_art')::boolean\n   AND (OLD.set_id, OLD.region) IS DISTINCT FROM (candidate->>'id', candidate->>'region')\n   AND NOT (OLD.status = 'done' AND OLD.topic LIKE '% :: [TRANSLATE:%')\n ORDER BY ordinal LIMIT 1) IS NOT NULL",
+              "target": "illustrating"
+            }
+          ],
+          "start_draft": [
+            {
+              "target": "drafting"
+            }
+          ],
+          "start_illustrate": [
+            {
+              "target": "illustrating"
+            }
+          ],
+          "fail": [
+            {
+              "target": "failed"
+            }
+          ],
+          "reset": [
+            {
+              "target": "idle"
+            }
+          ]
+        }
+      },
+      "failed": {
+        "on": {
+          "facts.text": [
+            {
+              "actions": [
+                {
+                  "assign": {
+                    "topic": {
+                      "raw": "((SELECT candidate FROM jsonb_array_elements(cortex_payload->'candidates') WITH ORDINALITY AS c(candidate, ordinal)\n WHERE (candidate->>'cover' = '🎨' AND (candidate->>'expected')::integer > 0 AND NOT (candidate->>'failed_empty')::boolean) AND candidate->>'run' IS NOT NULL AND NOT (candidate->>'has_art')::boolean\n   AND (OLD.set_id, OLD.region) IS DISTINCT FROM (candidate->>'id', candidate->>'region')\n   AND NOT (OLD.status = 'done' AND OLD.topic LIKE '% :: [TRANSLATE:%')\n ORDER BY ordinal LIMIT 1))->>'name'"
+                    },
+                    "details": {
+                      "raw": "((SELECT candidate FROM jsonb_array_elements(cortex_payload->'candidates') WITH ORDINALITY AS c(candidate, ordinal)\n WHERE (candidate->>'cover' = '🎨' AND (candidate->>'expected')::integer > 0 AND NOT (candidate->>'failed_empty')::boolean) AND candidate->>'run' IS NOT NULL AND NOT (candidate->>'has_art')::boolean\n   AND (OLD.set_id, OLD.region) IS DISTINCT FROM (candidate->>'id', candidate->>'region')\n   AND NOT (OLD.status = 'done' AND OLD.topic LIKE '% :: [TRANSLATE:%')\n ORDER BY ordinal LIMIT 1))->>'details'"
+                    },
+                    "locale": {
+                      "raw": "((SELECT candidate FROM jsonb_array_elements(cortex_payload->'candidates') WITH ORDINALITY AS c(candidate, ordinal)\n WHERE (candidate->>'cover' = '🎨' AND (candidate->>'expected')::integer > 0 AND NOT (candidate->>'failed_empty')::boolean) AND candidate->>'run' IS NOT NULL AND NOT (candidate->>'has_art')::boolean\n   AND (OLD.set_id, OLD.region) IS DISTINCT FROM (candidate->>'id', candidate->>'region')\n   AND NOT (OLD.status = 'done' AND OLD.topic LIKE '% :: [TRANSLATE:%')\n ORDER BY ordinal LIMIT 1))->>'locale'"
+                    },
+                    "region": {
+                      "raw": "((SELECT candidate FROM jsonb_array_elements(cortex_payload->'candidates') WITH ORDINALITY AS c(candidate, ordinal)\n WHERE (candidate->>'cover' = '🎨' AND (candidate->>'expected')::integer > 0 AND NOT (candidate->>'failed_empty')::boolean) AND candidate->>'run' IS NOT NULL AND NOT (candidate->>'has_art')::boolean\n   AND (OLD.set_id, OLD.region) IS DISTINCT FROM (candidate->>'id', candidate->>'region')\n   AND NOT (OLD.status = 'done' AND OLD.topic LIKE '% :: [TRANSLATE:%')\n ORDER BY ordinal LIMIT 1))->>'region'"
+                    },
+                    "card_count": {
+                      "raw": "GREATEST((((SELECT candidate FROM jsonb_array_elements(cortex_payload->'candidates') WITH ORDINALITY AS c(candidate, ordinal)\n WHERE (candidate->>'cover' = '🎨' AND (candidate->>'expected')::integer > 0 AND NOT (candidate->>'failed_empty')::boolean) AND candidate->>'run' IS NOT NULL AND NOT (candidate->>'has_art')::boolean\n   AND (OLD.set_id, OLD.region) IS DISTINCT FROM (candidate->>'id', candidate->>'region')\n   AND NOT (OLD.status = 'done' AND OLD.topic LIKE '% :: [TRANSLATE:%')\n ORDER BY ordinal LIMIT 1))->>'cards')::integer, (((SELECT candidate FROM jsonb_array_elements(cortex_payload->'candidates') WITH ORDINALITY AS c(candidate, ordinal)\n WHERE (candidate->>'cover' = '🎨' AND (candidate->>'expected')::integer > 0 AND NOT (candidate->>'failed_empty')::boolean) AND candidate->>'run' IS NOT NULL AND NOT (candidate->>'has_art')::boolean\n   AND (OLD.set_id, OLD.region) IS DISTINCT FROM (candidate->>'id', candidate->>'region')\n   AND NOT (OLD.status = 'done' AND OLD.topic LIKE '% :: [TRANSLATE:%')\n ORDER BY ordinal LIMIT 1))->>'expected')::integer)"
+                    },
+                    "set_id": {
+                      "raw": "((SELECT candidate FROM jsonb_array_elements(cortex_payload->'candidates') WITH ORDINALITY AS c(candidate, ordinal)\n WHERE (candidate->>'cover' = '🎨' AND (candidate->>'expected')::integer > 0 AND NOT (candidate->>'failed_empty')::boolean) AND candidate->>'run' IS NOT NULL AND NOT (candidate->>'has_art')::boolean\n   AND (OLD.set_id, OLD.region) IS DISTINCT FROM (candidate->>'id', candidate->>'region')\n   AND NOT (OLD.status = 'done' AND OLD.topic LIKE '% :: [TRANSLATE:%')\n ORDER BY ordinal LIMIT 1))->>'id'"
+                    },
+                    "category": ""
+                  }
+                }
+              ],
+              "guard": "cortex_payload->>'tier' = 'cheap' AND (SELECT candidate FROM jsonb_array_elements(cortex_payload->'candidates') WITH ORDINALITY AS c(candidate, ordinal)\n WHERE (candidate->>'cover' = '🎨' AND (candidate->>'expected')::integer > 0 AND NOT (candidate->>'failed_empty')::boolean) AND candidate->>'run' IS NOT NULL AND NOT (candidate->>'has_art')::boolean\n   AND (OLD.set_id, OLD.region) IS DISTINCT FROM (candidate->>'id', candidate->>'region')\n   AND NOT (OLD.status = 'done' AND OLD.topic LIKE '% :: [TRANSLATE:%')\n ORDER BY ordinal LIMIT 1) IS NOT NULL",
+              "target": "drafting"
+            },
+            {
+              "actions": [
+                {
+                  "assign": {
+                    "topic": {
+                      "raw": "((SELECT candidate FROM jsonb_array_elements(cortex_payload->'candidates') WITH ORDINALITY AS c(candidate, ordinal)\n WHERE ((candidate->>'cards')::integer > 0) AND candidate->>'run' IS NOT NULL AND NOT (candidate->>'has_art')::boolean\n   AND (OLD.set_id, OLD.region) IS DISTINCT FROM (candidate->>'id', candidate->>'region')\n   AND NOT (OLD.status = 'done' AND OLD.topic LIKE '% :: [TRANSLATE:%')\n ORDER BY ordinal LIMIT 1))->>'name'"
+                    },
+                    "details": {
+                      "raw": "((SELECT candidate FROM jsonb_array_elements(cortex_payload->'candidates') WITH ORDINALITY AS c(candidate, ordinal)\n WHERE ((candidate->>'cards')::integer > 0) AND candidate->>'run' IS NOT NULL AND NOT (candidate->>'has_art')::boolean\n   AND (OLD.set_id, OLD.region) IS DISTINCT FROM (candidate->>'id', candidate->>'region')\n   AND NOT (OLD.status = 'done' AND OLD.topic LIKE '% :: [TRANSLATE:%')\n ORDER BY ordinal LIMIT 1))->>'details'"
+                    },
+                    "locale": {
+                      "raw": "((SELECT candidate FROM jsonb_array_elements(cortex_payload->'candidates') WITH ORDINALITY AS c(candidate, ordinal)\n WHERE ((candidate->>'cards')::integer > 0) AND candidate->>'run' IS NOT NULL AND NOT (candidate->>'has_art')::boolean\n   AND (OLD.set_id, OLD.region) IS DISTINCT FROM (candidate->>'id', candidate->>'region')\n   AND NOT (OLD.status = 'done' AND OLD.topic LIKE '% :: [TRANSLATE:%')\n ORDER BY ordinal LIMIT 1))->>'locale'"
+                    },
+                    "region": {
+                      "raw": "((SELECT candidate FROM jsonb_array_elements(cortex_payload->'candidates') WITH ORDINALITY AS c(candidate, ordinal)\n WHERE ((candidate->>'cards')::integer > 0) AND candidate->>'run' IS NOT NULL AND NOT (candidate->>'has_art')::boolean\n   AND (OLD.set_id, OLD.region) IS DISTINCT FROM (candidate->>'id', candidate->>'region')\n   AND NOT (OLD.status = 'done' AND OLD.topic LIKE '% :: [TRANSLATE:%')\n ORDER BY ordinal LIMIT 1))->>'region'"
+                    },
+                    "card_count": {
+                      "raw": "(((SELECT candidate FROM jsonb_array_elements(cortex_payload->'candidates') WITH ORDINALITY AS c(candidate, ordinal)\n WHERE ((candidate->>'cards')::integer > 0) AND candidate->>'run' IS NOT NULL AND NOT (candidate->>'has_art')::boolean\n   AND (OLD.set_id, OLD.region) IS DISTINCT FROM (candidate->>'id', candidate->>'region')\n   AND NOT (OLD.status = 'done' AND OLD.topic LIKE '% :: [TRANSLATE:%')\n ORDER BY ordinal LIMIT 1))->>'cards')::integer"
+                    },
+                    "set_id": {
+                      "raw": "((SELECT candidate FROM jsonb_array_elements(cortex_payload->'candidates') WITH ORDINALITY AS c(candidate, ordinal)\n WHERE ((candidate->>'cards')::integer > 0) AND candidate->>'run' IS NOT NULL AND NOT (candidate->>'has_art')::boolean\n   AND (OLD.set_id, OLD.region) IS DISTINCT FROM (candidate->>'id', candidate->>'region')\n   AND NOT (OLD.status = 'done' AND OLD.topic LIKE '% :: [TRANSLATE:%')\n ORDER BY ordinal LIMIT 1))->>'id'"
+                    },
+                    "category": ""
+                  }
+                }
+              ],
+              "guard": "cortex_payload->>'tier' = 'heavy' AND (SELECT candidate FROM jsonb_array_elements(cortex_payload->'candidates') WITH ORDINALITY AS c(candidate, ordinal)\n WHERE ((candidate->>'cards')::integer > 0) AND candidate->>'run' IS NOT NULL AND NOT (candidate->>'has_art')::boolean\n   AND (OLD.set_id, OLD.region) IS DISTINCT FROM (candidate->>'id', candidate->>'region')\n   AND NOT (OLD.status = 'done' AND OLD.topic LIKE '% :: [TRANSLATE:%')\n ORDER BY ordinal LIMIT 1) IS NOT NULL",
+              "target": "illustrating"
+            }
+          ],
+          "start_draft": [
+            {
+              "target": "drafting"
+            }
+          ],
+          "start_illustrate": [
+            {
+              "target": "illustrating"
+            }
+          ],
+          "reset": [
+            {
+              "target": "idle"
+            }
+          ],
+          "complete": [
+            {
+              "target": "done"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

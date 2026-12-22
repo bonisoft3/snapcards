@@ -18,7 +18,7 @@ import {
 } from "./cortex-battery.ts";
 import { type CortexCase, sqlOracleCount } from "./cortex-cases.ts";
 import { cortexCases } from "./cortex-catalog.ts";
-import { planCortexCases } from "./cortex-planning.ts";
+import { planCortexCases } from "@bonisoft3/mecha/packages/machine-test/cortex-planning.ts";
 import { executeCortexPlan } from "./cortex-plan-execution.ts";
 import { reconcileCortexPlan } from "./cortex-report.ts";
 

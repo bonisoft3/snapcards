@@ -16,6 +16,9 @@
   if (!deck.length) {
     deck = canonSort((context.rows?.flashcard ?? context.reads?.flashcard ?? []).filter((c) => c && c.set_id === setId));
   }
+  if (!deck.length) {
+    deck = canonSort((context.rows?.localized_card ?? context.reads?.localized_card ?? []).filter((c) => c && c.set_id === setId));
+  }
   const hasExplicitDeck = deck.length > 0;
   const currentIdx = Math.max(0, Math.min(1000, Math.floor(Number(row.card_index ?? 0)) || 0));
   if (currentIdx === 0) return { updates: [] };
@@ -46,7 +49,7 @@
         card_id: card.id,
         original_front: localized?.original_front || card.front,
         front: localized?.front || card.front,
-        back: String(card.back || "").startsWith("data:") ? "" : card.back,
+        back: String(card.back || "").startsWith("data:") ? "" : String(card.back || ""),
         hint: row.hint || card.hint || "",
         emoji: card.emoji
       }

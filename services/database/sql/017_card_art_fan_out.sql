@@ -19,6 +19,11 @@ CREATE OR REPLACE FUNCTION snapcards_fan_out_art(deck text, region text, art_lev
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_catalog AS $$
 DECLARE
   v_run text := substring(region FROM 'run-[0-9]+$');
+  v_set record;
+  v_existing integer;
+  v_inserted boolean := false;
+  v_palette text[] := ARRAY['#FED7AA', '#A7F3D0', '#DDD6FE', '#FBCFE8', '#BAE6FD', '#FEF08A'];
+  v_i integer;
   v_cards jsonb;
   v_card jsonb;
   v_deck_card record;
@@ -31,14 +36,52 @@ BEGIN
   IF deck = '' THEN
     RETURN;
   END IF;
+  SELECT s.count, s.name, s.owner, s.device INTO v_set FROM card_set s WHERE s.id = deck;
+  IF NOT FOUND THEN
+    RETURN;
+  END IF;
   -- generation_draft is open to every reader, so a slot can name any deck; a curated one has no device.
-  IF v_run IS NULL OR EXISTS (SELECT 1 FROM card_set s WHERE s.id = deck AND s.device = '') THEN
+  IF v_run IS NULL OR v_set.device = '' THEN
     RAISE EXCEPTION 'art fan-out needs a generated deck and a run-<n> region, got % and %', deck, region;
   END IF;
   IF outcome->>'kind' = 'done' THEN
     v_cards := (outcome->'data'->>'cards_json')::jsonb;
   ELSE
     v_refusal := COALESCE(outcome->>'data', outcome->>'kind');
+    IF NOT EXISTS (SELECT 1 FROM flashcard f WHERE f.set_id = deck) THEN
+      UPDATE deck_progress SET run = v_run, status = 'failed' WHERE id = deck AND status = 'drafting';
+      RETURN;
+    END IF;
+  END IF;
+  -- Materialize placeholder-free or partial decks atomically on the server when level 2 text settles.
+  IF outcome->>'kind' = 'done' AND art_level = 2 THEN
+    SELECT count(*)::integer INTO v_existing FROM flashcard f WHERE f.set_id = deck;
+    IF v_existing < v_set.count THEN
+      FOR v_i IN 1..v_set.count LOOP
+        v_card := v_cards->(v_i - 1);
+        v_word := COALESCE(NULLIF(btrim(v_card->>'word'), ''), v_set.name || ' #' || v_i);
+        INSERT INTO flashcard (id, set_id, front, back, hint, difficulty, emoji, color, owner)
+          VALUES (
+            'card-' || deck || '-' || v_i,
+            deck,
+            v_word,
+            '',
+            v_run,
+            'easy',
+            COALESCE(NULLIF(v_card->>'emoji', ''), '✨'),
+            COALESCE(NULLIF(v_card->>'color', ''), v_palette[((v_i - 1) % 6) + 1]),
+            v_set.owner
+          )
+          ON CONFLICT (id) DO NOTHING;
+        IF FOUND THEN
+          v_inserted := true;
+        END IF;
+      END LOOP;
+      IF v_inserted THEN
+        DELETE FROM card_translation WHERE set_id = deck;
+        DELETE FROM deck_translation WHERE set_id = deck;
+      END IF;
+    END IF;
   END IF;
   FOR v_deck_card IN
     SELECT f.id, substring(f.id FROM '-([0-9]+)$')::integer AS position,

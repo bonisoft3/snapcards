@@ -6,13 +6,33 @@ _backendCharts: DeckProgressMachine: {
 		meta: _generationMeta & {entity: "DeckProgress", field: "status"}
 		invoke: {src: "levels"}
 		states: {for state, phases in _progressArrows {
-			(state): on: {
-				drafting: "drafting"
-				for phase in phases {(phase): phase}
-				"facts.progress": [
-					{target: "drafting", guard: "newRun", actions: "rememberRun"},
-					for phase in phases {{target: phase, guard: phase}},
-				]
+			(state): {
+				if state == "done" || state == "partial" || state == "failed" {
+					tags: ["settled"]
+				}
+				on: {
+					drafting: "drafting"
+					for phase in phases {(phase): phase}
+					"facts.progress": [
+						{target: "drafting", guard: "newRun", actions: "rememberRun"},
+						for phase in phases {{target: phase, guard: phase}},
+					]
+				}
+				if state == "drafting" {
+					after: "600000": "failed"
+				}
+				if state == "drawn2_failed" {
+					after: "1800000": "failed"
+				}
+				if state == "drawing2" || state == "drawing23" || state == "drawing3_failed" {
+					after: "1800000": {target: "failed", actions: "settleLevels"}
+				}
+				if state == "drawn2_complete" || state == "drawn2_partial" {
+					after: "1800000": "partial"
+				}
+				if state == "drawing3_complete" || state == "drawing3_partial" {
+					after: "1800000": {target: "partial", actions: "settleLevels"}
+				}
 			}
 		}}
 	}
@@ -27,7 +47,18 @@ _backendCharts: DeckProgressMachine: {
 			newRun: sql: "NEW.run IS DISTINCT FROM cortex_payload->>'run'"
 			for phase, condition in _progressConditions {(phase): sql: "NEW.run = cortex_payload->>'run' AND (\(condition))"}
 		}
-		actions: rememberRun: [{assign: run: {raw: "cortex_payload->>'run'"}}]
+		actions: {
+			rememberRun: [{assign: run: {raw: "cortex_payload->>'run'"}}]
+			settleLevels: [{effect: [{
+				op: "update", table: "deck_level"
+				values: {
+					status:  {raw: "CASE WHEN drawn >= total THEN 'complete' WHEN drawn > 0 THEN 'partial' ELSE 'failed' END"}
+					failed:  {raw: "failed + pending"}
+					pending: 0
+				}
+				rawWhere: "set_id = NEW.id AND run = NEW.run AND status = 'running'"
+			}]}]
+		}
 	}
 }
 

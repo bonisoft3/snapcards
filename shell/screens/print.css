@@ -1104,6 +1104,7 @@
     overflow: visible !important;
   }
   body > nav,
+  .shell-consent,
   .print-header,
   .deck-selector-section,
   .print-controls-section,
@@ -1828,3 +1829,92 @@
 .quote .total { margin-top: 4px; padding-top: 10px; border-top: 1px solid #ded6ca; color: #24211e; font: 500 21px/1.2 var(--font-serif, Georgia, serif); letter-spacing: -.015em; }
 .quote.empty dd { color: #675e54; }
 #print-checkout-summary:empty { display: none; }
+
+/* Memory game: each card is two square tiles, its picture and its partner (its word, or
+   the picture again); an optional page of continuous pattern goes on the other side, so any
+   cut gives every tile the same back whatever the flip, orientation or text direction. */
+[data-game-spec="cards"]::before { content: attr(data-label-cards); }
+[data-game-spec="memory"]::before { content: attr(data-label-memory); }
+[data-pairs-spec="word"]::before { content: attr(data-label-word); }
+[data-pairs-spec="picture"]::before { content: attr(data-label-picture); }
+[data-backs-spec="no"]::before { content: attr(data-label-no); }
+[data-backs-spec="yes"]::before { content: attr(data-label-yes); }
+[data-screen="print"]:not(:has(.print-container[data-vendor="print_at_home"][data-game="memory"])) .game-memory,
+[data-screen="print"]:has(.print-container[data-vendor="print_at_home"][data-game="memory"]) .game-cards { display: none !important; }
+@media (min-width: 1025px) {
+  .print-container[data-vendor="print_at_home"] .print-controls-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+.sheet-paper-memory,
+.sheet-paper-memory-back,
+.print-sheet-preview[data-game="memory"] .sheet-paper-primary,
+.print-sheet-preview[data-game="memory"] .sheet-paper-duplex-back { display: none !important; }
+.print-sheet-preview[data-game="memory"] .sheet-paper-memory,
+.print-sheet-preview[data-game="memory"][data-backs="yes"] .sheet-paper-memory-back { display: flex !important; }
+.memory-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.print-sheet-preview[data-card-size="mini"] .memory-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.print-sheet-preview[data-card-size="jumbo"] .memory-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.print-sheet-preview[data-card-size="poster"] .memory-grid { grid-template-columns: minmax(0, 1fr); max-width: 520px; margin-inline: auto; }
+.memory-pair { display: contents; }
+.memory-tile {
+  position: relative;
+  aspect-ratio: 1;
+  box-sizing: border-box;
+  padding: 9%;
+  border: 1px solid #D6D0C4;
+  border-radius: 10px;
+  background: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  container-type: inline-size;
+  overflow: hidden;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+.print-sheet-preview[data-lines="yes"] .memory-tile { outline: 1.5px dashed #C7BFB2; outline-offset: 4px; }
+.memory-art { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+.memory-img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.memory-word {
+  font: 800 15cqw/1.08 var(--font-serif, "Newsreader", "Georgia", serif);
+  color: #1C1B1C;
+  text-align: center;
+  letter-spacing: -.01em;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+.print-sheet-preview[data-pairs="word"] .memory-partner-picture,
+.print-sheet-preview[data-pairs="picture"] .memory-word { display: none; }
+.memory-back-pattern {
+  height: 360px;
+  border-radius: 10px;
+  background:
+    radial-gradient(circle, transparent 5.5px, #B45309 6px, #B45309 7.5px, transparent 8px) 0 0 / 36px 36px,
+    radial-gradient(#E3B77A 1.6px, transparent 1.8px) 9px 9px / 18px 18px,
+    #FEF7EC;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+@media print {
+  /* A4 leaves the grid 186 mm by 277 mm inside the page margins and sheet padding: 3 × 60,
+     4 × 44, 2 × 88 and 1 × 135 mm with 2 mm gaps fill it 12, 24, 6 and 2 tiles a page. */
+  .print-sheet-preview[data-game="memory"] .memory-grid { gap: 2mm; justify-content: center; max-width: none; margin-inline: 0; grid-template-columns: repeat(auto-fill, 60mm); }
+  .print-sheet-preview[data-game="memory"][data-card-size="mini"] .memory-grid { grid-template-columns: repeat(auto-fill, 44mm); }
+  .print-sheet-preview[data-game="memory"][data-card-size="jumbo"] .memory-grid { grid-template-columns: repeat(auto-fill, 88mm); }
+  .print-sheet-preview[data-game="memory"][data-card-size="poster"] .memory-grid { grid-template-columns: repeat(auto-fill, 135mm); }
+  .print-sheet-preview[data-game="memory"] .memory-tile { border-radius: 2mm; }
+  .print-sheet-preview[data-lines="yes"] .memory-tile { outline-offset: 1mm; }
+  /* Tiles start at the top of every page; the masthead would push only the first page's down. */
+  .sheet-paper-memory .sheet-masthead,
+  .sheet-paper-memory-back .sheet-masthead,
+  .sheet-paper-memory-back .sheet-foot { display: none !important; }
+  .sheet-paper-memory-back { break-before: page !important; page-break-before: always !important; }
+  .memory-back-pattern { height: 281mm; border-radius: 0; background-size: 9mm 9mm, 4.5mm 4.5mm, auto; background-position: 0 0, 2.25mm 2.25mm, 0 0; }
+  .print-sheet-preview[data-paper="letter"] .memory-back-pattern { height: 263mm; }
+  .print-sheet-preview[data-orientation="landscape"] .memory-back-pattern { height: 194mm; }
+  .print-sheet-preview[data-paper="letter"][data-orientation="landscape"] .memory-back-pattern { height: 199mm; }
+}

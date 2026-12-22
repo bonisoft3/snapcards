@@ -34,6 +34,7 @@
 {"path":"shell/handlers/play_prev.js","completion":"arrow","role":"handler"}
 {"path":"shell/handlers/play_restart.js","completion":"arrow","role":"handler"}
 {"path":"shell/handlers/play_select.js","completion":"arrow","role":"handler"}
+{"path":"shell/handlers/print_memory.js","completion":"arrow","role":"handler"}
 {"path":"shell/handlers/print_select.js","completion":"arrow","role":"handler"}
 {"path":"shell/handlers/row-is.js","completion":"arrow","role":"handler"}
 {"path":"shell/handlers/tab-fill.js","completion":"arrow","role":"handler"}

@@ -119,6 +119,6 @@ code: state: entities: {
 			}]
 	}
 	PrintConfig: {
-			seed: [{id: "config", set_id: "69618be6-9206-f9c7-59eb-b5e4b072cf3d", paper: "a4", card_size: "standard", layout: "fold", cut_lines: "yes", orientation: "portrait", vendor: "print_at_home", stock: "gloss"}]
+			seed: [{id: "config", set_id: "69618be6-9206-f9c7-59eb-b5e4b072cf3d", paper: "a4", card_size: "standard", layout: "fold", cut_lines: "yes", orientation: "portrait", vendor: "print_at_home", stock: "gloss", game: "cards", pairs: "word", backs: "no"}]
 	}
 }

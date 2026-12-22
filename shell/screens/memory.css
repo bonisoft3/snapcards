@@ -1,0 +1,53 @@
+@import url("shared/chrome-ready.css");
+@import url("shared/landing.css");
+
+/* A memory sheet: two pairs on a 2×2 grid inside dashed cut lines, each picture across from its word. */
+.landing-memory .landing-deck {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  align-content: center;
+  justify-items: center;
+  padding: 12px;
+  border: var(--border-size-1) dashed var(--snapcards-secondary);
+  border-radius: var(--r-md);
+}
+.landing-memory .landing-card { position: static; width: min(100%, 40cqh); aspect-ratio: 1; box-shadow: var(--shadow-1); }
+.landing-memory .landing-card-word { grid-template-rows: 1fr; place-items: center; }
+.landing-memory .landing-card-word figcaption { padding: 0; font-size: var(--type-subtitle); }
+
+.memory-themes { display: grid; gap: var(--sp-sm); padding-block: var(--sp-lg); }
+.memory-themes ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: var(--sp-md); margin: 0; padding: 0; list-style: none; }
+.memory-theme {
+  display: grid;
+  grid-template-rows: auto 1fr auto auto;
+  gap: var(--size-1);
+  height: 100%;
+  box-sizing: border-box;
+  padding: var(--size-3);
+  border: var(--border-size-1) solid var(--snapcards-border);
+  border-radius: 14px;
+  background: var(--snapcards-surface);
+  box-shadow: var(--shadow-1);
+  color: var(--snapcards-primary);
+  text-decoration: none;
+  cursor: pointer;
+}
+.memory-theme:hover { border-color: var(--snapcards-accent); box-shadow: var(--shadow-2); }
+.memory-theme img { width: 100%; height: auto; aspect-ratio: 152 / 102; object-fit: contain; border-radius: var(--r-sm); background: #fff; }
+.memory-theme-name { font-family: var(--font-display); font-size: var(--type-body); font-weight: 800; line-height: 1.25; }
+.memory-theme-meta { font-size: var(--type-caption); color: var(--snapcards-secondary); }
+.memory-theme-go { margin-block-start: var(--size-1); font-size: var(--type-caption); font-weight: 700; color: var(--snapcards-accent); }
+
+.memory-create {
+  display: grid;
+  justify-items: start;
+  gap: var(--sp-sm);
+  margin-block: var(--sp-md);
+  padding: var(--sp-lg);
+  border: var(--border-size-1) solid var(--snapcards-border);
+  border-radius: 14px;
+  background: var(--snapcards-surface-muted);
+}
+.memory-create h2 { margin: 0; font-family: var(--font-display); font-size: var(--type-subtitle); font-weight: 800; color: var(--snapcards-primary); }
+.memory-create p { margin: 0; max-width: 60ch; font-size: var(--type-body); line-height: var(--type-leading-body); color: var(--snapcards-secondary); }

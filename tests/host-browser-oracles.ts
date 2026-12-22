@@ -1,4 +1,6 @@
 /// <reference lib="dom" />
+import { until } from "@bonisoft3/omnishell/test/browser-wait.ts";
+import type { Page } from "playwright";
 import type { JsonValue } from "@bonisoft3/mecha/packages/machine-test/battery.ts";
 import {
 	type BrowserObservation,
@@ -8,6 +10,7 @@ import {
 export function browserOracle(oracle: string) {
 	return [
 			"print-calls",
+			"print-deck",
 			"generated-deck",
 			"generation-ready",
 			"generation-settled",
@@ -15,6 +18,21 @@ export function browserOracle(oracle: string) {
 		].includes(oracle)
 		? snapcardsOracle
 		: domOracle;
+}
+
+export const oracleTimeout = (oracle: string) =>
+	oracle === "generation-settled" ? 120_000 : 30_000;
+
+export function waitForOracle(
+	page: Page,
+	query: { oracle: string; params: Record<string, JsonValue> },
+) {
+	const check = browserOracle(query.oracle);
+	const serialized = JSON.stringify({ ...query, wait: true });
+	return until(page, async () => await page.evaluate(check, serialized) === true, {
+		label: query.oracle,
+		timeout: oracleTimeout(query.oracle),
+	});
 }
 
 // This function crosses the browser boundary; every dependency stays inside it.
@@ -31,6 +49,34 @@ function snapcardsOracle(serialized: string): BrowserObservation | boolean {
 	let pass = false;
 	let actual: JsonValue = null;
 	switch (query.oracle) {
+		case "print-deck": {
+			const id = document.querySelector(".print-container")?.getAttribute("data-set-id");
+			const count = Number(document.querySelector(
+				`.deck-picker-card[data-id="${CSS.escape(String(p.deck))}"] .meta-tag b`,
+			)?.textContent);
+			const cards = [...document.querySelectorAll(".sheet-paper-primary .print-card")];
+			const cardReady = (card: Element) => {
+				const src = card.querySelector(".print-card-illustration img")?.getAttribute("src");
+				return card.getAttribute("data-set-id") === p.deck && Boolean(src) && !src!.startsWith("{");
+			};
+			const ready = cards.filter(cardReady).length;
+			pass = id === p.deck && count > 0 && count === cards.length && ready === count;
+			const detail = (card: Element) => ({
+				id: card.getAttribute("data-id"),
+				setId: card.getAttribute("data-set-id"),
+				exit: Boolean(card.closest("[data-exit]")),
+				src: card.querySelector(".print-card-illustration img")?.getAttribute("src") ?? null,
+			});
+			const unready = pass ? [] : cards.filter((card) => !cardReady(card)).map(detail);
+			actual = {
+				id: id ?? null,
+				count: Number.isFinite(count) ? count : null,
+				cards: cards.length,
+				ready,
+				...(pass ? {} : unready.length > 0 ? { unready } : cards.length !== count ? { cardsDetail: cards.map(detail) } : {}),
+			};
+			break;
+		}
 		case "print-calls":
 			actual = (globalThis as unknown as { __machinePrintCalls?: number })
 				.__machinePrintCalls ?? null;

@@ -31,6 +31,7 @@
       "shell/handlers/create_set.js",
       "shell/handlers/localize_content.js",
       "shell/handlers/play_select.js",
+      "shell/handlers/print_memory.js",
       "shell/handlers/print_select.js",
       "shell/handlers/row-is.js"
     ],

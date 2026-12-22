@@ -10,9 +10,20 @@ import { flipDeck, md5Hex, postcard } from "./catalogue.ts";
 import { createCloudprinterSimulator } from "./cloudprinter-simulator.ts";
 import { createSimulator } from "./simulator.ts";
 import { currencyScale } from "./money.ts";
-import { PDFDocument } from "@pdfme/pdf-lib";
+import { PDFDocument, PDFName } from "@pdfme/pdf-lib";
 
 import "./pdf-endowment.ts";
+
+function checkBoxes(pdf: PDFDocument, width: number, height: number, trimWidth: number, trimHeight: number) {
+	for (const page of pdf.getPages()) {
+		assert.ok(page.node.has(PDFName.of("BleedBox")));
+		assert.deepEqual(page.getBleedBox(), page.getMediaBox());
+		const trim = page.getTrimBox();
+		assert.ok(Math.abs(page.getWidth() - width) < 0.001 && Math.abs(page.getHeight() - height) < 0.001);
+		assert.ok(Math.abs(trim.width - trimWidth) < 0.001 && Math.abs(trim.height - trimHeight) < 0.001);
+		assert.ok(Math.abs(trim.x * 2 + trim.width - width) < 0.001 && Math.abs(trim.y * 2 + trim.height - height) < 0.001);
+	}
+}
 
 const json = (body: unknown) =>
 	JSON.stringify(body, (_, v) => v instanceof Uint8Array ? btoa(String.fromCharCode(...v)) : v);
@@ -29,7 +40,7 @@ function sinkOf(fetcher: Fetcher, headers: Record<string, string>, key: string, 
 	return {
 		key,
 		origin: ORIGIN,
-		blob: (k: string) => Promise.resolve(blobs.get(k) ?? Promise.reject(new Error(`no blob ${k}`))),
+		blob: (k: string) => { const b = blobs.get(k); return b ? Promise.resolve(new Blob([b as Uint8Array<ArrayBuffer>])) : Promise.reject(new Error(`no blob ${k}`)); },
 		async fetch(path: string, init: { method?: string; body?: unknown; headers?: Record<string, string> } = {}) {
 			const res = await fetcher(new Request(`http://sink${path}`, {
 				method: init.method ?? "GET",
@@ -95,7 +106,8 @@ testCase("postcard and Brazil coil PDF geometry, source constants, and CloudCore
 		}, stripeSink(`print-session:${ID}`), KEYS)).done;
 		const postcardPdf = await PDFDocument.load(postcardSession.file.$blob.bytes, { updateMetadata: false });
 		assert.equal(postcardPdf.getPageCount(), 2, "a page per face");
-		assert.equal(Math.round(postcardPdf.getPage(0).getWidth()), Math.round(postcard.panels.front.width * 72 / postcard.dpi));
+		const pt = 72 / postcard.dpi;
+		checkBoxes(postcardPdf, postcard.panels.front.width * pt, postcard.heightPx * pt, postcard.trim.width * pt, postcard.trim.height * pt);
 
 		const quoteBrSrc = await Deno.readTextFile(new URL("../effects/print-quote-br.js", import.meta.url));
 		const placeBrSrc = await Deno.readTextFile(new URL("../effects/print-place-br.js", import.meta.url));
@@ -145,8 +157,9 @@ testCase("postcard and Brazil coil PDF geometry, source constants, and CloudCore
 			const coverPdf = await PDFDocument.load(s.cover.$blob.bytes, { updateMetadata: false });
 			assert.equal(bookPdf.getPageCount(), wantPages, `cards=${cards}`);
 			assert.equal(coverPdf.getPageCount(), 2, "Coil cover is 2 pages (front + back)");
-			assert.ok(Math.abs(bookPdf.getPage(0).getWidth() - flipDeck.pagePt.width) < 0.1);
-			assert.ok(Math.abs(bookPdf.getPage(0).getHeight() - flipDeck.pagePt.height) < 0.1);
+			for (const pdf of [bookPdf, coverPdf]) {
+				checkBoxes(pdf, flipDeck.pagePt.width, flipDeck.pagePt.height, 148 * 72 / 25.4, 105 * 72 / 25.4);
+			}
 			if (cards === 10) {
 				files.set("effects/book.pdf", s.file.$blob.bytes);
 				files.set("effects/cover.pdf", s.cover.$blob.bytes);

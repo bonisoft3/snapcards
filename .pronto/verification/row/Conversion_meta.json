@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "kind": "row",
+  "name": "Conversion_meta",
+  "declaration": {
+    "name": "Conversion_meta",
+    "ir": "Conversion_meta",
+    "entity": "Conversion",
+    "guards": {},
+    "level": "external",
+    "hatches": [],
+    "field": "meta_status",
+    "initial": "sending",
+    "states": {
+      "sending": {
+        "invoke": {
+          "src": "conversion-meta",
+          "onDone": "sent",
+          "onError": "failed"
+        }
+      },
+      "sent": {
+        "type": "final"
+      },
+      "failed": {
+        "type": "final"
+      }
+    }
+  }
+}

@@ -1,3 +1,5 @@
+import { verification } from "@bonisoft3/pronto/verification-files.ts";
+import { cortexStepFuel } from "@bonisoft3/mecha/packages/machine-test/cortex-planning.ts";
 import {
 	oracleInputProjections,
 	oracleInputSql,
@@ -49,7 +51,6 @@ import {
 } from "./cortex-cluster.ts";
 import {
 	type CortexCase,
-	cortexStepFuel,
 	sqlOracleCount,
 } from "./cortex-cases.ts";
 
@@ -111,6 +112,7 @@ export async function prepareCortexFixture() {
 	const [
 		compiled,
 		inputsText,
+		machines,
 		declarationsText,
 		scripts,
 		upgrades,
@@ -120,6 +122,7 @@ export async function prepareCortexFixture() {
 	] = await Promise.all([
 		emitCortexCoverageSql(app, pronto),
 		Deno.readTextFile(new URL("../.pronto/check-inputs.json", import.meta.url)),
+		verification(app).then(files => files.rows()),
 		Deno.readTextFile(
 			new URL("../.pronto/airlock/effects.json", import.meta.url),
 		),
@@ -153,7 +156,7 @@ export async function prepareCortexFixture() {
 	};
 	return {
 		identity,
-		machines: Object.values(inputs.machines).filter((machine) =>
+		machines: Object.values(machines).filter((machine) =>
 			(machine as RowMachine).cortex
 		) as RowMachine[],
 	};

@@ -100,7 +100,7 @@
     const slots = [`${minted}:draft-cheap`, `${minted}:draft-heavy`];
     const keyRow = { op: "put", entity: "device", id: "device", row: { ...(device ?? {}), id: "device", key: minted } };
     if (event.with?.intent) return {
-      updates: [slotRow(slots[0]), keyRow, slotRow(slots[1])],
+      updates: [keyRow, slotRow(slots[0]), slotRow(slots[1])],
       then: { type: "mutation", from: event.with.intent, with: { request: event.with.request } }
     };
     return { updates: [keyRow], then: slotsAhead(slots) };
@@ -135,9 +135,7 @@
     const at = deckCards.findIndex((c) => c.id === cardId);
     if (!deckRow || !owned || at < 0 || deckCards.length < 2) return { updates: [dropIntent] };
     const left = deckCards.filter((c) => c.id !== cardId);
-    // The tab intent separates server writes without requiring a print lease after a reload.
     const cardUpdates = [
-      { op: "patch", entity: "card_set", id: deckId, row: { count: left.length } },
       dropIntent,
       { op: "delete", entity: "flashcard", id: cardId }
     ];
@@ -146,7 +144,7 @@
       const current = Math.max(0, Math.min(deckCards.length - 1, Math.floor(Number(session.card_index)) || 0));
       const index = Math.min(left.length - 1, current > at ? current - 1 : current);
       const shown = left[index];
-      cardUpdates.push({
+      cardUpdates.unshift({
         op: "patch",
         entity: "play_session",
         id: "session",
@@ -254,18 +252,6 @@
     const fallbackCard = fallbackCards[0] || { front: "", emoji: "" };
 
     const delUpdates = [];
-    const serverEnts = new Set(["generation_draft", "card_set", "flashcard"]);
-    const pushDelServer = (u) => {
-      if (delUpdates.length > 0 && serverEnts.has(delUpdates[delUpdates.length - 1].entity)) {
-        delUpdates.push({
-          op: "patch",
-          entity: "print_config",
-          id: "config",
-          row: { set_id: fallbackSet.id }
-        });
-      }
-      delUpdates.push(u);
-    };
 
     if (curSess && curSess.set_id === delSetId) {
       delUpdates.push({
@@ -305,7 +291,7 @@
         row: { set_id: nextLeased || "none" }
       });
     }
-    pushDelServer({
+    delUpdates.push({
       op: "delete",
       entity: "card_set",
       id: delSetId
@@ -453,26 +439,10 @@
     return m ? Number(m[1]) : 0;
   };
 
-  const serverEntities = new Set(["generation_draft", "card_set", "flashcard", "deck_translation", "card_translation"]);
   const tabOwnsSet = (targetSetId) => {
     if (!hasPrintConfigRead) return true;
     if (!pressLease || !pressLease.set_id) return !isBackgroundSync && targetSetId === setId;
     return String(pressLease.set_id).split("|").includes(targetSetId);
-  };
-  const pushServerUpdate = (arr, u, cfgSetId = setId) => {
-    if (arr.length > 0 && serverEntities.has(arr[arr.length - 1].entity)) {
-      const targetCfgId = isMutation && pressLease ? "press" : "config";
-      const targetCfgSetId = targetCfgId === "press" && pressLease?.set_id
-        ? pressLease.set_id
-        : (isBackgroundSync && currentConfig?.set_id ? currentConfig.set_id : cfgSetId);
-      arr.push({
-        op: "patch",
-        entity: "print_config",
-        id: targetCfgId,
-        row: { set_id: targetCfgSetId }
-      });
-    }
-    arr.push(u);
   };
 
   if (isMutation) {
@@ -487,7 +457,6 @@
       const input = payloadText.startsWith("{") ? JSON.parse(payloadText) : null;
       const requestedCount = input?.cards?.length || Number(cheapDraft.card_count) || 0;
       if (cheapDraft.status === "done" && (!xlatCards.length || (requestedCount && xlatCards.length < requestedCount))) return { updates: [] };
-      const xlatUpdates = [];
       if (cheapDraft.status === "done" && cheapDraft.category && xlatCards.length > 0) {
         const translation = JSON.parse(String(cheapDraft.category));
         const parsedXlat = Array.isArray(translation) ? translation : translation.cards;
@@ -514,45 +483,31 @@
         };
         const cachedDeck = canonSort(context.rows?.deck_translation ?? context.reads?.deck_translation ?? []).find((t) => t && t.id === id);
         if (!cachedDeck || Object.keys(deckTranslation).some((k) => cachedDeck[k] !== deckTranslation[k])) {
-          pushServerUpdate(xlatUpdates, { op: "put", entity: "deck_translation", id, row: deckTranslation }, xlatSetId);
+          return settledBehind([{ op: "put", entity: "deck_translation", id, row: deckTranslation }]);
         }
         const cachedCards = canonSort(context.rows?.card_translation ?? context.reads?.card_translation ?? []);
+        const cardXlatUpdates = [];
         for (const [cardId, word] of Object.entries(words)) {
           const cardKey = `${cardId}:${xlatLang}`;
           if (cachedCards.some((t) => t && t.id === cardKey && t.word === word)) continue;
-          pushServerUpdate(xlatUpdates, { op: "put", entity: "card_translation", id: cardKey, row: { id: cardKey, card_id: cardId, set_id: xlatSetId, lang: xlatLang, word } }, xlatSetId);
+          cardXlatUpdates.push({ op: "put", entity: "card_translation", id: cardKey, row: { id: cardKey, card_id: cardId, set_id: xlatSetId, lang: xlatLang, word } });
         }
+        if (cardXlatUpdates.length) return settledBehind(cardXlatUpdates);
       }
-      if (xlatUpdates.length) return settledBehind(xlatUpdates);
-      pushServerUpdate(
-        xlatUpdates,
-        {
-          op: "patch",
-          entity: "generation_draft",
-          id: cheapDraft.id,
-          ifTxid: String(cheapDraft.txid),
-          row: { status: "idle", category: "", details: "" }
-        },
-        xlatSetId
-      );
-      return settledBehind(xlatUpdates);
+      return settledBehind([{
+        op: "patch",
+        entity: "generation_draft",
+        id: cheapDraft.id,
+        ifTxid: String(cheapDraft.txid),
+        row: { status: "idle", category: "", details: "" }
+      }]);
     }
 
 
     return { updates: [] };
   }
 
-  const buildBrowserPlaceholderSvg = () => {
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" data-tier="tier-browser">` +
-      `<rect width="256" height="256" fill="#FFFFFF"/>` +
-      `<rect x="88" y="80" width="80" height="64" rx="8" fill="none" stroke="#D6D3D1" stroke-width="3"/>` +
-      `<circle cx="111" cy="102" r="6" fill="#D6D3D1"/>` +
-      `<path d="M89 135l24-22 16 14 13-12 25 22" fill="none" stroke="#D6D3D1" stroke-width="3"/>` +
-      `<g fill="#A8A29E"><circle cx="112" cy="170" r="3"/><circle cx="128" cy="170" r="3"/><circle cx="144" cy="170" r="3"/></g></svg>`;
-    return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
-  };
-
-  if (isBrowserDraft && (draft.status !== "generating" || detail.set_id !== draft.set_id || detail.run !== draft.run || existingSetCards.length === 0 || !tabOwnsSet(setId))) {
+  if (isBrowserDraft && (draft.status !== "generating" || detail.set_id !== draft.set_id || (detail.run && draft.run && detail.run !== draft.run) || !tabOwnsSet(setId))) {
     return { updates: [] };
   }
 
@@ -568,46 +523,33 @@
 
 
   if (isBrowserDraft) {
-    if (!tabOwnsSet(setId) || existingSetCards.length === 0 || existingSetCards.some((c) => c.emoji && c.emoji !== "⏳")) {
+    if (!tabOwnsSet(setId) || existingSetCards.length > 0) {
       return { updates: [] };
     }
+    const previewCount = Math.max(1, Math.min(20, Math.floor(Number(draft.card_count)) || cardCount));
     const browserUpdates = [];
     const browserWords = [];
-    const pendingCardUpdates = [];
-    for (let i = 0; i < existingSetCards.length; i++) {
-      const ex = existingSetCards[i];
+    const previewUpdates = [];
+    for (let i = 0; i < previewCount; i++) {
       const wKey = `w${i % 5}`;
-      const word = String(detail[wKey] || memoRow[wKey] || ex.front || `${topic} #${i + 1}`).trim() || `${topic} #${i + 1}`;
+      const word = String(detail[wKey] || memoRow[wKey] || `${topic} #${i + 1}`).trim() || `${topic} #${i + 1}`;
       browserWords.push(word);
-      const color = ex.color || palette[i % palette.length];
-      const sketch = buildBrowserPlaceholderSvg();
-      if (ex.emoji === "⏳" && (ex.front !== word || ex.back !== sketch || ex.emoji !== "🧭")) {
-        pendingCardUpdates.push({
-          idx: i,
-          update: {
-            op: "put",
-            entity: "flashcard",
-            id: ex.id,
-            row: {
-              id: ex.id,
-              set_id: setId,
-              front: word,
-              back: sketch,
-              hint: ex.hint || "run-1",
-              difficulty: ex.difficulty || "easy",
-              emoji: "🧭",
-              color,
-              ...(meId ? { owner: meId } : {})
-            }
-          }
-        });
-      }
-    }
-    if (pendingCardUpdates.length === 0) {
-      return { updates: [] };
+      const previewId = `card-${setId}-${i + 1}`;
+      previewUpdates.push({
+        op: "put",
+        entity: "localized_card",
+        id: previewId,
+        row: {
+          id: previewId,
+          set_id: setId,
+          front: word,
+          original_front: word,
+          emoji: "🧭"
+        }
+      });
     }
     const selectedBrowserIdx = (currentSession && currentSession.set_id === setId)
-      ? Math.max(0, Math.min(existingSetCards.length - 1, Math.floor(Number(currentSession.card_index)) || 0))
+      ? Math.max(0, Math.min(previewCount - 1, Math.floor(Number(currentSession.card_index)) || 0))
       : 0;
     const selectedBrowserFront = browserWords[selectedBrowserIdx] || browserWords[0] || "";
     const browserSessionSynced = Boolean(
@@ -616,13 +558,7 @@
       currentSession.front === selectedBrowserFront &&
       currentSession.emoji === "🧭"
     );
-    const orderedBrowserCards = pendingCardUpdates.slice().sort(
-      (a, b) => (a.idx === selectedBrowserIdx ? -1 : b.idx === selectedBrowserIdx ? 1 : 0)
-    );
-    let browserSessionPushed = !(selectedBrowserFront && (!currentSession?.set_id || (currentSession.set_id === setId && !browserSessionSynced)));
-    const pushBrowserSession = () => {
-      if (browserSessionPushed) return;
-      browserSessionPushed = true;
+    if (selectedBrowserFront && (!currentSession?.set_id || (currentSession.set_id === setId && !browserSessionSynced))) {
       browserUpdates.push({
         op: "patch",
         entity: "play_session",
@@ -631,22 +567,19 @@
           set_id: setId,
           card_index: selectedBrowserIdx,
           flipped: "no",
-          total: existingSetCards.length,
+          total: previewCount,
           finished: "",
           front: selectedBrowserFront,
-          card_id: existingSetCards[selectedBrowserIdx].id,
+          card_id: `card-${setId}-${selectedBrowserIdx + 1}`,
           original_front: selectedBrowserFront,
           back: "",
           hint: topic,
           emoji: "🧭"
         }
       });
-    };
-    pushBrowserSession();
-    browserUpdates.push(formUpdate({ words: "complete" }));
-    for (let i = 0; i < orderedBrowserCards.length; i++) {
-      pushServerUpdate(browserUpdates, orderedBrowserCards[i].update);
     }
+    browserUpdates.push(formUpdate({ words: "complete" }));
+    browserUpdates.push(...previewUpdates);
     return { updates: browserUpdates };
   }
 
@@ -671,8 +604,6 @@
   }
 
   const customCards = Array.isArray(detail.cards) ? detail.cards : [];
-  const customImageUrl = String(detail.imageUrl || "");
-  const customHeavyUrls = customImageUrl ? customImageUrl.split("|||").filter(Boolean) : [];
   const hasPrecomputedMemo = Boolean(
     customCards.length === 0 &&
     typeof memoRow.w0 === "string" &&
@@ -724,23 +655,15 @@
       `${topic} #${i + 1}`
     ).trim() || `${topic} #${i + 1}`;
     const emoji = String(cItem?.emoji || (useInstantBrowserSeed ? "🧭" : "⏳"));
-    const cardCustomHeavy = customHeavyUrls[i] || customHeavyUrls[0] || "";
-    const defaultBrowserSvg = useInstantBrowserSeed ? buildBrowserPlaceholderSvg() : "";
-    const back = cardCustomHeavy || String(cItem?.svg || defaultBrowserSvg || "");
     cards.push({
       id,
       front,
       emoji,
       hint: runKey,
-      back,
       color
     });
   }
 
-  const cardIdSet = new Set(cards.map((c) => c.id));
-  const staleSetCards = existingSetCards.filter(
-    (c) => c.id && !cardIdSet.has(c.id) && String(c.hint || "").startsWith("run-")
-  );
   const firstCard = cards[0];
   const selectedIdx = 0;
   const selectedCard = firstCard;
@@ -749,7 +672,7 @@
       topic,
       details: String(draft.details ?? ""),
       set_id: setId,
-      run: runKey,
+      run: "",
       category: rawCat,
       locale: loc,
       region: reg,
@@ -799,64 +722,43 @@
     }
   };
   const updates = [sessionUpdate, pressLeaseUpdate];
-
-  pushServerUpdate(updates, {
-    op: "put",
-    entity: "card_set",
-    id: setId,
-    row: {
-      id: setId,
-      name: topic,
-      category: categoryName,
-      locale: Object.entries(locByCode).find(([code, entry]) => /^[a-z]{2}-[A-Z]{2}$/.test(code) && entry[0] === loc)?.[0] || loc,
-      region: reg,
-      count: cards.length,
-      cover_emoji: coverEmoji,
-      details: String(draft.details ?? ""),
-      device: key,
-      ...(meId ? { owner: meId } : {}),
-      audience_key: String(draft.audience_key ?? "diff_kids"),
-      audience: String(draft.audience ?? "")
-    }
-  });
-
-  for (let i = 0; !claim && i < staleSetCards.length; i++) {
-    pushServerUpdate(updates, {
-      op: "delete",
-      entity: "flashcard",
-      id: staleSetCards[i].id
-    });
-  }
-
   for (let i = 0; i < cards.length; i++) {
     const c = cards[i];
-    pushServerUpdate(updates, {
+    updates.push({
       op: "put",
-      entity: "flashcard",
+      entity: "localized_card",
       id: c.id,
       row: {
         id: c.id,
         set_id: setId,
         front: c.front,
-        back: c.back,
-        hint: c.hint,
-        difficulty: "easy",
-        emoji: c.emoji,
-        color: c.color,
-        ...(meId ? { owner: meId } : {})
+        original_front: c.front,
+        emoji: c.emoji
       }
     });
   }
+  if (!claim) updates.push(draftUpdate);
 
-  if (claim) {
-    for (const update of updates) {
-      if (update.op === "put" && ["card_set", "flashcard"].includes(update.entity)) {
-        update.absent = update.row;
-        update.row = { id: update.id };
-      }
-    }
-  }
+  const cardSetRow = {
+    id: setId,
+    name: topic,
+    category: categoryName,
+    locale: Object.entries(locByCode).find(([code, entry]) => /^[a-z]{2}-[A-Z]{2}$/.test(code) && entry[0] === loc)?.[0] || loc,
+    region: reg,
+    count: cards.length,
+    cover_emoji: coverEmoji,
+    details: String(draft.details ?? ""),
+    device: key,
+    ...(meId ? { owner: meId } : {}),
+    audience_key: String(draft.audience_key ?? "diff_kids"),
+    audience: String(draft.audience ?? "")
+  };
+  updates.push(
+    claim
+      ? { op: "put", entity: "card_set", id: setId, row: { id: setId }, absent: cardSetRow }
+      : { op: "put", entity: "card_set", id: setId, row: cardSetRow }
+  );
+
   if (claim) return { updates, then: { type: "complete-create", with: { request: ask.id, form: draftUpdate } } };
-  updates.push(draftUpdate);
   return { updates };
 }

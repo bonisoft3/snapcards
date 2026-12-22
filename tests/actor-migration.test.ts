@@ -2,8 +2,8 @@ import { suite } from "./battery.ts";
 const testCase = suite({ id: "actor-migration", host: "pglite", origin: "authored", worker: { module: import.meta.url, size: 2 } });
 
 import assert from "node:assert/strict";
-import { PGlite } from "npm:@electric-sql/pglite@0.5.17";
-import { browserTier } from "@bonisoft3/mecha/packages/mecha-browser/fence.ts";
+import { edgeDatabase } from "@bonisoft3/mecha/packages/machine-test/workerd.ts";
+import { pljsTier } from "@bonisoft3/mecha/packages/mecha-browser/fence.ts";
 import { applyScripts, digest, recordScripts } from "@bonisoft3/mecha/packages/pglite-workerd/scripts.ts";
 
 testCase("actor lock migration preserves the applied baseline and every live instance record", async () => {
@@ -17,11 +17,11 @@ testCase("actor lock migration preserves the applied baseline and every live ins
   const strict = await Deno.readTextFile(new URL("../migrations/20261129_strict_engines.sql", import.meta.url));
   const sesEngines = await Deno.readTextFile(new URL("../migrations/20261130_ses_engines.sql", import.meta.url));
   const current = await Deno.readTextFile(new URL("../migrations/20261205_cached_engines.sql", import.meta.url));
-  const db = new PGlite();
+  const db = await edgeDatabase();
   try {
     await db.exec(`CREATE ROLE app_user; CREATE ROLE service;
       CREATE TABLE deck_press_seat (id text PRIMARY KEY, instance_id uuid, actor uuid, seat text, revision bigint, phase text, view jsonb);`);
-    await db.exec(browserTier(baseline));
+    await db.exec(pljsTier(baseline));
     const room = "00000000-0000-0000-0000-000000000001";
     const actor = "00000000-0000-0000-0000-000000000002";
     await db.query("INSERT INTO hybrid_deck_press.instance VALUES ($1, 1, 7, '{\"phase\":\"editing\"}')", [room]);

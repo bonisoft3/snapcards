@@ -17,6 +17,7 @@
 {"screen":"card","entity":"PrintConfig"}
 {"screen":"cards","entity":"CardSet"}
 {"screen":"cards","entity":"CardTranslation"}
+{"screen":"cards","entity":"DeckProgress"}
 {"screen":"cards","entity":"DeckStats"}
 {"screen":"cards","entity":"DeckTranslation"}
 {"screen":"cards","entity":"Device"}
@@ -65,6 +66,7 @@
 {"screen":"generate","entity":"PlaySession"}
 {"screen":"generate","entity":"PrintConfig"}
 {"screen":"kids","entity":"Device"}
+{"screen":"memory","entity":"Device"}
 {"screen":"print","entity":"CardSet"}
 {"screen":"print","entity":"CardTranslation"}
 {"screen":"print","entity":"DeckTranslation"}

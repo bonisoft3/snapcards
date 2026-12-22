@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "kind": "row",
+  "name": "CardRedrawMachine",
+  "declaration": {
+    "cortex": {
+      "id": "card_redraw",
+      "sourceEvents": [
+        "facts.redraw"
+      ]
+    },
+    "name": "CardRedrawMachine",
+    "ir": "CardRedrawMachine",
+    "entity": "Flashcard",
+    "field": "redraw",
+    "guards": {},
+    "hatches": [],
+    "initial": "settled",
+    "level": "replicated",
+    "states": {
+      "settled": {
+        "on": {
+          "draw": [
+            {
+              "actions": [
+                {
+                  "effect": [
+                    {
+                      "op": "update",
+                      "table": "card_art",
+                      "values": {
+                        "status": "waiting",
+                        "detail": "",
+                        "description": {
+                          "raw": "NEW.description"
+                        },
+                        "redraws": {
+                          "raw": "redraws + 1"
+                        }
+                      },
+                      "rawWhere": "id = NEW.id || ':3' AND status IN ('drawn', 'failed', 'unknown')"
+                    }
+                  ]
+                }
+              ],
+              "guard": "EXISTS (SELECT 1 FROM card_art a WHERE a.id = NEW.id || ':3' AND a.status IN ('drawn', 'failed', 'unknown'))",
+              "target": "drawing"
+            }
+          ]
+        }
+      },
+      "drawing": {
+        "on": {
+          "settle": [
+            {
+              "target": "settled"
+            }
+          ],
+          "facts.redraw": [
+            {
+              "guard": "cortex_payload->>'status' IN ('drawn', 'failed', 'unknown')",
+              "target": "settled"
+            }
+          ]
+        },
+        "after": {
+          "900000": [
+            {
+              "target": "settled"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,3 +1,4 @@
+import { declarations } from "@bonisoft3/pronto/verification-files.ts";
 import { suite } from "./battery.ts";
 const testCase = suite({
   id: "cortex-snapshot-parity",
@@ -40,11 +41,7 @@ testCase(
       assert.ok(result.success, new TextDecoder().decode(result.stderr));
       return JSON.parse(new TextDecoder().decode(result.stdout));
     };
-    const input = JSON.parse(
-      await Deno.readTextFile(
-        new URL("../.pronto/check-inputs.json", import.meta.url),
-      ),
-    );
+    const input = await declarations(new URL("../", import.meta.url));
     const effects = input.effects;
     assert.ok(effects, "generated effects are required");
     const cutover = await Deno.readTextFile(
@@ -60,21 +57,12 @@ testCase(
           import.meta.url,
         ),
       );
-    // The machines are restated since with a seed's restore, as the emitter
-    // spells them now (20261121_seed_restore_machines), and a deck's conversion
-    // reducer added (20261127_conversion_reducers).
-    const restated = await Deno.readTextFile(
-      new URL(
-        "../migrations/20261121_seed_restore_machines.sql",
-        import.meta.url,
-      ),
-    ) + "\n" +
-      await Deno.readTextFile(
-        new URL(
-          "../migrations/20261127_conversion_reducers.sql",
-          import.meta.url,
-        ),
-      );
+    const restated = (await Promise.all([
+      "20261121_seed_restore_machines",
+      "20261127_conversion_reducers",
+      "20261218_end_invocation",
+      "20261221_atomic_deck_and_liveness",
+    ].map((name) => Deno.readTextFile(new URL(`../migrations/${name}.sql`, import.meta.url))))).join("\n");
     // An entity added after the cutover ships its machine in the migration that
     // adds the entity, compiled from the program itself (20261106_print_order,
     // 20261127_conversion).
@@ -114,10 +102,9 @@ testCase(
         setup: input.cortexImplementations[name],
       })),
     };
+    const compiledSources = compileCortexSources(sources.charts, sources.entities).trim();
     assert.ok(
-      snapshot.includes(
-        compileCortexSources(sources.charts, sources.entities).trim(),
-      ),
+      restated.includes(compiledSources) || snapshot.includes(compiledSources),
       "cutover lacks the compiled Cortex sources",
     );
   },

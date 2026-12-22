@@ -7,7 +7,7 @@ import {
 	type CortexReport,
 } from "./cortex-battery.ts";
 import { type CortexCase, scenarios } from "./cortex-cases.ts";
-import { type CortexPlanOptions, planCortexCases } from "./cortex-planning.ts";
+import { type CortexPlanOptions, planCortexCases } from "@bonisoft3/mecha/packages/machine-test/cortex-planning.ts";
 import { reconcileCortexPlan } from "./cortex-report.ts";
 
 export async function createCortexPool(options: {

@@ -24,16 +24,4 @@ code: state: migrations: "20261028_bounded_effect_jobs": operations: [{sql: up: 
 
 // Extends pronto.#Platforms.flags with mecha-edge's external imports (pglite-icu-full,
 // graphile-worker) for tests that exercise the edge cluster or PGlite migrations.
-_batteryPlatforms: pronto.#Platforms.check
-
-_battery: pronto.#Platforms.battery & {configs: ["$pronto deno.json", "$mecha services compute deno.json", "$mecha packages mecha-edge deno.json", "$mecha packages mecha-browser cluster.deno.json", "$mecha packages machine-test deno.json", "checkout-ui deno.json", "commerce deno.json", "tests deno.json"]}
-_batteryImports: _battery.imports
-_platformFlags:  _battery.flags
-
-loop: surface: checks: "effect-queue": {
-	verb: "test"
-	cmds: [
-		"\(pronto.#Platforms.rule); deno test \(_platformFlags) --allow-read --allow-env --allow-sys=homedir --allow-run=cue tests/generation-recovery.test.js tests/cortex-snapshot-parity.test.ts tests/legacy-generation.test.js",
-	]
-	note: "browser generation recovery and snapshot parity retain their authored checks"
-}
+_battery: pronto.#Battery & {configs: ["$pronto deno.json", "$mecha services compute deno.json", "$mecha packages mecha-edge deno.json", "$mecha packages mecha-browser cluster.deno.json", "$mecha packages machine-test deno.json", "checkout-ui deno.json", "commerce deno.json", "tests deno.json"]}

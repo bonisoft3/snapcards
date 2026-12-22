@@ -329,7 +329,7 @@
     </dialog>
 
     <!-- Level 1 data-live="print_config" -->
-    <div class="print-container" data-live="print_config" data-filter="id=eq.config" data-reads="print_config,card_set" data-read-flashcard="flashcard?set_id=eq.{set_id}" data-read-card_translation="card_translation?set_id=eq.{set_id}" data-cortex="printRows" data-machine-ref="settings" data-set-id="{set_id}" data-vendor="{vendor}" data-stock="{stock}" data-orientation="{orientation}">
+    <div class="print-container" data-live="print_config" data-filter="id=eq.config" data-reads="print_config,card_set" data-read-flashcard="flashcard?set_id=eq.{set_id}" data-read-card_translation="card_translation?set_id=eq.{set_id}" data-cortex="printRows" data-machine-ref="settings" data-set-id="{set_id}" data-vendor="{vendor}" data-stock="{stock}" data-orientation="{orientation}" data-game="{game}" data-pairs="{pairs}" data-backs="{backs}">
       <!-- Vendor first: it decides which of the rest are the reader's to choose. -->
       <section class="print-controls-section">
       <div class="controls-header">
@@ -346,6 +346,34 @@
           <button type="button" id="btn-print-vendor" class="btn btn-outline control-btn">
             <span class="btn-val" data-text="{msg[vendor]}"></span>
             <span class="btn-spec" data-vendor-spec="{vendor}" data-label-home="{msg.spec_print_at_home}" data-label-shop="{msg.spec_print_shop}" data-label-prodigi="{msg.spec_prodigi}"></span>
+          </button>
+        </div>
+
+        <div class="control-box ctl-game">
+          <span class="control-label" data-text="{msg.game_label}"></span>
+          <div class="btn btn-outline control-btn vendor-cards" role="group" aria-disabled="true">
+            <span class="btn-val" data-text="{msg.game_cards}"></span>
+            <span class="btn-spec" data-text="{msg.game_locked}"></span>
+          </div>
+          <button type="button" id="btn-print-game" class="btn btn-outline control-btn vendor-home">
+            <span class="btn-val" data-game-spec="{game}" data-label-cards="{msg.game_cards}" data-label-memory="{msg.game_memory}"></span>
+            <span class="btn-spec" data-game-spec="{game}" data-label-cards="{msg.spec_game_cards}" data-label-memory="{msg.spec_game_memory}"></span>
+          </button>
+        </div>
+
+        <div class="control-box ctl-pairs vendor-home game-memory">
+          <span class="control-label" data-text="{msg.pairs_label}"></span>
+          <button type="button" id="btn-print-pairs" class="btn btn-outline control-btn">
+            <span class="btn-val" data-pairs-spec="{pairs}" data-label-word="{msg.pairs_word}" data-label-picture="{msg.pairs_picture}"></span>
+            <span class="btn-spec" data-pairs-spec="{pairs}" data-label-word="{msg.spec_pairs_word}" data-label-picture="{msg.spec_pairs_picture}"></span>
+          </button>
+        </div>
+
+        <div class="control-box ctl-backs vendor-home game-memory">
+          <span class="control-label" data-text="{msg.backs_label}"></span>
+          <button type="button" id="btn-print-backs" class="btn btn-outline control-btn">
+            <span class="btn-val" data-backs-spec="{backs}" data-label-no="{msg.backs_no}" data-label-yes="{msg.backs_yes}"></span>
+            <span class="btn-spec" data-backs-spec="{backs}" data-label-no="{msg.spec_backs_no}" data-label-yes="{msg.spec_backs_yes}"></span>
           </button>
         </div>
 
@@ -388,13 +416,15 @@
             <span class="btn-spec" data-text="{msg.postcard_size_a6}"></span>
           </div>
           <button type="button" id="btn-print-size" class="btn btn-outline control-btn vendor-home">
-            <span class="btn-val" data-text="{msg[card_size]}"></span>
-            <span class="btn-spec" data-card-spec="{card_size}" data-label-standard="{msg.spec_standard}" data-label-mini="{msg.spec_mini}" data-label-jumbo="{msg.spec_jumbo}" data-label-poster="{msg.spec_poster}"></span>
+            <span class="btn-val game-cards" data-text="{msg[card_size]}"></span>
+            <span class="btn-spec game-cards" data-card-spec="{card_size}" data-label-standard="{msg.spec_standard}" data-label-mini="{msg.spec_mini}" data-label-jumbo="{msg.spec_jumbo}" data-label-poster="{msg.spec_poster}"></span>
+            <span class="btn-val game-memory" data-card-spec="{card_size}" data-label-standard="{msg.tiles_standard}" data-label-mini="{msg.tiles_mini}" data-label-jumbo="{msg.tiles_jumbo}" data-label-poster="{msg.tiles_poster}"></span>
+            <span class="btn-spec game-memory" data-card-spec="{card_size}" data-label-standard="{msg.spec_tiles_standard}" data-label-mini="{msg.spec_tiles_mini}" data-label-jumbo="{msg.spec_tiles_jumbo}" data-label-poster="{msg.spec_tiles_poster}"></span>
           </button>
         </div>
 
         <!-- 4. Print Mode (Fold / Two-Sided Horizontal Flip / Two-Sided Vertical Flip) -->
-        <div class="control-box ctl-mode">
+        <div class="control-box ctl-mode game-cards">
           <span class="control-label" data-text="{msg.print_mode_label}"></span>
           <div class="btn btn-outline control-btn vendor-prodigi" role="group" aria-disabled="true">
             <span class="btn-val" data-text="{msg.postcard_sides}"></span>
@@ -460,8 +490,10 @@
         <div class="preview-badge-group vendor-home">
           <span class="sheet-spec-badge" data-text="{msg[paper]}"></span>
           <span class="sheet-spec-badge" data-text="{msg[orientation]}"></span>
-          <span class="sheet-spec-badge" data-text="{msg[card_size]}"></span>
-          <span class="sheet-spec-badge" data-text="{msg[layout]}"></span>
+          <span class="sheet-spec-badge game-cards" data-text="{msg[card_size]}"></span>
+          <span class="sheet-spec-badge game-cards" data-text="{msg[layout]}"></span>
+          <span class="sheet-spec-badge game-memory" data-text="{msg.game_memory}"></span>
+          <span class="sheet-spec-badge game-memory" data-card-spec="{card_size}" data-label-standard="{msg.tiles_standard}" data-label-mini="{msg.tiles_mini}" data-label-jumbo="{msg.tiles_jumbo}" data-label-poster="{msg.tiles_poster}"></span>
         </div>
         <div class="preview-badge-group vendor-shop">
           <span class="sheet-spec-badge" data-text="{msg.shop_size}"></span>
@@ -478,11 +510,11 @@
       </div>
 
       <div class="postcard-preview vendor-cards">
-        <div class="postcards" data-live="localized_card" data-filter="set_id=eq.{set_id}" data-order="id.asc">
+        <div class="postcards" data-live="localized_card" data-filter="set_id=eq.{set_id}" data-order="id.asc" data-exit-motion="none">
           <template data-item>
             <div class="postcard-pair">
               <figure class="postcard-side">
-                <div class="postcard-bleed"><div class="postcard-trim"><div class="postcard-art print-card-illustration" data-live="flashcard" data-filter="id=eq.{id}">
+                <div class="postcard-bleed"><div class="postcard-trim"><div class="postcard-art print-card-illustration" data-live="flashcard" data-filter="set_id=eq.{set_id}&amp;id=eq.{id}">
                   <template data-item><img class="card-illustration-img" src="{back}" alt="" /></template>
                 </div></div></div>
                 <figcaption data-side="{msg.postcard_front}"></figcaption>
@@ -505,7 +537,7 @@
         </div>
       </div>
 
-      <div class="print-sheet-preview vendor-home" data-paper="{paper}" data-orientation="{orientation}" data-card-size="{card_size}" data-layout="{layout}" data-is-fold="{layout}" data-lines="{cut_lines}">
+      <div class="print-sheet-preview vendor-home" data-paper="{paper}" data-orientation="{orientation}" data-card-size="{card_size}" data-layout="{layout}" data-is-fold="{layout}" data-lines="{cut_lines}" data-game="{game}" data-pairs="{pairs}" data-backs="{backs}">
         <!-- Sheet 1: Fold Mode Sheet OR Two-Sided Front Sheet (Illustrations Only) -->
         <div class="sheet-paper sheet-paper-primary">
           <div class="sheet-masthead">
@@ -513,7 +545,7 @@
             <span class="sheet-archival-serial" data-text="{msg.sheet_serial_label}"></span>
           </div>
 
-          <div class="sheet-grid" data-live="localized_card" data-filter="set_id=eq.{set_id}" data-order="id.asc">
+          <div class="sheet-grid" data-live="localized_card" data-filter="set_id=eq.{set_id}" data-order="id.asc" data-exit-motion="none">
             <template data-item>
               <div class="print-card-cell" data-cut-sheet="{msg.cut_sheet}" data-cut-page="{msg.cut_page}" data-cut-next="{msg.cut_next}">
                 <div class="print-card" data-id="{id}" data-set-id="{set_id}" data-front="{front}" data-emoji="{emoji}">
@@ -524,7 +556,7 @@
 
                   <!-- Front Half: Illustration Image Only -->
                   <div class="print-card-front-half">
-                    <div class="print-card-illustration" data-live="flashcard" data-filter="id=eq.{id}">
+                    <div class="print-card-illustration" data-live="flashcard" data-filter="set_id=eq.{set_id}&amp;id=eq.{id}">
                       <template data-item><img class="card-illustration-img" src="{back}" alt="" /></template>
                     </div>
                   </div>
@@ -549,6 +581,46 @@
           </div>
         </div>
 
+        <!-- Memory game: each card becomes two tiles, its picture and its partner. -->
+        <div class="sheet-paper sheet-paper-memory">
+          <div class="sheet-masthead">
+            <span class="sheet-archival-seal" data-text="{msg.memory_sheet_header}"></span>
+            <span class="sheet-archival-serial" data-text="{msg.memory_sheet_rules}"></span>
+          </div>
+          <div class="memory-grid" data-live="localized_card" data-filter="set_id=eq.{set_id}" data-order="id.asc" data-exit-motion="none">
+            <template data-item>
+              <div class="memory-pair">
+                <div class="memory-tile memory-tile-picture">
+                  <div class="memory-art" data-live="flashcard" data-filter="set_id=eq.{set_id}&amp;id=eq.{id}">
+                    <template data-item><img class="memory-img" src="{back}" alt="" /></template>
+                  </div>
+                </div>
+                <div class="memory-tile memory-tile-partner">
+                  <div class="memory-art memory-partner-picture" data-live="flashcard" data-filter="set_id=eq.{set_id}&amp;id=eq.{id}">
+                    <template data-item><img class="memory-img" src="{back}" alt="" /></template>
+                  </div>
+                  <span class="memory-word" data-text="{front}"></span>
+                </div>
+              </div>
+            </template>
+          </div>
+          <div class="sheet-foot">
+            <span class="sheet-trim-guide" data-text="{msg.memory_sheet_footer}"></span>
+          </div>
+        </div>
+
+        <!-- The same back on every tile, printed on the other side, so no tile shows through. -->
+        <div class="sheet-paper sheet-paper-memory-back">
+          <div class="sheet-masthead">
+            <span class="sheet-archival-seal" data-text="{msg.memory_back_header}"></span>
+            <span class="sheet-archival-serial" data-text="{msg.memory_back_sub}"></span>
+          </div>
+          <div class="memory-back-pattern" aria-hidden="true"></div>
+          <div class="sheet-foot">
+            <span class="sheet-trim-guide" data-text="{msg.memory_back_footer}"></span>
+          </div>
+        </div>
+
         <!-- Sheet 2: Two-Sided Mirrored Back Sheet (Declaratively rendered in duplex_h / duplex_v modes) -->
         <div class="sheet-paper sheet-paper-duplex-back">
           <div class="sheet-masthead duplex-masthead">
@@ -556,7 +628,7 @@
             <span class="sheet-archival-serial" data-text="{msg.duplex_back_sheet_sub}"></span>
           </div>
 
-          <div class="sheet-grid duplex-back-grid" data-live="localized_card" data-filter="set_id=eq.{set_id}" data-order="id.asc">
+          <div class="sheet-grid duplex-back-grid" data-live="localized_card" data-filter="set_id=eq.{set_id}" data-order="id.asc" data-exit-motion="none">
             <template data-item>
               <div class="print-card-cell duplex-back-cell">
                 <div class="print-card duplex-back-card" data-id="{id}" data-front="{front}">

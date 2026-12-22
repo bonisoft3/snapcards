@@ -1,0 +1,94 @@
+{
+  "version": 1,
+  "kind": "cortex",
+  "name": "CardRedrawMachine",
+  "config": {
+    "id": "card_redraw",
+    "initial": "settled",
+    "invoke": {
+      "src": "artFacts"
+    },
+    "meta": {
+      "entity": "Flashcard",
+      "field": "redraw",
+      "host": "mecha",
+      "migration": "019_deck_advance.sql",
+      "function": "snapcards_advance_decks",
+      "watch": [
+        "CardSet",
+        "Flashcard",
+        "GenerationDraft",
+        "CardArt",
+        "DeckLevel",
+        "CardTranslation",
+        "DeckTranslation"
+      ]
+    },
+    "states": {
+      "settled": {
+        "tags": [
+          "settled"
+        ],
+        "on": {
+          "draw": {
+            "target": "drawing",
+            "guard": "canDraw",
+            "actions": "draw"
+          }
+        }
+      },
+      "drawing": {
+        "on": {
+          "settle": "settled",
+          "facts.redraw": {
+            "target": "settled",
+            "guard": "settled"
+          }
+        },
+        "after": {
+          "900000": "settled"
+        }
+      }
+    }
+  },
+  "setup": {
+    "actors": {
+      "artFacts": {
+        "via": "query",
+        "event": "facts.redraw",
+        "select": "SELECT a.card_id AS key, 'facts.redraw' AS event, jsonb_build_object('status', a.status) AS payload FROM card_art a WHERE a.level = 3"
+      }
+    },
+    "guards": {
+      "canDraw": {
+        "sql": "EXISTS (SELECT 1 FROM card_art a WHERE a.id = NEW.id || ':3' AND a.status IN ('drawn', 'failed', 'unknown'))"
+      },
+      "settled": {
+        "sql": "cortex_payload->>'status' IN ('drawn', 'failed', 'unknown')"
+      }
+    },
+    "actions": {
+      "draw": [
+        {
+          "effect": [
+            {
+              "op": "update",
+              "table": "card_art",
+              "values": {
+                "status": "waiting",
+                "detail": "",
+                "description": {
+                  "raw": "NEW.description"
+                },
+                "redraws": {
+                  "raw": "redraws + 1"
+                }
+              },
+              "rawWhere": "id = NEW.id || ':3' AND status IN ('drawn', 'failed', 'unknown')"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

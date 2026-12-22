@@ -226,7 +226,8 @@
 }
 /* The shelf is the address (data-author-filter="{param.shelf}") */
 .library-shell[data-author-filter="mine"] .featured-hero,
-.library-shell[data-author-filter="mine"] .card-set-item:not(:has(.owned-deck)) {
+.library-shell[data-author-filter="mine"] .card-set-item:not(:has(.owned-deck)),
+.card-set-item:not(:has(.owned-deck)):has(.deck-progress-state:not([data-run="run-0"])[data-progress="drafting"], .deck-progress-state:not([data-run="run-0"])[data-progress="failed"]) {
   display: none !important;
 }
 .screen:has(#cat-animals:checked) .card-set-item:not([data-category*="Animals"]):not([data-category*="animals"]):not([data-category*="Fauna"]):not([data-category*="Animais"]):not([data-category*="Biology"]):not([data-category*="Biologia"]):not([data-category*="Biología"]):not([data-category*="Nature"]):not([data-category*="Natur"]):not([data-category*="בעלי חיים"]):not([data-category*="ביולוגיה"]):not([data-category*="טבע"]):not([data-category*="动物"]):not([data-category*="生物"]):not([data-category*="自然"]) {
@@ -1056,3 +1057,17 @@
     gap: var(--size-4) !important;
   }
 }
+/* The memory game is a way to print the same deck: a quiet link under its two buttons. */
+.btn-memory {
+  grid-column: 1 / -1;
+  order: 4;
+  justify-self: start;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  font-size: var(--type-caption);
+  font-weight: 700;
+  color: var(--snapcards-accent);
+  text-underline-offset: 3px;
+}
+.btn-memory::before { content: "🃏 "; white-space: pre; }

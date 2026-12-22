@@ -3394,7 +3394,6 @@ export default function mount(
       renderReceipt();
     }, { signal });
   }
-  // Print shop: a file to carry away, through one print dialog, with no order.
   const shopStatus = screen.querySelector<HTMLElement>("#print-shop-status")!;
   const shopDownload = screen.querySelector<HTMLButtonElement>(
     "#btn-shop-download",

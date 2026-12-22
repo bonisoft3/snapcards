@@ -6,7 +6,7 @@
 // mail's promise; a file the plane cannot give back only loses the attachment.
 async function printFile(input, sink) {
   try {
-    return { content: await sink.blob(input.print_file) };
+    return { content: await (await sink.blob(input.print_file)).bytes() };
   } catch (e) {
     return { unread: e.message };
   }

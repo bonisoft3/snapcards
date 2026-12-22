@@ -363,6 +363,66 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="{{$o}}/kids"/>
   </url>
   <url>
+    <loc>{{$o}}/en/memory</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="{{$o}}/en/memory"/>
+    <xhtml:link rel="alternate" hreflang="es" href="{{$o}}/es/memory"/>
+    <xhtml:link rel="alternate" hreflang="he" href="{{$o}}/he/memory"/>
+    <xhtml:link rel="alternate" hreflang="hi" href="{{$o}}/hi/memory"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="{{$o}}/memory"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="{{$o}}/zh/memory"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="{{$o}}/memory"/>
+  </url>
+  <url>
+    <loc>{{$o}}/es/memory</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="{{$o}}/en/memory"/>
+    <xhtml:link rel="alternate" hreflang="es" href="{{$o}}/es/memory"/>
+    <xhtml:link rel="alternate" hreflang="he" href="{{$o}}/he/memory"/>
+    <xhtml:link rel="alternate" hreflang="hi" href="{{$o}}/hi/memory"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="{{$o}}/memory"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="{{$o}}/zh/memory"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="{{$o}}/memory"/>
+  </url>
+  <url>
+    <loc>{{$o}}/he/memory</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="{{$o}}/en/memory"/>
+    <xhtml:link rel="alternate" hreflang="es" href="{{$o}}/es/memory"/>
+    <xhtml:link rel="alternate" hreflang="he" href="{{$o}}/he/memory"/>
+    <xhtml:link rel="alternate" hreflang="hi" href="{{$o}}/hi/memory"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="{{$o}}/memory"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="{{$o}}/zh/memory"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="{{$o}}/memory"/>
+  </url>
+  <url>
+    <loc>{{$o}}/hi/memory</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="{{$o}}/en/memory"/>
+    <xhtml:link rel="alternate" hreflang="es" href="{{$o}}/es/memory"/>
+    <xhtml:link rel="alternate" hreflang="he" href="{{$o}}/he/memory"/>
+    <xhtml:link rel="alternate" hreflang="hi" href="{{$o}}/hi/memory"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="{{$o}}/memory"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="{{$o}}/zh/memory"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="{{$o}}/memory"/>
+  </url>
+  <url>
+    <loc>{{$o}}/memory</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="{{$o}}/en/memory"/>
+    <xhtml:link rel="alternate" hreflang="es" href="{{$o}}/es/memory"/>
+    <xhtml:link rel="alternate" hreflang="he" href="{{$o}}/he/memory"/>
+    <xhtml:link rel="alternate" hreflang="hi" href="{{$o}}/hi/memory"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="{{$o}}/memory"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="{{$o}}/zh/memory"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="{{$o}}/memory"/>
+  </url>
+  <url>
+    <loc>{{$o}}/zh/memory</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="{{$o}}/en/memory"/>
+    <xhtml:link rel="alternate" hreflang="es" href="{{$o}}/es/memory"/>
+    <xhtml:link rel="alternate" hreflang="he" href="{{$o}}/he/memory"/>
+    <xhtml:link rel="alternate" hreflang="hi" href="{{$o}}/hi/memory"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="{{$o}}/memory"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="{{$o}}/zh/memory"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="{{$o}}/memory"/>
+  </url>
+  <url>
     <loc>{{$o}}/en/printed</loc>
     <xhtml:link rel="alternate" hreflang="en" href="{{$o}}/en/printed"/>
     <xhtml:link rel="alternate" hreflang="es" href="{{$o}}/es/printed"/>

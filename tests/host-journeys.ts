@@ -5,6 +5,8 @@
 // the planned host battery covers what a test machine can declare.
 
 import { type Browser, chromium, type Page } from "playwright";
+import { until as waitForBrowser } from "@bonisoft3/omnishell/test/browser-wait.ts";
+import { waitForOracle } from "./host-browser-oracles.ts";
 import pg from "npm:pg@8.16.3";
 import { DuckDBInstance } from "npm:@duckdb/node-api@1.5.6-r.1";
 import {
@@ -209,7 +211,7 @@ async function generateDeck(
 	await page.locator("#draft-loc-pt").click();
 	await waitForPronto(page);
 	await page.locator("#btn-create").click();
-	const handle = await page.waitForFunction((title) => {
+	const setId = await waitForBrowser(page, () => page.evaluate((title) => {
 		const id = document.querySelector("#preview-card-container")
 			?.getAttribute("data-set-id") ?? "";
 		if (
@@ -220,17 +222,11 @@ async function generateDeck(
 			`.gen-job-row[data-set-id="${id}"] .gen-job-name`,
 		)?.textContent?.trim();
 		return name === title ? id : false;
-	}, title, { timeout: 15000 });
-	const setId = await handle.jsonValue() as string;
-	await page.waitForFunction((id) => {
-		const row = document.querySelector(
-			`#generation-jobs-list .gen-job-row[data-set-id="${id}"]`,
-		);
-		return Boolean(
-			row?.querySelector('.deck-level-state[data-level="3"]') &&
-				!row.querySelector('.deck-level-state[data-state="running"]'),
-		);
-	}, setId, { timeout: 120000 });
+	}, title), { label: "generated deck", timeout: 15_000 });
+	await waitForOracle(page, {
+		oracle: "generation-settled",
+		params: { selector: `#generation-jobs-list .gen-job-row[data-set-id="${setId}"]` },
+	});
 	await waitForPronto(page);
 	return setId;
 }
@@ -243,13 +239,13 @@ async function chooseProdigi(page: Page) {
 		);
 		if (before === "prodigi") return;
 		await page.locator("#btn-print-vendor").click();
-		await page.waitForFunction(
+		await waitForBrowser(page, () => page.evaluate(
 			(was) =>
 				document.querySelector(".print-container")?.getAttribute(
 					"data-vendor",
 				) !== was,
 			before,
-		);
+		), { label: "vendor change" });
 	}
 	throw new Error("The vendor control never reached prodigi");
 }
@@ -269,13 +265,7 @@ async function paidOrder(page: Page, appUrl: string): Promise<string> {
 	await waitForPronto(page);
 	const deck = "09440a66-ff6f-494a-39c9-60e67740a0a3";
 	await page.locator(`.deck-picker-card[data-id="${deck}"]`).click();
-	await page.waitForFunction(
-		(id) =>
-			document.querySelector(".print-container")?.getAttribute(
-				"data-set-id",
-			) === id,
-		deck,
-	);
+	await waitForOracle(page, { oracle: "print-deck", params: { deck } });
 	await chooseProdigi(page);
 	await page.locator('[data-screen="print"][data-commerce-mode="live"]')
 		.waitFor({ state: "attached", timeout: 15000 });

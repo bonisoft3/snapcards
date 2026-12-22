@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
-import { browserOracle } from "./host-browser-oracles.ts";
+import { browserOracle, oracleTimeout, waitForOracle } from "./host-browser-oracles.ts";
 Deno.test("browser oracles reject missing evidence and detect invalid redraw and generation states", async () => {
 	const browser = await chromium.launch();
 	try {
@@ -112,6 +112,33 @@ Deno.test("browser oracles reject missing evidence and detect invalid redraw and
 			await observe("redraw", { selector: "form", value: "failed" }),
 			true,
 		);
+		// The selected ID can change before the previous deck leaves the sheet.
+		await page.setContent(`
+			<div class="print-container" data-set-id="ocean"></div>
+			<button class="deck-picker-card" data-id="ocean"><span class="meta-tag"><b>1</b></span></button>
+			<div class="sheet-paper-primary"><div class="print-card" data-set-id="fruit">
+				<div class="print-card-illustration"><img src="fruit"></div>
+			</div></div>`);
+		const printable = () => observe("print-deck", { deck: "ocean" });
+		assert.equal(await printable(), false);
+		await page.evaluate(() => {
+			document.querySelector(".print-card")!.setAttribute("data-set-id", "ocean");
+			document.querySelector("img")!.setAttribute("src", "{back}");
+		});
+		assert.equal(await printable(), false);
+		const deck = waitForOracle(page, { oracle: "print-deck", params: { deck: "ocean" } });
+		await page.locator("img").evaluate((image) => image.setAttribute("src", "whale"));
+		await deck;
+		assert.equal(await printable(), true);
+		// Checkout reads every cell, including any inert exit left by the previous deck.
+		await page.locator(".sheet-paper-primary").evaluate((sheet) =>
+			sheet.insertAdjacentHTML("beforeend", '<div data-exit inert><div class="print-card" data-set-id="fruit"></div></div>')
+		);
+		assert.equal(await printable(), false);
+		await page.locator("[data-exit]").evaluate((cell) => cell.remove());
+		assert.equal(await printable(), true);
+		await page.locator(".meta-tag b").evaluate((count) => count.textContent = "2");
+		assert.equal(await printable(), false);
 		await page.route(
 			"http://oracle.test/**",
 			(route) =>
@@ -138,4 +165,11 @@ Deno.test("browser oracles reject missing evidence and detect invalid redraw and
 	} finally {
 		await browser.close();
 	}
+});
+
+Deno.test("only generation settlement uses the deck generation deadline", () => {
+	assert.deepEqual(
+		["generated-deck", "generation-settled", "generation-ready", "visible"].map(oracleTimeout),
+		[30_000, 120_000, 30_000, 30_000],
+	);
 });

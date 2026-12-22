@@ -10,8 +10,8 @@ oracle. Generated arrow coverage never replaces that oracle.
 Checks are organized across standard `lint`, `test`, and `integrate` verbs rather than custom verbs:
 
 - `./saytw lint` runs read-only static checks with no runtime I/O, including `test-lint` (`deno lint` on the test infrastructure helpers).
-- `./saytw test` runs fast, offline, deterministic checks with no `--allow-net` and no `--allow-write` (`unit`, `card-art`, `effect-queue`, `mechaCoverage`, the 13-case Cortex risk portfolio `cortex-coverage`, and the retained authored suites `managed-authored`).
-- `./saytw integrate` adds loopback-network, shared-directory report output (`BATTERY_REPORT_DIR=.pronto/development/batteries`), Docker, and extended suites: `geocoder-battery` (loopback `127.0.0.1`), `cortex-catalog` (the full 135-case Cortex catalog), `cortex-framework` (shared Mecha/Pronto/Snapcards framework validation), `mechaSqlCoverage` (`tests/mecha-coverage.integration.test.ts` on PGlite plus `check-sql.ts --native --replay` on Docker PostgreSQL + PLV8), `native-upgrade-battery`, and the cluster/Chromium checks (`./saytw integrate@host` runs the host `process-compose` suites).
+- `./saytw test` runs offline checks including `mechaLocalCoverage` on PGlite and `screenGuardBoundaries` in Linkedom, alongside `unit`, `card-art`, `effect-queue`, `mechaCoverage`, the Cortex risk portfolio `cortex-coverage`, and the retained authored suites `managed-authored`.
+- `./saytw integrate` adds loopback-network, shared-directory report output (`BATTERY_REPORT_DIR=.pronto/development/batteries`), Docker, and extended suites: `geocoder-battery` (loopback `127.0.0.1`), `cortex-catalog` (the full 135-case Cortex catalog), `cortex-framework` (shared Mecha/Pronto/Snapcards framework validation), `check-mecha-native` on the cluster’s PostgreSQL, `native-upgrade-battery`, and the cluster/Chromium checks (`./saytw integrate@host` runs the host `process-compose` suites).
 
 `PRONTO_HOST_PROFILE=isolated` selects the separate host-check roster, but still uses planned acceptance. The active driver has no legacy branch: `tests/acceptance.ts` runs the planned host machines, then `tests/host-journeys.ts`, the authored journeys over the stack's shared services (the operator's database, the lake, the ads simulators) that no test machine can declare. Journeys are opaque callbacks, so they run every time; their report is `acceptance-journeys`, beside the machines' `acceptance`. `CASE_FILTER` naming a journey runs that journey alone. `tests/reference/acceptance.ts` preserves independent old journeys, including checks not covered by the default portfolio; it is not imported by that driver. Historical timing comparisons use the pinned `origin/main` revision, not this reference copy.
 
@@ -19,7 +19,12 @@ Mecha runs its own framework roster (`packages/machine-test/framework.json`) und
 
 When `BATTERY_REPORT_DIR` (or an explicit runner directory) is set, reports live in `.pronto/development/batteries/`. They retain case histories, obligations, evidence, failures, skipped cases, and advisory timing. `CASE_FILTER` scopes required obligations and marks the remainder skipped; such a report is not full-suite coverage. Missing capabilities fail their check rather than becoming passing coverage.
 
-The fast Cortex portfolio (`cortex-fast.test.ts`) is a required, risk-selected subset of the complete Cortex catalog. It executes thirteen authored histories with zero generated allowance and an in-memory root image; omitted catalog cases remain listed in its report. The extended 135-case catalog (`cortex-coverage.test.ts`) runs under `./saytw integrate` (`cortex-catalog`). The portfolio is a defect-detection choice, not a claim of equivalence to the full catalog or legacy suite.
+The fast Cortex portfolio (`cortex-fast.test.ts`) requires all authored
+Cortex cases and the named risks. The generated allowance buys additional
+cases. The extended catalog runs under `./saytw integrate` (`cortex-catalog`).
+[[../tests/machine-scenarios.json]] exercises the shared reducer, SQL and
+mounted screen runners. [[../tests/test-paths.json]] records the framework
+tests that need direct control over the test infrastructure.
 
 ## Cortex coverage and planning
 

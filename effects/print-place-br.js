@@ -154,8 +154,8 @@ export async function issue(input, sink, secrets) {
   if (!spec) return { failed: { status: "invalid_stock" } };
 
   const [coverBytes, bookBytes] = await Promise.all([
-    sink.blob(input.cover_file),
-    sink.blob(input.print_file),
+    sink.blob(input.cover_file).then((b) => b.bytes()),
+    sink.blob(input.print_file).then((b) => b.bytes()),
   ]);
   const { phone = "", email = "" } = input.delivery?.contact ?? {};
   const customerEmail = email || input.email || "davi@davi.eng.br";

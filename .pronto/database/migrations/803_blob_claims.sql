@@ -9,8 +9,10 @@ REVOKE ALL ON SCHEMA blob_plane FROM PUBLIC;
 CREATE TABLE IF NOT EXISTS blob_plane.claim (
   key text PRIMARY KEY,
   owner uuid NOT NULL,
-  claimed_at timestamptz NOT NULL DEFAULT now()
+  claimed_at timestamptz NOT NULL DEFAULT now(),
+  attached_at timestamptz
 );
+ALTER TABLE blob_plane.claim ADD COLUMN IF NOT EXISTS attached_at timestamptz;
 CREATE INDEX IF NOT EXISTS blob_claim_recent ON blob_plane.claim (claimed_at);
 CREATE INDEX IF NOT EXISTS blob_claim_owner ON blob_plane.claim (owner, claimed_at);
 CREATE OR REPLACE FUNCTION blob_plane.claim_key(who uuid, wanted text) RETURNS void
@@ -19,13 +21,17 @@ SECURITY DEFINER
 SET search_path = public, pg_catalog AS $$
 DECLARE
   holder uuid;
+  attached timestamptz;
 BEGIN
   IF who IS NULL THEN RAISE EXCEPTION 'a claim needs a session' USING ERRCODE = 'PT401'; END IF;
   IF wanted IS NULL OR wanted !~ '^[A-Za-z0-9-]{1,128}\.[a-z0-9]{1,12}$' THEN
     RAISE EXCEPTION 'not a blob key' USING ERRCODE = 'PT400';
   END IF;
   PERFORM pg_advisory_xact_lock(hashtext('blob_plane.claim'));
-  SELECT owner INTO holder FROM blob_plane.claim WHERE key = wanted;
+  SELECT owner, attached_at INTO holder, attached FROM blob_plane.claim WHERE key = wanted;
+  IF holder = who AND attached IS NOT NULL THEN
+    RAISE EXCEPTION 'claim % is already attached', wanted USING ERRCODE = 'PT409';
+  END IF;
   IF holder = who THEN RETURN; END IF;
   IF FOUND THEN RAISE EXCEPTION 'another claim holds %', wanted USING ERRCODE = 'PT409'; END IF;
   IF (SELECT count(*) FROM blob_plane.claim WHERE claimed_at > now() - interval '1 day') >= 100000
@@ -38,9 +44,29 @@ CREATE OR REPLACE FUNCTION blob_plane.may_write(who uuid, wanted text) RETURNS b
 LANGUAGE sql STABLE
 SECURITY DEFINER
 SET search_path = public, pg_catalog AS $$
-  SELECT who IS NOT NULL AND EXISTS (SELECT 1 FROM blob_plane.claim WHERE key = wanted AND owner = who)
+  SELECT who IS NOT NULL AND EXISTS (SELECT 1 FROM blob_plane.claim WHERE key = wanted AND owner = who AND attached_at IS NULL)
 $$;
-REVOKE ALL ON FUNCTION blob_plane.claim_key(uuid, text), blob_plane.may_write(uuid, text) FROM PUBLIC;
+CREATE OR REPLACE FUNCTION blob_plane.is_my_pending(who uuid, wanted text) RETURNS boolean
+LANGUAGE sql STABLE
+SECURITY DEFINER
+SET search_path = public, pg_catalog AS $$
+  SELECT who IS NOT NULL AND EXISTS (SELECT 1 FROM blob_plane.claim WHERE key = wanted AND owner = who AND attached_at IS NULL)
+$$;
+-- rclone serve s3 ignores If-None-Match; overlapping in-flight PUTs wait on Rule 6 (immutable versioned attach).
+CREATE OR REPLACE FUNCTION blob_plane.attach_key(who uuid, wanted text) RETURNS void
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, pg_catalog AS $$
+BEGIN
+  IF who IS NULL THEN RAISE EXCEPTION 'an attach needs a session' USING ERRCODE = 'PT401'; END IF;
+  UPDATE blob_plane.claim
+     SET attached_at = now()
+   WHERE key = wanted AND owner = who AND attached_at IS NULL;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'blob % is not your pending upload', wanted USING ERRCODE = 'PT403';
+  END IF;
+END $$;
+REVOKE ALL ON FUNCTION blob_plane.claim_key(uuid, text), blob_plane.may_write(uuid, text), blob_plane.is_my_pending(uuid, text), blob_plane.attach_key(uuid, text) FROM PUBLIC;
 CREATE OR REPLACE FUNCTION public.claim_upload() RETURNS void
 LANGUAGE plpgsql
 SECURITY DEFINER
@@ -57,7 +83,20 @@ BEGIN
     RAISE EXCEPTION 'not this session''s claim' USING ERRCODE = 'PT403';
   END IF;
 END $$;
-REVOKE ALL ON FUNCTION public.claim_upload(), public.upload_allowed(text) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION public.claim_upload(), public.upload_allowed(text) TO anon, app_user;
+CREATE OR REPLACE FUNCTION public.is_my_pending_blob(key text) RETURNS boolean
+LANGUAGE sql STABLE
+SECURITY DEFINER
+SET search_path = public, pg_catalog AS $$
+  SELECT blob_plane.is_my_pending(auth_uid(), key)
+$$;
+CREATE OR REPLACE FUNCTION public.attach_blob(key text) RETURNS void
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, pg_catalog AS $$
+BEGIN
+  PERFORM blob_plane.attach_key(auth_uid(), key);
+END $$;
+REVOKE ALL ON FUNCTION public.claim_upload(), public.upload_allowed(text), public.is_my_pending_blob(text), public.attach_blob(text) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.claim_upload(), public.upload_allowed(text), public.is_my_pending_blob(text), public.attach_blob(text) TO anon, app_user;
 
 COMMIT;

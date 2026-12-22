@@ -47,18 +47,26 @@
       "psql"
     ],
     "epilogue": [
-      "COPY <<'TIMERS' /timer-check.sql\nDO $$ BEGIN\n  IF obj_description(to_regprocedure('\"trg_print_order_status_timer_arm\"()'), 'pg_proc') IS DISTINCT FROM 'b0f380d7971a47092074c83ccc93a413fc3497bb94c7a7a426af95cbf83da7a7' THEN\n    RAISE EXCEPTION 'machine PrintOrderMachine timer interpreter differs from the program: migrate 010_machines.sql and existing state-entry deadlines before starting';\n  END IF;\nEND $$;\nTIMERS"
+      "COPY <<'TIMERS' /timer-check.sql\nDO $$ BEGIN\n  IF obj_description(to_regprocedure('\"trg_print_order_status_timer_arm\"()'), 'pg_proc') IS DISTINCT FROM '72ed16455947b01d077f7a397531532dcb20cb2596efae68e1eb2d25c28ffe55' THEN\n    RAISE EXCEPTION 'machine PrintOrderMachine timer interpreter differs from the program: migrate 010_machines.sql and existing state-entry deadlines before starting';\n  END IF;\nEND $$;\nDO $$ BEGIN\n  IF obj_description(to_regprocedure('\"trg_deck_progress_status_timer_arm\"()'), 'pg_proc') IS DISTINCT FROM '826bbc36f4dba1b42b225830a865d662fa277a75a97888cde80261be9a0ae8db' THEN\n    RAISE EXCEPTION 'machine DeckProgressMachine timer interpreter differs from the program: migrate 010_machines.sql and existing state-entry deadlines before starting';\n  END IF;\nEND $$;\nDO $$ BEGIN\n  IF obj_description(to_regprocedure('\"trg_card_art_status_timer_arm\"()'), 'pg_proc') IS DISTINCT FROM '771b0cd0fb62e7b49a00812acc71fd68f815959477db306934e40f9136f2cb08' THEN\n    RAISE EXCEPTION 'machine CardArtMachine timer interpreter differs from the program: migrate 010_machines.sql and existing state-entry deadlines before starting';\n  END IF;\nEND $$;\nDO $$ BEGIN\n  IF obj_description(to_regprocedure('\"trg_flashcard_redraw_timer_arm\"()'), 'pg_proc') IS DISTINCT FROM 'c6e45454b9aea293504ba0c39d8887b0b43a7f1b0a23acbd2e258dd32a78714b' THEN\n    RAISE EXCEPTION 'machine CardRedrawMachine timer interpreter differs from the program: migrate 010_machines.sql and existing state-entry deadlines before starting';\n  END IF;\nEND $$;\nDO $$ BEGIN\n  IF obj_description(to_regprocedure('\"trg_deck_level_status_timer_arm\"()'), 'pg_proc') IS DISTINCT FROM '89a56bff1a584444aa3250cd7532cd4676032e3b02b94a31a4833133f35817ab' THEN\n    RAISE EXCEPTION 'machine DeckLevelMachine timer interpreter differs from the program: migrate 010_machines.sql and existing state-entry deadlines before starting';\n  END IF;\nEND $$;\nTIMERS"
     ],
     "expose": [],
     "healthcheck": null,
-    "incremental": false
+    "incremental": false,
+    "user": {
+      "name": "postgres",
+      "gid": 999,
+      "group": "postgres",
+      "uid": 999,
+      "chown": "999:999",
+      "user": "999:999"
+    }
   },
   "compose": {
     "up": false,
     "manual": false,
     "build": {
       "additional_contexts": {
-        "libraries_mecha-database-image": "${MONOREPO_COMPOSE_MODE:-docker-image://bonitao/mecha-database:0.61.0@sha256:ae3566122afca3d395c2c36023b2578ae24dd1f4ac762cfe4bc837189e7d3619}${MONOREPO_COMPOSE_MODE:+:libraries_mecha-database-image}"
+        "libraries_mecha-database-image": "${MONOREPO_COMPOSE_MODE:-docker-image://bonitao/mecha-database:0.74.0@sha256:50f84041c3a6cd9e939e6df496307bf6a40cbf1f7bc73b581b01f2717babd9a8}${MONOREPO_COMPOSE_MODE:+:libraries_mecha-database-image}"
       },
       "secrets": [],
       "args": {}
@@ -85,6 +93,20 @@
           "timer-check"
         ]
       }
+    }
+  },
+  "bake": {
+    "platforms": [],
+    "tags": [],
+    "args": {},
+    "cache": {
+      "from": [
+        "type=registry,ref=registry.depot.dev/${DEPOT_PROJECT_ID:-f5k5087x1b}:snapcards-bake-cache-v1-${CACHE_SCOPE:-unscoped}-timer-check",
+        "type=registry,ref=registry.depot.dev/${DEPOT_PROJECT_ID:-f5k5087x1b}:snapcards-bake-cache-v1-${CACHE_SCOPE_FALLBACK:-unscoped}-timer-check"
+      ],
+      "to": [
+        "type=registry,ref=registry.depot.dev/${DEPOT_PROJECT_ID:-f5k5087x1b}:snapcards-bake-cache-v1-${CACHE_SCOPE:-unscoped}-timer-check,mode=min,image-manifest=true,oci-mediatypes=true,compression=zstd,compression-level=3"
+      ]
     }
   },
   "process-compose": {

@@ -37,7 +37,6 @@
     "mounts": [],
     "secrets": {},
     "extra_hosts": [],
-    "epilogue": [],
     "copy": [
       {
         "from": null,
@@ -45,6 +44,14 @@
           ".pronto/docker/Caddyfile"
         ],
         "dst": "/etc/caddy/Caddyfile",
+        "chown": {
+          "name": "nobody",
+          "gid": 65534,
+          "group": "nobody",
+          "uid": 65534,
+          "chown": "65534:65534",
+          "user": "65534:65534"
+        },
         "link": true,
         "parents": false,
         "exclude": []
@@ -55,6 +62,14 @@
           ".cert[s]"
         ],
         "dst": "/certs/",
+        "chown": {
+          "name": "nobody",
+          "gid": 65534,
+          "group": "nobody",
+          "uid": 65534,
+          "chown": "65534:65534",
+          "user": "65534:65534"
+        },
         "link": true,
         "parents": false,
         "exclude": []
@@ -68,6 +83,14 @@
           "/served/omnishell/"
         ],
         "dst": "/omnishell/",
+        "chown": {
+          "name": "nobody",
+          "gid": 65534,
+          "group": "nobody",
+          "uid": 65534,
+          "chown": "65534:65534",
+          "user": "65534:65534"
+        },
         "link": true,
         "parents": false,
         "exclude": []
@@ -81,6 +104,14 @@
           "/served/"
         ],
         "dst": "/srv/",
+        "chown": {
+          "name": "nobody",
+          "gid": 65534,
+          "group": "nobody",
+          "uid": 65534,
+          "chown": "65534:65534",
+          "user": "65534:65534"
+        },
         "link": true,
         "parents": false,
         "exclude": []
@@ -94,11 +125,30 @@
           "/served.scripts"
         ],
         "dst": "/etc/caddy/release-scripts",
+        "chown": {
+          "name": "nobody",
+          "gid": 65534,
+          "group": "nobody",
+          "uid": 65534,
+          "chown": "65534:65534",
+          "user": "65534:65534"
+        },
         "link": true,
         "parents": false,
         "exclude": []
       }
     ],
+    "epilogue": [
+      "RUN mkdir -p /etc/caddy /data /config /srv /omnishell /certs && find /etc/caddy /data /config /srv /omnishell /certs -type d -exec chown 65534:65534 {} +"
+    ],
+    "user": {
+      "name": "nobody",
+      "gid": 65534,
+      "group": "nobody",
+      "uid": 65534,
+      "chown": "65534:65534",
+      "user": "65534:65534"
+    },
     "defaultCopy": {
       "http200-curl": {
         "from": {
@@ -463,6 +513,11 @@
         },
         {
           "action": "rebuild",
+          "path": "../.pronto/shell/routes/memory.json",
+          "target": "/srv/.pronto/shell/routes/memory.json"
+        },
+        {
+          "action": "rebuild",
           "path": "../.pronto/shell/routes/printed.json",
           "target": "/srv/.pronto/shell/routes/printed.json"
         },
@@ -568,6 +623,16 @@
         },
         {
           "action": "rebuild",
+          "path": "../shell/screens/memory.html",
+          "target": "/srv/shell/screens/memory.html"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/screens/memory.css",
+          "target": "/srv/shell/screens/memory.css"
+        },
+        {
+          "action": "rebuild",
           "path": "../shell/screens/printed.html",
           "target": "/srv/shell/screens/printed.html"
         },
@@ -670,6 +735,11 @@
           "action": "rebuild",
           "path": "../shell/handlers/play_select.js",
           "target": "/srv/shell/handlers/play_select.js"
+        },
+        {
+          "action": "rebuild",
+          "path": "../shell/handlers/print_memory.js",
+          "target": "/srv/shell/handlers/print_memory.js"
         },
         {
           "action": "rebuild",
@@ -793,6 +863,11 @@
         },
         {
           "action": "rebuild",
+          "path": "../.pronto/documents/en/memory/index.html",
+          "target": "/srv/en/memory/index.html"
+        },
+        {
+          "action": "rebuild",
           "path": "../.pronto/documents/en/printed/index.html",
           "target": "/srv/en/printed/index.html"
         },
@@ -810,6 +885,11 @@
           "action": "rebuild",
           "path": "../.pronto/documents/es/kids/index.html",
           "target": "/srv/es/kids/index.html"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/documents/es/memory/index.html",
+          "target": "/srv/es/memory/index.html"
         },
         {
           "action": "rebuild",
@@ -833,6 +913,11 @@
         },
         {
           "action": "rebuild",
+          "path": "../.pronto/documents/he/memory/index.html",
+          "target": "/srv/he/memory/index.html"
+        },
+        {
+          "action": "rebuild",
           "path": "../.pronto/documents/he/printed/index.html",
           "target": "/srv/he/printed/index.html"
         },
@@ -853,6 +938,11 @@
         },
         {
           "action": "rebuild",
+          "path": "../.pronto/documents/hi/memory/index.html",
+          "target": "/srv/hi/memory/index.html"
+        },
+        {
+          "action": "rebuild",
           "path": "../.pronto/documents/hi/printed/index.html",
           "target": "/srv/hi/printed/index.html"
         },
@@ -865,6 +955,11 @@
           "action": "rebuild",
           "path": "../.pronto/documents/kids/index.html",
           "target": "/srv/kids/index.html"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/documents/memory/index.html",
+          "target": "/srv/memory/index.html"
         },
         {
           "action": "rebuild",
@@ -885,6 +980,11 @@
           "action": "rebuild",
           "path": "../.pronto/documents/zh/kids/index.html",
           "target": "/srv/zh/kids/index.html"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/documents/zh/memory/index.html",
+          "target": "/srv/zh/memory/index.html"
         },
         {
           "action": "rebuild",
@@ -1025,6 +1125,11 @@
           "action": "rebuild",
           "path": "../.pronto/ir/neighbourhood-kids.svg",
           "target": "/srv/docs/.pronto/ir/neighbourhood-kids.svg"
+        },
+        {
+          "action": "rebuild",
+          "path": "../.pronto/ir/neighbourhood-memory.svg",
+          "target": "/srv/docs/.pronto/ir/neighbourhood-memory.svg"
         },
         {
           "action": "rebuild",
@@ -1648,6 +1753,21 @@
         },
         {
           "action": "rebuild",
+          "path": "../journal/2026-12-17-memory-landing-pt.png",
+          "target": "/srv/docs/journal/2026-12-17-memory-landing-pt.png"
+        },
+        {
+          "action": "rebuild",
+          "path": "../journal/2026-12-17-memory-print-a4.png",
+          "target": "/srv/docs/journal/2026-12-17-memory-print-a4.png"
+        },
+        {
+          "action": "rebuild",
+          "path": "../journal/2026-12-17-memory-studio-pt.png",
+          "target": "/srv/docs/journal/2026-12-17-memory-studio-pt.png"
+        },
+        {
+          "action": "rebuild",
           "path": "../robots.txt",
           "target": "/srv/robots.txt"
         },
@@ -1679,6 +1799,20 @@
       ]
     }
   },
+  "bake": {
+    "platforms": [],
+    "tags": [],
+    "args": {},
+    "cache": {
+      "from": [
+        "type=registry,ref=registry.depot.dev/${DEPOT_PROJECT_ID:-f5k5087x1b}:snapcards-bake-cache-v1-${CACHE_SCOPE:-unscoped}-caddy",
+        "type=registry,ref=registry.depot.dev/${DEPOT_PROJECT_ID:-f5k5087x1b}:snapcards-bake-cache-v1-${CACHE_SCOPE_FALLBACK:-unscoped}-caddy"
+      ],
+      "to": [
+        "type=registry,ref=registry.depot.dev/${DEPOT_PROJECT_ID:-f5k5087x1b}:snapcards-bake-cache-v1-${CACHE_SCOPE:-unscoped}-caddy,mode=min,image-manifest=true,oci-mediatypes=true,compression=zstd,compression-level=3"
+      ]
+    }
+  },
   "process-compose": {
     "activate": "mise x --"
   },
@@ -1698,7 +1832,7 @@
   },
   "entrypoint": {
     "name": "entrypoint",
-    "do": "let origin = ($env.ORIGIN? | default \"\"); let h = ($origin | str replace -r '^https?://' ''); if ($h == $origin) or ($h | is-empty) or ($h !~ '^[A-Za-z0-9.:-]+$') { print -e $\"ORIGIN '($origin)' is no origin: set it to the scheme and host readers reach the door at, as https://app.example\"; exit 1 }; let p = (if ($h | str contains \":\") { $h | split row \":\" | last } else { \"8443\" }); let tls_port = (if (($env.CADDY_TLS_HOST_PORT? | default \"\") != \"\") { $env.CADDY_TLS_HOST_PORT } else { $p }); let work = ($env.BAYT_LOCAL_WORK_DIR? | default $nu.temp-dir); let cdir = ($work | path join $\"caddy-($nu.pid)-(random int 1000..9999)\"); mkdir ($cdir | path join \"data\") ($cdir | path join \"config\"); let env_file = ($cdir | path join \"env\"); let certs = (($env.CADDY_CERT_DIR? | default \".certs\") | path expand | str replace -a (char -u 5c) '/'); let served_dir = ($env.BAYT_LOCAL_SERVED_DIR? | default \"\"); let is_local = (($served_dir != \"\") and (($served_dir | path join \"srv\") | path exists)); let cfg_src = (if $is_local { '.pronto/docker/Caddyfile' } else { ($env.CADDY_CONFIG_FILE? | default (if ('.pronto/docker/Caddyfile' | path exists) { '.pronto/docker/Caddyfile' } else { \"/etc/caddy/Caddyfile\" })) }); mut env_lines = [$\"CADDY_TLS_HOST_PORT=($tls_port)\"]; mut extra_env = { XDG_DATA_HOME: ($env.CADDY_DATA_HOME? | default ($cdir | path join \"data\")), XDG_CONFIG_HOME: ($cdir | path join \"config\"), CADDY_TLS_HOST_PORT: $tls_port }; if $is_local { let served_fwd = ($served_dir | path expand | str replace -a (char -u 5c) '/'); let srv_root = $\"($served_fwd)/srv\"; let omni_root = $\"($served_fwd)/omnishell\"; $env_lines = ($env_lines | append [$\"CADDY_DOOR_PORT=($tls_port)\" $\"PRONTO_SRV_ROOT=($srv_root)\" $\"PRONTO_OMNISHELL_ROOT=($omni_root)\"]); $extra_env = ($extra_env | merge { CADDY_DOOR_PORT: $tls_port, PRONTO_SRV_ROOT: $srv_root, PRONTO_OMNISHELL_ROOT: $omni_root }) }; if (($certs | path join \"localhost.pem\") | path exists) { let tv = $\"($certs)/localhost.pem ($certs)/localhost-key.pem\"; $env_lines = ($env_lines | append $\"CADDY_TLS=($tv)\"); $extra_env = ($extra_env | merge { CADDY_TLS: $tv }) }; let sfile = ($env.CADDY_SCRIPTS_FILE? | default (if (($env.BAYT_LOCAL_SERVED_DIR? | default \"\") != \"\") { ($env.BAYT_LOCAL_SERVED_DIR | path join \"caddy/release-scripts\") } else { \"/etc/caddy/release-scripts\" })); let rel = (if ($sfile | path exists) { open --raw $sfile | str trim } else { \"\" }); $env_lines = ($env_lines | append $\"PRONTO_RELEASE_SCRIPTS=($rel)\"); $extra_env = ($extra_env | merge { PRONTO_RELEASE_SCRIPTS: $rel }); ($env_lines | str join (char nl)) + (char nl) | save -f $env_file; def roots [v: any] { match ($v | describe | str replace -r '<.*' '') { \"record\" => { $v | items {|k, x| if $k == \"root\" and ($x | describe) == \"string\" { [$x] } else { roots $x } } | flatten }, \"list\" | \"table\" => { $v | each {|x| roots $x } | flatten }, _ => [] } }; with-env $extra_env { let adapted = (^caddy adapt --envfile $env_file --config $cfg_src --adapter caddyfile); for r in (roots ($adapted | from json | get -o apps.http) | uniq) { if ($r | path exists) { do { cd $r; glob \"**/*\" --no-dir } | where ($it | path type) == \"file\" and (not ($it | str ends-with \".etag\")) | each {|f| let etag = $\"($f).etag\"; if (not ($etag | path exists)) { let d = (open --raw $f | hash sha256); ((char dquote) + $d + (char dquote)) | save --raw -f $etag } } | ignore } }; exec caddy run --envfile $env_file --config $cfg_src --adapter caddyfile }",
+    "do": "let origin = ($env.ORIGIN? | default \"\"); let h = ($origin | str replace -r '^https?://' ''); if ($h == $origin) or ($h | is-empty) or ($h !~ '^[A-Za-z0-9.:-]+$') { print -e $\"ORIGIN '($origin)' is no origin: set it to the scheme and host readers reach the door at, as https://app.example\"; exit 1 }; let p = (if ($h | str contains \":\") { $h | split row \":\" | last } else { \"8443\" }); let tls_port = (if (($env.CADDY_TLS_HOST_PORT? | default \"\") != \"\") { $env.CADDY_TLS_HOST_PORT } else { $p }); let work = ($env.BAYT_LOCAL_WORK_DIR? | default $nu.temp-dir); let cdir = ($work | path join $\"caddy-($nu.pid)-(random int 1000..9999)\"); mkdir ($cdir | path join \"data\") ($cdir | path join \"config\"); let env_file = ($cdir | path join \"env\"); let certs = (($env.CADDY_CERT_DIR? | default \".certs\") | path expand | str replace -a (char -u 5c) '/'); let served_dir = ($env.BAYT_LOCAL_SERVED_DIR? | default \"\"); let is_local = (($served_dir != \"\") and (($served_dir | path join \"srv\") | path exists)); let cfg_src = (if (($env.BAYT_LOCAL_CADDY_CONFIG? | default \"\") != \"\") { $env.BAYT_LOCAL_CADDY_CONFIG } else if $is_local { '.pronto/docker/Caddyfile' } else { ($env.CADDY_CONFIG_FILE? | default (if ('.pronto/docker/Caddyfile' | path exists) { '.pronto/docker/Caddyfile' } else { \"/etc/caddy/Caddyfile\" })) }); mut env_lines = [$\"CADDY_TLS_HOST_PORT=($tls_port)\"]; mut extra_env = { XDG_DATA_HOME: ($env.CADDY_DATA_HOME? | default ($cdir | path join \"data\")), XDG_CONFIG_HOME: ($cdir | path join \"config\"), CADDY_TLS_HOST_PORT: $tls_port }; if $is_local { let served_fwd = ($served_dir | path expand | str replace -a (char -u 5c) '/'); let srv_root = $\"($served_fwd)/srv\"; let omni_root = $\"($served_fwd)/omnishell\"; $env_lines = ($env_lines | append [$\"CADDY_DOOR_PORT=($tls_port)\" $\"PRONTO_SRV_ROOT=($srv_root)\" $\"PRONTO_OMNISHELL_ROOT=($omni_root)\"]); $extra_env = ($extra_env | merge { CADDY_DOOR_PORT: $tls_port, PRONTO_SRV_ROOT: $srv_root, PRONTO_OMNISHELL_ROOT: $omni_root }) }; if (($certs | path join \"localhost.pem\") | path exists) { let tv = $\"($certs)/localhost.pem ($certs)/localhost-key.pem\"; $env_lines = ($env_lines | append $\"CADDY_TLS=($tv)\"); $extra_env = ($extra_env | merge { CADDY_TLS: $tv }) }; let sfile = ($env.CADDY_SCRIPTS_FILE? | default (if (($env.BAYT_LOCAL_SERVED_DIR? | default \"\") != \"\") { ($env.BAYT_LOCAL_SERVED_DIR | path join \"caddy/release-scripts\") } else { \"/etc/caddy/release-scripts\" })); let rel = (if ($sfile | path exists) { open --raw $sfile | str trim } else { \"\" }); $env_lines = ($env_lines | append $\"PRONTO_RELEASE_SCRIPTS=($rel)\"); $extra_env = ($extra_env | merge { PRONTO_RELEASE_SCRIPTS: $rel }); ($env_lines | str join (char nl)) + (char nl) | save -f $env_file; def roots [v: any] { match ($v | describe | str replace -r '<.*' '') { \"record\" => { $v | items {|k, x| if $k == \"root\" and ($x | describe) == \"string\" { [$x] } else { roots $x } } | flatten }, \"list\" | \"table\" => { $v | each {|x| roots $x } | flatten }, _ => [] } }; with-env $extra_env { let adapted = (^caddy adapt --envfile $env_file --config $cfg_src --adapter caddyfile); for r in (roots ($adapted | from json | get -o apps.http) | uniq) { if ($r | path exists) { do { cd $r; glob \"**/*\" --no-dir } | where ($it | path type) == \"file\" and (not ($it | str ends-with \".etag\")) | each {|f| let etag = $\"($f).etag\"; if (not ($etag | path exists)) { let d = (open --raw $f | hash sha256); ((char dquote) + $d + (char dquote)) | save --raw -f $etag } } | ignore } }; exec caddy run --envfile $env_file --config $cfg_src --adapter caddyfile }",
     "priority": 0,
     "shell": "nu",
     "stop": false,

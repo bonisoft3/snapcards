@@ -1,0 +1,106 @@
+{
+  "version": 1,
+  "kind": "row",
+  "name": "ConversionOf_print_paid",
+  "declaration": {
+    "name": "ConversionOf_print_paid",
+    "ir": "ConversionOf_print_paid",
+    "entity": "PrintOrder",
+    "guards": {},
+    "level": "replicated",
+    "hatches": [],
+    "timing": "AFTER",
+    "on": {
+      "insert": {
+        "actions": {
+          "effect": {
+            "op": "ensure",
+            "table": "conversion",
+            "key": [
+              "name",
+              "key"
+            ],
+            "lock": {
+              "key": "'print_paid:' || (NEW.id)::text",
+              "when": "(NEW.status IN ('placed','placed_br')) AND (NEW.id) IS NOT NULL AND (NEW.margin) IS NOT NULL AND ('BRL') IS NOT NULL AND (NEW.owner_id) IS NOT NULL"
+            },
+            "rawWhere": "(NEW.status IN ('placed','placed_br')) AND (NEW.id) IS NOT NULL AND (NEW.margin) IS NOT NULL AND ('BRL') IS NOT NULL AND (NEW.owner_id) IS NOT NULL AND NOT EXISTS (SELECT 1 FROM \"conversion\" WHERE \"name\" = 'print_paid' AND \"key\" = (NEW.id)::text)",
+            "values": {
+              "email_google": {
+                "raw": "(SELECT encode(sha256(convert_to(CASE WHEN split_part(n, '@', 2) IN ('gmail.com', 'googlemail.com') THEN nullif(replace(split_part(split_part(n, '@', 1), '+', 1), '.', ''), '') || '@' || split_part(n, '@', 2) ELSE n END, 'UTF8')), 'hex') FROM (SELECT (SELECT CASE WHEN n ~ '^[^@]+@[^@]+$' THEN n END FROM (SELECT lower(regexp_replace((NEW.customer_email)::text, '^\\s+|\\s+$', '', 'g')) AS n) e) AS n) g WHERE n IS NOT NULL)"
+              },
+              "email_meta": {
+                "raw": "(SELECT encode(sha256(convert_to(n, 'UTF8')), 'hex') FROM (SELECT (SELECT CASE WHEN n ~ '^[^@]+@[^@]+$' THEN n END FROM (SELECT lower(regexp_replace((NEW.customer_email)::text, '^\\s+|\\s+$', '', 'g')) AS n) e) AS n) m WHERE n IS NOT NULL)"
+              },
+              "id": {
+                "raw": "md5('print_paid:' || (NEW.id)::text)::uuid"
+              },
+              "name": "print_paid",
+              "key": {
+                "raw": "(NEW.id)::text"
+              },
+              "person": {
+                "raw": "(NEW.owner_id)::text"
+              },
+              "amount": {
+                "raw": "NEW.margin"
+              },
+              "currency": {
+                "raw": "'BRL'"
+              },
+              "minor": true,
+              "at": {
+                "raw": "machine_clock()"
+              }
+            }
+          }
+        }
+      },
+      "update": {
+        "actions": {
+          "effect": {
+            "op": "ensure",
+            "table": "conversion",
+            "key": [
+              "name",
+              "key"
+            ],
+            "lock": {
+              "key": "'print_paid:' || (NEW.id)::text",
+              "when": "(NEW.status IN ('placed','placed_br')) AND (NEW.id) IS NOT NULL AND (NEW.margin) IS NOT NULL AND ('BRL') IS NOT NULL AND (NEW.owner_id) IS NOT NULL"
+            },
+            "rawWhere": "(NEW.status IN ('placed','placed_br')) AND (NEW.id) IS NOT NULL AND (NEW.margin) IS NOT NULL AND ('BRL') IS NOT NULL AND (NEW.owner_id) IS NOT NULL AND NOT EXISTS (SELECT 1 FROM \"conversion\" WHERE \"name\" = 'print_paid' AND \"key\" = (NEW.id)::text)",
+            "values": {
+              "email_google": {
+                "raw": "(SELECT encode(sha256(convert_to(CASE WHEN split_part(n, '@', 2) IN ('gmail.com', 'googlemail.com') THEN nullif(replace(split_part(split_part(n, '@', 1), '+', 1), '.', ''), '') || '@' || split_part(n, '@', 2) ELSE n END, 'UTF8')), 'hex') FROM (SELECT (SELECT CASE WHEN n ~ '^[^@]+@[^@]+$' THEN n END FROM (SELECT lower(regexp_replace((NEW.customer_email)::text, '^\\s+|\\s+$', '', 'g')) AS n) e) AS n) g WHERE n IS NOT NULL)"
+              },
+              "email_meta": {
+                "raw": "(SELECT encode(sha256(convert_to(n, 'UTF8')), 'hex') FROM (SELECT (SELECT CASE WHEN n ~ '^[^@]+@[^@]+$' THEN n END FROM (SELECT lower(regexp_replace((NEW.customer_email)::text, '^\\s+|\\s+$', '', 'g')) AS n) e) AS n) m WHERE n IS NOT NULL)"
+              },
+              "id": {
+                "raw": "md5('print_paid:' || (NEW.id)::text)::uuid"
+              },
+              "name": "print_paid",
+              "key": {
+                "raw": "(NEW.id)::text"
+              },
+              "person": {
+                "raw": "(NEW.owner_id)::text"
+              },
+              "amount": {
+                "raw": "NEW.margin"
+              },
+              "currency": {
+                "raw": "'BRL'"
+              },
+              "minor": true,
+              "at": {
+                "raw": "machine_clock()"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
